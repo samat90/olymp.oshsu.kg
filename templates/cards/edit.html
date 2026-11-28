@@ -1,0 +1,32 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('deck_detail', deck.key) }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ deck.title }}</a>
+    <h1 class="st-h1">{{ _('Изменить набор') }}</h1>
+    {% if message %}<div class="st-banner st-ok" role="status">{{ message }}</div>{% endif %}
+    {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <div class="st-panel">{% include "cards/_settings.html" %}</div>
+        <div class="st-panel">
+            <label class="st-field">{{ _('Добавить списком: «вопрос - ответ» в каждой строке') }}
+                <textarea class="st-area" name="bulk" rows="5">{{ bulk }}</textarea></label>
+            <label class="st-field">{{ _('Взять вопросы из викторины (ссылка на неё)') }}
+                <input class="st-input" name="quiz" placeholder="https://olymp.oshsu.kg/quiz/…"></label>
+            <p class="st-small st-muted">{{ _('Несколько принимаемых ответов разделяйте точкой с запятой.') }}</p>
+        </div>
+        {% for card in cards %}
+            <div class="st-panel st-edit-card">
+                <textarea class="st-area" name="front_{{ card.id }}" rows="2" maxlength="1000" aria-label="{{ _('Вопрос') }}">{{ card.front }}</textarea>
+                <textarea class="st-area" name="back_{{ card.id }}" rows="2" maxlength="1000" aria-label="{{ _('Ответ') }}">{{ card.back }}</textarea>
+                <label class="st-check"><input type="checkbox" name="delete_{{ card.id }}"> {{ _('Удалить') }}</label>
+            </div>
+        {% endfor %}
+        <div class="st-actions st-sticky"><button type="submit" class="st-btn st-btn-primary">{{ _('Сохранить') }}</button></div>
+    </form>
+    <form method="post" action="{{ url('deck_delete', deck.key) }}" class="st-actions" onsubmit="return confirm(this.dataset.ask)" data-ask="{{ _('Удалить набор?') }}">
+        {% csrf_token %}
+        <button type="submit" class="st-btn st-btn-danger">{{ _('Удалить набор') }}</button>
+    </form>
+</div>
+{% endblock %}

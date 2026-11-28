@@ -1,7 +1,7 @@
 {# The daily problem card; `daily` comes from daily_context(). #}
 <div class="st-daily">
     <div class="st-daily-main">
-        <span class="st-eyebrow"><i class="fa fa-calendar-check-o" aria-hidden="true"></i> {{ _('Задача дня') }}</span>
+        <span class="st-eyebrow"><i class="fa fa-calendar" aria-hidden="true"></i> {{ _('Задача дня') }}</span>
         <a class="st-daily-name" href="{{ url('problem_detail', daily.problem.code) }}">{{ daily.name }}</a>
         <div class="st-daily-meta">
             <span class="st-tag">{{ daily.problem.points|floatformat(0) }} {{ _('баллов') }}</span>

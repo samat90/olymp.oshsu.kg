@@ -1,5 +1,6 @@
 from reversion import revisions
 
+from judge.models.cards import Card, CardState, Deck, DeckResult
 from judge.models.choices import ACE_THEMES, EFFECTIVE_MATH_ENGINES, MATH_ENGINES_CHOICES, TIMEZONE
 from judge.models.comment import Comment, CommentLock, CommentVote
 from judge.models.contest import Contest, ContestCheatEvent, ContestMoss, ContestParticipation, ContestProblem, \

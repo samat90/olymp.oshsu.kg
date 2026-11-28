@@ -1,0 +1,34 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st">
+    <a class="st-back" href="{{ url('deck_catalog') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Карточки') }}</a>
+    <div class="st-panel">
+        <h1 class="st-h1">{{ deck.title }}</h1>
+        <div class="st-row">
+            {% if deck.subject %}<span class="st-tag">{{ deck.subject }}</span>{% endif %}
+            <span class="st-tag"><i class="fa fa-files-o" aria-hidden="true"></i> {{ deck.cards_count }}</span>
+            <span class="st-muted st-small">{{ deck.author.user.username }}</span>
+        </div>
+        {% if deck.description %}<p class="st-pre">{{ deck.description }}</p>{% endif %}
+        {% if progress %}
+            <div class="st-bar st-gap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress.percent }}" aria-label="{{ _('Выучено') }}"><span style="width: {{ progress.percent }}%"></span></div>
+            <p class="st-small st-muted">{{ _('Выучено') }}: {{ progress.known }} / {{ deck.cards_count }}{% if progress.best is not none %} · {{ _('Лучший тест') }}: {{ progress.best }}{{ '%' }}{% endif %}</p>
+        {% endif %}
+        <div class="st-actions">
+            {% if deck.cards_count %}
+                <a class="st-btn st-btn-primary" href="{{ url('deck_learn', deck.key) }}"><i class="fa fa-refresh" aria-hidden="true"></i> {{ _('Учить') }}</a>
+                <a class="st-btn" href="{{ url('deck_test', deck.key) }}"><i class="fa fa-check-square-o" aria-hidden="true"></i> {{ _('Тест с выбором') }}</a>
+                <a class="st-btn" href="{{ url('deck_test', deck.key) }}?mode=type"><i class="fa fa-pencil" aria-hidden="true"></i> {{ _('Тест с вводом') }}</a>
+            {% endif %}
+            {% if can_edit %}<a class="st-btn" href="{{ url('deck_edit', deck.key) }}">{{ _('Изменить') }}</a>{% endif %}
+        </div>
+    </div>
+    <ul class="st-pairs">
+        {% for card in cards %}
+            <li><span class="st-pre">{{ card.front }}</span><span class="st-pre st-muted">{{ card.back }}</span></li>
+        {% else %}
+            <li class="st-muted">{{ _('В наборе пока нет карточек.') }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

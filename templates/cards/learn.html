@@ -1,0 +1,39 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('deck_detail', deck.key) }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ deck.title }}</a>
+    {% if count %}
+        <div id="st-flash" data-url="{{ url('deck_review', deck.key) }}" data-csrf="{{ csrf_token }}" data-save="{{ 1 if request.user.is_authenticated else 0 }}">
+            <div class="st-row"><span class="st-muted st-small" id="st-count"></span><span class="st-spacer"></span>
+                <span class="st-small st-bad" id="st-lost" hidden>{{ _('Нет связи: ответ не сохранён.') }}</span></div>
+            <div class="st-bar"><span id="st-progress" style="width: 0"></span></div>
+            <button type="button" class="st-flash" id="st-card" aria-live="polite">
+                <span class="st-flash-text" id="st-text"></span>
+                <span class="st-flash-hint st-muted" id="st-hint">{{ _('Нажмите, чтобы увидеть ответ') }}</span>
+            </button>
+            <div class="st-grade" id="st-answer" hidden>
+                <button type="button" class="st-btn st-grade-no" data-known="0"><i class="fa fa-times" aria-hidden="true"></i> {{ _('Не знаю') }}</button>
+                <button type="button" class="st-btn st-grade-yes" data-known="1"><i class="fa fa-check" aria-hidden="true"></i> {{ _('Знаю') }}</button>
+            </div>
+        </div>
+        <div class="st-panel st-empty" id="st-done" hidden>
+            <p><b>{{ _('Готово!') }}</b></p>
+            <p>{{ _('Знали сразу:') }} <b id="st-right"></b></p>
+            <div class="st-actions st-center">
+                <a class="st-btn st-btn-primary" href="{{ url('deck_learn', deck.key) }}">{{ _('Ещё раз') }}</a>
+                <a class="st-btn" href="{{ url('deck_test', deck.key) }}">{{ _('Пройти тест') }}</a>
+            </div>
+        </div>
+        {% if not request.user.is_authenticated %}
+            <p class="st-muted st-small">{{ _('Войдите, чтобы сайт запоминал, что повторять.') }}</p>
+        {% endif %}
+        <script type="application/json" id="st-batch">{{ batch|safe }}</script>
+        <script src="{{ static('study/cards.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    {% else %}
+        <div class="st-panel st-empty">
+            <p>{{ _('На сегодня всё повторено. Возвращайтесь позже или пройдите тест.') }}</p>
+            <div class="st-actions st-center"><a class="st-btn st-btn-primary" href="{{ url('deck_test', deck.key) }}">{{ _('Пройти тест') }}</a></div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -9134,3 +9134,144 @@ msgstr "To the next level"
 
 msgid "Новое достижение"
 msgstr "New achievement"
+
+msgid "Карточки"
+msgstr "Flashcards"
+
+msgid "Мои карточки"
+msgstr "My flashcards"
+
+msgid "Создать набор"
+msgstr "New deck"
+
+msgid "Поиск по наборам"
+msgstr "Search decks"
+
+msgid "Наборов пока нет."
+msgstr "There are no decks yet."
+
+msgid "Я учу"
+msgstr "I am learning"
+
+msgid "Откройте набор в каталоге и нажмите «Учить»."
+msgstr "Open a deck in the catalog and press “Learn”."
+
+msgid "Мои наборы"
+msgstr "My decks"
+
+msgid "Вы ещё не создавали наборы."
+msgstr "You have not made any decks yet."
+
+msgid "Повторить:"
+msgstr "To review:"
+
+msgid "Выучено"
+msgstr "Learned"
+
+msgid "Лучший тест"
+msgstr "Best test"
+
+msgid "Учить"
+msgstr "Learn"
+
+msgid "Тест с выбором"
+msgstr "Multiple choice test"
+
+msgid "Тест с вводом"
+msgstr "Typing test"
+
+msgid "В наборе пока нет карточек."
+msgstr "The deck has no cards yet."
+
+msgid "Нет связи: ответ не сохранён."
+msgstr "No connection: the answer was not saved."
+
+msgid "Нажмите, чтобы увидеть ответ"
+msgstr "Press to see the answer"
+
+msgid "Не знаю"
+msgstr "I don’t know"
+
+msgid "Знаю"
+msgstr "I know"
+
+msgid "Готово!"
+msgstr "Done!"
+
+msgid "Знали сразу:"
+msgstr "Known at once:"
+
+msgid "Ещё раз"
+msgstr "Again"
+
+msgid "Пройти тест"
+msgstr "Take the test"
+
+msgid "Войдите, чтобы сайт запоминал, что повторять."
+msgstr "Sign in so that the site remembers what to review."
+
+msgid "На сегодня всё повторено. Возвращайтесь позже или пройдите тест."
+msgstr "Everything is reviewed for now. Come back later or take the test."
+
+msgid "Математика, английский, история…"
+msgstr "Maths, English, history…"
+
+msgid "Кто видит"
+msgstr "Who can see it"
+
+msgid "Новый набор карточек"
+msgstr "New card deck"
+
+msgid "Карточки: по одной в строке, «вопрос - ответ»"
+msgstr "Cards: one per line, “question - answer”"
+
+msgid "Изменить набор"
+msgstr "Edit the deck"
+
+msgid "Добавить списком: «вопрос - ответ» в каждой строке"
+msgstr "Add a list: “question - answer” on every line"
+
+msgid "Взять вопросы из викторины (ссылка на неё)"
+msgstr "Take questions from a quiz (its link)"
+
+msgid "Несколько принимаемых ответов разделяйте точкой с запятой."
+msgstr "Separate several accepted answers with a semicolon."
+
+msgid "Удалить набор?"
+msgstr "Delete the deck?"
+
+msgid "Удалить набор"
+msgstr "Delete the deck"
+
+msgid "Результат теста"
+msgstr "Test result"
+
+msgid "Введите название."
+msgstr "Enter a title."
+
+msgid "Слишком много новых наборов за день. Попробуйте завтра."
+msgstr "Too many new decks in one day. Try again tomorrow."
+
+msgid "Эти строки не разделены на две стороны, они остались в поле ниже."
+msgstr "These lines could not be split into two sides; they are left in the field below."
+
+msgid "Викторина не найдена."
+msgstr "Quiz not found."
+
+msgid "Сохранено."
+msgstr "Saved."
+
+msgid "Добавлено карточек:"
+msgstr "Cards added:"
+
+msgid "Полсотни карточек"
+msgstr "Fifty cards"
+
+msgid "Выучить 50 карточек из чужих наборов"
+msgstr "Learn 50 cards from other people’s decks"
+
+msgid "Пятьсот карточек"
+msgstr "Five hundred cards"
+
+msgid "Выучить 500 карточек из чужих наборов"
+msgstr "Learn 500 cards from other people’s decks"

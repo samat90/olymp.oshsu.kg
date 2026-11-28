@@ -1,0 +1,24 @@
+{% extends "cards/base.html" %}
+{% from "cards/_card.html" import deck_card %}
+{% block body %}
+<div class="st">
+    <a class="st-back" href="{{ url('deck_catalog') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Карточки') }}</a>
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Мои карточки') }}</h1>
+        <span class="st-spacer"></span>
+        <a class="st-btn st-btn-primary" href="{{ url('deck_new') }}"><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Создать набор') }}</a>
+    </div>
+    <h2 class="st-h2">{{ _('Я учу') }}</h2>
+    {% if studied %}
+        <div class="st-tiles">{% for row in studied %}{{ deck_card(row.deck, row.progress) }}{% endfor %}</div>
+    {% else %}
+        <p class="st-muted">{{ _('Откройте набор в каталоге и нажмите «Учить».') }}</p>
+    {% endif %}
+    <h2 class="st-h2">{{ _('Мои наборы') }}</h2>
+    {% if mine %}
+        <div class="st-tiles">{% for deck in mine %}{{ deck_card(deck) }}{% endfor %}</div>
+    {% else %}
+        <p class="st-muted">{{ _('Вы ещё не создавали наборы.') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

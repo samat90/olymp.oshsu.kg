@@ -16,7 +16,7 @@ from judge.views import TitledTemplateView, api, blog, comment, contests, langua
     two_factor, user, widgets, workspace
 from judge.views import about, anticheat, contest_tools, course as course_views, course_edit as course_editor, \
     guide, legal, quiz as quiz_views, quiz_editor, typing as typing_views
-from judge.views import achievements as achievement_views, daily as daily_views
+from judge.views import achievements as achievement_views, cards as card_views, daily as daily_views
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
@@ -139,6 +139,18 @@ urlpatterns = [
         path('api/save/', typing_views.save_result, name='typing_save'),
     ])),
     path('daily/', daily_views.daily_page, name='daily_problem'),
+    path('cards/', include([
+        path('', card_views.catalog, name='deck_catalog'),
+        path('my/', card_views.my_decks, name='deck_my'),
+        path('new/', card_views.new_deck, name='deck_new'),
+        path('<str:key>/', card_views.detail, name='deck_detail'),
+        path('<str:key>/learn/', card_views.learn, name='deck_learn'),
+        path('<str:key>/review/', card_views.review, name='deck_review'),
+        path('<str:key>/test/', card_views.test, name='deck_test'),
+        path('<str:key>/result/<int:result_id>/', card_views.result, name='deck_result'),
+        path('<str:key>/edit/', card_views.edit, name='deck_edit'),
+        path('<str:key>/delete/', card_views.delete, name='deck_delete'),
+    ])),
     path('achievements/', achievement_views.achievements_page, name='achievements'),
     path('achievements/seen/', achievement_views.seen, name='achievements_seen'),
 

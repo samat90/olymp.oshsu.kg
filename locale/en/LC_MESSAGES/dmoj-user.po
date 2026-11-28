@@ -68,3 +68,6 @@ msgstr "Learning"
 
 msgid "Achievements"
 msgstr "Achievements"
+
+msgid "Flashcards"
+msgstr "Flashcards"

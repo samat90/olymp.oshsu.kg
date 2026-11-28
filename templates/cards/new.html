@@ -1,0 +1,15 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('deck_catalog') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Карточки') }}</a>
+    <h1 class="st-h1">{{ _('Новый набор карточек') }}</h1>
+    {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="st-panel">
+        {% csrf_token %}
+        {% include "cards/_settings.html" %}
+        <label class="st-field">{{ _('Карточки: по одной в строке, «вопрос - ответ»') }}
+            <textarea class="st-area" name="bulk" rows="10" placeholder="apple - яблоко&#10;book - книга">{{ bulk }}</textarea></label>
+        <div class="st-actions"><button type="submit" class="st-btn st-btn-primary">{{ _('Создать') }}</button></div>
+    </form>
+</div>
+{% endblock %}

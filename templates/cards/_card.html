@@ -1,0 +1,18 @@
+{% macro deck_card(deck, progress=none) %}
+<a class="st-tile" href="{{ url('deck_detail', deck.key) }}">
+    <b>{{ deck.title }}</b>
+    <span class="st-tile-tags">
+        {% if deck.subject %}<span class="st-tag">{{ deck.subject }}</span>{% endif %}
+        {% if deck.access != 'public' %}<span class="st-tag">{{ deck.get_access_display() }}</span>{% endif %}
+    </span>
+    {% if progress %}
+        <span class="st-bar"><span style="width: {{ progress.percent }}%"></span></span>
+    {% endif %}
+    <span class="st-tile-meta">
+        <span><i class="fa fa-files-o" aria-hidden="true"></i> {{ deck.cards_count }}</span>
+        {% if progress and progress.due %}<span class="st-tag st-tag-warn">{{ _('Повторить:') }} {{ progress.due }}</span>{% endif %}
+        <span class="st-spacer"></span>
+        <span>{{ deck.author.user.username }}</span>
+    </span>
+</a>
+{% endmacro %}

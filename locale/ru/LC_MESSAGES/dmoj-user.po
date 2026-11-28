@@ -80,3 +80,6 @@ msgstr "Учёба"
 
 msgid "Achievements"
 msgstr "Достижения"
+
+msgid "Flashcards"
+msgstr "Карточки"

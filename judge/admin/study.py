@@ -1,5 +1,41 @@
 from django.contrib import admin
 
+from judge.models import Card
+
+
+class CardInline(admin.TabularInline):
+    model = Card
+    fields = ('order', 'front', 'back')
+    extra = 0
+
+
+class DeckAdmin(admin.ModelAdmin):
+    list_display = ('title', 'subject', 'author', 'cards_count', 'access', 'is_hidden', 'is_deleted', 'updated')
+    list_filter = ('is_hidden', 'is_deleted', 'access', 'language')
+    search_fields = ('title', 'subject', 'key', 'author__user__username')
+    raw_id_fields = ('author',)
+    readonly_fields = ('cards_count', 'key')
+    inlines = [CardInline]
+    actions = ['hide', 'show']
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('author__user')
+
+    def has_add_permission(self, request):
+        return False
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        form.instance.recount()
+
+    @admin.action(description='Скрыть выбранные наборы')
+    def hide(self, request, queryset):
+        queryset.update(is_hidden=True)
+
+    @admin.action(description='Вернуть выбранные наборы')
+    def show(self, request, queryset):
+        queryset.update(is_hidden=False)
+
 
 class UserAchievementAdmin(admin.ModelAdmin):
     list_display = ('profile', 'key', 'earned')

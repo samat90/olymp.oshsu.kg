@@ -1,0 +1,24 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('deck_detail', deck.key) }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ deck.title }}</a>
+    <form method="post" autocomplete="off">
+        {% csrf_token %}
+        <input type="hidden" name="token" value="{{ token }}">
+        {% for q in questions %}
+            {% set number = loop.index0 %}
+            <div class="st-panel st-question" role="group" aria-labelledby="st-q{{ number }}">
+                <p class="st-pre" id="st-q{{ number }}"><b>{{ loop.index }}.</b> {{ q.front }}</p>
+                {% if q.options is none %}
+                    <input class="st-input st-wide" name="q{{ number }}" maxlength="1000" aria-label="{{ _('Ваш ответ') }}" placeholder="{{ _('Ваш ответ') }}">
+                {% else %}
+                    {% for option in q.options %}
+                        <label class="st-option"><input type="radio" name="q{{ number }}" value="{{ loop.index0 }}"> <span class="st-pre">{{ option }}</span></label>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        {% endfor %}
+        <div class="st-actions"><button type="submit" class="st-btn st-btn-primary">{{ _('Проверить') }}</button></div>
+    </form>
+</div>
+{% endblock %}

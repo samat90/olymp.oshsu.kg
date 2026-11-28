@@ -80,3 +80,6 @@ msgstr "Окуу"
 
 msgid "Achievements"
 msgstr "Жетишкендиктер"
+
+msgid "Flashcards"
+msgstr "Карточкалар"

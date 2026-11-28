@@ -1,0 +1,16 @@
+<label class="st-field">{{ _('Название') }}
+    <input class="st-input" name="title" value="{{ deck.title }}" maxlength="120" required></label>
+<div class="st-grid2">
+    <label class="st-field">{{ _('Предмет') }}
+        <input class="st-input" name="subject" value="{{ deck.subject }}" maxlength="60" placeholder="{{ _('Математика, английский, история…') }}"></label>
+    <label class="st-field">{{ _('Язык') }}
+        <select class="st-select" name="language">
+            {% for code, label in deck.LANGUAGES %}<option value="{{ code }}"{% if code == deck.language %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></label>
+    <label class="st-field">{{ _('Кто видит') }}
+        <select class="st-select" name="access">
+            {% for code, label in deck.ACCESS %}<option value="{{ code }}"{% if code == deck.access %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></label>
+</div>
+<label class="st-field">{{ _('Описание') }}
+    <textarea class="st-area" name="description" maxlength="2000" rows="2">{{ deck.description }}</textarea></label>

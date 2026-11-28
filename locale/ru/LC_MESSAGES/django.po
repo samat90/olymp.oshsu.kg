@@ -7900,3 +7900,48 @@ msgstr "опыт"
 
 msgid "study statistics"
 msgstr "учебная статистика"
+
+msgid "card deck"
+msgstr "набор карточек"
+
+msgid "card decks"
+msgstr "наборы карточек"
+
+msgid "card"
+msgstr "карточка"
+
+msgid "cards"
+msgstr "карточки"
+
+msgid "front side"
+msgstr "лицевая сторона"
+
+msgid "back side"
+msgstr "обратная сторона"
+
+msgid "box"
+msgstr "ячейка"
+
+msgid "next review"
+msgstr "следующее повторение"
+
+msgid "card progress"
+msgstr "прогресс по карточкам"
+
+msgid "deck test result"
+msgstr "результат теста по карточкам"
+
+msgid "deck test results"
+msgstr "результаты тестов по карточкам"
+
+msgid "author"
+msgstr "автор"
+
+msgid "title"
+msgstr "название"
+
+msgid "total"
+msgstr "всего"
+
+msgid "answers"
+msgstr "ответы"

@@ -1,0 +1,23 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('deck_detail', deck.key) }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ deck.title }}</a>
+    <div class="st-panel st-score">
+        <b>{{ result.score }} / {{ result.total }}</b>
+        <span class="st-muted">{{ result.percent }}{{ '%' }}</span>
+        <div class="st-actions st-center">
+            <a class="st-btn st-btn-primary" href="{{ url('deck_test', deck.key) }}">{{ _('Пройти ещё раз') }}</a>
+            <a class="st-btn" href="{{ url('deck_learn', deck.key) }}">{{ _('Учить') }}</a>
+        </div>
+    </div>
+    {% for row in result.details %}
+        <div class="st-panel st-review{% if not row.right %} st-review-bad{% endif %}">
+            <p class="st-pre"><i class="fa {{ 'fa-check st-ok' if row.right else 'fa-times st-bad' }}" aria-hidden="true"></i> {{ row.front }}</p>
+            {% if not row.right %}
+                <p class="st-pre st-small">{{ _('Ваш ответ') }}: {{ row.given or '—' }}</p>
+            {% endif %}
+            <p class="st-pre st-small"><b>{{ _('Верный ответ') }}:</b> {{ row.back }}</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
