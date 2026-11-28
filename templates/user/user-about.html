@@ -2,6 +2,10 @@
 
 {% block title_ruler %}{% endblock %}
 
+{% block user_media %}
+    <link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
 {% block title_row %}
     {% set tab = 'about' %}
     {% include "user/user-tabs.html" %}
@@ -43,6 +47,8 @@
             </i>
             <br>
         {% endif %}
+
+        {% include "study/profile.html" %}
 
         <h4 id="submission-activity-header"></h4>
         <div id="submission-activity" style="display: none;">

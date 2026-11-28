@@ -1,0 +1,66 @@
+{# The study part of the profile; `study` comes from judge.utils.study_profile.build(). #}
+{% from "study/_macros.html" import level_bar %}
+{% if study %}
+<div class="st st-profile">
+    {% if study.level or study.streak %}
+    <div class="st-profile-top">
+        {% if study.level %}<div class="st-panel st-profile-level">{{ level_bar(study.level) }}</div>{% endif %}
+        {% if study.streak %}
+            <div class="st-panel st-streak{% if study.streak.done_today %} st-streak-lit{% endif %}">
+                <i class="fa fa-fire" aria-hidden="true"></i><b>{{ study.streak.current }}</b>
+                <small>{{ _('дней подряд') }}<br>{{ _('Лучшая серия') }}: {{ study.streak.best }}</small>
+            </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if study.badges is not none %}
+        <div class="st-head">
+            <h4 class="st-h3">{{ _('Достижения') }} <span class="st-muted">{{ study.badge_count }} / {{ study.badge_total }}</span></h4>
+            <span class="st-spacer"></span>
+            {% if study.own %}<a class="st-small" href="{{ url('achievements') }}">{{ _('Все достижения') }}</a>{% endif %}
+        </div>
+        {% if study.badges %}
+            <ul class="st-minibadges">
+                {% for item in study.badges %}
+                    <li class="st-badge-{{ item.group }}" title="{{ item.text }}"><span class="st-badge-icon"><i class="fa {{ item.icon }}" aria-hidden="true"></i></span><small>{{ item.title }}</small></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="st-muted st-small">{{ _('Пока нет значков.') }}</p>
+        {% endif %}
+    {% endif %}
+
+    {% if study.courses %}
+        <h4 class="st-h3">{{ _('Курсы') }}</h4>
+        <ul class="st-list">
+            {% for e in study.courses %}
+                <li class="st-wrap">
+                    <a href="{{ url('course_detail', e.course.key) }}">{{ e.course.title }}</a>
+                    {% if e.completed_at %}
+                        <span class="st-tag st-tag-ok"><i class="fa fa-check" aria-hidden="true"></i> {{ e.completed_at|date('d.m.Y') }}</span>
+                        {% if study.certificates and e.certificate_code %}<a class="st-btn st-btn-sm" href="{{ url('course_certificate', e.certificate_code) }}"><i class="fa fa-certificate" aria-hidden="true"></i> {{ _('Сертификат') }}</a>{% endif %}
+                    {% else %}<span class="st-tag">{{ _('Проходит') }}</span>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if study.topics %}
+        <h4 class="st-h3">{{ _('Решённые задачи по темам') }}</h4>
+        <ul class="st-topics">
+            {% for topic, count, share in study.topics %}
+                <li><span>{{ user_trans(topic.full_name) }}</span><span class="st-bar"><span style="width: {{ share }}%"></span></span><b>{{ count }}</b></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if study.quizzes or study.decks %}
+        <h4 class="st-h3">{{ _('Свои материалы') }}</h4>
+        <ul class="st-list">
+            {% for quiz in study.quizzes %}<li><span class="st-tag">{{ _('Викторина') }}</span><a href="{{ url('quiz_detail', quiz.key) }}">{{ quiz.title }}</a></li>{% endfor %}
+            {% for deck in study.decks %}<li><span class="st-tag">{{ _('Карточки') }}</span><a href="{{ url('deck_detail', deck.key) }}">{{ deck.title }}</a></li>{% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endif %}

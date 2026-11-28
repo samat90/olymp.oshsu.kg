@@ -41,6 +41,7 @@ from judge.utils.celery import task_status_by_id, task_status_url_by_id
 from judge.utils.infinite_paginator import InfinitePaginationMixin
 from judge.utils.mail import send_mail
 from judge.utils.problems import contest_completed_ids, user_completed_ids
+from judge.utils import study_profile
 from judge.utils.ranker import ranker
 from judge.utils.subscription import Subscription
 from judge.utils.unicode import utf8text
@@ -180,6 +181,7 @@ class UserAboutPage(UserPage):
         context['submission_data'] = mark_safe(json.dumps({
             date_counts['date_only'].isoformat(): date_counts['cnt'] for date_counts in submissions
         }))
+        context['study'] = study_profile.build(self.request, self.object)
         context['submission_metadata'] = mark_safe(json.dumps({
             'min_year': (
                 self.object.submission_set

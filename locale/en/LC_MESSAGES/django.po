@@ -9617,3 +9617,18 @@ msgstr "ORT section"
 
 msgid "Урок курса"
 msgstr "Course lesson"
+
+msgid "Все достижения"
+msgstr "All achievements"
+
+msgid "Пока нет значков."
+msgstr "No badges yet."
+
+msgid "Проходит"
+msgstr "In progress"
+
+msgid "Решённые задачи по темам"
+msgstr "Solved problems by topic"
+
+msgid "Свои материалы"
+msgstr "Own materials"
