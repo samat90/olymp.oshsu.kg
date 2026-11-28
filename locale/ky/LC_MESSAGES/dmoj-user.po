@@ -86,3 +86,6 @@ msgstr "Карточкалар"
 
 msgid "ORT preparation"
 msgstr "ЖРТга даярдануу"
+
+msgid "My classes"
+msgstr "Менин класстарым"

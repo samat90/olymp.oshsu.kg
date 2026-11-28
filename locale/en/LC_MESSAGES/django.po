@@ -9413,3 +9413,207 @@ msgstr "Unsuccessful submissions to go:"
 
 msgid "или через время после первой посылки"
 msgstr "or some time after the first submission"
+
+msgid "Мои классы"
+msgstr "My classes"
+
+msgid "Вступить по коду"
+msgstr "Join with a code"
+
+msgid "Создать класс"
+msgstr "New class"
+
+msgid "В архиве"
+msgstr "Archived"
+
+msgid "Классы других преподавателей"
+msgstr "Classes of other teachers"
+
+msgid "Вы пока не состоите ни в одном классе. Код класса даёт преподаватель."
+msgstr "You are not in any class yet. Your teacher gives you the class code."
+
+msgid "Новый класс"
+msgstr "New class"
+
+msgid "Вступить в класс"
+msgstr "Join a class"
+
+msgid "Код класса"
+msgstr "Class code"
+
+msgid "Преподаватель увидит ваше имя и результаты по заданиям этого класса."
+msgstr "The teacher will see your name and your results of this class’s homework."
+
+msgid "Вступить"
+msgstr "Join"
+
+msgid "Журнал"
+msgstr "Gradebook"
+
+msgid "Новое задание"
+msgstr "New homework"
+
+msgid "Преподаватель:"
+msgstr "Teacher:"
+
+msgid "Набор закрыт"
+msgstr "Joining is closed"
+
+msgid "Ссылка для учеников"
+msgstr "Link for students"
+
+msgid "Домашние задания"
+msgstr "Homework"
+
+msgid "Домашнее задание"
+msgstr "Homework"
+
+msgid "Выполнили:"
+msgstr "Completed by:"
+
+msgid "Заданий пока нет."
+msgstr "No homework yet."
+
+msgid "Ученики"
+msgstr "Students"
+
+msgid "Исключить из класса?"
+msgstr "Remove from the class?"
+
+msgid "Исключить"
+msgstr "Remove"
+
+msgid "Дайте ученикам код класса или ссылку."
+msgstr "Give your students the class code or the link."
+
+msgid "Закрыть набор"
+msgstr "Close joining"
+
+msgid "Открыть набор"
+msgstr "Open joining"
+
+msgid "Сменить код"
+msgstr "New code"
+
+msgid "Вернуть из архива"
+msgstr "Restore"
+
+msgid "В архив"
+msgstr "Archive"
+
+msgid "Выйти из класса?"
+msgstr "Leave the class?"
+
+msgid "Выйти из класса"
+msgstr "Leave the class"
+
+msgid "Выполнено"
+msgstr "Completed"
+
+msgid "Срок прошёл"
+msgstr "Overdue"
+
+msgid "С опозданием"
+msgstr "Late"
+
+msgid "Срок:"
+msgstr "Due:"
+
+msgid "В задании пока нет пунктов."
+msgstr "The homework has no tasks yet."
+
+msgid "оценка преподавателя"
+msgstr "the teacher’s mark"
+
+msgid "оценка посчитана по результатам"
+msgstr "counted from the results"
+
+msgid "Пустая оценка считается по результатам."
+msgstr "An empty mark is counted from the results."
+
+msgid "Сохранить оценки"
+msgstr "Save marks"
+
+msgid "В классе пока нет учеников."
+msgstr "There are no students in the class yet."
+
+msgid "Удалить задание?"
+msgstr "Delete the homework?"
+
+msgid "Удалить задание"
+msgstr "Delete homework"
+
+msgid "Срок (по Бишкеку, можно не указывать)"
+msgstr "Due (Bishkek time, optional)"
+
+msgid "В задании"
+msgstr "In this homework"
+
+msgid "Добавить"
+msgstr "Add"
+
+msgid "Задачи сайта: номера или ссылки через пробел"
+msgstr "Site problems: numbers or links separated by spaces"
+
+msgid "Зачёт от (в процентах)"
+msgstr "Pass mark (percent)"
+
+msgid "Наборы карточек: ссылки через пробел"
+msgstr "Card decks: links separated by spaces"
+
+msgid "Тренировка или пробный тест ОРТ по разделам"
+msgstr "ORT practice or mock test by section"
+
+msgid "Уроки курсов"
+msgstr "Course lessons"
+
+msgid "Ученик"
+msgstr "Student"
+
+msgid "Жёлтым отмечены работы, сделанные позже срока."
+msgstr "Yellow marks work done after the due date."
+
+msgid "Журнал появится, когда в классе будут ученики и задания."
+msgstr "The gradebook appears once the class has students and homework."
+
+msgid "Журнал: %s"
+msgstr "Gradebook: %s"
+
+msgid "Слишком много классов. Перенесите ненужные в архив."
+msgstr "Too many classes. Archive the ones you no longer need."
+
+msgid "Слишком много попыток. Подождите час."
+msgstr "Too many attempts. Wait an hour."
+
+msgid "Класс с таким кодом не найден или набор в него закрыт."
+msgstr "There is no open class with this code."
+
+msgid "В этом классе нет свободных мест."
+msgstr "This class is full."
+
+msgid "Преподаватель исключил вас из этого класса."
+msgstr "The teacher removed you from this class."
+
+msgid "В задании может быть не больше 20 пунктов."
+msgstr "A homework holds at most 20 tasks."
+
+msgid "Задача не найдена или закрыта:"
+msgstr "Problem not found or not public:"
+
+msgid "Набор карточек не найден:"
+msgstr "Card deck not found:"
+
+msgid "Слишком много заданий в одном классе."
+msgstr "Too much homework in one class."
+
+msgid "Задание больше не доступно"
+msgstr "This task is no longer available"
+
+msgid "Тест по карточкам"
+msgstr "Flashcard test"
+
+msgid "Раздел ОРТ"
+msgstr "ORT section"
+
+msgid "Урок курса"
+msgstr "Course lesson"

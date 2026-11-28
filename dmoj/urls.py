@@ -18,7 +18,7 @@ from judge.views import about, anticheat, contest_tools, course as course_views,
     guide, legal, quiz as quiz_views, quiz_editor, typing as typing_views
 from judge.views import achievements as achievement_views, cards as card_views, daily as daily_views, \
     ort as ort_views
-from judge.views import hints as hint_views
+from judge.views import classroom as class_views, hints as hint_views
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
@@ -160,6 +160,23 @@ urlpatterns = [
         path('attempt/<int:attempt_id>/', ort_views.attempt_page, name='ort_attempt'),
         path('attempt/<int:attempt_id>/save/', ort_views.save_answer, name='ort_save'),
         path('attempt/<int:attempt_id>/result/', ort_views.result, name='ort_result'),
+    ])),
+    path('classes/', include([
+        path('', class_views.my_classes, name='class_list_study'),
+        path('new/', class_views.new_class, name='class_new_study'),
+        path('join/', class_views.join, name='class_join_study'),
+        path('<int:group_id>/', class_views.detail, name='class_detail_study'),
+        path('<int:group_id>/manage/', class_views.manage_class, name='class_manage'),
+        path('<int:group_id>/leave/', class_views.leave, name='class_leave'),
+        path('<int:group_id>/journal/', class_views.journal, name='class_journal'),
+        path('<int:group_id>/journal.xlsx', class_views.journal_xlsx, name='class_journal_xlsx'),
+        path('<int:group_id>/homework/new/', class_views.edit_homework, name='class_homework_new'),
+        path('<int:group_id>/homework/<int:homework_id>/', class_views.homework_page, name='class_homework'),
+        path('<int:group_id>/homework/<int:homework_id>/edit/', class_views.edit_homework,
+             name='class_homework_edit'),
+        path('<int:group_id>/homework/<int:homework_id>/marks/', class_views.save_marks, name='class_marks'),
+        path('<int:group_id>/homework/<int:homework_id>/delete/', class_views.delete_homework,
+             name='class_homework_delete'),
     ])),
     path('achievements/', achievement_views.achievements_page, name='achievements'),
     path('achievements/seen/', achievement_views.seen, name='achievements_seen'),

@@ -1,0 +1,68 @@
+{% extends "cards/base.html" %}
+{% from "classes/_cell.html" import status %}
+{% block body %}
+<div class="st">
+    <a class="st-back" href="{{ url('class_detail_study', group.id) }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ group.title }}</a>
+    <div class="st-head">
+        <h1 class="st-h1">{{ homework.title }}</h1>
+        <span class="st-spacer"></span>
+        {% if manage %}<a class="st-btn" href="{{ url('class_homework_edit', group.id, homework.id) }}">{{ _('Изменить') }}</a>{% endif %}
+    </div>
+    {% if homework.due %}<p class="st-muted"><i class="fa fa-clock-o" aria-hidden="true"></i> {{ _('Срок:') }} {{ homework.due|date('d.m.Y H:i') }}</p>{% endif %}
+    {% if homework.description %}<p class="st-pre">{{ homework.description }}</p>{% endif %}
+
+    <ul class="st-list">
+        {% for item in items %}
+            {% set result = cell.results[loop.index0][1] if cell else none %}
+            <li class="st-wrap">
+                <span class="st-tag">{{ item.get_kind_display() }}</span>
+                {% if item.url %}<a href="{{ item.url }}">{{ item.title }}</a>{% else %}<span class="st-muted">{{ item.title }}</span>{% endif %}
+                <span class="st-small st-muted">{{ _('Зачёт от') }} {{ item.target }}{{ '%' }}</span>
+                {% if result %}
+                    {% if result.done %}<span class="st-tag st-tag-ok"><i class="fa fa-check" aria-hidden="true"></i> {{ result.percent }}{{ '%' }}</span>
+                    {% else %}<span class="st-tag">{{ result.percent }}{{ '%' }}</span>{% endif %}
+                {% endif %}
+            </li>
+        {% else %}
+            <li class="st-muted">{{ _('В задании пока нет пунктов.') }}</li>
+        {% endfor %}
+    </ul>
+
+    {% if cell %}
+        <div class="st-panel st-gap">
+            {{ status(cell, homework) }}
+            {% if cell.grade is not none %}<span class="st-muted st-small">— {{ _('оценка преподавателя') if cell.manual else _('оценка посчитана по результатам') }}</span>{% endif %}
+            {% if cell.mark and cell.mark.comment %}<p class="st-pre">{{ cell.mark.comment }}</p>{% endif %}
+        </div>
+    {% endif %}
+
+    {% if manage %}
+        <h2 class="st-h2">{{ _('Ученики') }}</h2>
+        {% if rows %}
+        <form method="post" action="{{ url('class_marks', group.id, homework.id) }}">
+            {% csrf_token %}
+            {% for row in rows %}
+                <div class="st-panel st-mark">
+                    <div class="st-mark-name">
+                        <b>{{ row.member.name }}</b>
+                        <span class="st-row">
+                            {% for item, result in row.cell.results %}<span class="st-tag{% if result.done %} st-tag-ok{% endif %}" title="{{ item.title }}">{{ loop.index }}: {{ result.percent }}{{ '%' }}</span>{% endfor %}
+                            {% if row.cell.late %}<span class="st-tag st-tag-warn">{{ _('С опозданием') }}</span>{% endif %}
+                        </span>
+                    </div>
+                    <label class="st-field st-mark-grade">{{ _('Оценка') }}<input class="st-input" type="number" min="0" max="100" name="grade_{{ row.member.profile_id }}" value="{{ row.cell.mark.grade if row.cell.manual else '' }}" placeholder="{{ row.cell.auto }}"></label>
+                    <label class="st-field st-mark-note">{{ _('Комментарий') }}<input class="st-input" name="comment_{{ row.member.profile_id }}" maxlength="500" value="{{ row.cell.mark.comment if row.cell.mark else '' }}"></label>
+                </div>
+            {% endfor %}
+            <p class="st-small st-muted">{{ _('Пустая оценка считается по результатам.') }}</p>
+            <div class="st-actions st-sticky"><button type="submit" class="st-btn st-btn-primary">{{ _('Сохранить оценки') }}</button></div>
+        </form>
+        {% else %}
+            <p class="st-muted">{{ _('В классе пока нет учеников.') }}</p>
+        {% endif %}
+        <form method="post" action="{{ url('class_homework_delete', group.id, homework.id) }}" class="st-actions" onsubmit="return confirm(this.dataset.ask)" data-ask="{{ _('Удалить задание?') }}">
+            {% csrf_token %}<button type="submit" class="st-btn st-btn-sm st-btn-danger">{{ _('Удалить задание') }}</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st">
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Мои классы') }}</h1>
+        <span class="st-spacer"></span>
+        <a class="st-btn" href="{{ url('class_join_study') }}">{{ _('Вступить по коду') }}</a>
+        {% if can_teach %}<a class="st-btn st-btn-primary" href="{{ url('class_new_study') }}"><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Создать класс') }}</a>{% endif %}
+    </div>
+    {% macro tile(group, teacher=false) %}
+        <a class="st-tile" href="{{ url('class_detail_study', group.id) }}">
+            <b>{{ group.title }}</b>
+            <span class="st-tile-tags">
+                {% if group.subject %}<span class="st-tag">{{ group.subject }}</span>{% endif %}
+                {% if group.is_archived %}<span class="st-tag st-tag-warn">{{ _('В архиве') }}</span>{% endif %}
+            </span>
+            <span class="st-tile-meta">
+                {% if teacher %}<span><i class="fa fa-users" aria-hidden="true"></i> {{ group.size }}</span><span class="st-spacer"></span><span>{{ group.code }}</span>
+                {% else %}<span>{{ group.teacher.user.username }}</span>{% endif %}
+            </span>
+        </a>
+    {% endmacro %}
+    {% if teaching %}
+        <h2 class="st-h2">{{ _('Я преподаю') }}</h2>
+        <div class="st-tiles">{% for group in teaching %}{{ tile(group, true) }}{% endfor %}</div>
+    {% endif %}
+    {% if joined %}
+        <h2 class="st-h2">{{ _('Я учусь') }}</h2>
+        <div class="st-tiles">{% for group in joined %}{{ tile(group) }}{% endfor %}</div>
+    {% endif %}
+    {% if everything %}
+        <h2 class="st-h2">{{ _('Классы других преподавателей') }}</h2>
+        <div class="st-tiles">{% for group in everything %}{{ tile(group, true) }}{% endfor %}</div>
+    {% endif %}
+    {% if not teaching and not joined %}
+        <div class="st-panel st-empty">{{ _('Вы пока не состоите ни в одном классе. Код класса даёт преподаватель.') }}</div>
+    {% endif %}
+</div>
+{% endblock %}

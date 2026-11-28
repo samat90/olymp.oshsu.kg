@@ -212,7 +212,33 @@
 .st-hint-text { flex-basis: 100%; padding: 10px 14px; border-left: 3px solid var(--st-warn); background: var(--ui-surface-2);
     border-radius: 0 10px 10px 0; overflow-x: auto; }
 
+/* ---------- classes ---------- */
+.st-join { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: flex-end; }
+.st-join .st-field { margin: 0; }
+.st-join-link { flex: 1 1 260px; }
+.st-code-big { display: block; font-size: 34px; font-weight: 800; letter-spacing: .18em; font-family: ui-monospace, Consolas, monospace; }
+.st-input.st-code { font-size: 24px; letter-spacing: .2em; text-transform: uppercase; font-family: ui-monospace, Consolas, monospace; }
+.st-list > li.st-wrap { flex-wrap: wrap; gap: 6px 10px; }
+.st-list > li.st-wrap > a { flex: 1 1 200px; }
+.st-mark { display: grid; grid-template-columns: minmax(180px, 1fr) 100px minmax(160px, 1fr); gap: 10px 14px; align-items: end; }
+.st-mark .st-field { margin: 0; }
+.st-mark-name > b { display: block; margin-bottom: 6px; }
+.st-add { display: grid; grid-template-columns: 1fr 130px; gap: 0 12px; align-items: end; }
+.st-multi { min-height: 150px; }
+.st-scroll { overflow-x: auto; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-surface); }
+.st-journal { border-collapse: collapse; width: 100%; margin: 0; }
+.st-journal th, .st-journal td { padding: 9px 12px; border-bottom: 1px solid var(--ui-border); text-align: center;
+    font-variant-numeric: tabular-nums; }
+.st-journal th[scope="row"], .st-journal thead th:first-child { text-align: left; position: sticky; left: 0;
+    background: var(--ui-surface); min-width: 130px; }
+.st-journal thead th { vertical-align: bottom; font-size: 13px; max-width: 150px; }
+.st-journal thead small { display: block; color: var(--ui-muted); font-weight: 400; }
+.st-journal td.st-late { background: rgba(214, 150, 24, .18); }
+
 @media (max-width: 560px) {
+    .st-mark { grid-template-columns: 90px 1fr; }
+    .st-mark-name { grid-column: 1 / -1; }
+    .st-add { grid-template-columns: 1fr; }
     .st-pairs > li, .st-edit-card { grid-template-columns: 1fr; gap: 4px; }
     .st-tiles { grid-template-columns: 1fr; }
     .st-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

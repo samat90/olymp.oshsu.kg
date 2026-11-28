@@ -1,0 +1,14 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('class_list_study') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Мои классы') }}</a>
+    <h1 class="st-h1">{{ _('Новый класс') }}</h1>
+    {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="st-panel">
+        {% csrf_token %}
+        <label class="st-field">{{ _('Название') }}<input class="st-input" name="title" value="{{ name }}" maxlength="120" required></label>
+        <label class="st-field">{{ _('Предмет') }}<input class="st-input" name="subject" value="{{ subject }}" maxlength="60"></label>
+        <div class="st-actions"><button type="submit" class="st-btn st-btn-primary">{{ _('Создать') }}</button></div>
+    </form>
+</div>
+{% endblock %}

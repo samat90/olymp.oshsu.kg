@@ -86,3 +86,6 @@ msgstr "Карточки"
 
 msgid "ORT preparation"
 msgstr "Подготовка к ОРТ"
+
+msgid "My classes"
+msgstr "Мои классы"

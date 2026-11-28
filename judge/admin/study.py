@@ -1,6 +1,31 @@
 from django.contrib import admin
 
-from judge.models import Card
+from judge.models import Card, GroupMember
+
+
+class GroupMemberInline(admin.TabularInline):
+    model = GroupMember
+    fields = ('profile', 'is_removed', 'joined')
+    readonly_fields = ('joined',)
+    raw_id_fields = ('profile',)
+    extra = 0
+
+
+class StudyGroupAdmin(admin.ModelAdmin):
+    list_display = ('title', 'teacher', 'code', 'subject', 'is_archived', 'created')
+    list_filter = ('is_archived',)
+    search_fields = ('title', 'code', 'teacher__user__username')
+    raw_id_fields = ('teacher',)
+    inlines = [GroupMemberInline]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('teacher__user')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False  # classes keep marks: put them in the archive instead
 
 
 class OrtPassageAdmin(admin.ModelAdmin):

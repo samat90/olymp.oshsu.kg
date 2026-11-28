@@ -1,0 +1,36 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st">
+    <a class="st-back" href="{{ url('class_detail_study', group.id) }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ group.title }}</a>
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Журнал') }}</h1>
+        <span class="st-spacer"></span>
+        <a class="st-btn" href="{{ url('class_journal_xlsx', group.id) }}"><i class="fa fa-download" aria-hidden="true"></i> Excel</a>
+    </div>
+    {% if rows and homeworks %}
+        <div class="st-scroll">
+            <table class="st-journal">
+                <thead><tr>
+                    <th scope="col">{{ _('Ученик') }}</th>
+                    {% for homework in homeworks %}<th scope="col"><a href="{{ url('class_homework', group.id, homework.id) }}">{{ homework.title }}</a>{% if homework.due %}<small>{{ homework.due|date('d.m') }}</small>{% endif %}</th>{% endfor %}
+                    <th scope="col">{{ _('Средняя') }}</th>
+                </tr></thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <th scope="row">{{ row.member.name }}</th>
+                            {% for cell in row.cells %}
+                                <td class="{% if cell.late %}st-late{% endif %}">{% if cell.grade is not none %}{{ cell.grade }}{% if cell.manual %}<sup title="{{ _('оценка преподавателя') }}">✎</sup>{% endif %}{% else %}<span class="st-muted">—</span>{% endif %}</td>
+                            {% endfor %}
+                            <td><b>{{ row.average if row.average is not none else '—' }}</b></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="st-small st-muted">{{ _('Жёлтым отмечены работы, сделанные позже срока.') }}</p>
+    {% else %}
+        <div class="st-panel st-empty">{{ _('Журнал появится, когда в классе будут ученики и задания.') }}</div>
+    {% endif %}
+</div>
+{% endblock %}

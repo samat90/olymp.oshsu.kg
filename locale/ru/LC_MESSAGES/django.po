@@ -8023,3 +8023,45 @@ msgstr "открытая подсказка"
 
 msgid "opened hints"
 msgstr "открытые подсказки"
+
+msgid "join code"
+msgstr "код для вступления"
+
+msgid "new members may join"
+msgstr "приём открыт"
+
+msgid "archived"
+msgstr "в архиве"
+
+msgid "study class"
+msgstr "класс"
+
+msgid "study classes"
+msgstr "классы"
+
+msgid "class member"
+msgstr "участник класса"
+
+msgid "class members"
+msgstr "участники класса"
+
+msgid "due date"
+msgstr "срок"
+
+msgid "homework"
+msgstr "домашнее задание"
+
+msgid "homework task"
+msgstr "пункт задания"
+
+msgid "homework tasks"
+msgstr "пункты задания"
+
+msgid "grade"
+msgstr "оценка"
+
+msgid "homework mark"
+msgstr "оценка за задание"
+
+msgid "homework marks"
+msgstr "оценки за задания"

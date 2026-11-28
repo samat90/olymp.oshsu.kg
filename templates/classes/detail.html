@@ -1,0 +1,71 @@
+{% extends "cards/base.html" %}
+{% from "classes/_cell.html" import status %}
+{% block body %}
+<div class="st">
+    <a class="st-back" href="{{ url('class_list_study') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Мои классы') }}</a>
+    <div class="st-head">
+        <h1 class="st-h1">{{ group.title }}</h1>
+        <span class="st-spacer"></span>
+        {% if manage %}
+            <a class="st-btn" href="{{ url('class_journal', group.id) }}"><i class="fa fa-table" aria-hidden="true"></i> {{ _('Журнал') }}</a>
+            <a class="st-btn st-btn-primary" href="{{ url('class_homework_new', group.id) }}"><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Новое задание') }}</a>
+        {% endif %}
+    </div>
+    <p class="st-muted">{% if group.subject %}{{ group.subject }} · {% endif %}{{ _('Преподаватель:') }} {{ group.teacher.user.username }}</p>
+
+    {% if manage %}
+        <div class="st-panel st-join">
+            <div>
+                <span class="st-eyebrow">{{ _('Код класса') }}</span>
+                <span class="st-code-big">{{ group.code }}</span>
+                {% if not group.joining_open %}<span class="st-tag st-tag-warn">{{ _('Набор закрыт') }}</span>{% endif %}
+            </div>
+            <label class="st-field st-join-link">{{ _('Ссылка для учеников') }}<input class="st-input" readonly value="{{ join_url }}" onfocus="this.select()"></label>
+        </div>
+    {% endif %}
+
+    <h2 class="st-h2">{{ _('Домашние задания') }}</h2>
+    <ul class="st-list">
+        {% for homework in homeworks %}
+            <li class="st-wrap">
+                <a href="{{ url('class_homework', group.id, homework.id) }}">{{ homework.title }}</a>
+                {% if homework.due %}<span class="st-small st-muted"><i class="fa fa-clock-o" aria-hidden="true"></i> {{ homework.due|date('d.m H:i') }}</span>{% endif %}
+                {% if manage %}<span class="st-tag">{{ _('Выполнили:') }} {{ homework.done_by }} / {{ members|length }}</span>
+                {% else %}{{ status(homework.cell, homework, now) }}{% endif %}
+            </li>
+        {% else %}
+            <li class="st-muted">{{ _('Заданий пока нет.') }}</li>
+        {% endfor %}
+    </ul>
+
+    {% if manage %}
+        <h2 class="st-h2">{{ _('Ученики') }} ({{ members|length }})</h2>
+        <ul class="st-list">
+            {% for member in members %}
+                <li>
+                    <a href="{{ url('user_page', member.profile.username) }}">{{ member.name }}</a>
+                    <span class="st-muted st-small">{{ member.profile.username }}</span>
+                    <form method="post" action="{{ url('class_manage', group.id) }}" class="st-inline" onsubmit="return confirm(this.dataset.ask)" data-ask="{{ _('Исключить из класса?') }}">
+                        {% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="member" value="{{ member.id }}">
+                        <button type="submit" class="st-btn st-btn-sm st-btn-danger" aria-label="{{ _('Исключить') }}: {{ member.name }}"><i class="fa fa-user-times" aria-hidden="true"></i></button>
+                    </form>
+                </li>
+            {% else %}
+                <li class="st-muted">{{ _('Дайте ученикам код класса или ссылку.') }}</li>
+            {% endfor %}
+        </ul>
+        <div class="st-actions">
+            {% for action, label in [('close' if group.joining_open else 'open', _('Закрыть набор') if group.joining_open else _('Открыть набор')), ('newcode', _('Сменить код')), ('restore' if group.is_archived else 'archive', _('Вернуть из архива') if group.is_archived else _('В архив'))] %}
+                <form method="post" action="{{ url('class_manage', group.id) }}" class="st-inline">
+                    {% csrf_token %}<input type="hidden" name="action" value="{{ action }}">
+                    <button type="submit" class="st-btn st-btn-sm">{{ label }}</button>
+                </form>
+            {% endfor %}
+        </div>
+    {% else %}
+        <form method="post" action="{{ url('class_leave', group.id) }}" class="st-actions" onsubmit="return confirm(this.dataset.ask)" data-ask="{{ _('Выйти из класса?') }}">
+            {% csrf_token %}<button type="submit" class="st-btn st-btn-sm">{{ _('Выйти из класса') }}</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}
