@@ -9275,3 +9275,111 @@ msgstr "Five hundred cards"
 
 msgid "Выучить 500 карточек из чужих наборов"
 msgstr "Learn 500 cards from other people’s decks"
+
+msgid "Математика"
+msgstr "Mathematics"
+
+msgid "Аналогии"
+msgstr "Analogies"
+
+msgid "Дополнение предложений"
+msgstr "Sentence completion"
+
+msgid "Чтение и понимание"
+msgstr "Reading comprehension"
+
+msgid "Практическая грамматика"
+msgstr "Practical grammar"
+
+msgid "Пробный тест"
+msgstr "Mock test"
+
+msgid "Тренировка"
+msgstr "Practice"
+
+msgid "Подготовка к ОРТ"
+msgstr "ORT preparation"
+
+msgid "Язык вопросов"
+msgstr "Language of the questions"
+
+msgid "Вопросов:"
+msgstr "Questions:"
+
+msgid "Минут:"
+msgstr "Minutes:"
+
+msgid "Продолжить тест"
+msgstr "Continue the test"
+
+msgid "Начать тест"
+msgstr "Start the test"
+
+msgid "Вопрос дня"
+msgstr "Question of the day"
+
+msgid "Войдите, чтобы ответить."
+msgstr "Sign in to answer."
+
+msgid "Тренировка по разделам"
+msgstr "Practice by section"
+
+msgid "Верных ответов:"
+msgstr "Right answers:"
+
+msgid "Все темы"
+msgstr "All topics"
+
+msgid "Тренироваться"
+msgstr "Practise"
+
+msgid "Мои результаты"
+msgstr "My results"
+
+msgid "Нет связи: ответы отправятся в конце теста."
+msgstr "No connection: the answers will be sent at the end of the test."
+
+msgid "Есть вопросы без ответа. Закончить тест?"
+msgstr "Some questions have no answer. Finish the test?"
+
+msgid "Закончить и проверить"
+msgstr "Finish and check"
+
+msgid "Примерный балл:"
+msgstr "Approximate score:"
+
+msgid "Оценка сайта по доле верных ответов. Официальный балл ОРТ считается иначе."
+msgstr "The site’s estimate from the share of right answers. The official ORT score is computed differently."
+
+msgid "Все вопросы"
+msgstr "All questions"
+
+msgid "Только ошибки"
+msgstr "Mistakes only"
+
+msgid "ваш ответ"
+msgstr "your answer"
+
+msgid "Ошибок нет. Отличная работа!"
+msgstr "No mistakes. Great work!"
+
+msgid "На сегодня слишком много попыток."
+msgstr "Too many attempts today."
+
+msgid "Вопросов по этому разделу пока нет."
+msgstr "There are no questions in this section yet."
+
+msgid "Пробный ОРТ"
+msgstr "ORT mock test"
+
+msgid "Пройти пробный тест ОРТ"
+msgstr "Take an ORT mock test"
+
+msgid "Десять пробных ОРТ"
+msgstr "Ten ORT mock tests"
+
+msgid "Пройти 10 пробных тестов"
+msgstr "Take 10 mock tests"
+
+msgid "День серии засчитывается и за верный ответ на вопрос дня."
+msgstr "A right answer to the question of the day also counts for the streak."

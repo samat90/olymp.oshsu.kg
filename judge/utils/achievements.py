@@ -10,8 +10,8 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Max, Q
 from django.utils.translation import gettext_lazy as _
 
-from judge.models import CardState, ContestParticipation, CourseEnrollment, DailyActivity, QuizPlayer, StudyStats, \
-    TypingResult, UserAchievement
+from judge.models import CardState, ContestParticipation, CourseEnrollment, DailyActivity, OrtAttempt, QuizPlayer, \
+    StudyStats, TypingResult, UserAchievement
 from judge.utils import daily, study
 
 Achievement = namedtuple('Achievement', 'key title text icon metric threshold xp group')
@@ -37,8 +37,12 @@ ACHIEVEMENTS = (
                 'quiz_wins', 1, 80, 'quiz'),
     Achievement('cards50', _('Полсотни карточек'), _('Выучить 50 карточек из чужих наборов'), 'fa-files-o', 'cards', 50,
                 80, 'cards'),
-    Achievement('cards500', _('Пятьсот карточек'), _('Выучить 500 карточек из чужих наборов'), 'fa-files-o', 'cards', 500,
-                400, 'cards'),
+    Achievement('cards500', _('Пятьсот карточек'), _('Выучить 500 карточек из чужих наборов'), 'fa-files-o',
+                'cards', 500, 400, 'cards'),
+    Achievement('ort1', _('Пробный ОРТ'), _('Пройти пробный тест ОРТ'), 'fa-pencil-square-o', 'ort_mocks', 1, 80,
+                'ort'),
+    Achievement('ort10', _('Десять пробных ОРТ'), _('Пройти 10 пробных тестов'), 'fa-pencil-square-o', 'ort_mocks', 10,
+                400, 'ort'),
     Achievement('typing150', _('Быстрые пальцы'), _('150 знаков в минуту в тренажёре'), 'fa-keyboard-o', 'cpm', 150, 50,
                 'typing'),
     Achievement('typing250', _('Мастер печати'), _('250 знаков в минуту в тренажёре'), 'fa-keyboard-o', 'cpm', 250, 150,
@@ -47,7 +51,7 @@ ACHIEVEMENTS = (
 BY_KEY = {a.key: a for a in ACHIEVEMENTS}
 
 # Experience for each unit of a metric, besides the experience of the achievements themselves.
-XP_PER = {'solved': 10, 'daily_days': 5, 'courses': 100, 'contests': 20, 'quiz_wins': 30, 'cards': 1}
+XP_PER = {'solved': 10, 'daily_days': 5, 'courses': 100, 'contests': 20, 'quiz_wins': 30, 'cards': 1, 'ort_mocks': 30}
 
 MIN_PLAYERS_FOR_WIN = 3
 FRESH_SECONDS = 600
@@ -74,10 +78,13 @@ def metrics(profile):
     courses = CourseEnrollment.objects.filter(profile=profile, completed_at__isnull=False, course__is_deleted=False) \
         .exclude(course__author=profile).count()
     cpm = TypingResult.objects.filter(user=profile, checked=True, accuracy__gte=90).aggregate(m=Max('cpm'))['m']
+    # A mock test counts when at least half of its questions were answered.
+    mocks = OrtAttempt.objects.filter(profile=profile, kind=OrtAttempt.MOCK, finished__isnull=False)
+    ort_mocks = sum(1 for answers, total in mocks.values_list('answers', 'total') if 2 * len(answers) >= total)
     profile.refresh_from_db(fields=['problem_count'])
     return {
         'solved': profile.problem_count, 'streak': streak.best, 'daily_days': streak.total, 'courses': courses,
-        'contests': _contests(profile), 'quiz_wins': _quiz_wins(profile), 'cpm': cpm or 0,
+        'contests': _contests(profile), 'quiz_wins': _quiz_wins(profile), 'cpm': cpm or 0, 'ort_mocks': ort_mocks,
         # Cards of one's own do not count.
         'cards': CardState.objects.filter(profile=profile, correct__gt=0).exclude(card__deck__author=profile).count(),
     }

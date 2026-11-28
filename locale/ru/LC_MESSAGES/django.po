@@ -7945,3 +7945,63 @@ msgstr "всего"
 
 msgid "answers"
 msgstr "ответы"
+
+msgid "content key"
+msgstr "ключ содержимого"
+
+msgid "reading text"
+msgstr "текст для чтения"
+
+msgid "reading texts"
+msgstr "тексты для чтения"
+
+msgid "text"
+msgstr "текст"
+
+msgid "section"
+msgstr "раздел"
+
+msgid "topic"
+msgstr "тема"
+
+msgid "question"
+msgstr "вопрос"
+
+msgid "number of the right option, from 0"
+msgstr "номер верного варианта, с 0"
+
+msgid "in use"
+msgstr "используется"
+
+msgid "ORT question"
+msgstr "вопрос ОРТ"
+
+msgid "ORT questions"
+msgstr "вопросы ОРТ"
+
+msgid "started"
+msgstr "начато"
+
+msgid "time runs out"
+msgstr "время истекает"
+
+msgid "completed"
+msgstr "завершено"
+
+msgid "result by section"
+msgstr "результат по разделам"
+
+msgid "ORT attempt"
+msgstr "попытка ОРТ"
+
+msgid "ORT attempts"
+msgstr "попытки ОРТ"
+
+msgid "chosen option"
+msgstr "выбранный вариант"
+
+msgid "answer to the question of the day"
+msgstr "ответ на вопрос дня"
+
+msgid "answers to the question of the day"
+msgstr "ответы на вопрос дня"

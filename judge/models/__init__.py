@@ -8,6 +8,7 @@ from judge.models.contest import Contest, ContestCheatEvent, ContestMoss, Contes
 from judge.models.course import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
     CourseModule, CourseOption, CourseProgress, CourseQuestion, CourseReview, CourseWork
 from judge.models.interface import BlogPost, MiscConfig, NavigationBar, validate_regex
+from judge.models.ort import OrtAttempt, OrtDayAnswer, OrtPassage, OrtQuestion
 from judge.models.problem import LanguageLimit, License, Problem, ProblemCodeAlias, ProblemClarification, \
     ProblemGroup, ProblemPointsVote, ProblemTranslation, ProblemType, Solution, SubmissionSourceAccess, \
     TranslatedProblemQuerySet

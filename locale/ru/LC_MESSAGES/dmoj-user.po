@@ -83,3 +83,6 @@ msgstr "Достижения"
 
 msgid "Flashcards"
 msgstr "Карточки"
+
+msgid "ORT preparation"
+msgstr "Подготовка к ОРТ"

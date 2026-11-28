@@ -83,3 +83,6 @@ msgstr "Жетишкендиктер"
 
 msgid "Flashcards"
 msgstr "Карточкалар"
+
+msgid "ORT preparation"
+msgstr "ЖРТга даярдануу"

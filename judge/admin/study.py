@@ -3,6 +3,27 @@ from django.contrib import admin
 from judge.models import Card
 
 
+class OrtPassageAdmin(admin.ModelAdmin):
+    list_display = ('title', 'language', 'key')
+    list_filter = ('language',)
+    search_fields = ('title', 'text', 'key')
+
+
+class OrtQuestionAdmin(admin.ModelAdmin):
+    """Turn a wrong question off with "in use" instead of deleting it: finished tests keep showing it."""
+    list_display = ('key', 'section', 'language', 'topic', 'short_text', 'is_active')
+    list_filter = ('language', 'section', 'is_active')
+    search_fields = ('key', 'text', 'topic')
+    raw_id_fields = ('passage',)
+
+    @admin.display(description='Вопрос')
+    def short_text(self, obj):
+        return obj.text[:80]
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 class CardInline(admin.TabularInline):
     model = Card
     fields = ('order', 'front', 'back')

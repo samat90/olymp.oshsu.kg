@@ -71,3 +71,6 @@ msgstr "Achievements"
 
 msgid "Flashcards"
 msgstr "Flashcards"
+
+msgid "ORT preparation"
+msgstr "ORT preparation"

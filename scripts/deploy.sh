@@ -70,6 +70,9 @@ log "Ready-made courses (adds only the missing ones)"
 log "Ready-made card decks (adds only the missing ones)"
 "$PY" manage.py load_decks || log "Card decks were not added (see above); the site is not affected."
 
+log "ORT question bank"
+"$PY" manage.py load_ort || log "The ORT questions were not added (see above); the site is not affected."
+
 log "Achievements for earlier work (first time only, adds only)"
 "$PY" manage.py study_backfill --once || log "Achievements were not counted (see above); the site is not affected."
 

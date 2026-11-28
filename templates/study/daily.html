@@ -22,6 +22,9 @@
         <div class="st-panel st-empty">{{ _('Задача дня пока не выбрана.') }}</div>
     {% endif %}
 
+    <p class="st-muted st-small">{{ _('День серии засчитывается и за верный ответ на вопрос дня.') }}
+        <a href="{{ url('ort_home') }}#day">{{ _('Вопрос дня') }}</a></p>
+
     <h2 class="st-h2">{{ _('Прошлые дни') }}</h2>
     <ul class="st-list">
         {% for day in history if day.problem %}

@@ -1,0 +1,91 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st">
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Подготовка к ОРТ') }}</h1>
+        <span class="st-spacer"></span>
+        <div class="st-chips st-inline-chips" role="group" aria-label="{{ _('Язык вопросов') }}">
+            {% for code, label in languages %}<a class="st-chip{% if code == language %} st-on{% endif %}" href="?lang={{ code }}">{{ label }}</a>{% endfor %}
+        </div>
+    </div>
+
+    <div class="st-panel st-mock">
+        <div>
+            <h2 class="st-h3">{{ _('Пробный тест') }}</h2>
+            <p class="st-muted">{{ _('Вопросов:') }} {{ mock_total }} · {{ _('Минут:') }} {{ mock_minutes }}</p>
+        </div>
+        {% if running %}
+            <a class="st-btn st-btn-primary" href="{{ url('ort_attempt', running.id) }}">{{ _('Продолжить тест') }}</a>
+        {% elif request.user.is_authenticated %}
+            <form method="post" action="{{ url('ort_start') }}" class="st-inline">
+                {% csrf_token %}<input type="hidden" name="kind" value="mock"><input type="hidden" name="lang" value="{{ language }}">
+                <button type="submit" class="st-btn st-btn-primary"{% if not mock_total %} disabled{% endif %}>{{ _('Начать тест') }}</button>
+            </form>
+        {% else %}
+            <a class="st-btn st-btn-primary" href="{{ url('auth_login') }}?next={{ url('ort_home') }}">{{ _('Войти') }}</a>
+        {% endif %}
+    </div>
+
+    {% if day %}
+        <div class="st-panel" id="day">
+            <span class="st-eyebrow">{{ _('Вопрос дня') }}</span>
+            <p class="st-pre">{{ day.question.text }}</p>
+            {% if day.answer %}
+                <p class="{{ 'st-ok' if day.answer.is_correct else 'st-bad' }}"><b>{{ _('Верно!') if day.answer.is_correct else _('Неверно') }}</b></p>
+                <p class="st-pre st-small">{{ _('Верный ответ') }}: {{ day.question.options[day.question.correct] }}</p>
+                {% if day.question.explanation %}<p class="st-pre st-small st-muted">{{ day.question.explanation }}</p>{% endif %}
+            {% elif request.user.is_authenticated %}
+                <form method="post" action="{{ url('ort_day') }}">
+                    {% csrf_token %}<input type="hidden" name="question" value="{{ day.question.id }}"><input type="hidden" name="lang" value="{{ language }}">
+                    {% for option in day.question.options %}
+                        <label class="st-option"><input type="radio" name="answer" value="{{ loop.index0 }}" required> <span class="st-pre">{{ option }}</span></label>
+                    {% endfor %}
+                    <button type="submit" class="st-btn st-btn-primary">{{ _('Ответить') }}</button>
+                </form>
+            {% else %}
+                <p><a href="{{ url('auth_login') }}?next={{ url('ort_home') }}">{{ _('Войдите, чтобы ответить.') }}</a></p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <h2 class="st-h2">{{ _('Тренировка по разделам') }}</h2>
+    <div class="st-tiles">
+        {% for section in sections %}
+            <form class="st-tile st-static" method="post" action="{{ url('ort_start') }}">
+                {% csrf_token %}<input type="hidden" name="kind" value="train"><input type="hidden" name="section" value="{{ section.key }}"><input type="hidden" name="lang" value="{{ language }}">
+                <b>{{ section.name }}</b>
+                <span class="st-muted st-small">{{ _('Вопросов:') }} {{ section.count }}</span>
+                {% if section.stat and section.stat.percent is not none %}
+                    <span class="st-bar"><span style="width: {{ section.stat.percent }}%"></span></span>
+                    <span class="st-small st-muted">{{ _('Верных ответов:') }} {{ section.stat.right }} / {{ section.stat.total }}</span>
+                {% endif %}
+                {% if section.topics|length > 1 %}
+                    <select class="st-select" name="topic" aria-label="{{ _('Тема') }}">
+                        <option value="">{{ _('Все темы') }}</option>
+                        {% for topic in section.topics %}<option value="{{ topic }}">{{ topic }}</option>{% endfor %}
+                    </select>
+                {% endif %}
+                {% if request.user.is_authenticated %}
+                    <button type="submit" class="st-btn st-push"{% if not section.count %} disabled{% endif %}>{{ _('Тренироваться') }}</button>
+                {% else %}
+                    <a class="st-btn st-push" href="{{ url('auth_login') }}?next={{ url('ort_home') }}">{{ _('Войти') }}</a>
+                {% endif %}
+            </form>
+        {% endfor %}
+    </div>
+
+    {% if history %}
+        <h2 class="st-h2">{{ _('Мои результаты') }}</h2>
+        <ul class="st-list">
+            {% for item in history %}
+                <li>
+                    <span class="st-list-date">{{ item.finished|date('d.m') }}</span>
+                    <a href="{{ url('ort_result', item.id) }}">{{ item.get_kind_display() }}{% if item.section %}: {{ section_names[item.section] }}{% endif %}</a>
+                    <b>{{ item.score }} / {{ item.total }}</b>
+                    {% if item.approximate %}<span class="st-tag">≈ {{ item.approximate }}</span>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}

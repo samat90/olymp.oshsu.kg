@@ -16,7 +16,8 @@ from judge.views import TitledTemplateView, api, blog, comment, contests, langua
     two_factor, user, widgets, workspace
 from judge.views import about, anticheat, contest_tools, course as course_views, course_edit as course_editor, \
     guide, legal, quiz as quiz_views, quiz_editor, typing as typing_views
-from judge.views import achievements as achievement_views, cards as card_views, daily as daily_views
+from judge.views import achievements as achievement_views, cards as card_views, daily as daily_views, \
+    ort as ort_views
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
@@ -150,6 +151,14 @@ urlpatterns = [
         path('<str:key>/result/<int:result_id>/', card_views.result, name='deck_result'),
         path('<str:key>/edit/', card_views.edit, name='deck_edit'),
         path('<str:key>/delete/', card_views.delete, name='deck_delete'),
+    ])),
+    path('ort/', include([
+        path('', ort_views.home, name='ort_home'),
+        path('start/', ort_views.start, name='ort_start'),
+        path('day/', ort_views.day_answer, name='ort_day'),
+        path('attempt/<int:attempt_id>/', ort_views.attempt_page, name='ort_attempt'),
+        path('attempt/<int:attempt_id>/save/', ort_views.save_answer, name='ort_save'),
+        path('attempt/<int:attempt_id>/result/', ort_views.result, name='ort_result'),
     ])),
     path('achievements/', achievement_views.achievements_page, name='achievements'),
     path('achievements/seen/', achievement_views.seen, name='achievements_seen'),

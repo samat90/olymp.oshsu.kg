@@ -1,0 +1,44 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('ort_home') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Подготовка к ОРТ') }}</a>
+    <div class="st-panel st-score">
+        <span class="st-muted">{{ attempt.get_kind_display() }}{% if topic_name %}: {{ topic_name }}{% endif %}</span>
+        <b>{{ attempt.score }} / {{ attempt.total }}</b>
+        {% if approximate %}
+            <p>{{ _('Примерный балл:') }} <strong>{{ approximate }}</strong></p>
+            <p class="st-small st-muted">{{ _('Оценка сайта по доле верных ответов. Официальный балл ОРТ считается иначе.') }}</p>
+        {% endif %}
+    </div>
+    {% if sections|length > 1 %}
+        <div class="st-panel">
+            {% for s in sections %}
+                <div class="st-section-row"><span>{{ s.name }}</span><b>{{ s.right }} / {{ s.total }}</b>
+                    <span class="st-bar"><span style="width: {{ (100 * s.right / s.total)|round|int }}%"></span></span></div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <div class="st-chips">
+        <a class="st-chip{% if not only_wrong %} st-on{% endif %}" href="?">{{ _('Все вопросы') }}</a>
+        <a class="st-chip{% if only_wrong %} st-on{% endif %}" href="?show=wrong">{{ _('Только ошибки') }}</a>
+    </div>
+    {% for row in rows if not only_wrong or not row.right %}
+        <div class="st-panel st-review{% if not row.right %} st-review-bad{% endif %}">
+            {% if row.question.passage %}
+                <details><summary>{{ row.question.passage.title }}</summary><div class="st-pre st-small">{{ row.question.passage.text }}</div></details>
+            {% endif %}
+            <p class="st-pre"><i class="fa {{ 'fa-check st-ok' if row.right else 'fa-times st-bad' }}" aria-hidden="true"></i> <b>{{ row.number }}.</b> {{ row.question.text }}</p>
+            {% for option in row.question.options %}
+                {% set n = loop.index0 %}
+                <div class="st-answer{% if n == row.question.correct %} st-answer-right{% elif n == row.chosen %} st-answer-wrong{% endif %}">
+                    <b>{{ letters[n] }}</b> <span class="st-pre">{{ option }}</span>
+                    {% if n == row.chosen %}<span class="st-tag">{{ _('ваш ответ') }}</span>{% endif %}
+                </div>
+            {% endfor %}
+            {% if row.question.explanation %}<p class="st-pre st-small st-muted">{{ row.question.explanation }}</p>{% endif %}
+        </div>
+    {% else %}
+        <div class="st-panel st-empty">{{ _('Ошибок нет. Отличная работа!') }}</div>
+    {% endfor %}
+</div>
+{% endblock %}

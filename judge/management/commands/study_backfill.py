@@ -20,7 +20,7 @@ class Command(BaseCommand):
         active = Profile.objects.filter(
             Q(problem_count__gt=0) | Q(daily_activity__isnull=False) | Q(course_enrollments__isnull=False) |
             Q(contest_history__isnull=False) | Q(quiz_players__isnull=False) | Q(typing_results__isnull=False) |
-            Q(card_states__isnull=False),
+            Q(card_states__isnull=False) | Q(ort_attempts__isnull=False),
         ).values_list('id', flat=True).distinct()
         users = granted = 0
         for profile in Profile.objects.filter(id__in=list(active)).iterator():

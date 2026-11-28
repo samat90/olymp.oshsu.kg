@@ -1,0 +1,29 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('ort_home') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Подготовка к ОРТ') }}</a>
+    <div class="st-timer" id="st-timer" data-left="{{ left if left is not none else '' }}" data-url="{{ url('ort_save', attempt.id) }}">
+        <span><b id="st-answered">0</b> / {{ rows|length }}</span>
+        <span class="st-small st-bad" id="st-lost" hidden>{{ _('Нет связи: ответы отправятся в конце теста.') }}</span>
+        <span class="st-spacer"></span>
+        {% if left is not none %}<span class="st-clock" role="timer"><i class="fa fa-clock-o" aria-hidden="true"></i> <b id="st-clock"></b></span>{% endif %}
+    </div>
+    <form method="post" id="st-test" autocomplete="off" data-ask="{{ _('Есть вопросы без ответа. Закончить тест?') }}">
+        {% csrf_token %}
+        {% for row in rows %}
+            {% if row.heading %}<h2 class="st-h2">{{ row.heading }}</h2>{% endif %}
+            {% if row.passage %}
+                <div class="st-panel st-passage"><h3 class="st-h3">{{ row.passage.title }}</h3><div class="st-pre">{{ row.passage.text }}</div></div>
+            {% endif %}
+            <div class="st-panel st-question" role="group" aria-labelledby="st-q{{ row.number }}">
+                <p class="st-pre" id="st-q{{ row.number }}"><b>{{ row.number }}.</b> {{ row.question.text }}</p>
+                {% for option in row.question.options %}
+                    <label class="st-option"><input type="radio" name="q{{ row.question.id }}" value="{{ loop.index0 }}"{% if row.chosen == loop.index0 %} checked{% endif %}> <b>{{ letters[loop.index0] }}</b> <span class="st-pre">{{ option }}</span></label>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <div class="st-actions"><button type="submit" class="st-btn st-btn-primary">{{ _('Закончить и проверить') }}</button></div>
+    </form>
+</div>
+<script src="{{ static('study/ort.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}
