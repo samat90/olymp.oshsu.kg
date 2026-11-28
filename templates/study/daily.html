@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="st">
+    <h1 class="st-h1">{{ _('Задача дня') }}</h1>
+    {% if daily %}
+        {% include "study/daily-card.html" %}
+        {% if daily.streak %}
+            <div class="st-stats">
+                <div class="st-stat"><b>{{ daily.streak.current }}</b><span>{{ _('Текущая серия') }}</span></div>
+                <div class="st-stat"><b>{{ daily.streak.best }}</b><span>{{ _('Лучшая серия') }}</span></div>
+                <div class="st-stat"><b>{{ daily.streak.total }}</b><span>{{ _('Всего дней') }}</span></div>
+            </div>
+        {% elif not request.user.is_authenticated %}
+            <p class="st-muted"><a href="{{ url('auth_login') }}?next={{ url('daily_problem') }}">{{ _('Войдите, чтобы вести серию дней.') }}</a></p>
+        {% endif %}
+    {% else %}
+        <div class="st-panel st-empty">{{ _('Задача дня пока не выбрана.') }}</div>
+    {% endif %}
+
+    <h2 class="st-h2">{{ _('Прошлые дни') }}</h2>
+    <ul class="st-list">
+        {% for day in history if day.problem %}
+            <li>
+                <span class="st-list-date">{{ day.date|date('d.m') }}</span>
+                <a href="{{ url('problem_detail', day.problem.code) }}">{{ day.problem.name }}</a>
+                {% if day.done %}<i class="fa fa-fire st-ok" title="{{ _('День зачтён') }}"></i>{% endif %}
+            </li>
+        {% else %}
+            <li class="st-muted">{{ _('Здесь появятся прошлые задачи дня.') }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

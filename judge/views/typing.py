@@ -16,6 +16,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from judge.models import Profile, TypingResult
+from judge.utils import achievements
 
 LAYOUTS = [code for code, _name in TypingResult.LAYOUTS]
 MODES = [code for code, _name in TypingResult.MODES]
@@ -199,6 +200,7 @@ def save_result(request):
     xp_before = user_xp(request.profile)
     TypingResult.objects.create(user=request.profile, mode=mode, layout=layout, lesson=lesson, seconds=seconds,
                                 chars=chars, errors=errors, cpm=cpm, accuracy=accuracy, checked=True)
+    achievements.forget(request.profile.id)
     before, after = level_info(xp_before), level_info(user_xp(request.profile))
     return JsonResponse({'ok': True, 'cpm': cpm, 'accuracy': accuracy,
                          'record': accuracy >= 90 and (previous is None or cpm > previous), 'previous': previous,

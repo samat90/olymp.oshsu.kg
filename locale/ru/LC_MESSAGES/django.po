@@ -7879,3 +7879,24 @@ msgstr "источник"
 
 msgid "created"
 msgstr "создано"
+
+msgid "achievement"
+msgstr "достижение"
+
+msgid "earned"
+msgstr "получено"
+
+msgid "shown to the user"
+msgstr "показано пользователю"
+
+msgid "user achievement"
+msgstr "достижение пользователя"
+
+msgid "user achievements"
+msgstr "достижения пользователей"
+
+msgid "experience"
+msgstr "опыт"
+
+msgid "study statistics"
+msgstr "учебная статистика"

@@ -9026,3 +9026,111 @@ msgstr "The day counts"
 
 msgid "Здесь появятся прошлые задачи дня."
 msgstr "Previous daily problems will appear here."
+
+msgid "Первая задача"
+msgstr "First problem"
+
+msgid "Решить первую задачу"
+msgstr "Solve your first problem"
+
+msgid "Десятка"
+msgstr "Ten"
+
+msgid "Решить 10 задач"
+msgstr "Solve 10 problems"
+
+msgid "Полсотни"
+msgstr "Fifty"
+
+msgid "Решить 50 задач"
+msgstr "Solve 50 problems"
+
+msgid "Сотня"
+msgstr "A hundred"
+
+msgid "Решить 100 задач"
+msgstr "Solve 100 problems"
+
+msgid "Пятьсот задач"
+msgstr "Five hundred"
+
+msgid "Решить 500 задач"
+msgstr "Solve 500 problems"
+
+msgid "Три дня подряд"
+msgstr "Three days in a row"
+
+msgid "Серия из 3 дней"
+msgstr "A 3-day streak"
+
+msgid "Неделя без пропусков"
+msgstr "A full week"
+
+msgid "Серия из 7 дней"
+msgstr "A 7-day streak"
+
+msgid "Месяц без пропусков"
+msgstr "A full month"
+
+msgid "Серия из 30 дней"
+msgstr "A 30-day streak"
+
+msgid "Сто дней подряд"
+msgstr "A hundred days in a row"
+
+msgid "Серия из 100 дней"
+msgstr "A 100-day streak"
+
+msgid "Пройти курс до конца"
+msgstr "Finish a course"
+
+msgid "Три курса"
+msgstr "Three courses"
+
+msgid "Пройти 3 курса"
+msgstr "Finish 3 courses"
+
+msgid "Первая олимпиада"
+msgstr "First olympiad"
+
+msgid "Участвовать в олимпиаде"
+msgstr "Take part in an olympiad"
+
+msgid "Пять олимпиад"
+msgstr "Five olympiads"
+
+msgid "Участвовать в 5 олимпиадах"
+msgstr "Take part in 5 olympiads"
+
+msgid "Победа в викторине"
+msgstr "Quiz victory"
+
+msgid "Первое место в игре с ведущим, от 3 игроков"
+msgstr "First place in a hosted game of 3 or more players"
+
+msgid "Быстрые пальцы"
+msgstr "Quick fingers"
+
+msgid "150 знаков в минуту в тренажёре"
+msgstr "150 characters a minute in the trainer"
+
+msgid "Мастер печати"
+msgstr "Typing master"
+
+msgid "250 знаков в минуту в тренажёре"
+msgstr "250 characters a minute in the trainer"
+
+msgid "Достижения"
+msgstr "Achievements"
+
+msgid "Получено значков:"
+msgstr "Badges earned:"
+
+msgid "Уровень"
+msgstr "Level"
+
+msgid "До следующего уровня"
+msgstr "To the next level"
+
+msgid "Новое достижение"
+msgstr "New achievement"

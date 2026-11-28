@@ -1,0 +1,7 @@
+{% set daily = daily_context(request) %}
+{% if daily %}
+    <link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
+    <div class="st st-home">
+        {% include "study/daily-card.html" %}
+    </div>
+{% endif %}

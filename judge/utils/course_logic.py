@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from judge.models import CourseAttempt, CourseBlock, CourseEnrollment, CourseLesson, CourseProgress, CourseQuestion, \
     CourseWork, Submission
+from judge.utils import achievements
 
 CERT_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
@@ -278,6 +279,7 @@ def refresh(enrollment, progress=None):
             CourseProgress.objects.filter(id=mark.id).update(completed_at=None)
     if progress.finished and enrollment.completed_at is None:
         enrollment.completed_at = now
+        achievements.forget(enrollment.profile_id)
         if enrollment.course.certificate and not enrollment.certificate_code:
             issue_certificate(enrollment, timezone.localtime(now).date())
         else:

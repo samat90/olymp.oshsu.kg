@@ -13,7 +13,7 @@ from judge.admin.problem import ProblemAdmin, ProblemPointsVoteAdmin
 from judge.admin.profile import ProfileAdmin, UserAdmin
 from judge.admin.quiz import GameSessionAdmin, QuizAdmin, QuizReportAdmin
 from judge.admin.runtime import JudgeAdmin, LanguageAdmin
-from judge.admin.study import DailyActivityAdmin, DailyProblemAdmin
+from judge.admin.study import DailyActivityAdmin, DailyProblemAdmin, UserAchievementAdmin
 from judge.admin.submission import SubmissionAdmin
 from judge.admin.taxon import ProblemGroupAdmin, ProblemTypeAdmin
 from judge.admin.ticket import TicketAdmin
@@ -23,7 +23,7 @@ from judge.models import BlogPost, Class, Comment, CommentLock, Contest, Contest
     CourseWork, GameSession, Judge, Language, License, MiscConfig, NavigationBar, Organization, \
     OrganizationRequest, Problem, ProblemGroup, ProblemPointsVote, ProblemType, Profile, Quiz, QuizReport, \
     Submission, Ticket, TypingResult, WorkspaceFile
-from judge.models import DailyActivity, DailyProblem
+from judge.models import DailyActivity, DailyProblem, UserAchievement
 
 admin.site.register(BlogPost, BlogPostAdmin)
 admin.site.register(Comment, CommentAdmin)
@@ -64,6 +64,7 @@ admin.site.register(CourseComment, CourseCommentAdmin)
 admin.site.register(CourseReview, CourseReviewAdmin)
 admin.site.register(DailyProblem, DailyProblemAdmin)
 admin.site.register(DailyActivity, DailyActivityAdmin)
+admin.site.register(UserAchievement, UserAchievementAdmin)
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
 
@@ -72,7 +73,7 @@ admin.site.register(User, UserAdmin)
 QUIZ_MODELS = {'Quiz', 'QuizReport', 'GameSession'}
 COURSE_MODELS = {'Course', 'CourseLesson', 'CourseBlock', 'CourseQuestion', 'CourseEnrollment', 'CourseWork',
                  'CourseComment', 'CourseReview'}
-STUDY_MODELS = {'DailyProblem', 'DailyActivity'}
+STUDY_MODELS = {'DailyProblem', 'DailyActivity', 'UserAchievement'}
 _judge_app_list = admin.site.get_app_list
 
 

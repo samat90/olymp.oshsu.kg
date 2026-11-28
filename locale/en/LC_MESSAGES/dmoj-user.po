@@ -65,3 +65,6 @@ msgstr "Daily problem"
 
 msgid "Learning"
 msgstr "Learning"
+
+msgid "Achievements"
+msgstr "Achievements"

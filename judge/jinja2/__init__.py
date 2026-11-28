@@ -36,6 +36,12 @@ def daily_context(request):
     return build(request)
 
 
+@registry.function
+def achievement_popups(request):
+    from judge.views.achievements import popups
+    return popups(request)
+
+
 class DMOJExtension(Extension):
     def __init__(self, env):
         super(DMOJExtension, self).__init__(env)
