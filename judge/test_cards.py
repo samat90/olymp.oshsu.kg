@@ -152,6 +152,19 @@ class CardTests(TestCase):
         self.assertTrue(self.deck.cards.filter(front='2+2?', back='4').exists())
         self.assertEqual(self.deck.cards.count(), 6)
 
+    def test_answers_of_a_closed_quiz_cannot_be_imported(self):
+        secret = Quiz.objects.create(author=self.student.profile, title='Контрольная', key='quizc002',
+                                     access=Quiz.LINK)
+        hidden = Quiz.objects.create(author=self.student.profile, title='Скрытая', key='quizc003', is_hidden=True)
+        for quiz in (secret, hidden):
+            question = QuizQuestion.objects.create(quiz=quiz, type=QuizQuestion.TEXT, text='Секрет?')
+            QuizOption.objects.create(question=question, text='ответ', is_correct=True)
+            self.client_of(self.author).post(self.url('deck_edit'), {'title': 'Слова', 'quiz': quiz.key})
+        self.assertFalse(self.deck.cards.filter(front='Секрет?').exists())
+        own = Deck.objects.create(author=self.student.profile, title='Мой', key='deck0003')
+        self.client_of(self.student).post(reverse('deck_edit', args=(own.key,)), {'title': 'Мой', 'quiz': secret.key})
+        self.assertEqual(own.cards.count(), 1)
+
     def test_own_cards_give_no_achievement_progress(self):
         card = self.deck.cards.first()
         logic.review(self.author.profile, card, True)

@@ -212,6 +212,11 @@ def quiz_key(value):
     return found.group(1) if found else value.strip().strip('/')
 
 
+def may_copy(quiz, user):
+    """An import shows the right answers, so it follows the rule for copying a quiz: one's own or a public one."""
+    return quiz.can_edit(user) or (quiz.access == Quiz.PUBLIC and not quiz.is_hidden)
+
+
 def save_cards(deck, post):
     changed = []
     for card in deck.cards.all():
@@ -249,8 +254,8 @@ def edit(request, key):
                 error = _('Эти строки не разделены на две стороны, они остались в поле ниже.')
             wanted = request.POST.get('quiz', '').strip()[:200]
             if wanted:
-                quiz = Quiz.objects.filter(key=quiz_key(wanted)).first()
-                if quiz is None or not quiz.can_view(request.user):
+                quiz = Quiz.objects.filter(key=quiz_key(wanted), is_deleted=False).first()
+                if quiz is None or not may_copy(quiz, request.user):
                     error = _('Викторина не найдена.')
                 else:
                     added += logic.add_cards(deck, logic.cards_from_quiz(quiz))
