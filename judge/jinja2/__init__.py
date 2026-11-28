@@ -37,6 +37,12 @@ def daily_context(request):
 
 
 @registry.function
+def problem_hints(request, problem):
+    from judge.utils.hints import block
+    return block(request, problem)
+
+
+@registry.function
 def achievement_popups(request):
     from judge.views.achievements import popups
     return popups(request)

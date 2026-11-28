@@ -13,7 +13,7 @@ from django.utils.translation import gettext, gettext_lazy as _, ngettext
 from reversion.admin import VersionAdmin
 
 from judge.models import LanguageLimit, Problem, ProblemClarification, ProblemGroup, ProblemPointsVote, \
-    ProblemTranslation, Profile, Solution
+    ProblemHint, ProblemTranslation, Profile, Solution
 from judge.utils.views import NoBatchDeleteMixin
 from judge.utils.languages import problem_languages
 from judge.widgets import AdminHeavySelect2MultipleWidget, AdminMartorWidget, AdminSelect2MultipleWidget, \
@@ -97,6 +97,12 @@ class ProblemSolutionForm(ModelForm):
         }
 
 
+class ProblemHintInline(admin.StackedInline):
+    model = ProblemHint
+    fields = (('kind', 'order'), ('after_fails', 'after_minutes'), 'text')
+    extra = 0
+
+
 class ProblemSolutionInline(admin.StackedInline):
     model = Solution
     classes = ('collapse',)
@@ -157,7 +163,7 @@ class ProblemAdmin(NoBatchDeleteMixin, VersionAdmin):
     list_display = ['code', 'name', 'show_authors', 'difficulty', 'points', 'is_listed', 'is_public', 'show_public']
     ordering = ['code']
     search_fields = ('code', 'name', 'authors__user__username', 'curators__user__username')
-    inlines = [ProblemSolutionInline, ProblemTranslationInline]
+    inlines = [ProblemHintInline, ProblemSolutionInline, ProblemTranslationInline]
     list_max_show_all = 1000
     actions_on_top = True
     actions_on_bottom = True

@@ -1,0 +1,24 @@
+{% set hints = problem_hints(request, problem) %}
+{% if hints %}
+<link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
+<div class="st st-hints" data-csrf="{{ csrf_token }}">
+    <div class="st-row">
+        <h4 class="st-h3"><i class="fa fa-lightbulb-o" aria-hidden="true"></i> {{ _('Подсказки') }}</h4>
+        <span class="st-spacer"></span>
+        {% if hints.editor %}<a class="st-btn st-btn-sm" href="{{ url('problem_hints', problem.code) }}">{{ _('Изменить') }}</a>{% endif %}
+    </div>
+    {% for row in hints.rows %}
+        <div class="st-hint">
+            <button type="button" class="st-btn st-hint-button" aria-expanded="false"{% if not row.open %} disabled{% endif %} data-url="{{ url('problem_hint_open', problem.code, row.hint.id) }}">
+                <i class="fa {{ 'fa-unlock' if row.open else 'fa-lock' }}" aria-hidden="true"></i>
+                {% if row.hint.kind == 'analysis' %}{{ _('Разбор') }}{% else %}{{ _('Подсказка') }} {{ row.number }}{% endif %}
+            </button>
+            {% if not row.open %}
+                <span class="st-small st-muted">{{ _('Неудачных посылок до открытия:') }} {{ row.left }}{% if row.hint.after_minutes is not none %} ({{ _('или через время после первой посылки') }}){% endif %}</span>
+            {% endif %}
+            <div class="st-hint-text content-description" hidden></div>
+        </div>
+    {% endfor %}
+</div>
+<script src="{{ static('study/hints.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endif %}

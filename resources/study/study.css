@@ -205,6 +205,13 @@
 .st-answer-right { border-color: var(--st-ok); background: rgba(29, 138, 92, .12); }
 .st-answer-wrong { border-color: var(--st-bad); background: rgba(201, 58, 82, .12); }
 
+/* ---------- hints on the problem page ---------- */
+.st.st-hints { max-width: none; margin: 18px 0 14px; }
+.st-hints .st-h3 { margin: 0 0 8px; }
+.st-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 0; }
+.st-hint-text { flex-basis: 100%; padding: 10px 14px; border-left: 3px solid var(--st-warn); background: var(--ui-surface-2);
+    border-radius: 0 10px 10px 0; overflow-x: auto; }
+
 @media (max-width: 560px) {
     .st-pairs > li, .st-edit-card { grid-template-columns: 1fr; gap: 4px; }
     .st-tiles { grid-template-columns: 1fr; }

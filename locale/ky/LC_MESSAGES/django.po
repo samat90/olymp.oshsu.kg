@@ -5553,3 +5553,51 @@ msgstr "күндүн суроосуна жооп"
 
 msgid "answers to the question of the day"
 msgstr "күндүн суроосуна жооптор"
+
+msgid "Подсказка"
+msgstr "Ыкчам жардам"
+
+msgid "Подсказки"
+msgstr "Жардамчы кеңештер"
+
+msgid "Подсказки: %s"
+msgstr "Кеңештер: %s"
+
+msgid "Подсказки и разбор"
+msgstr "Кеңештер жана талдоо"
+
+msgid "Порядок"
+msgstr "Тартиби"
+
+msgid "Неудачных посылок"
+msgstr "Ийгиликсиз жиберүүлөр"
+
+msgid "или минут после первой"
+msgstr "же биринчисинен кийинки мүнөт"
+
+msgid "Новая"
+msgstr "Жаңы"
+
+msgid "Неудачных посылок до открытия:"
+msgstr "Ачылганга чейинки ийгиликсиз жиберүүлөр:"
+
+msgid "или через время после первой посылки"
+msgstr "же биринчи жиберүүдөн кийин белгилүү убакыттан соң"
+
+msgid "problem hint"
+msgstr "маселеге кеңеш"
+
+msgid "problem hints"
+msgstr "маселелерге кеңештер"
+
+msgid "opens after unsuccessful submissions"
+msgstr "ийгиликсиз жиберүүлөрдөн кийин ачылат"
+
+msgid "or this many minutes after the first submission"
+msgstr "же биринчи жиберүүдөн ушунча мүнөттөн кийин"
+
+msgid "opened hint"
+msgstr "ачылган кеңеш"
+
+msgid "opened hints"
+msgstr "ачылган кеңештер"

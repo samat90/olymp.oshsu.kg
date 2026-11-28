@@ -8005,3 +8005,21 @@ msgstr "ответ на вопрос дня"
 
 msgid "answers to the question of the day"
 msgstr "ответы на вопрос дня"
+
+msgid "problem hint"
+msgstr "подсказка к задаче"
+
+msgid "problem hints"
+msgstr "подсказки к задачам"
+
+msgid "opens after unsuccessful submissions"
+msgstr "открывается после неудачных посылок"
+
+msgid "or this many minutes after the first submission"
+msgstr "или через столько минут после первой посылки"
+
+msgid "opened hint"
+msgstr "открытая подсказка"
+
+msgid "opened hints"
+msgstr "открытые подсказки"

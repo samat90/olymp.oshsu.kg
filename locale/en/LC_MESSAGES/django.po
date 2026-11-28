@@ -9383,3 +9383,33 @@ msgstr "Take 10 mock tests"
 
 msgid "День серии засчитывается и за верный ответ на вопрос дня."
 msgstr "A right answer to the question of the day also counts for the streak."
+
+msgid "Подсказка"
+msgstr "Hint"
+
+msgid "Подсказки"
+msgstr "Hints"
+
+msgid "Подсказки: %s"
+msgstr "Hints: %s"
+
+msgid "Подсказки и разбор"
+msgstr "Hints and walkthrough"
+
+msgid "Порядок"
+msgstr "Order"
+
+msgid "Неудачных посылок"
+msgstr "Unsuccessful submissions"
+
+msgid "или минут после первой"
+msgstr "or minutes after the first one"
+
+msgid "Новая"
+msgstr "New"
+
+msgid "Неудачных посылок до открытия:"
+msgstr "Unsuccessful submissions to go:"
+
+msgid "или через время после первой посылки"
+msgstr "or some time after the first submission"
