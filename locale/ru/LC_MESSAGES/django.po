@@ -7852,3 +7852,30 @@ msgstr "Вход в викторину"
 
 msgid "Sign-in page"
 msgstr "Вход"
+
+msgid "daily problem"
+msgstr "задача дня"
+
+msgid "daily problems"
+msgstr "задачи дня"
+
+msgid "daily question"
+msgstr "вопрос дня"
+
+msgid "chosen by an administrator"
+msgstr "назначена администратором"
+
+msgid "day of a streak"
+msgstr "день серии"
+
+msgid "days of streaks"
+msgstr "дни серий"
+
+msgid "date"
+msgstr "дата"
+
+msgid "source"
+msgstr "источник"
+
+msgid "created"
+msgstr "создано"

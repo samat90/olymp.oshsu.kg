@@ -4983,3 +4983,75 @@ msgstr "Викторинага кирүү"
 
 msgid "Sign-in page"
 msgstr "Кирүү"
+
+msgid "Задача дня"
+msgstr "Күндүн маселеси"
+
+msgid "Раздел закрыт"
+msgstr "Бөлүм жабык"
+
+msgid "На главную"
+msgstr "Башкы бетке"
+
+msgid "Решена сегодня"
+msgstr "Бүгүн чыгарылды"
+
+msgid "дней подряд"
+msgstr "күн катар"
+
+msgid "Решать"
+msgstr "Чыгаруу"
+
+msgid "Текущая серия"
+msgstr "Учурдагы катар"
+
+msgid "Лучшая серия"
+msgstr "Эң узун катар"
+
+msgid "Всего дней"
+msgstr "Бардык күндөр"
+
+msgid "Войдите, чтобы вести серию дней."
+msgstr "Күндөр катарын жүргүзүү үчүн кириңиз."
+
+msgid "Задача дня пока не выбрана."
+msgstr "Күндүн маселеси азырынча тандала элек."
+
+msgid "Прошлые дни"
+msgstr "Өткөн күндөр"
+
+msgid "День зачтён"
+msgstr "Күн эсепке алынды"
+
+msgid "Здесь появятся прошлые задачи дня."
+msgstr "Бул жерде өткөн күндөрдүн маселелери чыгат."
+
+msgid "daily problem"
+msgstr "күндүн маселеси"
+
+msgid "daily problems"
+msgstr "күндүн маселелери"
+
+msgid "daily question"
+msgstr "күндүн суроосу"
+
+msgid "chosen by an administrator"
+msgstr "администратор дайындаган"
+
+msgid "day of a streak"
+msgstr "катардын күнү"
+
+msgid "days of streaks"
+msgstr "катарлардын күндөрү"
+
+msgid "date"
+msgstr "күнү"
+
+msgid "problem"
+msgstr "маселе"
+
+msgid "source"
+msgstr "булак"
+
+msgid "created"
+msgstr "түзүлгөн убакыт"

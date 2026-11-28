@@ -30,6 +30,12 @@ def counter(start=1):
     return itertools.count(start).__next__
 
 
+@registry.function
+def daily_context(request):
+    from judge.views.daily import daily_context as build
+    return build(request)
+
+
 class DMOJExtension(Extension):
     def __init__(self, env):
         super(DMOJExtension, self).__init__(env)

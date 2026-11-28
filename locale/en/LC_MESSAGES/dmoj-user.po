@@ -59,3 +59,9 @@ msgstr "Privacy"
 
 msgid "User guide"
 msgstr "User guide"
+
+msgid "Daily problem"
+msgstr "Daily problem"
+
+msgid "Learning"
+msgstr "Learning"

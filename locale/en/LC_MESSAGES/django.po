@@ -8984,3 +8984,45 @@ msgstr "How hard each question is — in the list below: the share of correct an
 
 msgid "Вопрос с видео"
 msgstr "Question with a video"
+
+msgid "Задача дня"
+msgstr "Daily problem"
+
+msgid "Раздел закрыт"
+msgstr "The section is closed"
+
+msgid "На главную"
+msgstr "To the home page"
+
+msgid "Решена сегодня"
+msgstr "Solved today"
+
+msgid "дней подряд"
+msgstr "day streak"
+
+msgid "Решать"
+msgstr "Solve"
+
+msgid "Текущая серия"
+msgstr "Current streak"
+
+msgid "Лучшая серия"
+msgstr "Best streak"
+
+msgid "Всего дней"
+msgstr "Total days"
+
+msgid "Войдите, чтобы вести серию дней."
+msgstr "Sign in to keep a day streak."
+
+msgid "Задача дня пока не выбрана."
+msgstr "There is no daily problem yet."
+
+msgid "Прошлые дни"
+msgstr "Previous days"
+
+msgid "День зачтён"
+msgstr "The day counts"
+
+msgid "Здесь появятся прошлые задачи дня."
+msgstr "Previous daily problems will appear here."

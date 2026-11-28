@@ -90,7 +90,7 @@ class CourseBase(TestCase):
 
 class AccessTests(CourseBase):
     def test_navigation_link_exists(self):
-        self.assertTrue(NavigationBar.objects.filter(key='courses', path='/courses/').exists())
+        self.assertTrue(NavigationBar.objects.filter(key='courses', path='/courses/', parent__key='learn').exists())
 
     def test_catalog_shows_only_public_published(self):
         public = make_course(self.teacher, title='Открытый')

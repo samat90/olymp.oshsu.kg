@@ -71,3 +71,9 @@ msgstr "Конфиденциальность"
 
 msgid "User guide"
 msgstr "Руководство пользователя"
+
+msgid "Daily problem"
+msgstr "Задача дня"
+
+msgid "Learning"
+msgstr "Учёба"

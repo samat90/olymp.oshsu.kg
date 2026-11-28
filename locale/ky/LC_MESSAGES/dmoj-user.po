@@ -71,3 +71,9 @@ msgstr "Купуялуулук"
 
 msgid "User guide"
 msgstr "Колдонуучунун колдонмосу"
+
+msgid "Daily problem"
+msgstr "Күндүн маселеси"
+
+msgid "Learning"
+msgstr "Окуу"

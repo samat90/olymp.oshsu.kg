@@ -30,6 +30,7 @@
             </a>
         </div>
     </section>
+    {% include "study/daily-home.html" %}
     {% if request.user.is_authenticated and (request.user.is_superuser or request.user.is_staff) %}
         {% with show_dashboard_link = true %}
             {% include "attendance/online-widget.html" %}

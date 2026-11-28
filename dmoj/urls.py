@@ -16,6 +16,7 @@ from judge.views import TitledTemplateView, api, blog, comment, contests, langua
     two_factor, user, widgets, workspace
 from judge.views import about, anticheat, contest_tools, course as course_views, course_edit as course_editor, \
     guide, legal, quiz as quiz_views, quiz_editor, typing as typing_views
+from judge.views import daily as daily_views
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
@@ -137,6 +138,8 @@ urlpatterns = [
         path('api/start/', typing_views.start_run, name='typing_start'),
         path('api/save/', typing_views.save_result, name='typing_save'),
     ])),
+    path('daily/', daily_views.daily_page, name='daily_problem'),
+
     path('courses/', include([
         path('', course_views.catalog, name='course_catalog'),
         path('my/', course_views.my_courses, name='course_my'),

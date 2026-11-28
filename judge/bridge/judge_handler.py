@@ -14,6 +14,7 @@ from judge import event_poster as event
 from judge.bridge.base_handler import ZlibPacketHandler, proxy_list
 from judge.caching import finished_submission
 from judge.models import Judge, Language, LanguageLimit, Problem, RuntimeVersion, Submission, SubmissionTestCase
+from judge.utils import study_hooks
 
 logger = logging.getLogger('judge.bridge')
 json_log = logging.getLogger('judge.json.bridge')
@@ -421,6 +422,11 @@ class JudgeHandler(ZlibPacketHandler):
         submission.update_contest()
 
         finished_submission(submission)
+
+        try:
+            study_hooks.submission_graded(submission)
+        except Exception:  # a failure of the study features must never stop grading
+            logger.exception('Study hooks failed for submission %s', submission.id)
 
         event.post('sub_%s' % submission.id_secret, {
             'type': 'grading-end',
