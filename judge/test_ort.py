@@ -163,6 +163,23 @@ class OrtTests(TestCase):
         self.assertEqual(attempt.score, attempt.total)
         self.assertEqual(ort.approximate_score(attempt), 245)
         self.assertContains(self.client.get(reverse('ort_result', args=(attempt.id,))), 'Примерный балл')
+
+    def test_only_a_really_taken_mock_gives_experience_once_a_day(self):
+        now = timezone.now().replace(hour=6)
+
+        def mock(minutes, answered, score):
+            attempt = OrtAttempt.objects.create(
+                profile=self.user.profile, kind='mock', total=10, score=score, finished=now,
+                answers={str(n): 0 for n in range(answered)})
+            OrtAttempt.objects.filter(id=attempt.id).update(started=now - datetime.timedelta(minutes=minutes))
+
+        mock(1, 10, 9)   # too fast
+        mock(30, 4, 4)   # less than half answered
+        mock(30, 10, 3)  # no better than guessing
+        self.assertEqual(achievements.metrics(self.user.profile)['ort_mocks'], 0)
+        mock(30, 10, 5)
+        mock(40, 10, 6)  # the same day
+        self.assertEqual(achievements.metrics(self.user.profile)['ort_mocks'], 1)
         self.assertIn('ort1', achievements.evaluate(self.user.profile))
 
     def test_attempts_are_private(self):

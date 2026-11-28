@@ -3,6 +3,7 @@
 Everything is recounted from the facts in the database, so evaluating a user again changes nothing:
 an achievement is stored once, and experience is a sum, not a running counter.
 """
+import datetime
 from collections import namedtuple
 
 from django.core.cache import cache
@@ -54,6 +55,8 @@ BY_KEY = {a.key: a for a in ACHIEVEMENTS}
 XP_PER = {'solved': 10, 'daily_days': 5, 'courses': 100, 'contests': 20, 'quiz_wins': 30, 'cards': 1, 'ort_mocks': 30}
 
 MIN_PLAYERS_FOR_WIN = 3
+MIN_MOCK_TIME = datetime.timedelta(minutes=10)
+MIN_MOCK_PERCENT = 35  # guessing among four options gives about 25
 FRESH_SECONDS = 600
 
 
@@ -71,6 +74,19 @@ def _contests(profile):
         .values('contest_id').distinct().count()
 
 
+def _real_mocks(profile):
+    """Mock tests that were really taken, at most one a day: half of the questions answered, enough time spent
+    and a result above what guessing gives."""
+    mocks = OrtAttempt.objects.filter(profile=profile, kind=OrtAttempt.MOCK, finished__isnull=False)
+    days = set()
+    rows = mocks.values_list('started', 'finished', 'answers', 'score', 'total')
+    for started, finished, answers, score, total in rows:
+        real = 2 * len(answers) >= total and finished - started >= MIN_MOCK_TIME
+        if real and 100 * score >= MIN_MOCK_PERCENT * total:
+            days.add(study.local_date(started))
+    return len(days)
+
+
 def metrics(profile):
     dates = list(DailyActivity.objects.filter(profile=profile).values_list('date', flat=True))
     streak = daily.streak_of(dates, study.today())
@@ -78,9 +94,7 @@ def metrics(profile):
     courses = CourseEnrollment.objects.filter(profile=profile, completed_at__isnull=False, course__is_deleted=False) \
         .exclude(course__author=profile).count()
     cpm = TypingResult.objects.filter(user=profile, checked=True, accuracy__gte=90).aggregate(m=Max('cpm'))['m']
-    # A mock test counts when at least half of its questions were answered.
-    mocks = OrtAttempt.objects.filter(profile=profile, kind=OrtAttempt.MOCK, finished__isnull=False)
-    ort_mocks = sum(1 for answers, total in mocks.values_list('answers', 'total') if 2 * len(answers) >= total)
+    ort_mocks = _real_mocks(profile)
     profile.refresh_from_db(fields=['problem_count'])
     return {
         'solved': profile.problem_count, 'streak': streak.best, 'daily_days': streak.total, 'courses': courses,
