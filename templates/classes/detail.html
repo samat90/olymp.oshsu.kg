@@ -54,6 +54,18 @@
                 <li class="st-muted">{{ _('Дайте ученикам код класса или ссылку.') }}</li>
             {% endfor %}
         </ul>
+        {% if removed %}
+            <h3 class="st-h3">{{ _('Исключённые') }}</h3>
+            <ul class="st-list">
+                {% for member in removed %}
+                    <li><span class="st-muted">{{ member.profile.username }}</span><span class="st-spacer"></span>
+                        <form method="post" action="{{ url('class_manage', group.id) }}" class="st-inline">
+                            {% csrf_token %}<input type="hidden" name="action" value="return"><input type="hidden" name="member" value="{{ member.id }}">
+                            <button type="submit" class="st-btn st-btn-sm">{{ _('Вернуть') }}</button>
+                        </form></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
         <div class="st-actions">
             {% for action, label in [('close' if group.joining_open else 'open', _('Закрыть набор') if group.joining_open else _('Открыть набор')), ('newcode', _('Сменить код')), ('restore' if group.is_archived else 'archive', _('Вернуть из архива') if group.is_archived else _('В архив'))] %}
                 <form method="post" action="{{ url('class_manage', group.id) }}" class="st-inline">

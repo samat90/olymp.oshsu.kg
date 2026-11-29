@@ -8,7 +8,8 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.sites.shortcuts import get_current_site
 from django.core.cache import cache
-from django.http import HttpResponse, HttpResponseNotFound, HttpResponsePermanentRedirect, HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseNotFound, \
+    HttpResponsePermanentRedirect, HttpResponseRedirect
 from django.urls import Resolver404, resolve, reverse
 from django.utils.encoding import force_bytes
 from requests.exceptions import HTTPError
@@ -227,3 +228,20 @@ class MiscConfigMiddleware:
         domain = get_current_site(request).domain
         request.misc_config = MiscConfigDict(language=request.LANGUAGE_CODE, domain=domain)
         return self.get_response(request)
+
+
+class RejectNulMiddleware(object):
+    """PostgreSQL cannot store the NUL character: such a request is answered 400 instead of failing deep inside."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if has_nul(request.GET) or (request.method == 'POST' and not request.content_type.endswith('json') and
+                                    has_nul(request.POST)):
+            return HttpResponseBadRequest('Bad request')
+        return self.get_response(request)
+
+
+def has_nul(data):
+    return any('\x00' in key or any('\x00' in value for value in data.getlist(key)) for key in data)

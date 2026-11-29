@@ -72,6 +72,7 @@ def launch(job, token, instructor):
     threading.Thread(target=work, args=(job.id, token, instructor), daemon=True).start()
 
 
+@login_required
 def start_page(request):
     reply = blocked(request)
     if reply:

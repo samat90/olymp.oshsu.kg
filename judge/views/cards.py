@@ -110,7 +110,7 @@ def review(request, key):
     try:
         data = json.loads(request.body)
         card_id, known = int(data['card']), bool(data['known'])
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, OverflowError):
         return JsonResponse({'ok': False}, status=400)
     card = get_object_or_404(Card, id=card_id, deck=deck)
     state = logic.review(request.profile, card, known)

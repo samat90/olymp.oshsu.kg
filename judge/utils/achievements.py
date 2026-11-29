@@ -54,6 +54,9 @@ BY_KEY = {a.key: a for a in ACHIEVEMENTS}
 # Experience for each unit of a metric, besides the experience of the achievements themselves.
 XP_PER = {'solved': 10, 'daily_days': 5, 'courses': 100, 'contests': 20, 'quiz_wins': 30, 'cards': 1, 'ort_mocks': 30}
 
+# Cards are cheap to click through, so they stop giving experience after this many.
+XP_CAPS = {'cards': 500}
+
 MIN_PLAYERS_FOR_WIN = 3
 MIN_MOCK_TIME = datetime.timedelta(minutes=10)
 MIN_MOCK_PERCENT = 35  # guessing among four options gives about 25
@@ -105,7 +108,8 @@ def metrics(profile):
 
 
 def experience(values, keys):
-    total = sum(values.get(name, 0) * weight for name, weight in XP_PER.items())
+    total = sum(min(values.get(name, 0), XP_CAPS.get(name, values.get(name, 0))) * weight
+                for name, weight in XP_PER.items())
     return total + sum(BY_KEY[key].xp for key in keys if key in BY_KEY)
 
 

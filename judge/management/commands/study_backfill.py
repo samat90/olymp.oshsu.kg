@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
-from django.db.models import Q
 
-from judge.models import MiscConfig, Profile
+from judge.models import CardState, ContestParticipation, CourseEnrollment, DailyActivity, MiscConfig, \
+    OrtAttempt, Profile, QuizPlayer, TypingResult
 from judge.utils import achievements
 
 DONE_KEY = 'study_backfill_done'
@@ -17,13 +17,22 @@ class Command(BaseCommand):
         if options['once'] and MiscConfig.objects.filter(key=DONE_KEY).exists():
             self.stdout.write('The achievements were counted earlier.')
             return
-        active = Profile.objects.filter(
-            Q(problem_count__gt=0) | Q(daily_activity__isnull=False) | Q(course_enrollments__isnull=False) |
-            Q(contest_history__isnull=False) | Q(quiz_players__isnull=False) | Q(typing_results__isnull=False) |
-            Q(card_states__isnull=False) | Q(ort_attempts__isnull=False),
-        ).values_list('id', flat=True).distinct()
+        # One small query per kind: joining them all at once multiplies the rows of an active user.
+        sources = (
+            Profile.objects.filter(problem_count__gt=0).values_list('id', flat=True),
+            DailyActivity.objects.values_list('profile_id', flat=True),
+            CourseEnrollment.objects.values_list('profile_id', flat=True),
+            ContestParticipation.objects.values_list('user_id', flat=True),
+            QuizPlayer.objects.exclude(profile=None).values_list('profile_id', flat=True),
+            TypingResult.objects.values_list('user_id', flat=True),
+            CardState.objects.values_list('profile_id', flat=True),
+            OrtAttempt.objects.values_list('profile_id', flat=True),
+        )
+        active = set()
+        for ids in sources:
+            active.update(ids.distinct().order_by())
         users = granted = 0
-        for profile in Profile.objects.filter(id__in=list(active)).iterator():
+        for profile in Profile.objects.filter(id__in=active).iterator():
             # Old achievements appear without pop-ups.
             granted += len(achievements.evaluate(profile, notify=False))
             users += 1

@@ -54,7 +54,7 @@ def deck_progress(profile, deck):
         seen=Count('id'), known=Count('id', filter=Q(box__gte=KNOWN_BOX)), due=Count('id', filter=Q(due__lte=now)))
     new = max(deck.cards_count - data['seen'], 0)
     best = None
-    for result in DeckResult.objects.filter(profile=profile, deck=deck):
+    for result in DeckResult.objects.filter(profile=profile, deck=deck).only('score', 'total'):
         if best is None or result.percent > best:
             best = result.percent
     return {'seen': data['seen'], 'known': data['known'], 'due': data['due'] + new, 'best': best,

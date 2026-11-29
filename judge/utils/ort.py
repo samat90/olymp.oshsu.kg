@@ -105,6 +105,18 @@ def read_answers(attempt, data):
     return answers
 
 
+def save_answers(attempt, data):
+    """Adds answers under a lock: two quick clicks must not overwrite each other, and nothing changes after
+    grading. Returns False when the test no longer takes answers."""
+    with transaction.atomic():
+        locked = OrtAttempt.objects.select_for_update().get(id=attempt.id)
+        if not accepts_answers(locked):
+            return False
+        locked.answers = dict(locked.answers, **read_answers(locked, data))
+        locked.save(update_fields=['answers'])
+    return True
+
+
 def finish(attempt):
     """Grades the saved answers once."""
     with transaction.atomic():
@@ -127,11 +139,15 @@ def finish(attempt):
     return attempt
 
 
-def finish_expired(profile):
+def finish_expired_of(profile_ids):
     """Mock tests whose time ran out while the page was closed are graded with what was saved."""
     limit = timezone.now() - datetime.timedelta(seconds=GRACE_SECONDS)
-    for attempt in OrtAttempt.objects.filter(profile=profile, finished__isnull=True, deadline__lt=limit):
+    for attempt in OrtAttempt.objects.filter(profile_id__in=profile_ids, finished__isnull=True, deadline__lt=limit):
         finish(attempt)
+
+
+def finish_expired(profile):
+    finish_expired_of([profile.id])
 
 
 def approximate_score(attempt):

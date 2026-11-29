@@ -177,7 +177,7 @@ class ClassroomTests(TestCase):
         response = client.post(url, {'title': 'ДЗ', 'due': '2026-12-01T18:00', 'problems': 'hw1 secret',
                                      'decks': 'https://olymp.oshsu.kg/cards/hwdeck01/', 'ort': ['math', 'nope'],
                                      'target_deck': '60'})
-        self.assertContains(response, 'secret')
+        self.assertContains(client.get(response.url), 'secret')
         homework = Homework.objects.get()
         self.assertEqual(list(homework.items.values_list('kind', 'target')),
                          [('problem', 100), ('deck', 60), ('ort', 70)])

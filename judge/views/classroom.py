@@ -71,7 +71,7 @@ def my_classes(request):
             .annotate(size=members)[:200]
     return render(request, 'classes/list.html', {
         'title': _('Мои классы'), 'teaching': teaching, 'joined': joined, 'everything': everything,
-        'can_teach': can_teach(request.user), 'error': None,
+        'can_teach': can_teach(request.user),
     })
 
 
@@ -101,13 +101,17 @@ def join(request):
     code = re.sub(r'[^A-Za-z0-9]', '', request.POST.get('code') or request.GET.get('code') or '').upper()[:12]
     error = None
     if request.method == 'POST':
+        # Counted before the code is looked up, and atomically: parallel requests cannot slip through.
         counter = 'class:join:%d' % request.profile.id
-        tries = cache.get(counter) or 0
+        cache.add(counter, 0, 3600)
+        try:
+            tries = cache.incr(counter)
+        except ValueError:
+            tries = 1
         group = StudyGroup.objects.filter(code=code, is_archived=False).first() if code else None
-        if tries >= JOIN_TRIES_PER_HOUR:
+        if tries > JOIN_TRIES_PER_HOUR:
             error = _('Слишком много попыток. Подождите час.')
         elif group is None or not group.joining_open:
-            cache.set(counter, tries + 1, 3600)
             error = _('Класс с таким кодом не найден или набор в него закрыт.')
         elif group.teacher_id == request.profile.id:
             return redirect('class_detail_study', group.id)
@@ -133,7 +137,8 @@ def detail(request, group_id):
         for homework in homeworks:
             cells = logic.homework_cells(homework, ids)
             homework.done_by = sum(cell.complete for cell in cells.values())
-        context.update(members=members, join_url=request.build_absolute_uri(
+        removed = list(group.members.filter(is_removed=True).select_related('profile__user'))
+        context.update(members=members, removed=removed, join_url=request.build_absolute_uri(
             '/classes/join/?code=%s' % group.code))
     else:
         for homework in homeworks:
@@ -157,10 +162,10 @@ def manage_class(request, group_id):
     elif action == 'newcode':
         group.code = new_join_code()
         group.save(update_fields=['code'])
-    elif action == 'remove':
+    elif action in ('remove', 'return'):
         value = request.POST.get('member', '')
-        if value.isdecimal():
-            GroupMember.objects.filter(group=group, id=int(value)).update(is_removed=True)
+        if value.isdecimal() and len(value) < 10:
+            GroupMember.objects.filter(group=group, id=int(value)).update(is_removed=action == 'remove')
     return redirect('class_detail_study', group.id)
 
 
@@ -177,8 +182,9 @@ def leave(request, group_id):
 def lesson_choices(user):
     """Lessons a teacher may set: of their own courses and of public published ones."""
     mine = Q(course__author=user.profile) | Q(course__coauthors=user.profile)
-    public = Q(course__access=Course.PUBLIC, course__status=Course.PUBLISHED, course__is_hidden=False)
-    return CourseLesson.objects.filter(mine | public, course__is_deleted=False, is_draft=False) \
+    public = Q(course__access=Course.PUBLIC)
+    return CourseLesson.objects.filter(mine | public, course__is_deleted=False, course__is_hidden=False,
+                                       course__status=Course.PUBLISHED, is_draft=False) \
         .select_related('course').order_by('course__title', 'module__order', 'order', 'id').distinct()
 
 
@@ -237,6 +243,8 @@ def read_due(value):
         moment = datetime.datetime.strptime(value.strip(), '%Y-%m-%dT%H:%M')
     except ValueError:
         return None
+    if not 2000 <= moment.year <= 2100:
+        return None
     return timezone.make_aware(moment, study.STUDY_TZ)
 
 
@@ -244,7 +252,7 @@ def read_due(value):
 def edit_homework(request, group_id, homework_id=None):
     group, _manage = get_group(request, group_id, manage=True)
     homework = get_homework(group, homework_id) if homework_id else Homework(group=group)
-    errors = []
+    errors = request.session.pop('homework_errors', []) if request.method == 'GET' else []
     if request.method == 'POST':
         homework.title = request.POST.get('title', '').strip()[:160]
         homework.description = request.POST.get('description', '').strip()[:3000]
@@ -261,11 +269,14 @@ def edit_homework(request, group_id, homework_id=None):
                 errors = new_items(request, homework, homework.items.count())
             if not errors:
                 return redirect('class_homework', group.id, homework.id)
+            # The homework exists now: continue on its own page, or saving again would make a second one.
+            request.session['homework_errors'] = [str(error) for error in errors]
+            return redirect('class_homework_edit', group.id, homework.id)
     due = timezone.localtime(homework.due, study.STUDY_TZ).strftime('%Y-%m-%dT%H:%M') if homework.due else ''
     return render(request, 'classes/homework_edit.html', {
         'title': _('Домашнее задание'), 'group': group, 'homework': homework, 'due': due, 'errors': errors,
         'items': logic.items_of(homework) if homework.id else [], 'sections': SECTIONS,
-        'lessons': lesson_choices(request.user)[:500], 'posted': request.POST,
+        'lessons': lesson_choices(request.user)[:500],
     })
 
 

@@ -6,10 +6,13 @@ query per task for the whole class.
 from dataclasses import dataclass
 
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 
-from judge.models import CourseProgress, DeckResult, HomeworkItem, HomeworkMark, OrtAttempt, Submission
+from judge.models import Course, CourseProgress, DeckResult, HomeworkItem, HomeworkMark, OrtAttempt, Submission
 from judge.models.ort import SECTION_NAMES
+from judge.utils import ort
 from judge.utils.cards import TEST_SIZE
 from judge.utils.course_logic import full_name
 
@@ -60,6 +63,8 @@ def item_results(item, ids):
             .values_list('profile_id', 'score', 'total', 'created')
         rows = [(user, score / total, date) for user, score, total, date in data if total]
     elif item.kind == HomeworkItem.ORT and item.ort_section:
+        # A student whose time ran out with the page closed has not opened it since: grade those first.
+        ort.finish_expired_of(ids)
         data = OrtAttempt.objects.filter(profile_id__in=ids, started__gte=since, finished__isnull=False) \
             .order_by('finished', 'id').values_list('profile_id', 'by_section', 'finished')
         for user, sections, date in data:
@@ -72,6 +77,15 @@ def item_results(item, ids):
             .values_list('enrollment__profile_id', 'completed_at')
         rows = [(user, 1.0, date) for user, date in data]
     return _collect(rows, item.target, ids)
+
+
+def lesson_is_open_to(lesson, teacher_id):
+    """Whether the class can open the lesson: a published course that is public or the teacher's own."""
+    course = lesson.course
+    if lesson.is_draft or course.is_deleted or course.is_hidden or course.status != Course.PUBLISHED:
+        return False
+    return course.access == Course.PUBLIC or course.author_id == teacher_id or \
+        course.coauthors.filter(id=teacher_id).exists()
 
 
 def item_view(item):
@@ -87,7 +101,7 @@ def item_view(item):
         return str(SECTION_NAMES[item.ort_section]), reverse('ort_home')
     elif item.kind == HomeworkItem.LESSON and item.lesson_id:
         course = item.lesson.course
-        if not course.is_deleted and not course.is_hidden:
+        if lesson_is_open_to(item.lesson, item.homework.group.teacher_id):
             return '%s: %s' % (course.title, item.lesson.title), reverse('course_detail', args=(course.key,))
     return _('Задание больше не доступно'), None
 
@@ -130,14 +144,18 @@ class Cell:
 def homework_cells(homework, ids, items=None):
     """{profile id: Cell} for the listed users."""
     items = items_of(homework) if items is None else items
+    # A task whose thing was deleted can never be done, so it does not count against anybody.
+    counted = [item.kind == HomeworkItem.ORT or bool(item.problem_id or item.deck_id or item.lesson_id)
+               for item in items]
     per_item = [item_results(item, ids) for item in items]
     marks = {m.profile_id: m for m in HomeworkMark.objects.filter(homework=homework, profile_id__in=ids)}
     cells = {}
     for profile_id in ids:
         results = [found[profile_id] for found in per_item]
-        cell = Cell(count=len(items), results=list(zip(items, results)), mark=marks.get(profile_id))
-        if results:
-            cell.auto = int(100 * sum(r.ratio for r in results) / len(results) + 0.5)
+        cell = Cell(count=sum(counted), results=list(zip(items, results)), mark=marks.get(profile_id))
+        graded = [r for r, counts in zip(results, counted) if counts]
+        if graded:
+            cell.auto = int(100 * sum(r.ratio for r in graded) / len(graded) + 0.5)
         cell.done = sum(r.done for r in results)
         cell.started = any(r.ratio > 0 or r.done for r in results)
         if homework.due:
@@ -161,17 +179,30 @@ def journal(group):
     ids = [m.profile_id for m in members]
     tables = [homework_cells(homework, ids) for homework in homeworks]
     rows = []
+    now = timezone.now()
     for member in members:
         cells = [table[member.profile_id] for table in tables]
-        # Homework without any result counts as zero only after its due date has passed.
-        grades = [cell.grade for cell in cells if cell.grade is not None]
+        grades = []
+        for homework, cell in zip(homeworks, cells):
+            if cell.grade is not None:
+                grades.append(cell.grade)
+            elif missed(homework, member, cell, now):
+                grades.append(0)
         rows.append({'member': member, 'cells': cells,
                      'average': int(sum(grades) / len(grades) + 0.5) if grades else None})
     return homeworks, rows
 
 
+def missed(homework, member, cell, now):
+    """Homework left undone counts as zero once its due date has passed, if the student was in the class then."""
+    return bool(cell.count) and homework.due is not None and member.joined <= homework.due < now
+
+
 def safe_cell(value):
-    """Excel must show text as text: a value starting with "=" would otherwise run as a formula."""
+    """Excel must show text as text: a value starting with "=" would otherwise run as a formula, and a
+    control character would make the whole export fail."""
+    if isinstance(value, str):
+        value = ILLEGAL_CHARACTERS_RE.sub('', value)
     if isinstance(value, str) and value[:1] in ('=', '+', '-', '@', '\t', '\r'):
         return "'" + value
     return value

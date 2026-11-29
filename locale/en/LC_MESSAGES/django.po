@@ -9722,3 +9722,9 @@ msgstr "Your previous course is still being written, please wait."
 
 msgid "Только латинские буквы, цифры и знак «_»."
 msgstr "Only Latin letters, digits and “_”."
+
+msgid "Исключённые"
+msgstr "Removed"
+
+msgid "Вернуть"
+msgstr "Bring back"

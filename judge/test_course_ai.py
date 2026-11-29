@@ -112,6 +112,7 @@ class CourseAITests(TestCase):
         self.assertEqual(set(CourseBlock.objects.values_list('type', flat=True)), {CourseBlock.TEXT})
 
     def test_only_teachers(self):
+        self.assertIn('/accounts/login/', Client().get(reverse('course_ai_new')).url)
         response, model = self.create(user=self.student)
         self.assertEqual(response.status_code, 403)
         self.assertFalse(CourseAIJob.objects.exists())

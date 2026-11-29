@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from judge.models import OrtAttempt, OrtDayAnswer, OrtQuestion
+from judge.models import OrtAttempt, OrtDayAnswer
 from judge.models.ort import ORT_LANGUAGES, SECTION_NAMES, SECTIONS
 from judge.utils import ort as logic, study
 
@@ -138,9 +138,7 @@ def attempt_page(request, attempt_id):
         return blocked
     attempt = own_attempt(request, attempt_id)
     if request.method == 'POST':
-        if logic.accepts_answers(attempt):
-            attempt.answers = dict(attempt.answers, **logic.read_answers(attempt, request.POST))
-            attempt.save(update_fields=['answers'])
+        logic.save_answers(attempt, request.POST)
         logic.finish(attempt)
         return redirect('ort_result', attempt.id)
     if attempt.finished:
@@ -168,11 +166,10 @@ def save_answer(request, attempt_id):
     attempt = own_attempt(request, attempt_id)
     if not logic.accepts_answers(attempt):
         return JsonResponse({'ok': False, 'finished': True}, status=409)
-    answers = logic.read_answers(attempt, request.POST)
-    if not answers:
+    if not logic.read_answers(attempt, request.POST):
         return JsonResponse({'ok': False}, status=400)
-    attempt.answers = dict(attempt.answers, **answers)
-    attempt.save(update_fields=['answers'])
+    if not logic.save_answers(attempt, request.POST):
+        return JsonResponse({'ok': False, 'finished': True}, status=409)
     return JsonResponse({'ok': True})
 
 
@@ -194,5 +191,5 @@ def result(request, attempt_id):
     return render(request, 'ort/result.html', {
         'title': _('Результат'), 'attempt': attempt, 'rows': rows, 'only_wrong': only_wrong, 'sections': sections,
         'approximate': logic.approximate_score(attempt), 'letters': LETTERS[attempt.language],
-        'topic_name': SECTION_NAMES.get(attempt.section), 'questions_total': OrtQuestion.objects.count(),
+        'topic_name': SECTION_NAMES.get(attempt.section),
     })
