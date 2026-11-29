@@ -272,7 +272,7 @@ class PollSession:
     IDLE_LIMIT = 45     # a session nobody polls for this long is killed
     KEEP_DONE = 60      # a finished session is kept this long for the last poll
 
-    def __init__(self, server, start):
+    def __init__(self):
         self.id = secrets.token_urlsafe(24)
         self.messages = []
         self.done = False
@@ -280,10 +280,14 @@ class PollSession:
         self.seen = time.monotonic()
         self.cond = threading.Condition()
         self.send_lock = threading.Lock()
-        self.sock, inner = socket.socketpair()
-        ws.send_json(self.sock, start)
-        threading.Thread(target=self._serve, args=(server, inner), daemon=True).start()
+        self.sock, self.inner = socket.socketpair()
+
+    def start(self, server, message):
+        """The readers start first: a large first message does not fit in the socket buffer, and sending
+        it with nobody reading would block for good. Never call this while holding poll_lock."""
+        threading.Thread(target=self._serve, args=(server, self.inner), daemon=True).start()
         threading.Thread(target=self._pump, daemon=True).start()
+        self.send(message)
 
     @staticmethod
     def _serve(server, inner):
@@ -352,8 +356,12 @@ def reap_poll_sessions(server):
         time.sleep(10)
         now = time.monotonic()
         with server.poll_lock:
-            for key in [k for k, v in server.poll_sessions.items() if v.expired(now)]:
-                del server.poll_sessions[key]
+            sessions = list(server.poll_sessions.items())
+        # expired() may write to the program, so it runs without the lock every request needs.
+        gone = [key for key, session in sessions if session.expired(now)]
+        with server.poll_lock:
+            for key in gone:
+                server.poll_sessions.pop(key, None)
 
 
 class BoundedServer(ThreadingHTTPServer):
@@ -556,8 +564,9 @@ class Handler(BaseHTTPRequestHandler):
         with self.server.poll_lock:
             if len(self.server.poll_sessions) >= self.server.max_sessions * 2:
                 return self.reply(503, {'status': 'error', 'message': 'Сервер занят, попробуйте через минуту.'})
-            session = PollSession(self.server, data)
+            session = PollSession()
             self.server.poll_sessions[session.id] = session
+        session.start(self.server, data)
         self.reply(200, {'status': 'ok', 'id': session.id})
 
     def handle_poll(self, key):
