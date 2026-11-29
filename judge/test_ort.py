@@ -13,6 +13,9 @@ from judge.models.ort import SECTION_NAMES
 from judge.models.tests.util import create_user
 from judge.utils import achievements, ort, ort_content
 
+# The mock test of the sections the site starts with (migration 0201).
+MOCK_PLAN = (('math', 20), ('analogy', 10), ('completion', 10), ('reading', 10), ('grammar', 15))
+
 
 class BankFileTests(SimpleTestCase):
     """The files of the bank themselves: a mistake here would reach every student."""
@@ -57,7 +60,7 @@ class BankFileTests(SimpleTestCase):
 
     def test_each_language_can_fill_a_mock_test(self):
         for language in ('ru', 'ky'):
-            for section, count in ort.MOCK_PLAN:
+            for section, count in MOCK_PLAN:
                 have = sum(q['language'] == language and q['section'] == section for q in self.questions)
                 self.assertGreaterEqual(have, count, (language, section))
 
@@ -107,7 +110,7 @@ class OrtTests(TestCase):
         attempt = self.start(kind='mock')
         questions = ort.questions_of(attempt)
         self.assertEqual([q.section for q in questions],
-                         [section for section, count in ort.MOCK_PLAN for _n in range(count)])
+                         [section for section, count in MOCK_PLAN for _n in range(count)])
         reading = [q.passage_id for q in questions if q.section == 'reading']
         self.assertEqual([reading.count(p) for p in dict.fromkeys(reading)], [5, 5])
         self.assertIsNotNone(attempt.deadline)

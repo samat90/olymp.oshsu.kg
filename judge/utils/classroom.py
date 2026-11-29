@@ -10,7 +10,6 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from judge.models import Course, CourseProgress, DeckResult, HomeworkItem, HomeworkMark, OrtAttempt, Submission
-from judge.models.ort import SECTION_NAMES
 from judge.utils import ort
 from judge.utils.cards import TEST_SIZE
 from judge.utils.course_logic import full_name
@@ -65,7 +64,8 @@ def item_results(item, ids):
     elif item.kind == HomeworkItem.ORT and item.ort_section:
         # A student whose time ran out with the page closed has not opened it since: grade those first.
         ort.finish_expired_of(ids)
-        data = OrtAttempt.objects.filter(profile_id__in=ids, started__gte=since, finished__isnull=False) \
+        data = OrtAttempt.objects.filter(profile_id__in=ids, started__gte=since, finished__isnull=False,
+                                         kind__in=OrtAttempt.COUNTED) \
             .order_by('finished', 'id').values_list('profile_id', 'by_section', 'finished')
         for user, sections, date in data:
             right, total = sections.get(item.ort_section, (0, 0))
@@ -104,7 +104,7 @@ def item_view(item):
         if not item.deck.is_deleted and not item.deck.is_hidden:
             return item.deck.title, reverse('deck_detail', args=(item.deck.key,))
     elif item.kind == HomeworkItem.ORT and item.ort_section:
-        return str(SECTION_NAMES[item.ort_section]), reverse('ort_home')
+        return ort.section_names().get(item.ort_section, item.ort_section), reverse('ort_home')
     elif item.kind == HomeworkItem.LESSON and item.lesson_id:
         course = item.lesson.course
         if lesson_is_open_to(item.lesson, item.homework.group.teacher_id):

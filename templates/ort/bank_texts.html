@@ -1,0 +1,33 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('ort_bank') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Банк вопросов ОРТ') }}</a>
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Тексты для чтения') }}</h1>
+        <span class="st-spacer"></span>
+        <a class="st-btn st-btn-primary" href="{{ url('ort_bank_text_new') }}"><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Текст') }}</a>
+    </div>
+    {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
+    <div class="st-chips">
+        <a class="st-chip{% if not deleted %} st-on{% endif %}" href="?">{{ _('Используются') }}</a>
+        <a class="st-chip{% if deleted %} st-on{% endif %}" href="?status=deleted">{{ _('Удалённые') }}</a>
+    </div>
+    <ul class="st-list st-panel">
+        {% for p in rows %}
+            <li>
+                <span class="st-tag">{{ p.language }}</span>
+                <a href="{{ url('ort_bank_text', p.id) }}">{{ p.title }}</a>
+                <a class="st-small st-nowrap" href="{{ url('ort_bank') }}?passage={{ p.id }}">{{ _('вопросов:') }} {{ p.size }}</a>
+                {% if p.mine_to_delete %}
+                    <form method="post" action="{{ url('ort_bank_text', p.id) }}" class="st-inline">
+                        {% csrf_token %}<input type="hidden" name="action" value="{{ 'restore' if deleted else 'delete' }}">
+                        <button class="st-btn st-btn-sm{% if not deleted %} st-btn-danger{% endif %}">{{ _('Восстановить') if deleted else _('Удалить') }}</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% else %}
+            <li class="st-empty">{{ _('Здесь пока пусто.') }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

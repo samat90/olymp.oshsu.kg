@@ -26,6 +26,7 @@
         <span class="qe-status" id="qe-status" role="status"></span>
         <button type="button" class="qe-btn" id="qe-settings-btn" title="{{ _('Настройки') }}"><i class="fa fa-cog"></i><span> {{ _('Настройки') }}</span></button>
         <button type="button" class="qe-btn" id="qe-import-btn" title="{{ _('Импорт из Excel') }}"><i class="fa fa-file-excel-o"></i><span> {{ _('Импорт из Excel') }}</span></button>
+        <a class="qe-btn" href="{{ url('question_insert_quiz', quiz.key) }}" title="{{ _('Добавить готовые вопросы') }}"><i class="fa fa-database"></i><span> {{ _('Готовые вопросы') }}</span></a>
         <a class="qe-btn qe-primary" href="{{ url('quiz_detail', quiz.key) }}" title="{{ _('Играть') }}"><i class="fa fa-play"></i><span> {{ _('Играть') }}</span></a>
     </div>
 

@@ -262,8 +262,14 @@ $(function () {
     register_time($('.time-with-rel'));
 
     $('form').submit(function (evt) {
-        // Prevent multiple submissions of forms, see #565, #1776
-        $("button[type=submit], input[type=submit]").prop('disabled', true);
+        // Prevent multiple submissions of forms, see #565, #1776. Only after the browser has collected the
+        // form: a button disabled before that would lose its name and value. A cancelled submit (a "No" in
+        // a confirmation) leaves the buttons alone.
+        setTimeout(function () {
+            if (!evt.isDefaultPrevented() && !(evt.originalEvent && evt.originalEvent.defaultPrevented)) {
+                $("button[type=submit], input[type=submit]").prop('disabled', true);
+            }
+        }, 0);
     });
 });
 

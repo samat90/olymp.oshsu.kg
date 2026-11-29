@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils import timezone
 
 from judge.models import Card, GroupMember
 
@@ -32,6 +33,14 @@ class OrtPassageAdmin(admin.ModelAdmin):
     list_display = ('title', 'language', 'key')
     list_filter = ('language',)
     search_fields = ('title', 'text', 'key')
+    readonly_fields = ('author', 'edited_at', 'edited_by')
+
+    def save_model(self, request, obj, form, change):
+        obj.edited_at, obj.edited_by = timezone.now(), request.profile  # load_ort leaves it alone now
+        super().save_model(request, obj, form, change)
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 class OrtQuestionAdmin(admin.ModelAdmin):
@@ -40,6 +49,11 @@ class OrtQuestionAdmin(admin.ModelAdmin):
     list_filter = ('language', 'section', 'is_active')
     search_fields = ('key', 'text', 'topic')
     raw_id_fields = ('passage',)
+    readonly_fields = ('author', 'edited_at', 'edited_by', 'verified_at', 'verified_by')
+
+    def save_model(self, request, obj, form, change):
+        obj.edited_at, obj.edited_by = timezone.now(), request.profile  # load_ort leaves it alone now
+        super().save_model(request, obj, form, change)
 
     @admin.display(description='Вопрос')
     def short_text(self, obj):

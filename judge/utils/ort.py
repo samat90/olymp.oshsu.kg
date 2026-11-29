@@ -6,14 +6,19 @@ import random
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from judge.models import DailyActivity, OrtAttempt, OrtDayAnswer, OrtQuestion
-from judge.models.ort import SECTIONS
+from judge.models import DailyActivity, MiscConfig, OrtAttempt, OrtDayAnswer, OrtQuestion, OrtSection
 from judge.utils import achievements, daily, study
 
-# The mock test of the site: questions per section, in the order they are solved, and the time for all of them.
-MOCK_PLAN = (('math', 20), ('analogy', 10), ('completion', 10), ('reading', 10), ('grammar', 15))
+# The time for the whole mock test; administrators change it on the page of ORT sections.
 MOCK_MINUTES = 80
+MINUTES_KEY = 'ort_mock_minutes'
 TRAIN_SIZE = 10
+# A topic is weak when enough of its questions were met and too few of them are answered right now.
+WEAK_MIN_QUESTIONS = 3
+WEAK_PERCENT = 70
+# How many finished tests the list of mistakes and the topics look back at.
+STATE_ATTEMPTS = 400
+CHART_POINTS = 30
 GRACE_SECONDS = 60  # a slow connection may deliver the last answers a little late
 # The approximate score: the site's own straight line from the share of right answers. The real ORT score is
 # computed differently, and the pages say so.
@@ -21,8 +26,30 @@ SCORE_FLOOR = 55
 SCORE_CEILING = 245
 
 
+def sections():
+    """The sections students see, in the order of the mock test."""
+    return list(OrtSection.objects.filter(is_deleted=False, is_hidden=False))
+
+
+def section_names():
+    """{key: title} of every section, also of removed ones: old results and homework keep their titles."""
+    return {section.key: section.name for section in OrtSection.objects.all()}
+
+
+def mock_plan():
+    """[(section, how many questions)] of the mock test, in the order they are solved."""
+    return [(section.key, section.mock_count) for section in sections() if section.mock_count]
+
+
+def mock_minutes():
+    value = MiscConfig.objects.filter(key=MINUTES_KEY).values_list('value', flat=True).first() or ''
+    return int(value) if value.isdecimal() and 5 <= int(value) <= 300 else MOCK_MINUTES
+
+
 def bank(language):
-    return OrtQuestion.objects.filter(language=language, is_active=True)
+    """The questions new tests are built from."""
+    visible = OrtSection.objects.filter(is_deleted=False, is_hidden=False).values('key')
+    return OrtQuestion.objects.filter(language=language, is_active=True, is_deleted=False, section__in=visible)
 
 
 def seen_ids(profile):
@@ -52,7 +79,7 @@ def choose(questions, count, seen, rng):
 def mock_questions(profile, language, rng=random):
     seen = seen_ids(profile)
     result = []
-    for section, count in MOCK_PLAN:
+    for section, count in mock_plan():
         questions = list(bank(language).filter(section=section))
         result += choose(questions, count, seen, rng)
     return result
@@ -73,13 +100,22 @@ def start(profile, kind, language, section='', topic=''):
         if running:
             return running
         questions = mock_questions(profile, language)
+    elif kind == OrtAttempt.FIX:
+        questions = mistake_questions(profile, language)
+    elif kind == OrtAttempt.WEAK:
+        questions = weak_questions(profile, language)
     else:
         questions = train_questions(profile, language, section, topic)
     if not questions:
         return None
-    deadline = timezone.now() + datetime.timedelta(minutes=MOCK_MINUTES) if kind == OrtAttempt.MOCK else None
+    deadline = timezone.now() + datetime.timedelta(minutes=mock_minutes()) if kind == OrtAttempt.MOCK else None
     return OrtAttempt.objects.create(profile=profile, kind=kind, language=language, section=section, topic=topic,
                                      question_ids=[q.id for q in questions], total=len(questions), deadline=deadline)
+
+
+def times_used(question):
+    """How many finished or running tests have this question: shown before a teacher rewrites it."""
+    return OrtAttempt.objects.filter(question_ids__contains=question.id).count()
 
 
 def questions_of(attempt):
@@ -158,21 +194,96 @@ def approximate_score(attempt):
     return round(SCORE_FLOOR + (SCORE_CEILING - SCORE_FLOOR) * attempt.score / attempt.total)
 
 
+def counted_attempts(profile, language):
+    """Finished mock tests and practice: the attempts statistics are counted from."""
+    return OrtAttempt.objects.filter(profile=profile, language=language, finished__isnull=False,
+                                     kind__in=OrtAttempt.COUNTED)
+
+
 def section_stats(profile, language):
-    """[{'key', 'name', 'right', 'total', 'percent'}] over every finished attempt."""
+    """[{'key', 'name', 'right', 'total', 'percent'}] over every finished test and practice."""
     totals = {}
-    attempts = OrtAttempt.objects.filter(profile=profile, language=language, finished__isnull=False)
-    for by_section in attempts.values_list('by_section', flat=True):
+    for by_section in counted_attempts(profile, language).values_list('by_section', flat=True):
         for key, (right, total) in by_section.items():
             row = totals.setdefault(key, [0, 0])
             row[0] += right
             row[1] += total
     result = []
-    for key, name in SECTIONS:
-        right, total = totals.get(key, (0, 0))
-        result.append({'key': key, 'name': name, 'right': right, 'total': total,
+    for section in sections():
+        right, total = totals.get(section.key, (0, 0))
+        result.append({'key': section.key, 'name': section.name, 'right': right, 'total': total,
                        'percent': round(100 * right / total) if total else None})
     return result
+
+
+def question_states(profile, language):
+    """{question id: whether the latest meeting with it ended with the right answer}, over every finished
+    attempt, work on mistakes included. A question left without an answer counts as not known."""
+    rows = list(OrtAttempt.objects.filter(profile=profile, language=language, finished__isnull=False)
+                .order_by('-finished', '-id').values_list('question_ids', 'answers')[:STATE_ATTEMPTS])
+    met = {i for ids, _answers in rows for i in ids}
+    correct = dict(OrtQuestion.objects.filter(id__in=met).values_list('id', 'correct'))
+    states = {}
+    for ids, answers in reversed(rows):
+        for i in ids:
+            if i in correct:
+                states[i] = answers.get(str(i)) == correct[i]
+    return states
+
+
+def study_state(profile, language):
+    """(questions still answered wrong, topics from the weakest), only about questions that are in the bank."""
+    states = question_states(profile, language)
+    met = list(bank(language).filter(id__in=states).values('id', 'section', 'topic'))
+    mistakes = [row['id'] for row in met if not states[row['id']]]
+    found = {}
+    for row in met:
+        if row['topic']:
+            totals = found.setdefault((row['section'], row['topic']), [0, 0])
+            totals[0] += states[row['id']]
+            totals[1] += 1
+    names = section_names()
+    topics = [{'section': section, 'section_name': names.get(section, section), 'topic': topic,
+               'right': right, 'total': total, 'percent': round(100 * right / total),
+               'weak': total >= WEAK_MIN_QUESTIONS and 100 * right < WEAK_PERCENT * total}
+              for (section, topic), (right, total) in found.items()]
+    topics.sort(key=lambda t: (not t['weak'], t['percent'], -t['total'], t['topic']))
+    return mistakes, topics
+
+
+def mistake_questions(profile, language, rng=random):
+    mistakes, _topics = study_state(profile, language)
+    return choose(list(bank(language).filter(id__in=mistakes)), TRAIN_SIZE, set(), rng)
+
+
+def weak_questions(profile, language, rng=random):
+    """A round on the weak topics: questions answered wrong first, then new ones, then the rest."""
+    mistakes, topics = study_state(profile, language)
+    weak = {(t['section'], t['topic']) for t in topics if t['weak']}
+    if not weak:
+        return []
+    questions = [q for q in bank(language).filter(topic__in=[topic for _section, topic in weak])
+                 if (q.section, q.topic) in weak]
+    wrong = choose([q for q in questions if q.id in set(mistakes)], TRAIN_SIZE, set(), rng)
+    taken = {q.id for q in wrong}
+    rest = [q for q in questions if q.id not in taken]
+    return wrong + choose(rest, TRAIN_SIZE - len(wrong), seen_ids(profile), rng) if len(wrong) < TRAIN_SIZE else wrong
+
+
+def score_history(profile, language):
+    """The latest tests and practice rounds, oldest first: what the chart of the progress page shows."""
+    latest = list(counted_attempts(profile, language).order_by('-finished', '-id')[:CHART_POINTS])
+    for attempt in latest:
+        attempt.approximate = approximate_score(attempt)
+    return latest[::-1]
+
+
+def unfinished_practice(profile, language):
+    """Practice left half way with some answers saved, to be continued."""
+    since = timezone.now() - datetime.timedelta(days=7)
+    rows = OrtAttempt.objects.filter(profile=profile, language=language, finished__isnull=True,
+                                     deadline__isnull=True, started__gte=since).order_by('-started')[:20]
+    return [attempt for attempt in rows if attempt.answers][:5]
 
 
 def question_of_day(language, date=None):

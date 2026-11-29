@@ -1,0 +1,75 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-wide">
+    <a class="st-back" href="{{ url('ort_home') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Подготовка к ОРТ') }}</a>
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Банк вопросов ОРТ') }}</h1>
+        <span class="st-spacer"></span>
+        <div class="st-row">
+            <a class="st-btn st-btn-primary" href="{{ url('ort_bank_new') }}"><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Вопрос') }}</a>
+            <a class="st-btn" href="{{ url('ort_bank_import') }}"><i class="fa fa-file-excel-o" aria-hidden="true"></i> {{ _('Импорт') }}</a>
+            <a class="st-btn" href="{{ url('ort_bank_texts') }}"><i class="fa fa-book" aria-hidden="true"></i> {{ _('Тексты для чтения') }}</a>
+            {% if is_admin %}<a class="st-btn" href="{{ url('ort_bank_sections') }}"><i class="fa fa-list-ol" aria-hidden="true"></i> {{ _('Разделы') }}</a>{% endif %}
+        </div>
+    </div>
+    <p class="st-muted">{{ _('Всего вопросов:') }} {{ counts.all }} · {{ _('Проверено преподавателем:') }} {{ counts.checked }} · {{ _('Скрыто:') }} {{ counts.hidden }}</p>
+    {% if acted %}
+        <div class="st-banner" role="status">{{ _('Изменено вопросов:') }} {{ done }}{% if skipped %}. {{ _('Пропущено чужих (удалять и восстанавливать можно только свои):') }} {{ skipped }}{% endif %}</div>
+    {% endif %}
+
+    <form class="st-panel st-filters" method="get" action="{{ url('ort_bank') }}">
+        <input class="st-input st-filter-q" type="search" name="q" value="{{ params.get('q', '') }}" placeholder="{{ _('Поиск по тексту и теме') }}" aria-label="{{ _('Поиск') }}">
+        <select class="st-select" name="section" aria-label="{{ _('Раздел') }}">
+            <option value="">{{ _('Все разделы') }}</option>
+            {% for s in sections %}<option value="{{ s.key }}"{% if params.get('section') == s.key %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+        <select class="st-select" name="language" aria-label="{{ _('Язык вопросов') }}">
+            <option value="">{{ _('Все языки') }}</option>
+            {% for code, label in languages %}<option value="{{ code }}"{% if params.get('language') == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <select class="st-select" name="topic" aria-label="{{ _('Тема') }}">
+            <option value="">{{ _('Все темы') }}</option>
+            {% for topic in topics %}<option value="{{ topic }}"{% if params.get('topic') == topic %} selected{% endif %}>{{ topic }}</option>{% endfor %}
+        </select>
+        <select class="st-select" name="status" aria-label="{{ _('Состояние') }}">
+            <option value="">{{ _('Все, кроме удалённых') }}</option>
+            <option value="active"{% if params.get('status') == 'active' %} selected{% endif %}>{{ _('Используются') }}</option>
+            <option value="hidden"{% if params.get('status') == 'hidden' %} selected{% endif %}>{{ _('Скрытые') }}</option>
+            <option value="deleted"{% if params.get('status') == 'deleted' %} selected{% endif %}>{{ _('Удалённые') }}</option>
+        </select>
+        <select class="st-select" name="checked" aria-label="{{ _('Проверка') }}">
+            <option value="">{{ _('Проверенные и нет') }}</option>
+            <option value="yes"{% if params.get('checked') == 'yes' %} selected{% endif %}>{{ _('Проверенные') }}</option>
+            <option value="no"{% if params.get('checked') == 'no' %} selected{% endif %}>{{ _('Не проверенные') }}</option>
+        </select>
+        <label class="st-check"><input type="checkbox" name="mine" value="1"{% if params.get('mine') %} checked{% endif %}> {{ _('Добавленные мной') }}</label>
+        {% if params.get('passage') %}<input type="hidden" name="passage" value="{{ params.get('passage') }}">{% endif %}
+        <button type="submit" class="st-btn">{{ _('Показать') }}</button>
+        <a class="st-btn" href="{{ url('ort_bank') }}">{{ _('Сбросить') }}</a>
+    </form>
+    {% if total is not none %}<p class="st-small st-muted">{{ _('Найдено:') }} {{ total }}</p>{% endif %}
+
+    <form method="post" action="{{ url('ort_bank_action') }}" id="st-bank" data-ask="{{ _('Удалить отмеченные вопросы? Их можно будет восстановить.') }}">
+        {% csrf_token %}<input type="hidden" name="query" value="{{ query }}">
+        <div class="st-panel st-bulk">
+            <label class="st-check"><input type="checkbox" id="st-all"> {{ _('Все на странице') }}</label>
+            <span class="st-small st-muted">{{ _('Отмечено:') }} <b id="st-picked">0</b></span>
+            <span class="st-spacer"></span>
+            {% if params.get('status') == 'deleted' %}
+                <button class="st-btn st-btn-sm" name="action" value="restore">{{ _('Восстановить') }}</button>
+            {% else %}
+                <button class="st-btn st-btn-sm" name="action" value="verify"><i class="fa fa-check" aria-hidden="true"></i> {{ _('Проверено') }}</button>
+                <button class="st-btn st-btn-sm" name="action" value="unverify">{{ _('Снять отметку') }}</button>
+                <button class="st-btn st-btn-sm" name="action" value="hide"><i class="fa fa-eye-slash" aria-hidden="true"></i> {{ _('Скрыть') }}</button>
+                <button class="st-btn st-btn-sm" name="action" value="show"><i class="fa fa-eye" aria-hidden="true"></i> {{ _('Показывать') }}</button>
+                <button class="st-btn st-btn-sm st-btn-danger" name="action" value="delete"><i class="fa fa-trash" aria-hidden="true"></i> {{ _('Удалить') }}</button>
+            {% endif %}
+        </div>
+        <div id="st-rows">
+            {% include "ort/bank_rows.html" %}
+        </div>
+        {% if not rows %}<div class="st-panel st-empty">{{ _('Ничего не найдено.') }}</div>{% endif %}
+    </form>
+</div>
+<script src="{{ static('study/ort-bank.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}

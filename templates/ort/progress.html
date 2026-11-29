@@ -1,0 +1,91 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('ort_home') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Подготовка к ОРТ') }}</a>
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Мой прогресс') }}</h1>
+        <span class="st-spacer"></span>
+        <div class="st-chips st-inline-chips" role="group" aria-label="{{ _('Язык вопросов') }}">
+            {% for code, label in languages %}<a class="st-chip{% if code == language %} st-on{% endif %}" href="?lang={{ code }}">{{ label }}</a>{% endfor %}
+        </div>
+    </div>
+    {% if not history and not mistakes and not topics %}
+        <div class="st-panel st-empty">{{ _('Здесь появятся график балла, слабые темы и ошибки после первой тренировки или пробного теста.') }}</div>
+    {% else %}
+        {% if last_mock %}
+            <div class="st-stats">
+                <div class="st-stat"><b>≈ {{ last_mock.approximate }}</b><span>{{ _('Последний пробный балл') }}</span></div>
+                {% if change is not none %}<div class="st-stat"><b class="{{ 'st-ok' if change > 0 else ('st-bad' if change < 0 else '') }}">{{ '+' if change > 0 else '' }}{{ change }}</b><span>{{ _('К прошлому тесту') }}</span></div>{% endif %}
+                <div class="st-stat"><b>≈ {{ best_mock }}</b><span>{{ _('Лучший балл') }}</span></div>
+            </div>
+            <p class="st-small st-muted">{{ _('Оценка сайта по доле верных ответов. Официальный балл ОРТ считается иначе.') }}</p>
+        {% endif %}
+        {% if chart %}
+            <div class="st-panel">
+                <h2 class="st-h3">{{ _('Доля верных ответов по тестам') }}</h2>
+                <svg class="st-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ _('Доля верных ответов по тестам') }}">
+                    {% for line in chart.grid %}
+                        <line class="st-chart-grid" x1="{{ chart.left }}" x2="{{ chart.width }}" y1="{{ line.y }}" y2="{{ line.y }}"></line>
+                        <text class="st-chart-text" x="0" y="{{ line.y + 4 }}">{{ line.value }}</text>
+                    {% endfor %}
+                    <polyline class="st-chart-line" points="{{ chart.line }}"></polyline>
+                    {% for p in chart.points %}
+                        <a href="{{ url('ort_result', p.attempt.id) }}"><circle class="st-chart-dot{% if p.attempt.approximate %} st-chart-mock{% endif %}" cx="{{ p.x }}" cy="{{ p.y }}" r="{{ 6 if p.attempt.approximate else 4 }}"><title>{{ p.attempt.finished|date('d.m.Y') }}: {{ p.attempt.score }} / {{ p.attempt.total }}</title></circle></a>
+                    {% endfor %}
+                </svg>
+                <p class="st-small st-muted"><span class="st-legend st-chart-mock"></span> {{ _('пробный тест') }} <span class="st-legend"></span> {{ _('тренировка') }}</p>
+            </div>
+        {% endif %}
+
+        <div class="st-panel">
+            <h2 class="st-h3">{{ _('Работа над ошибками') }}</h2>
+            {% if mistakes %}
+                <p>{{ _('Вопросов, на которые в последний раз был неверный ответ или не было ответа:') }} <b>{{ mistakes }}</b></p>
+                <form method="post" action="{{ url('ort_start') }}" class="st-inline">{% csrf_token %}<input type="hidden" name="kind" value="fix"><input type="hidden" name="lang" value="{{ language }}"><button class="st-btn st-btn-primary">{{ _('Повторить ошибки') }}</button></form>
+            {% else %}
+                <p class="st-ok">{{ _('Ошибок для повторения нет. Отличная работа!') }}</p>
+            {% endif %}
+        </div>
+
+        <div class="st-panel">
+            <h2 class="st-h3">{{ _('По разделам') }}</h2>
+            {% for s in stats %}
+                <div class="st-section-row"><span>{{ s.name }}</span>
+                    {% if s.percent is not none %}<b>{{ s.right }} / {{ s.total }}</b><span class="st-bar"><span style="width: {{ s.percent }}%"></span></span>
+                    {% else %}<span class="st-muted st-small">{{ _('ещё не решали') }}</span>{% endif %}</div>
+            {% endfor %}
+        </div>
+
+        {% if topics %}
+            <div class="st-panel">
+                <h2 class="st-h3">{{ _('Темы: от слабых к сильным') }}</h2>
+                <p class="st-small st-muted">{{ _('Считается последний ответ на каждый вопрос. Слабая тема: решено хотя бы три вопроса и верных меньше семи из десяти.') }}</p>
+                {% if weak %}
+                    <form method="post" action="{{ url('ort_start') }}" class="st-actions">{% csrf_token %}<input type="hidden" name="kind" value="weak"><input type="hidden" name="lang" value="{{ language }}"><button class="st-btn st-btn-primary">{{ _('Тренировка по слабым темам') }}</button></form>
+                {% endif %}
+                {% for t in topics %}
+                    <div class="st-topic-row">
+                        <span class="st-topic-name">{{ t.topic }} <span class="st-muted st-small">{{ t.section_name }}</span>{% if t.weak %} <span class="st-tag st-tag-bad">{{ _('слабая') }}</span>{% endif %}</span>
+                        <b>{{ t.right }} / {{ t.total }}</b><span class="st-bar{% if t.weak %} st-bar-bad{% endif %}"><span style="width: {{ t.percent }}%"></span></span>
+                        <form method="post" action="{{ url('ort_start') }}" class="st-inline">{% csrf_token %}<input type="hidden" name="kind" value="train"><input type="hidden" name="section" value="{{ t.section }}"><input type="hidden" name="topic" value="{{ t.topic }}"><input type="hidden" name="lang" value="{{ language }}"><button class="st-btn st-btn-sm">{{ _('Тренироваться') }}</button></form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if history %}
+            <h2 class="st-h2">{{ _('Последние тесты') }}</h2>
+            <ul class="st-list">
+                {% for item in history %}
+                    <li>
+                        <span class="st-list-date">{{ item.finished|date('d.m') }}</span>
+                        <a href="{{ url('ort_result', item.id) }}">{{ item.get_kind_display() }}{% if item.section %}: {{ section_names.get(item.section, item.section) }}{% endif %}{% if item.topic %} — {{ item.topic }}{% endif %}</a>
+                        <b>{{ item.score }} / {{ item.total }}</b>
+                        {% if item.approximate %}<span class="st-tag">≈ {{ item.approximate }}</span>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

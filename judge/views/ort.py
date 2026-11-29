@@ -9,8 +9,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from judge.models import OrtAttempt, OrtDayAnswer
-from judge.models.ort import ORT_LANGUAGES, SECTION_NAMES, SECTIONS
-from judge.utils import ort as logic, study
+from judge.models.ort import ORT_LANGUAGES
+from judge.utils import ort as logic, ort_bank, study
 
 ATTEMPTS_PER_DAY = 100
 LETTERS = {'ru': 'АБВГДЕ', 'ky': 'АБВГДЕ'}
@@ -41,22 +41,69 @@ def home(request):
         counts[row['section']] = counts.get(row['section'], 0) + row['c']
         if row['topic']:
             topics.setdefault(row['section'], []).append(row['topic'])
-    stats, history, running = {}, [], None
+    stats, history, running, mine_context = {}, [], None, None
     if request.user.is_authenticated:
         logic.finish_expired(request.profile)
         stats = {row['key']: row for row in logic.section_stats(request.profile, language)}
         mine = OrtAttempt.objects.filter(profile=request.profile)
-        history = list(mine.filter(finished__isnull=False).order_by('-finished')[:10])
+        history = list(mine.filter(finished__isnull=False).order_by('-finished')[:5])
         running = mine.filter(finished__isnull=True, kind=OrtAttempt.MOCK, language=language).first()
-    sections = [{'key': key, 'name': name, 'count': counts.get(key, 0), 'topics': topics.get(key, []),
-                 'stat': stats.get(key)} for key, name in SECTIONS]
+        mistakes, found = logic.study_state(request.profile, language)
+        mine_context = {'mistakes': len(mistakes), 'weak': [t for t in found if t['weak']][:3],
+                        'unfinished': logic.unfinished_practice(request.profile, language)}
+    visible = logic.sections()
+    sections = [{'key': s.key, 'name': s.name, 'count': counts.get(s.key, 0), 'topics': topics.get(s.key, []),
+                 'stat': stats.get(s.key)} for s in visible]
     for item in history:
         item.approximate = logic.approximate_score(item)
     return render(request, 'ort/home.html', {
         'title': _('Подготовка к ОРТ'), 'language': language, 'languages': ORT_LANGUAGES, 'sections': sections,
-        'history': history, 'running': running, 'section_names': SECTION_NAMES,
-        'mock_total': sum(min(n, counts.get(s, 0)) for s, n in logic.MOCK_PLAN), 'mock_minutes': logic.MOCK_MINUTES,
-        'day': day_context(request, language),
+        'history': history, 'running': running, 'section_names': logic.section_names(), 'mine': mine_context,
+        'mock_total': sum(min(n, counts.get(s, 0)) for s, n in logic.mock_plan()),
+        'mock_minutes': logic.mock_minutes(), 'day': day_context(request, language),
+        'can_manage': ort_bank.can_manage(request.user),
+    })
+
+
+CHART_WIDTH, CHART_HEIGHT = 600, 200
+CHART_LEFT, CHART_PAD = 36, 12
+
+
+def chart(history):
+    """Places of the points of the score chart; the line goes from 0 to 100 per cent of right answers."""
+    if len(history) < 2:
+        return None
+    step = (CHART_WIDTH - CHART_LEFT - CHART_PAD) / (len(history) - 1)
+    height = CHART_HEIGHT - 2 * CHART_PAD
+
+    def y(percent):
+        return round(CHART_PAD + height * (100 - percent) / 100, 1)
+
+    points = [{'x': round(CHART_LEFT + n * step, 1), 'y': y(item.percent), 'attempt': item}
+              for n, item in enumerate(history)]
+    return {'width': CHART_WIDTH, 'height': CHART_HEIGHT, 'left': CHART_LEFT, 'points': points,
+            'line': ' '.join('%s,%s' % (p['x'], p['y']) for p in points),
+            'grid': [{'value': value, 'y': y(value)} for value in (0, 50, 100)]}
+
+
+@login_required
+def progress(request):
+    blocked = closed(request)
+    if blocked:
+        return blocked
+    language = test_language(request)
+    logic.finish_expired(request.profile)
+    history = logic.score_history(request.profile, language)
+    mocks = [item for item in history if item.approximate]
+    mistakes, topics = logic.study_state(request.profile, language)
+    return render(request, 'ort/progress.html', {
+        'title': _('Мой прогресс'), 'language': language, 'languages': ORT_LANGUAGES, 'chart': chart(history),
+        'history': history[::-1], 'section_names': logic.section_names(),
+        'stats': logic.section_stats(request.profile, language), 'topics': topics, 'mistakes': len(mistakes),
+        'weak': [t for t in topics if t['weak']],
+        'last_mock': mocks[-1] if mocks else None,
+        'change': mocks[-1].approximate - mocks[-2].approximate if len(mocks) > 1 else None,
+        'best_mock': max((item.approximate for item in mocks), default=None),
     })
 
 
@@ -98,9 +145,10 @@ def start(request):
     language = test_language(request)
     kind = request.POST.get('kind')
     section = request.POST.get('section', '')
-    if kind not in dict(OrtAttempt.KINDS) or (kind == OrtAttempt.TRAIN and section not in SECTION_NAMES):
+    keys = {s.key for s in logic.sections()}
+    if kind not in dict(OrtAttempt.KINDS) or (kind == OrtAttempt.TRAIN and section not in keys):
         return redirect('ort_home')
-    if kind == OrtAttempt.MOCK:
+    if kind != OrtAttempt.TRAIN:
         section = ''
     counter = 'ort:start:%d:%s' % (request.profile.id, study.today())
     if (cache.get(counter) or 0) >= ATTEMPTS_PER_DAY:
@@ -108,7 +156,10 @@ def start(request):
     logic.finish_expired(request.profile)
     attempt = logic.start(request.profile, kind, language, section, request.POST.get('topic', '')[:60])
     if attempt is None:
-        return study.closed_page(request, _('Подготовка к ОРТ'), _('Вопросов по этому разделу пока нет.'), status=200)
+        note = {OrtAttempt.FIX: _('Ошибок для повторения нет. Отличная работа!'),
+                OrtAttempt.WEAK: _('Слабых тем пока нет: пройдите ещё несколько тренировок.')}.get(
+            kind, _('Вопросов по этому разделу пока нет.'))
+        return study.closed_page(request, _('Подготовка к ОРТ'), note, status=200)
     cache.add(counter, 0, 86400)
     cache.incr(counter)
     return redirect('ort_attempt', attempt.id)
@@ -120,11 +171,11 @@ def own_attempt(request, attempt_id):
 
 def with_headings(questions):
     """Rows for the template: where a new section or a new reading text starts."""
-    rows, section, passage = [], None, None
+    rows, section, passage, names = [], None, None, logic.section_names()
     for number, question in enumerate(questions, 1):
         rows.append({
             'number': number, 'question': question,
-            'heading': SECTION_NAMES[question.section] if question.section != section else None,
+            'heading': names.get(question.section, question.section) if question.section != section else None,
             'passage': question.passage if question.passage_id and question.passage_id != passage else None,
         })
         section, passage = question.section, question.passage_id
@@ -186,10 +237,11 @@ def result(request, attempt_id):
         row['chosen'] = attempt.answers.get(str(row['question'].id))
         row['right'] = row['chosen'] == row['question'].correct
     only_wrong = request.GET.get('show') == 'wrong'
+    names = logic.section_names()
     sections = [{'name': name, 'right': attempt.by_section[key][0], 'total': attempt.by_section[key][1]}
-                for key, name in SECTIONS if key in attempt.by_section]
+                for key, name in names.items() if key in attempt.by_section]
     return render(request, 'ort/result.html', {
         'title': _('Результат'), 'attempt': attempt, 'rows': rows, 'only_wrong': only_wrong, 'sections': sections,
         'approximate': logic.approximate_score(attempt), 'letters': LETTERS[attempt.language],
-        'topic_name': SECTION_NAMES.get(attempt.section),
+        'topic_name': names.get(attempt.section),
     })

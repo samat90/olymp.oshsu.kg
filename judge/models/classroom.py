@@ -8,7 +8,6 @@ from django.utils.translation import gettext_lazy as _
 
 from judge.models.cards import Deck
 from judge.models.course import CourseLesson
-from judge.models.ort import SECTIONS
 from judge.models.problem import Problem
 from judge.models.profile import Profile
 
@@ -101,7 +100,7 @@ class HomeworkItem(models.Model):
                              on_delete=SET_NULL)
     lesson = models.ForeignKey(CourseLesson, verbose_name=_('lesson'), null=True, blank=True, related_name='+',
                                on_delete=SET_NULL)
-    ort_section = models.CharField(verbose_name=_('section'), max_length=10, choices=SECTIONS, blank=True)
+    ort_section = models.CharField(verbose_name=_('section'), max_length=10, blank=True)
     first_only = models.BooleanField(verbose_name=_('only the first attempt counts'), default=False)
     # Cards of a whole test when the task was set: later changes of the deck do not undo finished tests.
     min_questions = models.PositiveSmallIntegerField(verbose_name=_('questions in a whole test'), default=0)

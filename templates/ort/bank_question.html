@@ -1,0 +1,56 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('ort_bank') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Банк вопросов ОРТ') }}</a>
+    <h1 class="st-h1">{{ title }}</h1>
+    {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
+    {% if saved %}<div class="st-banner st-ok" role="status">{{ _('Сохранено.') }}</div>{% endif %}
+    {% if used %}<div class="st-banner st-small">{{ _('Этот вопрос уже был в тестах:') }} {{ used }}. {{ _('Разбор старых попыток покажет новую редакцию. Если меняется смысл, лучше скрыть этот вопрос и добавить новый.') }}</div>{% endif %}
+    <form method="post" autocomplete="off">
+        {% csrf_token %}
+        <div class="st-panel">
+            <div class="st-grid2">
+                <label class="st-field">{{ _('Раздел') }}
+                    <select class="st-select" name="section" required>
+                        <option value="">—</option>
+                        {% for s in sections %}<option value="{{ s.key }}"{% if values.section == s.key %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+                    </select></label>
+                <label class="st-field">{{ _('Язык вопросов') }}
+                    <select class="st-select" name="language" id="st-q-language">
+                        {% for code, label in languages %}<option value="{{ code }}"{% if values.language == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select></label>
+                <label class="st-field">{{ _('Тема') }}
+                    <input class="st-input" name="topic" value="{{ values.topic }}" maxlength="60" list="st-topics">
+                    <datalist id="st-topics">{% for topic in topics %}<option value="{{ topic }}">{% endfor %}</datalist></label>
+                <label class="st-field">{{ _('Текст для чтения (если вопрос по тексту)') }}
+                    <select class="st-select" name="passage" id="st-q-passage">
+                        <option value="">{{ _('Без текста') }}</option>
+                        {% for p in passages %}<option value="{{ p.id }}" data-lang="{{ p.language }}"{% if values.passage == p.id %} selected{% endif %}>{{ p.title }}</option>{% endfor %}
+                    </select></label>
+            </div>
+            <label class="st-field">{{ _('Вопрос') }}<textarea class="st-area" name="text" rows="5" maxlength="3000" required>{{ values.text }}</textarea></label>
+        </div>
+        <div class="st-panel">
+            <h2 class="st-h3">{{ _('Варианты ответа') }}</h2>
+            <p class="st-small st-muted">{{ _('От двух до шести. Отметьте кружком верный. Пустые строки не сохраняются.') }}</p>
+            {% for option in values.options %}
+                <div class="st-opt-row">
+                    <label class="st-check"><input type="radio" name="correct" value="{{ loop.index0 }}"{% if values.correct == loop.index0 %} checked{% endif %} aria-label="{{ _('Верный') }} {{ letters[loop.index0] }}"> <b>{{ letters[loop.index0] }}</b></label>
+                    <textarea class="st-area" name="option{{ loop.index0 }}" rows="1" maxlength="500" aria-label="{{ _('Вариант') }} {{ letters[loop.index0] }}">{{ option }}</textarea>
+                </div>
+            {% endfor %}
+            <label class="st-field">{{ _('Пояснение (показывается после теста)') }}<textarea class="st-area" name="explanation" rows="3" maxlength="3000">{{ values.explanation }}</textarea></label>
+        </div>
+        <div class="st-panel">
+            <p><label class="st-check"><input type="checkbox" name="active" value="1"{% if values.active %} checked{% endif %}> {{ _('Использовать в тестах (без отметки вопрос скрыт)') }}</label></p>
+            <p><label class="st-check"><input type="checkbox" name="checked" value="1"{% if values.checked %} checked{% endif %}> {{ _('Проверено преподавателем: я проверил вопрос, ответ и язык') }}</label></p>
+            {% if row and row.verified_at and row.verified_by %}<p class="st-small st-muted">{{ _('Проверил:') }} {{ row.verified_by.user.username }}, {{ row.verified_at|date('d.m.Y') }}</p>{% endif %}
+        </div>
+        <div class="st-actions st-sticky">
+            <button type="submit" class="st-btn st-btn-primary">{{ _('Сохранить') }}</button>
+            <button type="submit" class="st-btn" name="again" value="1">{{ _('Сохранить и добавить ещё') }}</button>
+        </div>
+    </form>
+</div>
+<script src="{{ static('study/ort-bank.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}

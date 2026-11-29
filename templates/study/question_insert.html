@@ -1,0 +1,56 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ target.back }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ target.name }}</a>
+    <h1 class="st-h1">{{ _('Добавить готовые вопросы') }}</h1>
+    {% if result %}
+        <div class="st-banner {{ 'st-ok' if result.added else 'st-bad' }}" role="status">
+            {% if result.empty %}{{ _('Отметьте вопросы в списке.') }}
+            {% else %}{{ _('Добавлено вопросов:') }} {{ result.added }}{% if result.left %}. {{ _('Не добавлено (уже есть, слишком длинные или нет места):') }} {{ result.left }}{% endif %}{% endif %}
+            {% if result.added %} <a href="{{ target.back }}">{{ _('Вернуться и посмотреть') }}</a>{% endif %}
+        </div>
+    {% endif %}
+    <div class="st-chips">
+        {% for code, name in sources %}<a class="st-chip{% if code == source %} st-on{% endif %}" href="?source={{ code }}">{{ name }}</a>{% endfor %}
+    </div>
+    <form method="get" class="st-panel st-filters">
+        <input type="hidden" name="source" value="{{ source }}">
+        {% if source == 'ort' %}
+            <select class="st-select" name="language" aria-label="{{ _('Язык вопросов') }}">{% for code, label in languages %}<option value="{{ code }}"{% if language == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            <select class="st-select" name="section" aria-label="{{ _('Раздел') }}"><option value="">{{ _('Все разделы') }}</option>{% for s in sections %}<option value="{{ s.key }}"{% if params.get('section') == s.key %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+            <select class="st-select" name="topic" aria-label="{{ _('Тема') }}"><option value="">{{ _('Все темы') }}</option>{% for topic in topics %}<option value="{{ topic }}"{% if params.get('topic') == topic %} selected{% endif %}>{{ topic }}</option>{% endfor %}</select>
+            <input class="st-input" type="search" name="q" value="{{ params.get('q', '') }}" placeholder="{{ _('Поиск по тексту вопроса') }}" aria-label="{{ _('Поиск') }}">
+            <label class="st-check"><input type="checkbox" name="checked" value="1"{% if params.get('checked') %} checked{% endif %}> {{ _('Только проверенные') }}</label>
+        {% else %}
+            <input class="st-input st-filter-q" name="link" value="{{ params.get('link', '') }}" maxlength="300" required
+                   placeholder="{{ 'https://olymp.oshsu.kg/cards/…' if source == 'deck' else 'https://olymp.oshsu.kg/quiz/…' }}" aria-label="{{ _('Ссылка') }}">
+        {% endif %}
+        <button type="submit" class="st-btn">{{ _('Показать') }}</button>
+    </form>
+    {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
+    {% if items %}
+        <form method="post">
+            {% csrf_token %}<input type="hidden" name="source" value="{{ source }}">
+            {% for name in ('language', 'section', 'topic', 'q', 'checked', 'link') %}{% if params.get(name) %}<input type="hidden" name="{{ name }}" value="{{ params.get(name) }}">{% endif %}{% endfor %}
+            <div class="st-panel st-row">
+                <label class="st-field">{{ _('Случайных вопросов') }}<input class="st-input" type="number" name="random" min="1" max="100" value="10"></label>
+                <button type="submit" class="st-btn" name="mode" value="random">{{ _('Добавить случайные') }}</button>
+                <span class="st-spacer"></span>
+                <button type="submit" class="st-btn st-btn-primary" name="mode" value="picked">{{ _('Добавить отмеченные') }}</button>
+            </div>
+            <p class="st-small st-muted">{{ _('В списке:') }} {{ items|length }}{% if items|length >= list_max %}. {{ _('Показаны не все: уточните фильтры.') }}{% endif %}</p>
+            {% for item in items %}
+                <label class="st-panel st-bank-row">
+                    <input type="checkbox" name="pick" value="{{ item.id }}">
+                    <span class="st-bank-body">
+                        <span class="st-pre st-clamp">{{ item.text }}</span>
+                        <span class="st-small st-muted">{% for option in item.options %}<span class="st-pick-option{% if loop.index0 in item.correct %} st-ok{% endif %}">{{ '✓ ' if loop.index0 in item.correct else '· ' }}{{ option }}</span>{% endfor %}</span>
+                    </span>
+                </label>
+            {% endfor %}
+        </form>
+    {% elif not error and (source == 'ort' or params.get('link')) %}
+        <div class="st-panel st-empty">{{ _('Ничего не найдено.') }}</div>
+    {% endif %}
+</div>
+{% endblock %}

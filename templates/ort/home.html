@@ -26,6 +26,36 @@
         {% endif %}
     </div>
 
+    {% if can_manage %}
+        <div class="st-panel st-row">
+            <span><b>{{ _('Банк вопросов ОРТ') }}</b> <span class="st-muted st-small">{{ _('Добавление, проверка и импорт вопросов') }}</span></span>
+            <span class="st-spacer"></span>
+            <a class="st-btn" href="{{ url('ort_bank') }}"><i class="fa fa-database" aria-hidden="true"></i> {{ _('Открыть банк') }}</a>
+        </div>
+    {% endif %}
+
+    {% if mine %}
+        <div class="st-panel">
+            <div class="st-row">
+                <h2 class="st-h3">{{ _('Мой прогресс') }}</h2>
+                <span class="st-spacer"></span>
+                <a class="st-btn" href="{{ url('ort_progress') }}"><i class="fa fa-line-chart" aria-hidden="true"></i> {{ _('График и темы') }}</a>
+                {% if mine.mistakes %}
+                    <form method="post" action="{{ url('ort_start') }}" class="st-inline">{% csrf_token %}<input type="hidden" name="kind" value="fix"><input type="hidden" name="lang" value="{{ language }}"><button class="st-btn">{{ _('Работа над ошибками') }} ({{ mine.mistakes }})</button></form>
+                {% endif %}
+                {% if mine.weak %}
+                    <form method="post" action="{{ url('ort_start') }}" class="st-inline">{% csrf_token %}<input type="hidden" name="kind" value="weak"><input type="hidden" name="lang" value="{{ language }}"><button class="st-btn">{{ _('Тренировка по слабым темам') }}</button></form>
+                {% endif %}
+            </div>
+            {% if mine.weak %}
+                <p class="st-small">{{ _('Слабые темы:') }} {% for t in mine.weak %}<span class="st-tag st-tag-bad">{{ t.topic }} {{ t.right }}/{{ t.total }}</span> {% endfor %}</p>
+            {% endif %}
+            {% for item in mine.unfinished %}
+                <p class="st-small"><a href="{{ url('ort_attempt', item.id) }}"><i class="fa fa-play" aria-hidden="true"></i> {{ _('Продолжить:') }} {{ item.get_kind_display() }}{% if item.section %}: {{ section_names.get(item.section, item.section) }}{% endif %} ({{ item.answers|length }} / {{ item.total }})</a></p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
     {% if day %}
         <div class="st-panel" id="day">
             <span class="st-eyebrow">{{ _('Вопрос дня') }}</span>
@@ -80,7 +110,7 @@
             {% for item in history %}
                 <li>
                     <span class="st-list-date">{{ item.finished|date('d.m') }}</span>
-                    <a href="{{ url('ort_result', item.id) }}">{{ item.get_kind_display() }}{% if item.section %}: {{ section_names[item.section] }}{% endif %}</a>
+                    <a href="{{ url('ort_result', item.id) }}">{{ item.get_kind_display() }}{% if item.section %}: {{ section_names.get(item.section, item.section) }}{% endif %}</a>
                     <b>{{ item.score }} / {{ item.total }}</b>
                     {% if item.approximate %}<span class="st-tag">≈ {{ item.approximate }}</span>{% endif %}
                 </li>

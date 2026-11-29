@@ -15,6 +15,7 @@ wsl -d Ubuntu-24.04 -u root -- bash /mnt/d/projects/olymp.oshsu.kg/scripts/dev/w
 |---|---|---|
 | devadmin | devadmin-local-2026 | суперпользователь |
 | devstudent | devstudent-local-2026 | участник «Тестовой олимпиады» (`/contest/devtest`) |
+| devteacher | devteacher-local-2026 | преподаватель (создаётся вручную: `is_teacher`) |
 
 Автотесты и проверки перед выкатом:
 

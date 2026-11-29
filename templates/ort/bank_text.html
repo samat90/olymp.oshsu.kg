@@ -1,0 +1,23 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('ort_bank_texts') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Тексты для чтения') }}</a>
+    <h1 class="st-h1">{{ title }}</h1>
+    {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="st-panel">
+        {% csrf_token %}
+        <label class="st-field">{{ _('Язык вопросов') }}
+            {% if row %}
+                <input class="st-input" value="{{ row.get_language_display() }}" disabled>
+            {% else %}
+                <select class="st-select" name="language">{% for code, label in languages %}<option value="{{ code }}"{% if values.language == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            {% endif %}</label>
+        <label class="st-field">{{ _('Заголовок') }}<input class="st-input" name="title" value="{{ values.title }}" maxlength="200" required></label>
+        <label class="st-field">{{ _('Текст') }}<textarea class="st-area" name="text" rows="14" maxlength="20000" required>{{ values.text }}</textarea></label>
+        <div class="st-actions">
+            <button type="submit" class="st-btn st-btn-primary">{{ _('Сохранить') }}</button>
+            {% if row and not row.is_deleted %}<a class="st-btn" href="{{ url('ort_bank_new') }}?passage={{ row.id }}&amp;language={{ row.language }}&amp;section=reading"><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Вопрос к этому тексту') }}</a>{% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

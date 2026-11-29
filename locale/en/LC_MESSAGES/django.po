@@ -9755,3 +9755,465 @@ msgstr "Control work: for card tests and ORT sections only the first attempt cou
 
 msgid "Сейчас по этой викторине идёт игра. Скопировать её можно после окончания."
 msgstr "A game of this quiz is on right now. You can copy it after the game ends."
+
+msgid "Банк вопросов ОРТ"
+msgstr "ORT question bank"
+
+msgid "Импорт"
+msgstr "Import"
+
+msgid "Тексты для чтения"
+msgstr "Reading texts"
+
+msgid "Разделы"
+msgstr "Sections"
+
+msgid "Всего вопросов:"
+msgstr "Questions in total:"
+
+msgid "Проверено преподавателем:"
+msgstr "Checked by a teacher:"
+
+msgid "Скрыто:"
+msgstr "Hidden:"
+
+msgid "Изменено вопросов:"
+msgstr "Questions changed:"
+
+msgid "Пропущено чужих (удалять и восстанавливать можно только свои):"
+msgstr "Left alone (you can delete and restore only your own):"
+
+msgid "Поиск по тексту и теме"
+msgstr "Search the text and the topic"
+
+msgid "Раздел"
+msgstr "Section"
+
+msgid "Все разделы"
+msgstr "All sections"
+
+msgid "Все языки"
+msgstr "All languages"
+
+msgid "Состояние"
+msgstr "State"
+
+msgid "Все, кроме удалённых"
+msgstr "All except deleted"
+
+msgid "Используются"
+msgstr "In use"
+
+msgid "Скрытые"
+msgstr "Hidden"
+
+msgid "Удалённые"
+msgstr "Deleted"
+
+msgid "Проверка"
+msgstr "Check"
+
+msgid "Проверенные и нет"
+msgstr "Checked and not"
+
+msgid "Проверенные"
+msgstr "Checked"
+
+msgid "Не проверенные"
+msgstr "Not checked"
+
+msgid "Добавленные мной"
+msgstr "Added by me"
+
+msgid "Показать"
+msgstr "Show"
+
+msgid "Сбросить"
+msgstr "Reset"
+
+msgid "Найдено:"
+msgstr "Found:"
+
+msgid "Удалить отмеченные вопросы? Их можно будет восстановить."
+msgstr "Delete the ticked questions? They can be restored."
+
+msgid "Все на странице"
+msgstr "All on the page"
+
+msgid "Отмечено:"
+msgstr "Ticked:"
+
+msgid "Восстановить"
+msgstr "Restore"
+
+msgid "Проверено"
+msgstr "Checked"
+
+msgid "Снять отметку"
+msgstr "Remove the mark"
+
+msgid "Скрыть"
+msgstr "Hide"
+
+msgid "Показывать"
+msgstr "Unhide"
+
+msgid "Ничего не найдено."
+msgstr "Nothing found."
+
+msgid "Импорт вопросов"
+msgstr "Import questions"
+
+msgid "В файле есть ошибки, поэтому не добавлено ничего. Исправьте строки и загрузите файл снова."
+msgstr "The file has errors, so nothing was added. Correct the rows and send the file again."
+
+msgid "Строка"
+msgstr "Row"
+
+msgid "Добавлено вопросов:"
+msgstr "Questions added:"
+
+msgid "Открыть и проверить добавленные"
+msgstr "Open and check the added ones"
+
+msgid "Проверка пройдена. Можно добавить вопросов:"
+msgstr "The check passed. Questions that can be added:"
+
+msgid "Чтобы добавить их, загрузите файл ещё раз без отметки «Только проверить»."
+msgstr "To add them, send the file again with “Only check” unticked."
+
+msgid "Уже есть в банке и пропущено:"
+msgstr "Already in the bank and skipped:"
+
+msgid "Новых текстов для чтения:"
+msgstr "New reading texts:"
+
+msgid "Файл .xlsx или .csv"
+msgstr "An .xlsx or .csv file"
+
+msgid "Язык вопросов, если столбец «Язык» пуст"
+msgstr "Language of the questions when the «Язык» column is empty"
+
+msgid "Только проверить, ничего не добавлять"
+msgstr "Only check, add nothing"
+
+msgid "Первая строка файла — названия столбцов:"
+msgstr "The first row of the file names the columns:"
+
+msgid "Обязательны: раздел, вопрос, два варианта и номер верного. Для вопросов по тексту укажите заголовок текста; сам текст достаточно написать в одной строке."
+msgstr "Required: the section, the question, two options and the number of the right one. For reading questions give the title of the text; the text itself is needed in one row only."
+
+msgid "За один раз — до строк:"
+msgstr "Rows at a time, at most:"
+
+msgid "Этот вопрос уже был в тестах:"
+msgstr "Tests that already had this question:"
+
+msgid "Разбор старых попыток покажет новую редакцию. Если меняется смысл, лучше скрыть этот вопрос и добавить новый."
+msgstr "Reviews of old attempts will show the new wording. If the meaning changes, hide this question and add a new one."
+
+msgid "Текст для чтения (если вопрос по тексту)"
+msgstr "Reading text (for a reading question)"
+
+msgid "От двух до шести. Отметьте кружком верный. Пустые строки не сохраняются."
+msgstr "Two to six. Mark the right one. Empty lines are not saved."
+
+msgid "Пояснение (показывается после теста)"
+msgstr "Explanation (shown after the test)"
+
+msgid "Использовать в тестах (без отметки вопрос скрыт)"
+msgstr "Use in tests (hidden when unticked)"
+
+msgid "Проверено преподавателем: я проверил вопрос, ответ и язык"
+msgstr "Checked by a teacher: I have checked the question, the answer and the language"
+
+msgid "Проверил:"
+msgstr "Checked by:"
+
+msgid "Сохранить и добавить ещё"
+msgstr "Save and add another"
+
+msgid "Отметить вопрос"
+msgstr "Tick the question"
+
+msgid "проверено"
+msgstr "checked"
+
+msgid "скрыт"
+msgstr "hidden"
+
+msgid "Название по-русски"
+msgstr "Title in Russian"
+
+msgid "Название по-кыргызски"
+msgstr "Title in Kyrgyz"
+
+msgid "Название по-английски"
+msgstr "Title in English"
+
+msgid "Вопросов в пробном тесте"
+msgstr "Questions in the mock test"
+
+msgid "Скрыть от учеников"
+msgstr "Hide from students"
+
+msgid "Разделы ОРТ"
+msgstr "ORT sections"
+
+msgid "Минут на весь пробный тест"
+msgstr "Minutes for the whole mock test"
+
+msgid "Разделы идут в пробном тесте по порядку. Скрытый раздел ученики не видят; удалить можно только раздел без вопросов."
+msgstr "The mock test goes through the sections in order. Students do not see a hidden section; only a section without questions can be deleted."
+
+msgid "вопросов:"
+msgstr "questions:"
+
+msgid "в пробном тесте:"
+msgstr "in the mock test:"
+
+msgid "Удалить раздел"
+msgstr "Delete the section"
+
+msgid "Новый раздел"
+msgstr "New section"
+
+msgid "Вопрос к этому тексту"
+msgstr "A question about this text"
+
+msgid "Здесь пока пусто."
+msgstr "Nothing here yet."
+
+msgid "Добавление, проверка и импорт вопросов"
+msgstr "Adding, checking and importing questions"
+
+msgid "Открыть банк"
+msgstr "Open the bank"
+
+msgid "Мой прогресс"
+msgstr "My progress"
+
+msgid "График и темы"
+msgstr "Chart and topics"
+
+msgid "Тренировка по слабым темам"
+msgstr "Practice on weak topics"
+
+msgid "Слабые темы:"
+msgstr "Weak topics:"
+
+msgid "Слабые темы"
+msgstr "Weak topics"
+
+msgid "Продолжить:"
+msgstr "Continue:"
+
+msgid "Здесь появятся график балла, слабые темы и ошибки после первой тренировки или пробного теста."
+msgstr "The score chart, weak topics and mistakes appear here after the first practice or mock test."
+
+msgid "Последний пробный балл"
+msgstr "Latest mock score"
+
+msgid "К прошлому тесту"
+msgstr "Since the previous test"
+
+msgid "Лучший балл"
+msgstr "Best score"
+
+msgid "Доля верных ответов по тестам"
+msgstr "Share of right answers by test"
+
+msgid "пробный тест"
+msgstr "mock test"
+
+msgid "тренировка"
+msgstr "practice"
+
+msgid "Вопросов, на которые в последний раз был неверный ответ или не было ответа:"
+msgstr "Questions answered wrong or left blank the last time:"
+
+msgid "Повторить ошибки"
+msgstr "Repeat the mistakes"
+
+msgid "Ошибок для повторения нет. Отличная работа!"
+msgstr "No mistakes to repeat. Great work!"
+
+msgid "По разделам"
+msgstr "By section"
+
+msgid "ещё не решали"
+msgstr "not tried yet"
+
+msgid "Темы: от слабых к сильным"
+msgstr "Topics from the weakest"
+
+msgid "Считается последний ответ на каждый вопрос. Слабая тема: решено хотя бы три вопроса и верных меньше семи из десяти."
+msgstr "The latest answer to each question counts. A topic is weak when at least three of its questions were met and fewer than seven in ten are right."
+
+msgid "слабая"
+msgstr "weak"
+
+msgid "Последние тесты"
+msgstr "Latest tests"
+
+msgid "Добавить готовые вопросы"
+msgstr "Add ready questions"
+
+msgid "Отметьте вопросы в списке."
+msgstr "Tick questions in the list."
+
+msgid "Не добавлено (уже есть, слишком длинные или нет места):"
+msgstr "Not added (already there, too long or no room):"
+
+msgid "Вернуться и посмотреть"
+msgstr "Go back and look"
+
+msgid "Поиск по тексту вопроса"
+msgstr "Search the question text"
+
+msgid "Только проверенные"
+msgstr "Checked only"
+
+msgid "Ссылка"
+msgstr "Link"
+
+msgid "Случайных вопросов"
+msgstr "Random questions"
+
+msgid "Добавить случайные"
+msgstr "Add at random"
+
+msgid "Добавить отмеченные"
+msgstr "Add the ticked ones"
+
+msgid "В списке:"
+msgstr "In the list:"
+
+msgid "Показаны не все: уточните фильтры."
+msgstr "Not all are shown: narrow the filters."
+
+msgid "Готовые вопросы"
+msgstr "Ready questions"
+
+msgid "Заполните поле «%s»."
+msgstr "Fill in “%s”."
+
+msgid "Поле «%(name)s» длиннее %(limit)d символов."
+msgstr "“%(name)s” is longer than %(limit)d characters."
+
+msgid "Выберите раздел."
+msgstr "Choose a section."
+
+msgid "Выберите язык вопроса."
+msgstr "Choose the language of the question."
+
+msgid "Вариант ответа"
+msgstr "Answer option"
+
+msgid "Нужно от %(low)d до %(high)d вариантов ответа."
+msgstr "Give %(low)d to %(high)d answer options."
+
+msgid "Варианты ответа не должны повторяться."
+msgstr "Answer options must differ."
+
+msgid "Отметьте верный вариант."
+msgstr "Mark the right option."
+
+msgid "Текст для чтения должен быть на языке вопроса."
+msgstr "The reading text must be in the language of the question."
+
+msgid "Выберите язык."
+msgstr "Choose a language."
+
+msgid "Это не файл Excel (.xlsx)."
+msgstr "This is not an Excel (.xlsx) file."
+
+msgid "Файл слишком большой после распаковки."
+msgstr "The file is too big once unpacked."
+
+msgid "Не удалось прочитать файл Excel."
+msgstr "Could not read the Excel file."
+
+msgid "Не удалось прочитать файл CSV."
+msgstr "Could not read the CSV file."
+
+msgid "Файл больше 5 МБ."
+msgstr "The file is bigger than 5 MB."
+
+msgid "Нужен файл .xlsx или .csv."
+msgstr "An .xlsx or .csv file is needed."
+
+msgid "Файл пустой."
+msgstr "The file is empty."
+
+msgid "В первой строке должны быть заголовки столбцов, как в шаблоне: %s."
+msgstr "The first row must name the columns as the template does: %s."
+
+msgid "В файле нет строк с вопросами."
+msgstr "The file has no rows with questions."
+
+msgid "Не больше %d вопросов за раз."
+msgstr "At most %d questions at a time."
+
+msgid "«Правильный»: укажите номер варианта от 1 до %d."
+msgstr "«Правильный»: give the number of the option, 1 to %d."
+
+msgid "У текста для чтения нужен заголовок."
+msgstr "A reading text needs a title."
+
+msgid "Текста «%s» ещё нет: добавьте столбец «Текст для чтения»."
+msgstr "There is no text “%s” yet: add the «Текст для чтения» column."
+
+msgid "Текст с заголовком «%s» уже есть и отличается. Дайте новому другой заголовок."
+msgstr "A different text titled “%s” exists. Give the new one another title."
+
+msgid "Неизвестный раздел: «%s»."
+msgstr "Unknown section: “%s”."
+
+msgid "Язык: напишите ru или ky."
+msgstr "Language: write ru or ky."
+
+msgid "Слабых тем пока нет: пройдите ещё несколько тренировок."
+msgstr "No weak topics yet: practise a few more times."
+
+msgid "Выбранный текст для чтения удалён."
+msgstr "The chosen reading text was deleted."
+
+msgid "Такой вопрос с этими вариантами уже есть в банке."
+msgstr "The bank already has this question with these options."
+
+msgid "Новый вопрос"
+msgstr "New question"
+
+msgid "Вопрос ОРТ"
+msgstr "ORT question"
+
+msgid "Сначала удалите вопросы этого текста."
+msgstr "Delete the questions of this text first."
+
+msgid "Текст для чтения"
+msgstr "Reading text"
+
+msgid "Время пробного теста — от 5 до 300 минут."
+msgstr "The mock test lasts 5 to 300 minutes."
+
+msgid "В разделе есть вопросы. Удалите или перенесите их, либо скройте раздел."
+msgstr "The section has questions. Delete or move them, or hide the section."
+
+msgid "Выберите файл."
+msgstr "Choose a file."
+
+msgid "Набор карточек не найден."
+msgstr "Card deck not found."
+
+msgid "В наборе нужны хотя бы два разных ответа."
+msgstr "The deck needs at least two different answers."
+
+msgid "Викторина не найдена или сейчас недоступна для копирования."
+msgstr "The quiz was not found or cannot be copied now."
+
+msgid "В викторине нет вопросов с вариантами ответа."
+msgstr "The quiz has no questions with options."
+
+msgid "Набор карточек"
+msgstr "Card deck"

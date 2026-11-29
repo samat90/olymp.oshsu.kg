@@ -1,7 +1,7 @@
 """Puts the ORT question bank of scripts/content/ort on the site.
 
-Missing questions are added. Existing ones are rewritten only when the version of the bank has grown, so
-corrections made in the admin stay until the files are changed on purpose. Nothing is ever deleted.
+Missing questions are added. Existing ones are rewritten only when the version of the bank has grown, and
+never when somebody has changed them on the site or in the admin. Nothing is ever deleted.
 Runs after every deploy (scripts/deploy.sh).
 """
 from django.core.management.base import BaseCommand
@@ -30,7 +30,7 @@ class Command(BaseCommand):
                 fields = {k: spec[k] for k in ('language', 'title', 'text')}
                 passage, created = OrtPassage.objects.get_or_create(key=spec['key'], defaults=fields)
                 if update and not created:
-                    OrtPassage.objects.filter(id=passage.id).update(**fields)
+                    OrtPassage.objects.filter(id=passage.id, edited_at__isnull=True).update(**fields)
                 texts[spec['key']] = passage
             existing = set(OrtQuestion.objects.values_list('key', flat=True))
             for spec in questions:
@@ -41,7 +41,7 @@ class Command(BaseCommand):
                     OrtQuestion.objects.create(key=spec['key'], **fields)
                     added += 1
                 elif update:
-                    changed += OrtQuestion.objects.filter(key=spec['key']).update(**fields)
+                    changed += OrtQuestion.objects.filter(key=spec['key'], edited_at__isnull=True).update(**fields)
             if stored is None or update:
                 MiscConfig.objects.update_or_create(key=VERSION_KEY, defaults={'value': str(ort_content.VERSION)})
         self.stdout.write('ORT: added %d questions, updated %d, in the bank %d' %

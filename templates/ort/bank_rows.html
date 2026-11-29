@@ -1,0 +1,30 @@
+{% for q in rows %}
+    <div class="st-panel st-bank-row">
+        <input type="checkbox" name="id" value="{{ q.id }}" aria-label="{{ _('Отметить вопрос') }}">
+        <div class="st-bank-body">
+            <div class="st-tile-tags">
+                <span class="st-tag">{{ q.section_name }}</span>
+                <span class="st-tag">{{ q.language }}</span>
+                {% if q.topic %}<span class="st-tag">{{ q.topic }}</span>{% endif %}
+                {% if q.verified_at %}<span class="st-tag st-tag-ok"><i class="fa fa-check" aria-hidden="true"></i> {{ _('проверено') }}</span>{% endif %}
+                {% if not q.is_active %}<span class="st-tag st-tag-warn">{{ _('скрыт') }}</span>{% endif %}
+                {% if q.is_deleted %}<span class="st-tag st-tag-bad">{{ _('удалён') }}</span>{% endif %}
+                {% if q.passage %}<span class="st-tag"><i class="fa fa-book" aria-hidden="true"></i> {{ q.passage.title }}</span>{% endif %}
+            </div>
+            <details>
+                <summary class="st-pre">{{ q.text }}</summary>
+                {% for option in q.options %}
+                    <div class="st-answer{% if loop.index0 == q.correct %} st-answer-right{% endif %}"><b>{{ letters[loop.index0] }}</b> <span class="st-pre">{{ option }}</span></div>
+                {% endfor %}
+                {% if q.explanation %}<p class="st-pre st-small st-muted">{{ q.explanation }}</p>{% endif %}
+                {% if q.verified_at and q.verified_by %}<p class="st-small st-muted">{{ _('Проверил:') }} {{ q.verified_by.user.username }}, {{ q.verified_at|date('d.m.Y') }}</p>{% endif %}
+            </details>
+        </div>
+        {% if not q.is_deleted %}
+            <a class="st-btn st-btn-sm" href="{{ url('ort_bank_question', q.id) }}" title="{{ _('Изменить') }}" aria-label="{{ _('Изменить') }}"><i class="fa fa-pencil" aria-hidden="true"></i></a>
+        {% endif %}
+    </div>
+{% endfor %}
+{% if next_url %}
+    <div class="st-more st-center" data-next="{{ next_url }}"><a class="st-btn" href="{{ next_url|replace('&partial=1', '') }}">{{ _('Показать ещё') }}</a></div>
+{% endif %}

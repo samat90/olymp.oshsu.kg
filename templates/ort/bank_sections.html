@@ -1,0 +1,55 @@
+{% extends "cards/base.html" %}
+{% macro fields(s, next_order) %}
+    <div class="st-grid2">
+        <label class="st-field">{{ _('Название по-русски') }}<input class="st-input" name="title_ru" value="{{ s.title_ru if s else '' }}" maxlength="80" required></label>
+        <label class="st-field">{{ _('Название по-кыргызски') }}<input class="st-input" name="title_ky" value="{{ s.title_ky if s else '' }}" maxlength="80"></label>
+        <label class="st-field">{{ _('Название по-английски') }}<input class="st-input" name="title_en" value="{{ s.title_en if s else '' }}" maxlength="80"></label>
+        <label class="st-field">{{ _('Вопросов в пробном тесте') }}<input class="st-input" type="number" name="mock_count" min="0" max="100" value="{{ s.mock_count if s else 10 }}"></label>
+        <label class="st-field">{{ _('Порядок') }}<input class="st-input" type="number" name="order" min="0" max="1000" value="{{ s.order if s else next_order }}"></label>
+    </div>
+    <label class="st-check"><input type="checkbox" name="hidden" value="1"{% if s and s.is_hidden %} checked{% endif %}> {{ _('Скрыть от учеников') }}</label>
+{% endmacro %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('ort_bank') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Банк вопросов ОРТ') }}</a>
+    <h1 class="st-h1">{{ _('Разделы ОРТ') }}</h1>
+    {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
+    {% if saved %}<div class="st-banner st-ok" role="status">{{ _('Сохранено.') }}</div>{% endif %}
+    <form method="post" class="st-panel st-row">
+        {% csrf_token %}<input type="hidden" name="action" value="minutes">
+        <label class="st-field">{{ _('Минут на весь пробный тест') }}<input class="st-input" type="number" name="minutes" min="5" max="300" value="{{ minutes }}" required></label>
+        <button class="st-btn">{{ _('Сохранить') }}</button>
+    </form>
+    <p class="st-small st-muted">{{ _('Разделы идут в пробном тесте по порядку. Скрытый раздел ученики не видят; удалить можно только раздел без вопросов.') }}</p>
+    {% for s in rows %}
+        <details class="st-panel">
+            <summary><b>{{ s.name }}</b> <span class="st-muted st-small">{{ _('вопросов:') }} {{ s.size }} · {{ _('в пробном тесте:') }} {{ s.mock_count }}</span>{% if s.is_hidden %} <span class="st-tag st-tag-warn">{{ _('скрыт') }}</span>{% endif %}</summary>
+            <form method="post">
+                {% csrf_token %}<input type="hidden" name="id" value="{{ s.id }}">
+                {{ fields(s, 0) }}
+                <div class="st-actions">
+                    <button class="st-btn st-btn-primary" name="action" value="save">{{ _('Сохранить') }}</button>
+                    {% if not s.size %}<button class="st-btn st-btn-danger" name="action" value="delete" formnovalidate>{{ _('Удалить раздел') }}</button>{% endif %}
+                </div>
+            </form>
+        </details>
+    {% endfor %}
+    <details class="st-panel">
+        <summary><b><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Новый раздел') }}</b></summary>
+        <form method="post">
+            {% csrf_token %}
+            {{ fields(none, (rows|length + 1) * 10) }}
+            <div class="st-actions"><button class="st-btn st-btn-primary" name="action" value="add">{{ _('Добавить') }}</button></div>
+        </form>
+    </details>
+    {% if removed %}
+        <h2 class="st-h2">{{ _('Удалённые') }}</h2>
+        <ul class="st-list st-panel">
+            {% for s in removed %}
+                <li><span>{{ s.name }}</span><span class="st-spacer"></span>
+                    <form method="post" class="st-inline">{% csrf_token %}<input type="hidden" name="id" value="{{ s.id }}"><button class="st-btn st-btn-sm" name="action" value="restore">{{ _('Восстановить') }}</button></form></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}

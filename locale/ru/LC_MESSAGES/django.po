@@ -8119,3 +8119,36 @@ msgstr "вопросов в полном тесте"
 
 msgid "test number"
 msgstr "номер теста"
+
+msgid "title in Russian"
+msgstr "название по-русски"
+
+msgid "title in Kyrgyz"
+msgstr "название по-кыргызски"
+
+msgid "title in English"
+msgstr "название по-английски"
+
+msgid "questions in the mock test"
+msgstr "вопросов в пробном тесте"
+
+msgid "deleted"
+msgstr "удалён"
+
+msgid "ORT section"
+msgstr "раздел ОРТ"
+
+msgid "ORT sections"
+msgstr "разделы ОРТ"
+
+msgid "edited on the site"
+msgstr "изменён на сайте"
+
+msgid "edited by"
+msgstr "кто изменил"
+
+msgid "checked by a teacher at"
+msgstr "проверен преподавателем"
+
+msgid "checked by"
+msgstr "кто проверил"

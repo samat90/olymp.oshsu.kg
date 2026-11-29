@@ -146,6 +146,7 @@
                 {% endfor %}
                 <form class="co-inline" method="post" action="{{ post_url }}">{{ hidden('question_add', 'block', block.id) }}
                     <button class="co-btn" type="submit"><i class="fa fa-plus"></i> {{ _('Добавить вопрос') }}</button></form>
+                <a class="co-btn" href="{{ url('question_insert_course', course.key, block.id) }}"><i class="fa fa-database"></i> {{ _('Добавить готовые вопросы') }}</a>
             {% endif %}
         </section>
     {% else %}

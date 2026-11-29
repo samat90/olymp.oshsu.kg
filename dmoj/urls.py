@@ -19,6 +19,7 @@ from judge.views import about, anticheat, contest_tools, course as course_views,
 from judge.views import achievements as achievement_views, cards as card_views, daily as daily_views, \
     ort as ort_views
 from judge.views import classroom as class_views, course_ai as course_ai_views, hints as hint_views
+from judge.views import ort_bank as ort_bank_views, question_insert as question_insert_views
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
@@ -155,11 +156,28 @@ urlpatterns = [
     ])),
     path('ort/', include([
         path('', ort_views.home, name='ort_home'),
+        path('progress/', ort_views.progress, name='ort_progress'),
+        path('bank/', include([
+            path('', ort_bank_views.home, name='ort_bank'),
+            path('action/', ort_bank_views.bulk, name='ort_bank_action'),
+            path('new/', ort_bank_views.question, name='ort_bank_new'),
+            path('<int:question_id>/', ort_bank_views.question, name='ort_bank_question'),
+            path('texts/', ort_bank_views.texts, name='ort_bank_texts'),
+            path('texts/new/', ort_bank_views.text, name='ort_bank_text_new'),
+            path('texts/<int:passage_id>/', ort_bank_views.text, name='ort_bank_text'),
+            path('sections/', ort_bank_views.sections, name='ort_bank_sections'),
+            path('import/', ort_bank_views.import_page, name='ort_bank_import'),
+            path('import/template.xlsx', ort_bank_views.import_template, name='ort_bank_template'),
+        ])),
         path('start/', ort_views.start, name='ort_start'),
         path('day/', ort_views.day_answer, name='ort_day'),
         path('attempt/<int:attempt_id>/', ort_views.attempt_page, name='ort_attempt'),
         path('attempt/<int:attempt_id>/save/', ort_views.save_answer, name='ort_save'),
         path('attempt/<int:attempt_id>/result/', ort_views.result, name='ort_result'),
+    ])),
+    path('questions/add/', include([
+        path('course/<str:key>/<int:block_id>/', question_insert_views.into_course, name='question_insert_course'),
+        path('quiz/<str:key>/', question_insert_views.into_quiz, name='question_insert_quiz'),
     ])),
     path('classes/', include([
         path('', class_views.my_classes, name='class_list_study'),

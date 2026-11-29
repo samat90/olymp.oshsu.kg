@@ -10,7 +10,7 @@ from judge.models.course import Course, CourseAttempt, CourseBlock, CourseCommen
 from judge.models.course_ai import CourseAIJob
 from judge.models.hints import HintView, ProblemHint
 from judge.models.interface import BlogPost, MiscConfig, NavigationBar, validate_regex
-from judge.models.ort import OrtAttempt, OrtDayAnswer, OrtPassage, OrtQuestion
+from judge.models.ort import OrtAttempt, OrtDayAnswer, OrtPassage, OrtQuestion, OrtSection
 from judge.models.problem import LanguageLimit, License, Problem, ProblemCodeAlias, ProblemClarification, \
     ProblemGroup, ProblemPointsVote, ProblemTranslation, ProblemType, Solution, SubmissionSourceAccess, \
     TranslatedProblemQuerySet

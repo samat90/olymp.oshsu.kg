@@ -1,0 +1,38 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('ort_bank') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Банк вопросов ОРТ') }}</a>
+    <h1 class="st-h1">{{ _('Импорт вопросов') }}</h1>
+    {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
+    {% if result %}
+        <div class="st-panel" role="status">
+            {% if result.errors %}
+                <p class="st-bad"><b>{{ _('В файле есть ошибки, поэтому не добавлено ничего. Исправьте строки и загрузите файл снова.') }}</b></p>
+                <ul class="st-list">{% for row, text in result.errors %}<li><span class="st-tag">{{ _('Строка') }} {{ row }}</span> <span>{{ text }}</span></li>{% endfor %}</ul>
+            {% elif result.written %}
+                <p class="st-ok"><b>{{ _('Добавлено вопросов:') }} {{ result.added }}</b></p>
+                <p><a class="st-btn" href="{{ url('ort_bank') }}?mine=1&amp;checked=no">{{ _('Открыть и проверить добавленные') }}</a></p>
+            {% else %}
+                <p class="st-ok"><b>{{ _('Проверка пройдена. Можно добавить вопросов:') }} {{ result.added }}</b></p>
+                <p>{{ _('Чтобы добавить их, загрузите файл ещё раз без отметки «Только проверить».') }}</p>
+            {% endif %}
+            {% if result.skipped %}<p class="st-small st-muted">{{ _('Уже есть в банке и пропущено:') }} {{ result.skipped }}</p>{% endif %}
+            {% if result.passages and not result.errors %}<p class="st-small st-muted">{{ _('Новых текстов для чтения:') }} {{ result.passages }}</p>{% endif %}
+        </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="st-panel">
+        {% csrf_token %}
+        <p><a class="st-btn" href="{{ url('ort_bank_template') }}"><i class="fa fa-download" aria-hidden="true"></i> {{ _('Шаблон .xlsx') }}</a></p>
+        <label class="st-field">{{ _('Файл .xlsx или .csv') }}<input class="st-input" type="file" name="file" accept=".xlsx,.csv" required></label>
+        <label class="st-field">{{ _('Язык вопросов, если столбец «Язык» пуст') }}
+            <select class="st-select" name="language">{% for code, label in languages %}<option value="{{ code }}"{% if language == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <p><label class="st-check"><input type="checkbox" name="check_only" value="1"{% if check_only %} checked{% endif %}> {{ _('Только проверить, ничего не добавлять') }}</label></p>
+        <div class="st-actions"><button type="submit" class="st-btn st-btn-primary"><i class="fa fa-upload" aria-hidden="true"></i> {{ _('Загрузить') }}</button></div>
+    </form>
+    <div class="st-panel st-small">
+        <p>{{ _('Первая строка файла — названия столбцов:') }} <b>{{ columns|join(', ') }}</b></p>
+        <p>{{ _('Обязательны: раздел, вопрос, два варианта и номер верного. Для вопросов по тексту укажите заголовок текста; сам текст достаточно написать в одной строке.') }}</p>
+        <p>{{ _('За один раз — до строк:') }} {{ max_rows }}</p>
+    </div>
+</div>
+{% endblock %}
