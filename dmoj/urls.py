@@ -18,7 +18,7 @@ from judge.views import about, anticheat, contest_tools, course as course_views,
     guide, legal, quiz as quiz_views, quiz_editor, typing as typing_views
 from judge.views import achievements as achievement_views, cards as card_views, daily as daily_views, \
     ort as ort_views
-from judge.views import classroom as class_views, hints as hint_views
+from judge.views import classroom as class_views, course_ai as course_ai_views, hints as hint_views
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
@@ -185,6 +185,10 @@ urlpatterns = [
         path('', course_views.catalog, name='course_catalog'),
         path('my/', course_views.my_courses, name='course_my'),
         path('new/', course_editor.new_course, name='course_new'),
+        path('ai/', course_ai_views.start_page, name='course_ai_new'),
+        path('ai/<int:job_id>/', course_ai_views.job_page, name='course_ai_job'),
+        path('ai/<int:job_id>/status/', course_ai_views.job_status, name='course_ai_status'),
+        path('ai/<int:job_id>/resume/', course_ai_views.resume, name='course_ai_resume'),
         path('certificate/<str:code>/', course_views.certificate_page, name='course_certificate'),
         path('certificate/<str:code>/name/', course_views.certificate_name, name='course_certificate_name'),
         path('certificate/<str:code>/qr.svg', course_views.certificate_qr, name='course_certificate_qr'),

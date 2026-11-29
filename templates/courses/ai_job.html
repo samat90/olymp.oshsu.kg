@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="st st-study" id="st-ai" data-url="{{ url('course_ai_status', job.id) }}" data-live="{{ 1 if state.status == 'running' and not state.stale else 0 }}" data-done="{{ state.done }}">
+    <a class="st-back" href="{{ url('course_ai_new') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Создать курс с ИИ') }}</a>
+    <h1 class="st-h1" id="st-ai-title">{{ state.title }}</h1>
+    <div class="st-panel" role="status">
+        {% if state.status == 'running' and not state.stale %}
+            <p><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> {% if state.total %}{{ _('Пишу уроки:') }} <b id="st-ai-count">{{ state.done }} / {{ state.total }}</b>{% else %}{{ _('Составляю план курса…') }}{% endif %}</p>
+            <div class="st-bar"><span id="st-ai-bar" style="width: {{ (100 * state.done / state.total)|round|int if state.total else 3 }}%"></span></div>
+            <p class="st-small st-muted">{{ _('Обычно это несколько минут. Страницу можно закрыть и вернуться позже.') }}</p>
+        {% elif state.status == 'done' %}
+            <p class="st-ok"><b><i class="fa fa-check" aria-hidden="true"></i> {{ _('Черновик готов.') }}</b></p>
+            <p class="st-small">{{ _('Ученики его не видят. Проверьте тексты и ответы тестов и опубликуйте курс.') }}</p>
+        {% elif state.stale %}
+            <p class="st-bad"><b>{{ _('Генерация прервалась.') }}</b></p>
+        {% elif state.status == 'partial' %}
+            <p><b>{{ _('Готовы не все уроки:') }} {{ state.done }} / {{ state.total }}</b></p>
+        {% else %}
+            <p class="st-bad"><b>{{ _('ИИ сейчас не отвечает. Попробуйте ещё раз через минуту.') }}</b></p>
+        {% endif %}
+        <div class="st-actions">
+            {% if state.url %}<a class="st-btn st-btn-primary" href="{{ state.url }}">{{ _('Открыть черновик') }}</a>{% endif %}
+            {% if state.resume %}
+                <form method="post" action="{{ url('course_ai_resume', job.id) }}" class="st-inline">{% csrf_token %}
+                    <button type="submit" class="st-btn"><i class="fa fa-refresh" aria-hidden="true"></i> {{ _('Дописать недостающее') }}</button></form>
+            {% endif %}
+        </div>
+    </div>
+    <ul class="st-list" id="st-ai-lessons">
+        {% for lesson in state.lessons %}
+            <li class="st-wrap">
+                <i class="fa {{ 'fa-check st-ok' if lesson.status == 'done' else ('fa-times st-bad' if lesson.status == 'failed' else 'fa-circle-o st-muted') }}" aria-hidden="true"></i>
+                <span class="st-ai-name">{{ lesson.title }}</span><span class="st-small st-muted">{{ lesson.module }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+<script src="{{ static('study/course-ai.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}

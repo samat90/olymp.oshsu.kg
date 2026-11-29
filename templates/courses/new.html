@@ -12,6 +12,7 @@
     <a class="co-back" href="{{ url('course_my') }}"><i class="fa fa-arrow-left"></i> {{ _('Мои курсы') }}</a>
     <div class="co-panel" style="max-width:620px">
         <h1 class="co-h1" style="margin-bottom:14px">{{ _('Новый курс') }}</h1>
+        <p><a class="co-btn co-btn-accent" href="{{ url('course_ai_new') }}"><i class="fa fa-magic"></i> {{ _('Создать с ИИ') }}</a></p>
         <form class="co-form" method="post">
             {% csrf_token %}
             <div class="co-field"><label for="c-title">{{ _('Название') }}</label>

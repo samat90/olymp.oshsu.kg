@@ -9632,3 +9632,90 @@ msgstr "Solved problems by topic"
 
 msgid "Свои материалы"
 msgstr "Own materials"
+
+msgid "Создаётся"
+msgstr "Being written"
+
+msgid "Готово не всё"
+msgstr "Partly ready"
+
+msgid "Не удалось"
+msgstr "Failed"
+
+msgid "Создать курс с ИИ"
+msgstr "Create a course with AI"
+
+msgid "Тема курса"
+msgstr "Course topic"
+
+msgid "Материал или пожелания (необязательно)"
+msgstr "Material or wishes (optional)"
+
+msgid "План занятий, конспект, что обязательно включить"
+msgstr "Lesson plan, notes, what must be included"
+
+msgid "Уровень слушателей"
+msgstr "Level of the learners"
+
+msgid "Начинающие"
+msgstr "Beginners"
+
+msgid "Средний"
+msgstr "Intermediate"
+
+msgid "Продвинутый"
+msgstr "Advanced"
+
+msgid "Модулей"
+msgstr "Modules"
+
+msgid "Уроков в модуле"
+msgstr "Lessons per module"
+
+msgid "Вопросов в тесте"
+msgstr "Questions per test"
+
+msgid "Тест после каждого урока"
+msgstr "A test after every lesson"
+
+msgid "Практическое задание"
+msgstr "A practical assignment"
+
+msgid "Не больше 16 уроков. Получится черновик: проверьте факты и ответы тестов, исправьте и опубликуйте сами. Не вставляйте личные данные: текст отправляется внешнему сервису ИИ."
+msgstr "At most 16 lessons. You get a draft: check the facts and the test answers, correct them and publish it yourself. Do not include personal data: the text is sent to an external AI service."
+
+msgid "Недавние"
+msgstr "Recent"
+
+msgid "Пишу уроки:"
+msgstr "Writing lessons:"
+
+msgid "Составляю план курса…"
+msgstr "Planning the course…"
+
+msgid "Обычно это несколько минут. Страницу можно закрыть и вернуться позже."
+msgstr "This usually takes a few minutes. You may close the page and come back later."
+
+msgid "Черновик готов."
+msgstr "The draft is ready."
+
+msgid "Ученики его не видят. Проверьте тексты и ответы тестов и опубликуйте курс."
+msgstr "Students do not see it. Check the texts and test answers and publish the course."
+
+msgid "Генерация прервалась."
+msgstr "The writing was interrupted."
+
+msgid "Готовы не все уроки:"
+msgstr "Not every lesson is ready:"
+
+msgid "Открыть черновик"
+msgstr "Open the draft"
+
+msgid "Дописать недостающее"
+msgstr "Write the missing lessons"
+
+msgid "Сейчас создаётся несколько курсов. Попробуйте через несколько минут."
+msgstr "Several courses are being written. Try again in a few minutes."
+
+msgid "Предыдущий курс ещё создаётся, подождите."
+msgstr "Your previous course is still being written, please wait."

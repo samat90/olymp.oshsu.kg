@@ -256,6 +256,9 @@
 .st-topics li { display: grid; grid-template-columns: minmax(120px, 220px) 1fr 40px; gap: 10px; align-items: center; margin: 0; padding: 5px 0; }
 .st-topics li > b { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* ---------- a course written by AI ---------- */
+.st-list > li.st-wrap > .st-ai-name { flex: 1 1 200px; overflow-wrap: anywhere; }
+
 @media (max-width: 560px) {
     .st-mark { grid-template-columns: 90px 1fr; }
     .st-mark-name { grid-column: 1 / -1; }

@@ -8065,3 +8065,21 @@ msgstr "оценка за задание"
 
 msgid "homework marks"
 msgstr "оценки за задания"
+
+msgid "AI course draft"
+msgstr "черновик курса от ИИ"
+
+msgid "AI course drafts"
+msgstr "черновики курсов от ИИ"
+
+msgid "course plan"
+msgstr "план курса"
+
+msgid "run token"
+msgstr "метка запуска"
+
+msgid "runs"
+msgstr "запуски"
+
+msgid "last sign of life"
+msgstr "последняя активность"

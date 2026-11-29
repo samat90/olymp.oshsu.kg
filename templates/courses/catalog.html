@@ -40,6 +40,7 @@
         </div>
         <span class="co-spacer"></span>
         {% if can_teach %}
+            <a class="co-btn" href="{{ url('course_ai_new') }}"><i class="fa fa-magic"></i> {{ _('Создать с ИИ') }}</a>
             <a class="co-btn co-btn-primary" href="{{ url('course_new') }}"><i class="fa fa-plus"></i> {{ _('Создать курс') }}</a>
         {% endif %}
     </div>

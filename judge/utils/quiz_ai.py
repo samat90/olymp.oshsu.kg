@@ -178,14 +178,18 @@ def ask_groq(key, model, system, prompt):
 ASK = {'gemini': 'ask_gemini', 'groq': 'ask_groq'}  # looked up at call time
 
 
-def ask(prompt, deadline):
-    """The model's JSON answer: providers and models in order; a rate limit is waited out once."""
+def ask(prompt, deadline, system=SYSTEM, parse=None):
+    """The model's JSON answer: providers and models in order; a rate limit is waited out once.
+
+    `parse` turns the text into data and raises AIError when the answer is unusable (the next model is asked).
+    """
+    parse = parse or parse_json
     errors = []
     for name, key, models in providers():
         for model in models:
             for attempt in range(2):
                 try:
-                    data = parse_json(globals()[ASK[name]](key, model, SYSTEM, prompt))
+                    data = parse(globals()[ASK[name]](key, model, system, prompt))
                     logger.info('quiz AI: answered by %s/%s', name, model)
                     return data
                 except RateLimited as e:
@@ -200,7 +204,7 @@ def ask(prompt, deadline):
     raise AIError('all providers failed')
 
 
-def parse_json(text):
+def parse_object(text):
     text = (text or '').strip()
     match = re.search(r'```(?:json)?\s*(.*?)```', text, re.S)
     if match:
@@ -212,7 +216,15 @@ def parse_json(text):
         data = json.loads(text[start:end + 1])
     except ValueError:
         raise AIError('broken JSON')
-    if not isinstance(data, dict) or not isinstance(data.get('questions'), list):
+    if not isinstance(data, dict):
+        raise AIError('not an object')
+    return data
+
+
+def parse_json(text):
+    """A quiz: a JSON object with a list of questions."""
+    data = parse_object(text)
+    if not isinstance(data.get('questions'), list):
         raise AIError('no questions')
     return data
 

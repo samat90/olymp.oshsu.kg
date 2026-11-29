@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('course_my') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Мои курсы') }}</a>
+    <h1 class="st-h1"><i class="fa fa-magic" aria-hidden="true"></i> {{ _('Создать курс с ИИ') }}</h1>
+    {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="st-panel">
+        {% csrf_token %}
+        <label class="st-field">{{ _('Тема курса') }}
+            <input class="st-input" name="topic" value="{{ values.topic }}" maxlength="200" required></label>
+        <label class="st-field">{{ _('Материал или пожелания (необязательно)') }}
+            <textarea class="st-area" name="details" rows="6" maxlength="{{ max_details }}" placeholder="{{ _('План занятий, конспект, что обязательно включить') }}">{{ values.details }}</textarea></label>
+        <div class="st-grid2">
+            <label class="st-field">{{ _('Дисциплина') }}<input class="st-input" name="subject" value="{{ values.subject }}" maxlength="60"></label>
+            <label class="st-field">{{ _('Язык курса') }}<select class="st-select" name="language">
+                {% for code, name in languages %}<option value="{{ code }}"{% if code == values.language %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+            <label class="st-field">{{ _('Уровень слушателей') }}<select class="st-select" name="level">
+                {% for code, label in [('easy', _('Начинающие')), ('medium', _('Средний')), ('hard', _('Продвинутый'))] %}<option value="{{ code }}"{% if code == values.level %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            <label class="st-field">{{ _('Модулей') }}<select class="st-select" name="modules">
+                {% for n in module_choices %}<option value="{{ n }}"{% if n == values.modules %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+            <label class="st-field">{{ _('Уроков в модуле') }}<select class="st-select" name="lessons">
+                {% for n in lesson_choices %}<option value="{{ n }}"{% if n == values.lessons %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+            <label class="st-field">{{ _('Вопросов в тесте') }}<select class="st-select" name="questions">
+                {% for n in [3, 5, 8] %}<option value="{{ n }}"{% if n == values.questions %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+        </div>
+        <p class="st-row">
+            <label class="st-check"><input type="checkbox" name="tests" value="1"{% if values.tests %} checked{% endif %}> {{ _('Тест после каждого урока') }}</label>
+            <label class="st-check"><input type="checkbox" name="assignments" value="1"{% if values.assignments %} checked{% endif %}> {{ _('Практическое задание') }}</label>
+        </p>
+        <p class="st-small st-muted">{{ _('Не больше 16 уроков. Получится черновик: проверьте факты и ответы тестов, исправьте и опубликуйте сами. Не вставляйте личные данные: текст отправляется внешнему сервису ИИ.') }}</p>
+        <div class="st-actions"><button type="submit" class="st-btn st-btn-primary"><i class="fa fa-magic" aria-hidden="true"></i> {{ _('Сгенерировать') }}</button></div>
+    </form>
+    {% if jobs %}
+        <h2 class="st-h2">{{ _('Недавние') }}</h2>
+        <ul class="st-list">
+            {% for item in jobs %}
+                <li class="st-wrap"><a href="{{ url('course_ai_job', item.id) }}">{{ item.course.title if item.course else item.params.topic }}</a><span class="st-tag">{{ item.get_status_display() }}</span></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}
