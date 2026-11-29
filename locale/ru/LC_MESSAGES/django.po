@@ -8083,3 +8083,24 @@ msgstr "запуски"
 
 msgid "last sign of life"
 msgstr "последняя активность"
+
+msgid "owner"
+msgstr "владелец"
+
+msgid "name"
+msgstr "название"
+
+msgid "is folder"
+msgstr "это папка"
+
+msgid "content"
+msgstr "содержимое"
+
+msgid "input"
+msgstr "входные данные"
+
+msgid "share key"
+msgstr "ключ доступа по ссылке"
+
+msgid "modified"
+msgstr "изменено"

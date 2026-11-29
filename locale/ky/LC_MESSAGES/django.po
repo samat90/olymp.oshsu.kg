@@ -5991,3 +5991,84 @@ msgstr "Бул иштин версиялары өтө көп. Текшерүүн
 
 msgid "Слишком много комментариев подряд. Подождите минуту."
 msgstr "Катары менен өтө көп комментарий. Бир мүнөт күтүңүз."
+
+msgid "Отчёт: %s"
+msgstr "Отчёт: %s"
+
+msgid "Ник"
+msgstr "Ник"
+
+msgid "Редактор: %s"
+msgstr "Редактор: %s"
+
+msgid "Музыка"
+msgstr "Музыка"
+
+msgid "Шаблон .xlsx"
+msgstr ".xlsx үлгүсү"
+
+msgid "Экран"
+msgstr "Экран"
+
+msgid "Телефон"
+msgstr "Телефон"
+
+msgid "Выберите аватарку"
+msgstr "Аватарканы тандаңыз"
+
+msgid "Аватарка"
+msgstr "Аватарка"
+
+msgid "Режим"
+msgstr "Режим"
+
+msgid "Отчёт"
+msgstr "Отчёт"
+
+msgid "User"
+msgstr "Колдонуучу"
+
+msgid "More"
+msgstr "Дагы"
+
+msgid "Activation Successful!"
+msgstr "Активдештирүү ийгиликтүү өттү!"
+
+msgid "Registration Completed"
+msgstr "Каттоо аяктады"
+
+msgid "Registration Not Allowed"
+msgstr "Каттоо жабык"
+
+msgid "Минимум"
+msgstr "Минимум"
+
+msgid "Максимум"
+msgstr "Максимум"
+
+msgid "Радиус"
+msgstr "Радиус"
+
+msgid "Код"
+msgstr "Код"
+
+msgid "owner"
+msgstr "ээси"
+
+msgid "name"
+msgstr "аты"
+
+msgid "is folder"
+msgstr "бул папка"
+
+msgid "content"
+msgstr "мазмуну"
+
+msgid "input"
+msgstr "киргизилген маалымат"
+
+msgid "share key"
+msgstr "шилтеме ачкычы"
+
+msgid "modified"
+msgstr "өзгөртүлгөн убакыт"

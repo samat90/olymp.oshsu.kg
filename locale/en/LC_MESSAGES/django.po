@@ -9734,3 +9734,9 @@ msgstr "Too many versions of this work. Wait for it to be checked."
 
 msgid "Слишком много комментариев подряд. Подождите минуту."
 msgstr "Too many comments in a row. Wait a minute."
+
+msgid "Выберите аватарку"
+msgstr "Choose an avatar"
+
+msgid "Аватарка"
+msgstr "Avatar"
