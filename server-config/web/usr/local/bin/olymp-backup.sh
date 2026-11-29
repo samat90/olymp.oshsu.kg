@@ -155,7 +155,7 @@ backup_folder() {
 # visit_keys: how many visit statistics keys (judge/utils/visit_stats.py) Redis holds, in any database.
 visit_keys() {
     local db total=0
-    for db in 0 1 2 3; do
+    for db in {0..15}; do
         total=$((total + $(redis-cli -n "$db" --scan --pattern 'olst:*' 2>/dev/null | grep -c '^olst:')))
     done
     echo "$total"

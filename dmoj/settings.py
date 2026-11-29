@@ -594,6 +594,9 @@ STATIC_URL = '/static/'
 
 # Define a cache
 CACHES = {}
+# The Redis database (on the server of the cache) of the visit statistics. It must differ from the cache's:
+# cache.clear() empties a whole database.
+VISIT_STATS_REDIS_DB = 5
 
 # Authentication
 AUTHENTICATION_BACKENDS = (

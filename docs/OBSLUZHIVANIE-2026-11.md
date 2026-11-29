@@ -229,7 +229,20 @@ sudo tar -xzf /var/backups/olymp/daily/problems-<дата>.tgz -C /var/www/olymp
 sudo tar -xzf /var/backups/olymp/daily/media-<дата>.tgz -C /var/www/olymp.oshsu.kg
 ```
 
-Redis (заменяет всё, что в нём сейчас):
+Только статистика посещений из копии Redis (остальное в Redis не меняется; счётчики не складываются, берётся
+большее значение, поэтому повторять можно). Копию сначала положить туда, где её может читать admin:
+
+```bash
+mkdir -m 700 -p /tmp/stats && sudo cat /var/backups/olymp/daily/<файл>.rdb > /tmp/stats/copy.rdb
+cd /var/www/olymp.oshsu.kg && venv/bin/python manage.py visit_stats_rescue --rdb /tmp/stats/copy.rdb
+rm -rf /tmp/stats
+```
+
+Статистика живёт в отдельной базе Redis (`VISIT_STATS_REDIS_DB`, по умолчанию 5), очистка кэша при выкате её не
+трогает. Первый выкат с этой настройкой один раз сам объединяет статистику из копий Redis, сделанных раньше
+(`scripts/server/restore_visit_stats.sh`); использованные копии лежат в `/var/backups/olymp/visit-stats-20261129`.
+
+Redis целиком (заменяет всё, что в нём сейчас):
 
 ```bash
 sudo systemctl stop redis-server

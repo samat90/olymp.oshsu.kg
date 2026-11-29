@@ -56,10 +56,21 @@ if ! "$PY" manage.py migrate --noinput; then
     exit 1
 fi
 
+# The visit statistics were once in the database of the cache: whatever is still there is moved to their own
+# database first. If that fails, the cache is not cleared, because clearing would erase them.
+log "Visit statistics"
+keep_cache=0
+"$PY" manage.py visit_stats_rescue --move || keep_cache=1
+
 # Rendered statements, page fragments and similar are cached for a day: drop them so a fix reaches the
 # pages at once. Sessions are kept in the database and survive. Rolled back together with the code if needed.
+# clear() empties only the Redis database of the cache: the visit statistics (VISIT_STATS_REDIS_DB) stay.
 log "Cache"
-"$PY" manage.py shell -c "from django.core.cache import cache; cache.clear()" || log "The cache was not cleared (see above); it expires by itself."
+if [ "$keep_cache" = 1 ]; then
+    log "The cache was not cleared: the visit statistics could not be moved (see above)."
+else
+    "$PY" manage.py shell -c "from django.core.cache import cache; cache.clear()" || log "The cache was not cleared (see above); it expires by itself."
+fi
 
 log "Ready-made quizzes (adds only the missing ones)"
 "$PY" manage.py load_quizzes || log "Quizzes were not added (see above); the site is not affected."
@@ -109,6 +120,9 @@ for i in $(seq 1 30); do
     if [ "$code" = "200" ]; then
         log "OK: site answers 200. Backup: $BACKUP"
         git --git-dir="$REPO" rev-parse "$REF" > "$APP/.deployed-revision"
+        # What the old workers counted until the restart, and the statistics of the Redis backups (once).
+        "$PY" manage.py visit_stats_rescue --move || log "The latest visits were not moved (see above)."
+        bash scripts/server/restore_visit_stats.sh || log "The earlier visit statistics were not restored (see above)."
         # Older deploy backups go only now, when the site works and the new backup passes its check.
         bash scripts/server/prune_deploy_backups.sh "$BACKUP_ROOT" "$BACKUP" || log "The older deploy backups were kept (see above)."
         # Server settings kept in git (systemd units, cron, logrotate, nginx): installed when they changed.

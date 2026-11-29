@@ -1,6 +1,7 @@
 """Attendance counters for the admins' dashboard.
 
-Everything lives in Redis and is only aggregated: unique visitors are HyperLogLog sketches (no list of who came),
+Everything lives in Redis, in a database of its own (get_client), and is only aggregated:
+unique visitors are HyperLogLog sketches (no list of who came),
 pages and referring sites are counters. The database is never touched and nothing personal is stored.
 Writes happen from judge.utils.online.record(), at most once per THROTTLE seconds per visitor and page.
 Keys expire by themselves; days and hours are in the site's local time zone.
@@ -8,7 +9,7 @@ Keys expire by themselves; days and hours are in the site's local time zone.
 import re
 import time
 from datetime import datetime, timedelta
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -133,10 +134,35 @@ class CachePipeline:
         return [getattr(self.client, name)(*args, **kwargs) for name, args, kwargs in calls]
 
 
+_clients = {}
+
+
+def _database_url(url, db):
+    """The same Redis server, another database."""
+    parts = urlsplit(url)
+    query = [(name, value) for name, value in parse_qsl(parts.query) if name != 'db']
+    if parts.scheme == 'unix':
+        query.append(('db', str(db)))
+        path = parts.path
+    else:
+        path = '/%d' % db
+    # Put together by hand: urlunsplit would turn unix:///path into unix:/path.
+    return '%s://%s%s%s' % (parts.scheme, parts.netloc, path, '?' + urlencode(query) if query else '')
+
+
 def get_client():
+    """The statistics have their own database (VISIT_STATS_REDIS_DB) on the Redis server of the cache:
+    cache.clear(), which every deploy runs, empties the whole database of the cache."""
     inner = getattr(cache, '_cache', None)
-    getter = getattr(inner, 'get_client', None)
-    return getter(write=True) if getter is not None else CacheRedis()
+    servers = getattr(inner, '_servers', None)
+    if not servers:
+        return CacheRedis()
+    url = _database_url(servers[0], settings.VISIT_STATS_REDIS_DB)     # the first server takes the writes
+    client = _clients.get(url)
+    if client is None:
+        pool = inner._pool_class.from_url(url, **inner._pool_options)
+        client = _clients.setdefault(url, inner._client(connection_pool=pool))
+    return client
 
 
 def _local(now):

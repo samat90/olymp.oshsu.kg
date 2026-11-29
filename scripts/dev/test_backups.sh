@@ -43,8 +43,8 @@ EOF
 cat > "$W/bin/redis-cli" <<'EOF'
 #!/bin/bash
 if [ "$1" = save ]; then echo "${FAKE_REDIS:-OK}"; exit 0; fi
-# redis-cli -n <db> --scan --pattern 'olst:*': the visit statistics live in database 1
-[ "$2" = 1 ] && for ((i = 0; i < ${FAKE_KEYS:-100}; i++)); do echo "olst:key$i"; done
+# redis-cli -n <db> --scan --pattern 'olst:*': the visit statistics live in database 5
+[ "$2" = 5 ] && for ((i = 0; i < ${FAKE_KEYS:-100}; i++)); do echo "olst:key$i"; done
 exit 0
 EOF
 cat > "$W/bin/sync" <<'EOF'
