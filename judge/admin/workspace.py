@@ -45,17 +45,13 @@ class WorkspaceFileAdmin(admin.ModelAdmin):
     @admin.display(description=_('project'))
     def project(self, obj):
         node = obj
-        while node.parent_id is not None:
-            node = node.parent
+        for node in obj.ancestors():
+            pass
         return node.name if node.is_folder and node.pk != obj.pk else '—'
 
     @admin.display(description=_('path'))
     def path(self, obj):
-        parts = [obj.name]
-        node = obj
-        while node.parent_id is not None:
-            node = node.parent
-            parts.append(node.name)
+        parts = [obj.name] + [node.name for node in obj.ancestors()]
         return '/'.join(reversed(parts))
 
     @admin.display(description=_('code'))

@@ -1,6 +1,7 @@
 """Question checks shared by the quiz editor and the Excel import, the import itself and its template."""
 import math
 import re
+import zipfile
 from io import BytesIO
 
 from django.utils.translation import gettext as _
@@ -224,6 +225,8 @@ def problems(fields, options, has_image):
 # ---------------------------------------------------------------- Excel
 
 MAX_FILE = 2 * 1024 * 1024
+MAX_UNPACKED = 40 * 1024 * 1024
+MAX_SCANNED_ROWS = 5000  # empty rows count too
 MAX_ROWS = 100
 MAX_OPTIONS = 6
 COLUMNS = ['Тип', 'Вопрос', 'Код', 'Язык'] + ['Вариант %d' % i for i in range(1, MAX_OPTIONS + 1)] + \
@@ -430,8 +433,16 @@ def read_rows(upload):
 
     if upload.size > MAX_FILE:
         raise QuestionError(_('Файл больше 2 МБ'))
+    content = upload.read(MAX_FILE + 1)
     try:
-        book = load_workbook(BytesIO(upload.read(MAX_FILE + 1)), read_only=True, data_only=True)
+        with zipfile.ZipFile(BytesIO(content)) as archive:
+            unpacked = sum(info.file_size for info in archive.infolist())
+    except zipfile.BadZipFile:
+        raise QuestionError(_('Нужен файл Excel (.xlsx)'))
+    if unpacked > MAX_UNPACKED:
+        raise QuestionError(_('Файл больше 2 МБ'))
+    try:
+        book = load_workbook(BytesIO(content), read_only=True, data_only=True)
     except Exception:
         raise QuestionError(_('Нужен файл Excel (.xlsx)'))
     try:
@@ -443,6 +454,8 @@ def read_rows(upload):
             raise QuestionError(_('В первой строке нужны заголовки из шаблона (Тип, Вопрос, ...)'))
         result, count = [], 0
         for number, row in enumerate(rows, 2):
+            if number > MAX_SCANNED_ROWS:
+                break
             if row is None or all(cell_text(v) == '' for v in row):
                 continue
             count += 1

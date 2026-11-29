@@ -691,7 +691,8 @@ def join(state, profile, nickname, token, ip, avatar=None):
             raise GameError(_('Слишком много входов с этого адреса, подождите'))
     except ValueError:
         pass
-    nickname = ' '.join(nickname.split())[:24]
+    # Control characters are invisible in the game and break the Excel report.
+    nickname = ' '.join(''.join(c for c in ' '.join(nickname.split()) if c.isprintable()).split())[:24]
     if not nickname_ok(nickname):
         raise GameError(_('Выберите другой ник'))
     limit = game.settings.get('max_players', MAX_PLAYERS)

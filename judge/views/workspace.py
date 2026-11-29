@@ -14,7 +14,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
-from judge.models import Problem, WorkspaceFile
+from judge.models import Problem, Profile, WorkspaceFile
 from judge.models.workspace import MAX_DEPTH, MAX_FILE_SIZE, MAX_FILES_PER_USER
 from judge.utils.languages import FILE_LANGUAGES, MAX_PROJECT, problem_languages
 from judge.utils.runner import make_token, public_url, runner_enabled
@@ -84,9 +84,13 @@ def json_error(message, status=400):
 
 def read_json(request):
     try:
-        return json.loads(request.body or b'{}')
+        data = json.loads(request.body or b'{}')
     except ValueError:
         return {}
+    # Only an object is a request, and PostgreSQL cannot store the NUL character.
+    if not isinstance(data, dict) or any(isinstance(v, str) and '\x00' in v for v in data.values()):
+        return {}
+    return data
 
 
 def runner_user(request):
@@ -160,7 +164,6 @@ def shared_file(request, key):
     return render(request, 'workspace/shared.html', {
         'title': file.name,
         'file': file,
-        'file': file,
         'file_data': file.as_dict(with_content=True),
         'languages': editor_language_info(languages),
     })
@@ -193,7 +196,7 @@ def get_own(request, file_id, folder=None):
 
 
 def clean_name(name):
-    name = (name or '').strip()
+    name = name.strip() if isinstance(name, str) else ''
     if not NAME_RE.match(name) or name in ('.', '..'):
         return None
     return name
@@ -232,7 +235,8 @@ def api_create(request):
     content = ''
     if not is_folder:
         languages = available_languages()
-        language = data.get('language') or language_for_name(name, languages)
+        wanted = data.get('language')
+        language = (wanted if isinstance(wanted, str) else '') or language_for_name(name, languages)
         if language not in {lang.key for lang in languages}:
             language = language_for_name(name, languages)
         template = next((lang.template for lang in languages if lang.key == language), '')
@@ -261,7 +265,10 @@ def api_save(request, file_id):
     data = read_json(request)
     fields = []
     if isinstance(data.get('content'), str):
-        if len(data['content'].encode()) > size_limit(data.get('language') or file.language):
+        # A larger limit only for a language the file may really have, not for whatever the request names.
+        wanted = data.get('language')
+        known = isinstance(wanted, str) and wanted in {lang.key for lang in available_languages()}
+        if len(data['content'].encode()) > size_limit(wanted if known else file.language):
             return json_error(_('The file is larger than 64 KB.'))
         file.content = data['content']
         fields.append('content')
@@ -304,17 +311,19 @@ def api_rename(request, file_id):
 @workspace_api
 @require_POST
 def api_move(request, file_id):
-    file = get_own(request, file_id)
     target = read_json(request).get('parent')
-    parent = get_own(request, target, folder=True) if target else None
-    if parent is not None:
-        if file.is_folder and parent.is_inside(file):
-            return json_error(_('A folder cannot be moved into itself.'))
-        if parent.depth() + 1 >= MAX_DEPTH:
-            return json_error(_('Folders are nested too deep.'))
-    file.parent = parent
     try:
         with transaction.atomic():
+            # One move of a user at a time: two crossing moves could otherwise put folders inside each other.
+            Profile.objects.select_for_update().get(id=request.profile.id)
+            file = get_own(request, file_id)
+            parent = get_own(request, target, folder=True) if target else None
+            if parent is not None:
+                if file.is_folder and parent.is_inside(file):
+                    return json_error(_('A folder cannot be moved into itself.'))
+                if parent.depth() + 1 >= MAX_DEPTH:
+                    return json_error(_('Folders are nested too deep.'))
+            file.parent = parent
             file.save(update_fields=['parent', 'modified'])
     except IntegrityError:
         return json_error(_('A file with this name already exists here.'))

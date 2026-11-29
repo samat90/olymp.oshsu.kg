@@ -8,13 +8,13 @@ from dataclasses import dataclass
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 
 from judge.models import Course, CourseProgress, DeckResult, HomeworkItem, HomeworkMark, OrtAttempt, Submission
 from judge.models.ort import SECTION_NAMES
 from judge.utils import ort
 from judge.utils.cards import TEST_SIZE
 from judge.utils.course_logic import full_name
+from judge.utils.excel import safe_cell  # noqa: F401
 
 ORT_MIN_QUESTIONS = 5
 DEFAULT_TARGETS = {HomeworkItem.PROBLEM: 100, HomeworkItem.DECK: 80, HomeworkItem.ORT: 70,
@@ -196,13 +196,3 @@ def journal(group):
 def missed(homework, member, cell, now):
     """Homework left undone counts as zero once its due date has passed, if the student was in the class then."""
     return bool(cell.count) and homework.due is not None and member.joined <= homework.due < now
-
-
-def safe_cell(value):
-    """Excel must show text as text: a value starting with "=" would otherwise run as a formula, and a
-    control character would make the whole export fail."""
-    if isinstance(value, str):
-        value = ILLEGAL_CHARACTERS_RE.sub('', value)
-    if isinstance(value, str) and value[:1] in ('=', '+', '-', '@', '\t', '\r'):
-        return "'" + value
-    return value

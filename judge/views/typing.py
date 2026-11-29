@@ -168,7 +168,7 @@ def save_result(request):
         lesson = int(data['lesson']) if data.get('lesson') is not None else None
         token = str(data.get('token') or '')
         keys = [int(k) for k in data.get('keys') or []][:20001]
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, OverflowError):
         return JsonResponse({'ok': False}, status=400)
     if mode not in MODES or layout not in LAYOUTS or not MIN_SECONDS <= seconds <= 3600 or \
             not 0 < chars <= 20000 or not 0 <= errors <= 20000 or (lesson is not None and not 0 <= lesson <= 100):

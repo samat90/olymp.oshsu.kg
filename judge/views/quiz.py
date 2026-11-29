@@ -25,6 +25,7 @@ from django.utils.translation import gettext as _
 
 from judge.models import GameSession, Quiz, QuizAnswer, QuizPlayer, QuizQuestion, QuizReport
 from judge.utils import quiz_game as engine, quiz_stats
+from judge.utils.excel import safe_cell
 from judge.utils.quiz_game import GameError
 
 logger = logging.getLogger('judge.quiz')
@@ -315,6 +316,9 @@ def qr_code(request, pin):
     """SVG QR code that opens the join page with this PIN."""
     import qrcode
     import qrcode.image.svg
+    # Any other text could be too long for a QR code and is nobody's PIN.
+    if not (pin.isascii() and pin.isdigit() and len(pin) == 6):
+        raise Http404()
     url = request.build_absolute_uri(reverse('quiz_join') + '?pin=' + pin)
     image = qrcode.make(url, image_factory=qrcode.image.svg.SvgPathImage, box_size=10, border=1)
     buf = BytesIO()
@@ -547,7 +551,8 @@ def host_state(request, pin):
     data = engine.public_state(state)
     data['players'] = engine.player_count(state['id'])
     data['answered'] = engine.answered_count(state['id'], state['i']) if state['i'] >= 0 else 0
-    since = int(request.GET.get('since') or 0) if (request.GET.get('since') or '0').isdigit() else 0
+    wanted = request.GET.get('since') or '0'
+    since = int(wanted) if wanted.isdecimal() and len(wanted) < 10 else 0
     if state['ph'] == GameSession.LOBBY or request.GET.get('list'):
         rows = QuizPlayer.objects.filter(game_id=state['id'], is_removed=False, id__gt=since) \
             .order_by('id').values('id', 'nickname', 'avatar')[:300]
@@ -668,7 +673,8 @@ def game_report_xlsx(request, game_id):
     sheet.append([_('Место'), _('Ник'), _('Пользователь'), _('Очки'), _('Верных')] +
                  [_('В%d') % n for n in range(1, len(questions) + 1)])
     for place, p in enumerate(players, 1):
-        row = [p.rank or place, p.nickname, p.profile.user.username if p.profile_id else '', p.score, p.correct]
+        row = [p.rank or place, safe_cell(p.nickname), p.profile.user.username if p.profile_id else '', p.score,
+               p.correct]
         for q in questions:
             a = answers.get((p.id, q.id))
             row.append('' if a is None else a.points)
@@ -686,7 +692,7 @@ def game_report_xlsx(request, game_id):
     second.append(['№', _('Тип'), _('Вопрос'), _('Ответили'), _('Верно'), _('% верных'), _('Среднее время, с')])
     for s in stats:
         q = s['question']
-        second.append([s['n'], q.get_type_display(), q.text[:200], s['answered'], s['correct'],
+        second.append([s['n'], q.get_type_display(), safe_cell(q.text[:200]), s['answered'], s['correct'],
                        round(100 * s['correct'] / s['answered']) if s['answered'] else 0, round(s['avg_ms'] / 1000, 1)])
     for cell in second[1]:
         cell.font = Font(bold=True)

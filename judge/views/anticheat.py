@@ -16,6 +16,7 @@ from judge.views.contests import ContestMixin
 
 # A tab switch usually fires both "blur" and "hidden"; events this close count once.
 MERGE_SECONDS = 4
+MAX_EVENTS = 1000  # per participation
 
 
 def anticheat_state(request):
@@ -64,8 +65,10 @@ def report(request, contest):
         last = participation.cheat_events.filter(counted=True).order_by('-time').first()
         now = timezone.now()
         counted = not (last and (now - last.time).total_seconds() < MERGE_SECONDS and kind != ContestCheatEvent.PASTE)
-        ContestCheatEvent.objects.create(participation=participation, kind=kind, counted=counted, detail=detail,
-                                         ip=request.META.get('REMOTE_ADDR'))
+        # A script posting in a loop must not fill the table; long before this the limit has been reached.
+        if participation.cheat_events.count() < MAX_EVENTS:
+            ContestCheatEvent.objects.create(participation=participation, kind=kind, counted=counted,
+                                             detail=detail, ip=request.META.get('REMOTE_ADDR'))
         warnings = participation.cheat_events.filter(counted=True).count()
         limit = participation.contest.anticheat_max_warnings
         disqualify = counted and warnings > limit and not participation.is_disqualified

@@ -46,21 +46,19 @@ class WorkspaceFile(models.Model):
             self.share_key = secrets.token_urlsafe(12)
         return self.share_key
 
-    def depth(self):
-        depth = 0
-        node = self.parent
-        while node is not None:
-            depth += 1
+    def ancestors(self):
+        """The folders above, nearest first. Stops if the chain ever returns to a node it has passed."""
+        seen, node = {self.pk}, self.parent
+        while node is not None and node.pk not in seen:
+            yield node
+            seen.add(node.pk)
             node = node.parent
-        return depth
+
+    def depth(self):
+        return sum(1 for _node in self.ancestors())
 
     def is_inside(self, folder):
-        node = self
-        while node is not None:
-            if node.pk == folder.pk:
-                return True
-            node = node.parent
-        return False
+        return self.pk == folder.pk or any(node.pk == folder.pk for node in self.ancestors())
 
     def as_dict(self, with_content=False):
         data = {

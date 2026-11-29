@@ -19,6 +19,7 @@ from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, Co
 from judge.models.course import new_key, youtube_id
 from judge.utils import course_logic as logic
 from judge.utils import quiz_images as images
+from judge.utils.excel import safe_cell
 from judge.views.course import can_teach, get_course, guard_write, message, section_closed
 
 FILE_MAX = 25 * 1024 * 1024
@@ -36,7 +37,7 @@ class EditError(Exception):
 def number(value, low, high, default):
     try:
         return min(high, max(low, int(float(str(value).replace(',', '.')))))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
 
 
@@ -553,13 +554,14 @@ def students_xlsx(request, key):
     sheet = book.active
     sheet.title = _('Слушатели')[:30]
     sheet.append([_('Пользователь'), _('Записан'), _('Прогресс, %'), _('Балл, %'), _('Завершён'), _('Сертификат')] +
-                 [x.title[:30] for x in lessons])
+                 [safe_cell(x.title[:30]) for x in lessons])
     green = PatternFill('solid', fgColor='C8EED9')
     enrollments = CourseEnrollment.objects.filter(course=course).select_related('profile__user') \
         .order_by('profile__user__username')
     for r, row in enumerate(student_rows(course, enrollments, lessons, blocks), 2):
         enrollment, progress = row['enrollment'], row['progress']
-        sheet.append([enrollment.profile.user.username, timezone.localtime(enrollment.joined).strftime('%d.%m.%Y'),
+        sheet.append([safe_cell(enrollment.profile.user.username),
+                      timezone.localtime(enrollment.joined).strftime('%d.%m.%Y'),
                       progress.percent, progress.score_percent if progress.score_percent is not None else '',
                       timezone.localtime(enrollment.completed_at).strftime('%d.%m.%Y')
                       if enrollment.completed_at else '',
@@ -574,9 +576,10 @@ def students_xlsx(request, key):
     works.append([_('Пользователь'), _('Урок'), _('Задание'), _('Сдано'), _('Статус'), _('Оценка'), _('Комментарий')])
     for work in CourseWork.objects.filter(block__lesson__course=course).select_related(
             'enrollment__profile__user', 'block__lesson').order_by('enrollment__profile__user__username', 'submitted'):
-        works.append([work.enrollment.profile.user.username, work.block.lesson.title, work.block.title or '',
+        works.append([safe_cell(work.enrollment.profile.user.username), safe_cell(work.block.lesson.title),
+                      safe_cell(work.block.title or ''),
                       timezone.localtime(work.submitted).strftime('%d.%m.%Y %H:%M'), work.get_status_display(),
-                      work.grade if work.grade is not None else '', work.comment[:500]])
+                      work.grade if work.grade is not None else '', safe_cell(work.comment[:500])])
     for cell in works[1]:
         cell.font = Font(bold=True)
     buf = BytesIO()

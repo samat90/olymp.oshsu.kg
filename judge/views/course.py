@@ -21,6 +21,8 @@ from judge.utils import course_logic as logic
 
 CATALOG_PAGE = 24
 WORK_MAX = 10 * 1024 * 1024
+WORK_VERSIONS = 20      # of one assignment by one learner: every version keeps its file
+COMMENTS_PER_MINUTE = 10
 WORK_EXT = {'.txt', '.md', '.pdf', '.doc', '.docx', '.odt', '.xls', '.xlsx', '.ods', '.ppt', '.pptx', '.zip', '.7z',
             '.rar', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.py', '.cpp', '.c', '.h', '.java', '.cs', '.js', '.go',
             '.kt', '.pas', '.csv', '.json', '.ipynb', '.html', '.css', '.sql'}
@@ -387,7 +389,9 @@ def submit_test(request, key, lesson_id, block_id):
         return message(request, _('Срок сдачи прошёл.'), back_to(key, lesson_id))
     limit = int(logic.block_setting(block, 'attempts', 0))
     with transaction.atomic():
-        used = CourseAttempt.objects.select_for_update().filter(enrollment=enrollment, block=block).count()
+        # Locking the enrollment makes parallel requests wait: rows that do not exist yet cannot be locked.
+        CourseEnrollment.objects.select_for_update().get(id=enrollment.id)
+        used = CourseAttempt.objects.filter(enrollment=enrollment, block=block).count()
         if limit and used >= limit:
             return message(request, _('Попытки закончились.'), back_to(key, lesson_id, '#block-%d' % block.id))
         questions = list(block.questions.all())
@@ -429,6 +433,8 @@ def submit_work(request, key, lesson_id, block_id):
     last = CourseWork.objects.filter(enrollment=enrollment, block=block).first()
     if last is not None and last.status == CourseWork.GRADED:
         return message(request, _('Работа уже оценена.'), back)
+    if CourseWork.objects.filter(enrollment=enrollment, block=block).count() >= WORK_VERSIONS:
+        return message(request, _('Слишком много версий этой работы. Дождитесь проверки.'), back)
     text = request.POST.get('text', '').strip()[:20000]
     upload = request.FILES.get('file')
     if not logic.block_setting(block, 'allow_text', True):
@@ -473,6 +479,11 @@ def add_comment(request, key, lesson_id):
     if request.POST.get('parent', '').isdigit():
         parent = CourseComment.objects.filter(id=int(request.POST['parent']), lesson=current, parent=None).first()
     if text and not request.profile.mute:
+        counter = 'course:comments:%d' % request.profile.id
+        cache.add(counter, 0, 60)
+        if not team and cache.incr(counter) > COMMENTS_PER_MINUTE:
+            return message(request, _('Слишком много комментариев подряд. Подождите минуту.'),
+                           back_to(key, lesson_id, '#comments'))
         CourseComment.objects.create(lesson=current, author=request.profile, text=text, parent=parent)
     return redirect(back_to(key, lesson_id, '#comments'))
 

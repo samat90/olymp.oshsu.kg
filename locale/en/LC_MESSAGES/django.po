@@ -9728,3 +9728,9 @@ msgstr "Removed"
 
 msgid "Вернуть"
 msgstr "Bring back"
+
+msgid "Слишком много версий этой работы. Дождитесь проверки."
+msgstr "Too many versions of this work. Wait for it to be checked."
+
+msgid "Слишком много комментариев подряд. Подождите минуту."
+msgstr "Too many comments in a row. Wait a minute."
