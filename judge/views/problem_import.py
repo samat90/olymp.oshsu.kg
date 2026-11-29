@@ -97,6 +97,8 @@ def import_problem(request):
             messages.error(request, _('The uploaded files expired. Please upload them again.'))
             return HttpResponseRedirect(reverse('admin_import_problem'))
         if review.is_valid():
+            if not request.user.has_perm('judge.change_public_visibility'):
+                review.cleaned_data['is_public'] = False
             problem = create_problem(request, review.cleaned_data, tests)
             _forget(review.cleaned_data['token'])
             messages.success(request, _('Problem %(code)s "%(name)s" was created with %(n)d tests.') % {

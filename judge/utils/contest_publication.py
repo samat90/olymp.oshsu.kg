@@ -10,21 +10,24 @@ from judge.signals import problem_update
 
 def publish_finished_contest_problems(now=None):
     now = now or timezone.now()
-    due = Contest.objects.filter(is_visible=True, is_private=False, publish_problems_after_end=True,
-                                 end_time__lte=now, problems_published_at__isnull=True)
+    # A contest for an organization or for invited people only must not open its problems to everyone.
+    due = Contest.objects.filter(is_visible=True, is_private=False, is_organization_private=False,
+                                 publish_problems_after_end=True, end_time__lte=now,
+                                 problems_published_at__isnull=True)
     result = {'contests': 0, 'problems': 0, 'waiting': 0}
     for contest_id in due.order_by('pk').values_list('pk', flat=True):
         with transaction.atomic():
             contest = Contest.objects.select_for_update().get(pk=contest_id)
-            if (not contest.is_visible or contest.is_private or
+            if (not contest.is_visible or contest.is_private or contest.is_organization_private or
                     not contest.publish_problems_after_end or
                     contest.end_time > now or contest.problems_published_at is not None):
                 continue
             problems = list(Problem.objects.select_for_update().filter(
                 pk__in=ContestProblem.objects.filter(contest=contest).values('problem_id')).order_by('pk'))
             pending = [p for p in problems if not p.is_public or not p.is_listed or p.is_organization_private]
+            # A hidden contest counts too: it may be the next olympiad that is still being prepared.
             blocked = set(ContestProblem.objects.filter(
-                problem_id__in=[p.pk for p in pending], contest__is_visible=True,
+                problem_id__in=[p.pk for p in pending],
                 contest__end_time__gt=now).values_list('problem_id', flat=True))
             published = []
             for problem in pending:

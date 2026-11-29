@@ -9719,3 +9719,6 @@ msgstr "Several courses are being written. Try again in a few minutes."
 
 msgid "Предыдущий курс ещё создаётся, подождите."
 msgstr "Your previous course is still being written, please wait."
+
+msgid "Только латинские буквы, цифры и знак «_»."
+msgstr "Only Latin letters, digits and “_”."

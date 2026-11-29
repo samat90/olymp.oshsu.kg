@@ -194,6 +194,9 @@ def read_upload(statement_name: str, statement_data: Optional[bytes], zip_data: 
                         nested = zipfile.ZipFile(io.BytesIO(archive.read(inner)))
                     except zipfile.BadZipFile:
                         continue
+                    if sum(info.file_size for info in nested.infolist()) > MAX_TEST_BYTES:
+                        result.warnings.append('Тесты занимают больше 64 МБ, архив не принят.')
+                        continue
                     pairs = pair_test_files(nested.namelist())
                     if pairs:
                         result.tests = [(nested.read(a), nested.read(b)) for a, b in pairs]

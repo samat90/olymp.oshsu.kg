@@ -8,7 +8,10 @@ from django import forms
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
+from django.core.validators import RegexValidator
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -81,6 +84,20 @@ def get_organization(name, cache):
     return org
 
 
+def manageable_contests(user):
+    """Contests the new accounts may be added to. Adding makes a contest private, so this takes the right
+    to create private contests and to edit the contest itself."""
+    if not user.has_perm('judge.create_private_contest'):
+        return Contest.objects.none()
+    recent = Contest.objects.filter(end_time__gte=timezone.now() - timezone.timedelta(days=1))
+    if not user.has_perm('judge.edit_all_contest'):
+        if not user.has_perm('judge.edit_own_contest'):
+            return Contest.objects.none()
+        mine = Q(authors=user.profile) | Q(curators=user.profile)
+        recent = recent.filter(id__in=Contest.objects.filter(mine).values('id'))
+    return recent.order_by('start_time')
+
+
 class GenerateUsersForm(forms.Form):
     participants = forms.CharField(
         required=False, widget=forms.Textarea(attrs={'rows': 8, 'cols': 70,
@@ -96,6 +113,7 @@ class GenerateUsersForm(forms.Form):
     prefix = forms.CharField(
         max_length=20, initial='user', required=True,
         label=_('Префикс логина'),
+        validators=[RegexValidator(r'^[A-Za-z0-9_]+$', _('Только латинские буквы, цифры и знак «_».'))],
         help_text=_('Логины будут prefix001, prefix002, ...'),
     )
     password_length = forms.IntegerField(
@@ -112,10 +130,9 @@ class GenerateUsersForm(forms.Form):
         label=_('Add to contest'),
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['contest'].queryset = Contest.objects.filter(
-            end_time__gte=timezone.now() - timezone.timedelta(days=1)).order_by('start_time')
+        self.fields['contest'].queryset = manageable_contests(user)
 
     def clean(self):
         data = super().clean()
@@ -133,6 +150,15 @@ class GenerateUsersView(FormView):
     form_class = GenerateUsersForm
     template_name = 'admin/generate_users.html'
     success_url = None
+
+    def dispatch(self, request, *args, **kwargs):
+        # Staff with narrow rights (say, to moderate comments) must not be able to make accounts.
+        if request.user.is_active and request.user.is_staff and not request.user.has_perm('auth.add_user'):
+            raise PermissionDenied()
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        return dict(super().get_form_kwargs(), user=self.request.user)
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -194,4 +220,5 @@ class GenerateUsersView(FormView):
         if contest is not None:
             msg += '. ' + str(_('They were added to the contest "%(contest)s".') % {'contest': contest.name})
         messages.success(self.request, msg)
-        return self.render_to_response(self.get_context_data(form=self.get_form_class()()))
+        empty = self.get_form_class()(user=self.request.user)
+        return self.render_to_response(self.get_context_data(form=empty))
