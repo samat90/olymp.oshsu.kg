@@ -31,7 +31,7 @@ def open_hint(request, problem, hint_id):
 
 def whole_number(value, high, default):
     value = (value or '').strip()
-    return min(int(value), high) if value.isdecimal() else default
+    return min(int(value), high) if len(value) < 10 and value.isdecimal() else default
 
 
 def read_row(post, prefix, hint):

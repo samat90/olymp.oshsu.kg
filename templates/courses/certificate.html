@@ -14,6 +14,7 @@
         <h2 style="margin:0 0 14px">{{ _('Для сертификата укажите ФИО') }}</h2>
         {% if error %}<p style="color:#c0392b">{{ _('Фамилия и имя обязательны, не длиннее 60 знаков.') }}</p>{% endif %}
         <form method="post" action="{{ url('course_certificate_name', code) }}" class="co-form" style="text-align:left">{% csrf_token %}
+            <p class="co-muted co-small">{{ _('Проверьте внимательно: после сохранения имя в сертификате сможет изменить только администратор.') }}</p>
             <div class="co-field"><label for="cert-surname">{{ _('Фамилия') }}</label><input class="co-input" id="cert-surname" name="surname" value="{{ form.surname }}" maxlength="60" required></div>
             <div class="co-field"><label for="cert-name">{{ _('Имя') }}</label><input class="co-input" id="cert-name" name="name" value="{{ form.name }}" maxlength="60" required></div>
             <div class="co-field"><label for="cert-patronymic">{{ _('Отчество (если есть)') }}</label><input class="co-input" id="cert-patronymic" name="patronymic" value="{{ form.patronymic }}" maxlength="60"></div>
@@ -33,7 +34,7 @@
         <img src="{{ url('course_certificate_qr', code) }}" alt="QR">
         <div class="co-actions" style="justify-content:center">
             {% if name %}<a class="co-btn co-btn-primary" href="{{ url('course_certificate_pdf', code) }}"><i class="fa fa-download"></i> PDF</a>{% endif %}
-            {% if is_owner %}<a class="co-btn" href="{{ url('course_certificate', code) }}?edit=1">{{ _('Изменить ФИО') }}</a>{% endif %}
+            {% if is_owner and not locked %}<a class="co-btn" href="{{ url('course_certificate', code) }}?edit=1">{{ _('Изменить ФИО') }}</a>{% endif %}
             <a class="co-btn" href="{{ url('course_detail', course.key) }}">{{ _('К курсу') }}</a>
         </div>
     </div>

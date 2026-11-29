@@ -16,6 +16,7 @@ from requests.exceptions import HTTPError
 
 from judge.models import MiscConfig, ProblemCodeAlias
 from judge.utils import online
+from judge.utils.client_ip import real_ip
 
 try:
     import uwsgi
@@ -227,6 +228,17 @@ class MiscConfigMiddleware:
     def __call__(self, request):
         domain = get_current_site(request).domain
         request.misc_config = MiscConfigDict(language=request.LANGUAGE_CODE, domain=domain)
+        return self.get_response(request)
+
+
+class RealIPMiddleware(object):
+    """Puts the visitor's own address where the rest of the site looks for it (see judge.utils.client_ip)."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        request.META['REMOTE_ADDR'] = request.META['HTTP_X_REAL_IP'] = real_ip(request.META)
         return self.get_response(request)
 
 

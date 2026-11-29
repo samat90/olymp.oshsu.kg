@@ -125,7 +125,7 @@
                     </label>
                     <span class="gdb-mode" role="radiogroup">
                         <span class="gdb-hint">{{ _('Input') }}:</span>
-                        <label><input type="radio" name="cc-mode" value="terminal" checked> {{ _('Interactive console') }}</label>
+                        <label{% if guest %} title="{{ _('The interactive console is available after signing in') }}"{% endif %}><input type="radio" name="cc-mode" value="terminal"{% if guest %} disabled{% else %} checked{% endif %}> {{ _('Interactive console') }}</label>
                         <label><input type="radio" name="cc-mode" value="text"> {{ _('Text') }}</label>
                     </span>
                     <span class="gdb-spacer"></span>

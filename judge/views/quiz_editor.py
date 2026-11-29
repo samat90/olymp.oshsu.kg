@@ -26,6 +26,7 @@ from judge.utils import quiz_ai, quiz_images as images, youtube
 from judge.utils.quiz_images import ImageError
 from judge.utils.quiz_import import LANGUAGES, MAX_QUESTIONS, QuestionError, clean_question, problems, read_rows, \
     template_bytes
+from judge.utils.quiz_game import running_game
 
 MAX_QUIZZES = 50
 KEY_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789'
@@ -181,6 +182,9 @@ def copy_quiz(request, key):
     own = source.can_edit(request.user)
     if not own and (source.is_hidden or source.access != Quiz.PUBLIC):
         raise Http404()
+    if not own and running_game(source):
+        return message(request, _('Сейчас по этой викторине идёт игра. Скопировать её можно после окончания.'),
+                       back=reverse('quiz_detail', args=[source.key]))
     if quiz_limit_reached(request):
         return message(request, _('У вас уже %d викторин. Удалите ненужные, чтобы скопировать.') % MAX_QUIZZES)
     with transaction.atomic():

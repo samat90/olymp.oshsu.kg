@@ -7,7 +7,7 @@ from django.conf import settings
 from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
-from judge.utils.course_logic import full_name, instructor_name, short_name
+from judge.utils.course_logic import holder_name, instructor_name, short_name
 
 W, H = 2480, 1754  # A4 landscape at 300 dpi
 PAPER = (251, 248, 240)
@@ -158,7 +158,7 @@ def render_certificate(enrollment, verify_url):
     spaced(draw, 506, text['head'], font('bold', 150), DARK, 24)
     center(draw, 684, text['sub'], font('italic', 50), MUTED)
     center(draw, 792, text['certify'], font('regular', 48), INK)
-    name = full_name(enrollment.profile.user)
+    name = holder_name(enrollment)
     center(draw, 856, name, fit(draw, name, 'bold', 140, W - 500), BURGUNDY)
     draw.line((W / 2 - 520, 1020, W / 2 + 520, 1020), fill=GOLD, width=3)
     center(draw, 1048, text['completed'], font('regular', 48), INK)

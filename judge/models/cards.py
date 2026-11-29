@@ -102,6 +102,8 @@ class DeckResult(models.Model):
     score = models.PositiveSmallIntegerField(verbose_name=_('score'))
     total = models.PositiveSmallIntegerField(verbose_name=_('total'))
     details = models.JSONField(verbose_name=_('answers'), default=list, blank=True)
+    # One test page is graded once, even when it is sent twice at the same moment.
+    nonce = models.CharField(verbose_name=_('test number'), max_length=24, null=True, blank=True, unique=True)
     created = models.DateTimeField(verbose_name=_('created'), auto_now_add=True, db_index=True)
 
     class Meta:

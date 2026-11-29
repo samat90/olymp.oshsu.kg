@@ -34,6 +34,7 @@
                     <span class="st-row">{% for key, label in sections %}<label class="st-check"><input type="checkbox" name="ort" value="{{ key }}"> {{ label }}</label>{% endfor %}</span></div>
                 <label class="st-field">{{ _('Зачёт от (в процентах)') }}<input class="st-input" type="number" min="1" max="100" name="target_ort" placeholder="70"></label>
             </div>
+            <p><label class="st-check"><input type="checkbox" name="first_only" value="1"> {{ _('Контрольная: у тестов по карточкам и разделов ОРТ засчитывается только первая попытка') }}</label></p>
             {% if lessons %}
                 <label class="st-field">{{ _('Уроки курсов') }}
                     <select class="st-select st-multi" name="lesson" multiple size="6">

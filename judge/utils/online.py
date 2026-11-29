@@ -12,6 +12,7 @@ from django.utils import translation
 from django.utils.translation import gettext as _, gettext_noop
 
 from judge.utils import visit_stats
+from judge.utils.client_ip import real_ip
 
 HASH_KEY = 'olymp:online'
 WINDOW = 120          # seconds a user counts as online after the last recorded request
@@ -142,9 +143,8 @@ def get_backend():
 
 
 def client_ip(request):
-    """The visitor's own address behind the university proxy. Spoofable, so it only tells guests apart here."""
-    forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[0].strip()
-    return forwarded or request.META.get('HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR', '')
+    """The visitor's own address behind the university proxy."""
+    return real_ip(request.META)
 
 
 def member_for(request):

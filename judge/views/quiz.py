@@ -231,6 +231,25 @@ def launch(request, key):
     return redirect('quiz_host', pin=game.pin)
 
 
+SOLO_PER_ADDRESS = 300  # guest solo games in ten minutes from one address
+SOLO_PER_GUEST = 30     # and in an hour from one browser
+
+
+def solo_allowed(request, token):
+    """Every solo game is stored with a copy of the quiz, so guests may start only so many. The limit for an
+    address is generous: a whole class may sit behind one."""
+    limits = (('qz:solo:ip:%s' % client_ip(request), SOLO_PER_ADDRESS, 600),
+              ('qz:solo:guest:%s' % token, SOLO_PER_GUEST, 3600))
+    for key, limit, seconds in limits:
+        cache.add(key, 0, seconds)
+        try:
+            if cache.incr(key) > limit:
+                return False
+        except ValueError:
+            cache.set(key, 1, seconds)
+    return True
+
+
 def solo(request, key):
     """Play alone: a game with one player that moves on when the player is ready."""
     quiz = get_quiz(request, key)
@@ -245,6 +264,9 @@ def solo(request, key):
         return render(request, 'quiz/message.html', {'title': quiz.title, 'message': _('Выберите другой ник')},
                       status=400)
     token = guest_token(request)
+    if profile is None and not solo_allowed(request, token):
+        return render(request, 'quiz/message.html', {
+            'title': quiz.title, 'message': _('Слишком много игр подряд. Подождите или войдите на сайт.')}, status=429)
     try:
         game = engine.create_game(quiz, None, GameSession.SOLO)
         state = engine.get_state(game.pin)

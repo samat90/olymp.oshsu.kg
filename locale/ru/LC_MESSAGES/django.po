@@ -8104,3 +8104,18 @@ msgstr "ключ доступа по ссылке"
 
 msgid "modified"
 msgstr "изменено"
+
+msgid "The interactive console is available after signing in"
+msgstr "Интерактивная консоль доступна после входа"
+
+msgid "name on the certificate"
+msgstr "имя в сертификате"
+
+msgid "only the first attempt counts"
+msgstr "засчитывается только первая попытка"
+
+msgid "questions in a whole test"
+msgstr "вопросов в полном тесте"
+
+msgid "test number"
+msgstr "номер теста"

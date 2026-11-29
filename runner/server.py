@@ -219,6 +219,12 @@ def serve_session(server, sock):
         return ws.close(sock)
 
     user = payload.get('u')
+    # A terminal waits for input for a long time and there are only so many: they are for signed-in users.
+    # Guests run code with the input typed in advance (/run).
+    if str(user).startswith('guest-'):
+        ws.send_json(sock, {'type': 'compile_error',
+                            'output': 'Интерактивная консоль доступна после входа. Введите данные в поле «Текст».'})
+        return ws.close(sock)
     error = server.limiter.acquire(user)
     if error:
         ws.send_json(sock, {'type': 'compile_error', 'output': error})

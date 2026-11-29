@@ -102,6 +102,9 @@ class HomeworkItem(models.Model):
     lesson = models.ForeignKey(CourseLesson, verbose_name=_('lesson'), null=True, blank=True, related_name='+',
                                on_delete=SET_NULL)
     ort_section = models.CharField(verbose_name=_('section'), max_length=10, choices=SECTIONS, blank=True)
+    first_only = models.BooleanField(verbose_name=_('only the first attempt counts'), default=False)
+    # Cards of a whole test when the task was set: later changes of the deck do not undo finished tests.
+    min_questions = models.PositiveSmallIntegerField(verbose_name=_('questions in a whole test'), default=0)
     target = models.PositiveSmallIntegerField(verbose_name=_('pass mark, %'), default=100,
                                               validators=[MaxValueValidator(100)])
 

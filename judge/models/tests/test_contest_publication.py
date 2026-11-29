@@ -25,7 +25,7 @@ class ContestPublicationTests(TestCase):
         problems = [self.add_problem('p%d' % i, is_organization_private=True) for i in range(5)]
         self.assertEqual(publish_finished_contest_problems(self.now - timedelta(seconds=1))['problems'], 0)
         result = publish_finished_contest_problems(self.now)
-        self.assertEqual(result, {'contests': 1, 'problems': 5, 'waiting': 0})
+        self.assertEqual(result, {'contests': 1, 'problems': 5, 'waiting': 0, 'refused': 0})
         for problem in problems:
             problem.refresh_from_db()
             self.assertTrue(problem.is_public)

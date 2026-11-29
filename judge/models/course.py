@@ -261,6 +261,8 @@ class CourseEnrollment(models.Model):
     profile = models.ForeignKey(Profile, verbose_name=_('user'), related_name='course_enrollments', on_delete=CASCADE)
     joined = models.DateTimeField(verbose_name=_('joined'), auto_now_add=True)
     completed_at = models.DateTimeField(verbose_name=_('completed'), null=True, blank=True)
+    # Fixed when the certificate gets its name: later changes of the profile do not rename it.
+    certificate_name = models.CharField(verbose_name=_('name on the certificate'), max_length=200, blank=True)
     certificate_code = models.CharField(verbose_name=_('certificate'), max_length=16, unique=True, null=True,
                                         blank=True)
     last_lesson = models.ForeignKey(CourseLesson, verbose_name=_('last lesson'), null=True, blank=True,

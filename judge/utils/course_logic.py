@@ -251,13 +251,19 @@ def instructor_name(course):
     return course.instructor_name.strip() or full_name(course.author.user) or course.author.user.username
 
 
+def holder_name(enrollment):
+    """The name on the certificate: the fixed one, or the profile's until it is fixed."""
+    return enrollment.certificate_name or full_name(enrollment.profile.user)
+
+
 def issue_certificate(enrollment, date=None):
     """Stores the number; the unique column makes a clash with a parallel issue retry with a later number."""
+    enrollment.certificate_name = holder_name(enrollment)[:200]
     for attempt in range(20):
         enrollment.certificate_code = new_certificate_code(date, attempt)
         try:
             with transaction.atomic():
-                enrollment.save(update_fields=['completed_at', 'certificate_code'])
+                enrollment.save(update_fields=['completed_at', 'certificate_code', 'certificate_name'])
             return
         except IntegrityError:
             continue

@@ -151,7 +151,7 @@ class CourseBlockAdmin(admin.ModelAdmin):
 
 
 class CourseEnrollmentAdmin(admin.ModelAdmin):
-    list_display = ('profile', 'course', 'joined', 'completed_at', 'certificate_code')
+    list_display = ('profile', 'course', 'joined', 'completed_at', 'certificate_code', 'certificate_name')
     list_filter = ('completed_at',)
     search_fields = ('profile__user__username', 'course__title', 'certificate_code')
     list_select_related = ('profile__user', 'course')

@@ -45,6 +45,7 @@ LEADERBOARD_SIZE = 10
 OPEN_SHOWN = 60
 MAX_PLAYERS = GameSession.MAX_PLAYERS
 JOINS_PER_IP = getattr(settings, 'QUIZ_JOINS_PER_IP', 1500)   # per 10 minutes; classrooms share one IP
+RUNNING_GAME_HOURS = 3
 
 
 class GameError(Exception):
@@ -835,3 +836,11 @@ def reveal_data(game_id, index):
 
 def leaderboard_data(game_id):
     return cache.get(k('lb', game_id)) or {'top': [], 'total': 0}
+
+
+def running_game(quiz):
+    """True while a game with players answering may be going on: the answers must not be copied out then.
+    Solo games do not count, and a game left open longer than a few hours is forgotten."""
+    since = timezone.now() - timedelta(hours=RUNNING_GAME_HOURS)
+    return GameSession.objects.filter(quiz=quiz, created__gte=since) \
+        .exclude(status=GameSession.FINISHED).exclude(mode=GameSession.SOLO).exists()

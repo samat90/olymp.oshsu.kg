@@ -57,7 +57,7 @@ def item_results(item, ids):
         rows = [(user, points / total, date) for user, points, total, date in data]
     elif item.kind == HomeworkItem.DECK and item.deck_id:
         # Only whole tests taken after the homework was set.
-        size = min(item.deck.cards_count, TEST_SIZE)
+        size = item.min_questions or min(item.deck.cards_count, TEST_SIZE)
         data = DeckResult.objects.filter(profile_id__in=ids, deck_id=item.deck_id, created__gte=since,
                                          total__gte=size).order_by('created', 'id') \
             .values_list('profile_id', 'score', 'total', 'created')
@@ -76,6 +76,12 @@ def item_results(item, ids):
                                              completed_at__isnull=False) \
             .values_list('enrollment__profile_id', 'completed_at')
         rows = [(user, 1.0, date) for user, date in data]
+    if item.first_only and item.kind in (HomeworkItem.DECK, HomeworkItem.ORT):
+        # The rows are in the order the attempts were finished, and finishing is what shows the answers.
+        first = {}
+        for row in rows:
+            first.setdefault(row[0], row)
+        rows = list(first.values())
     return _collect(rows, item.target, ids)
 
 

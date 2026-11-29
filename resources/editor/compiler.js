@@ -1158,9 +1158,12 @@ document.addEventListener('DOMContentLoaded', function () {
     $('#cc-clear').addEventListener('click', function () { if (term) term.reset(); });
 
     function setMode(value) {
+        // The interactive console is for signed-in users; guests type the input in advance.
+        var forced = W.guest && value !== 'text';
+        if (forced) value = 'text';
         var radio = document.querySelector('input[name=cc-mode][value="' + value + '"]');
         if (radio) radio.checked = true;
-        storageSet('cc-mode', value);
+        if (!forced) storageSet('cc-mode', value);
         $('#ws-stdin').hidden = value !== 'text';
         refit();
     }
@@ -1173,7 +1176,7 @@ document.addEventListener('DOMContentLoaded', function () {
         e.stopPropagation();
         var rect = this.getBoundingClientRect();
         popup(rect.left, rect.bottom + 4, [
-            [S.runInteractive, function () { setMode('terminal'); run(); }],
+            [S.runInteractive, function () { if (W.guest) { needAccount(); return; } setMode('terminal'); run(); }],
             [S.runText, function () { setMode('text'); run(); }]
         ]);
     });

@@ -82,7 +82,7 @@ def day_answer(request):
     language = test_language(request)
     question = logic.question_of_day(language)
     value = request.POST.get('answer', '')
-    if question is not None and value.isdecimal() and int(value) < len(question.options):
+    if question is not None and len(value) < 3 and value.isdecimal() and int(value) < len(question.options):
         # An old tab may send yesterday's question: only today's counts.
         if request.POST.get('question') == str(question.id):
             logic.answer_day(request.profile, question, int(value))

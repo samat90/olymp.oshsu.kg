@@ -169,7 +169,9 @@ class MiddlewareCountingTest(TestCase):
 
     def test_guests_behind_the_university_proxy_are_told_apart(self):
         for ip in ('203.0.113.1', '203.0.113.2'):
-            self.client.get(reverse('home'), HTTP_USER_AGENT=CHROME, HTTP_X_FORWARDED_FOR=ip + ', 10.10.8.178')
+            # As nginx passes it on: who connected to it, and the chain it received.
+            self.client.get(reverse('home'), HTTP_USER_AGENT=CHROME, HTTP_X_REAL_IP='10.10.8.178',
+                            HTTP_X_FORWARDED_FOR=ip + ', 10.10.8.178')
         self.assertEqual(self.today()['guests'], 2)
 
     def test_broken_counters_do_not_break_pages(self):

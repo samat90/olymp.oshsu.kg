@@ -566,13 +566,14 @@ def certificate_enrollment(request, code):
 def certificate_page(request, code):
     enrollment = certificate_enrollment(request, code)
     is_owner = request.user.is_authenticated and request.profile.id == enrollment.profile_id
-    name = logic.full_name(enrollment.profile.user)
+    name = logic.holder_name(enrollment)
+    locked = bool(enrollment.certificate_name)
     surname, first, patronymic = logic.split_name(enrollment.profile.user)
     return render(request, 'courses/certificate.html', {
         'title': _('Сертификат'), 'enrollment': enrollment, 'course': enrollment.course,
         'instructor': logic.short_name(logic.instructor_name(enrollment.course)),
         'code': enrollment.certificate_code, 'is_owner': is_owner, 'name': name,
-        'ask_name': is_owner and (not name or request.GET.get('edit') == '1'),
+        'ask_name': is_owner and not locked and (not name or request.GET.get('edit') == '1'), 'locked': locked,
         'form': {'surname': surname, 'name': first, 'patronymic': patronymic}, 'error': request.GET.get('error'),
     })
 
@@ -583,11 +584,15 @@ def certificate_name(request, code):
     enrollment = certificate_enrollment(request, code)
     if request.profile.id != enrollment.profile_id:
         raise Http404()
+    if enrollment.certificate_name:
+        return redirect('course_certificate', code=enrollment.certificate_code)  # only an administrator renames it
     surname, name, patronymic = (' '.join(request.POST.get(key, '').split())
                                  for key in ('surname', 'name', 'patronymic'))
     if not surname or not name or len(surname) > 60 or len(name) > 60 or len(patronymic) > 60:
         return redirect(reverse('course_certificate', args=[enrollment.certificate_code]) + '?edit=1&error=1')
     logic.save_name(request.user, surname, name, patronymic)
+    CourseEnrollment.objects.filter(id=enrollment.id, certificate_name='').update(
+        certificate_name=logic.full_name(request.user)[:200])
     return redirect('course_certificate', code=enrollment.certificate_code)
 
 
@@ -607,7 +612,7 @@ def certificate_qr(request, code):
 def certificate_pdf(request, code):
     from judge.utils.course_certificate import render_certificate
     enrollment = certificate_enrollment(request, code)
-    if not logic.full_name(enrollment.profile.user):
+    if not logic.holder_name(enrollment):
         # No name to print: the owner is asked for it on the certificate page, nobody else gets a PDF.
         if request.user.is_authenticated and request.profile.id == enrollment.profile_id:
             return redirect('course_certificate', code=enrollment.certificate_code)

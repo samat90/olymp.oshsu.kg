@@ -100,7 +100,8 @@ def read_answers(attempt, data):
     allowed = {str(i) for i in attempt.question_ids}
     for name, value in data.items():
         number = name[1:]
-        if name.startswith('q') and number in allowed and str(value).isdecimal() and int(value) < 10:
+        digit = len(str(value)) < 3 and str(value).isdecimal()
+        if digit and name.startswith('q') and number in allowed and int(value) < 10:
             answers[number] = int(value)
     return answers
 

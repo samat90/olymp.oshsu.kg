@@ -18,6 +18,7 @@ from judge.models import Course, CourseLesson, Deck, GroupMember, Homework, Home
 from judge.models.classroom import new_join_code
 from judge.models.ort import SECTION_NAMES, SECTIONS
 from judge.utils import classroom as logic, study
+from judge.utils.cards import TEST_SIZE
 from judge.views.course import can_teach
 
 MAX_GROUPS = 50
@@ -195,7 +196,7 @@ def last_part(value):
 
 def read_target(value, kind):
     value = (value or '').strip()
-    if value.isdecimal() and 1 <= int(value) <= 100:
+    if len(value) < 4 and value.isdecimal() and 1 <= int(value) <= 100:
         return int(value)
     return logic.DEFAULT_TARGETS[kind]
 
@@ -203,6 +204,7 @@ def read_target(value, kind):
 def new_items(request, homework, start):
     """Creates the tasks typed into the form; returns the messages about what could not be added."""
     problems, order = [], start
+    first_only = bool(request.POST.get('first_only'))
 
     def add(kind, **fields):
         nonlocal order
@@ -226,10 +228,10 @@ def new_items(request, homework, start):
         if deck is None or not deck.cards_count:
             problems.append('%s %s' % (_('Набор карточек не найден:'), link[:60]))
         else:
-            add(HomeworkItem.DECK, deck=deck)
+            add(HomeworkItem.DECK, deck=deck, first_only=first_only, min_questions=min(deck.cards_count, TEST_SIZE))
     for section in request.POST.getlist('ort'):
         if section in SECTION_NAMES:
-            add(HomeworkItem.ORT, ort_section=section)
+            add(HomeworkItem.ORT, ort_section=section, first_only=first_only)
     wanted = [int(v) for v in request.POST.getlist('lesson') if v.isdecimal()]
     if wanted:
         for lesson in lesson_choices(request.user).filter(id__in=wanted):
@@ -315,7 +317,7 @@ def save_marks(request, group_id, homework_id):
         if field not in request.POST:
             continue
         raw = request.POST.get(field, '').strip()
-        grade = min(int(raw), 100) if raw.isdecimal() else None
+        grade = min(int(raw), 100) if len(raw) < 4 and raw.isdecimal() else None
         comment = request.POST.get('comment_%d' % member.profile_id, '').strip()[:500]
         if grade is None and not comment:
             HomeworkMark.objects.filter(homework=homework, profile_id=member.profile_id).delete()

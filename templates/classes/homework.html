@@ -18,6 +18,7 @@
                 <span class="st-tag">{{ item.get_kind_display() }}</span>
                 {% if item.url %}<a href="{{ item.url }}">{{ item.title }}</a>{% else %}<span class="st-muted">{{ item.title }}</span>{% endif %}
                 <span class="st-small st-muted">{{ _('Зачёт от') }} {{ item.target }}{{ '%' }}</span>
+                {% if item.first_only %}<span class="st-tag st-tag-warn">{{ _('Считается первая попытка') }}</span>{% endif %}
                 {% if result %}
                     {% if result.done %}<span class="st-tag st-tag-ok"><i class="fa fa-check" aria-hidden="true"></i> {{ result.percent }}{{ '%' }}</span>
                     {% else %}<span class="st-tag">{{ result.percent }}{{ '%' }}</span>{% endif %}

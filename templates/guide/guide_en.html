@@ -9,6 +9,13 @@
 <a href="#quiz-make">Create a quiz</a>
 <a href="#course-learn">Take a course</a>
 <a href="#certificate">Certificate</a>
+<a href="#learning">Learning</a>
+<a href="#daily">Daily problem and achievements</a>
+<a href="#cards">Flashcards</a>
+<a href="#ort">ORT preparation</a>
+<a href="#classes">My classes</a>
+<a href="#hints">Hints</a>
+<a href="#course-ai">A course with AI</a>
 <a href="#course-make">Create a course</a>
 {% endblock %}
 
@@ -44,7 +51,7 @@
     <li>Choose a language at the top right: C, C++, C#, F#, Java, Python, JavaScript, Go, Kotlin, Pascal or Scratch.</li>
     <li>Write code. The editor suggests names and keywords as you type. To open the list by hand, press <kbd>Ctrl</kbd>+<kbd>Space</kbd>.</li>
     <li>Click “Run”. The program output appears in the console below.</li>
-    <li>If the program waits for input, type it right in the console (“Interactive console” mode), or switch to “Text” and paste all the input at once.</li>
+    <li>If the program waits for input, switch to “Text” and paste all the input at once. When signed in, you can also type right in the console (“Interactive console” mode).</li>
 </ol>
 {{ shot('compiler-autocomplete', 'Suggestions while typing') }}
 {{ shot('compiler-run', 'Running a program: output, time and memory') }}
@@ -114,7 +121,7 @@
 <h2 id="certificate">Certificate</h2>
 <p>When you finish a course, a “Certificate” button appears on the lesson page. The certificate carries your name, the course title, the date, the teacher and a unique number such as OL26-000123-K7. The QR code leads to a verification page, so anyone can check that the certificate is genuine.</p>
 <ul>
-    <li>If your name is wrong, click “Change full name” and correct it.</li>
+    <li>The name is fixed when the certificate is issued. If it is not filled in yet, the site asks for it once. After that only an administrator can correct it.</li>
     <li>The “PDF” button saves the certificate as a file for printing.</li>
 </ul>
 {{ shot('s-certificate', 'Course completion certificate') }}
@@ -135,6 +142,59 @@
 <h3>Learners and checking</h3>
 <p>The “Learners” page shows everyone’s progress and result and exports the table to Excel. If automatic checking of assignments is off, submitted work waits in “Review of work”: open a work, give a score and leave a comment.</p>
 {{ shot('t-students', 'Course learners') }}
+
+<h2 id="learning">Learning</h2>
+<p>The “Learning” menu holds courses, the daily problem, achievements, flashcards, ORT preparation and classes. All of it works with your usual account.</p>
+
+<h2 id="daily">Daily problem and achievements</h2>
+<ul>
+    <li>Every day the site picks one problem. Solve it completely on that day (Bishkek time), or answer the question of the day in the ORT section correctly, and the day counts for your streak.</li>
+    <li>A streak is days in a row. Miss a day and the count starts again.</li>
+    <li>Solved problems, streaks, courses, olympiads and other results give badges and experience, and experience raises your level. The “Achievements” page shows every badge and how far you are from it.</li>
+    <li>Your profile shows the level, streak, badges, courses and solved problems by topic. Only you and an administrator see the certificate links there.</li>
+</ul>
+
+<h2 id="cards">Flashcards</h2>
+<ol>
+    <li>Open “Flashcards”, choose a deck and click “Learn”. Click a card to see the answer, then choose “I know” or “I don’t know”.</li>
+    <li>Cards you know come back less and less often; the others come back the same day.</li>
+    <li>The multiple choice and typing tests are checked at once and show your mistakes.</li>
+    <li>To make a deck, click “New deck” and write one card per line as “question - answer”. Questions can also be taken from your own quiz or a public one (while no game of it is on).</li>
+</ol>
+
+<h2 id="ort">ORT preparation</h2>
+<ul>
+    <li>Choose the language of the questions. The mock test is timed; answers are saved as you go, so you can open the page again.</li>
+    <li>Practice is ten questions of one section or topic, without a timer.</li>
+    <li>After checking you see every answer with an explanation, or the mistakes only.</li>
+    <li>The “approximate score” is the site’s estimate from the share of right answers. The official ORT score is computed differently.</li>
+</ul>
+
+<h2 id="classes">My classes</h2>
+<p><b>Students:</b> “My classes” → “Join with a code”. Your teacher gives you the code or a link. In the class you see the homework, due dates and your results.</p>
+<p><b>Teachers</b> (an administrator grants the status):</p>
+<ol>
+    <li>Click “New class” and give your students the code or the link.</li>
+    <li>Add site problems, card decks, ORT sections or course lessons to a homework, with a due date and a pass mark.</li>
+    <li>For control work, choose that only the first attempt counts (flashcards and ORT).</li>
+    <li>The mark is counted from the results; you can replace it with your own and add a comment.</li>
+    <li>The “Gradebook” shows all marks and exports to Excel. Homework left undone after its due date counts as zero.</li>
+</ol>
+
+<h2 id="hints">Hints for problems</h2>
+<ul>
+    <li>When a problem has hints, they open after a few unsuccessful submissions or some time after the first one. The walkthrough opens later, or once you have solved the problem.</li>
+    <li>There are no hints during an olympiad.</li>
+    <li>The problem author writes hints with the “Edit” link in the hints block on the problem page.</li>
+</ul>
+
+<h2 id="course-ai">A course with AI (for teachers)</h2>
+<ol>
+    <li>Open “Courses” → “Create with AI”. Write the topic and, if you like, paste your own material; choose the language, level and number of lessons.</li>
+    <li>First the plan appears, then the lessons one by one. This takes a few minutes and you may close the page.</li>
+    <li>You get a draft only you can see. Check the texts, facts and test answers, then publish the course.</li>
+</ol>
+<p>Do not put personal data into the form: the text is sent to an external AI service.</p>
 {% endblock %}
 
 {% block shots_note %}Questions? Write to <a href="mailto:skarabaev@oshsu.kg">skarabaev@oshsu.kg</a>. The screenshots show the Russian interface; in Kyrgyz and English the screens are laid out the same way. Names on the screenshots are made up.{% endblock %}

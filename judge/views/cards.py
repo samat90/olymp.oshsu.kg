@@ -16,6 +16,7 @@ from django.views.decorators.http import require_POST
 from judge.models import Card, CardState, Deck, DeckResult, Quiz
 from judge.models.cards import new_deck_key
 from judge.utils import achievements, cards as logic, study
+from judge.utils.quiz_game import running_game
 
 PAGE = 24
 NEW_DECKS_PER_DAY = 30
@@ -134,14 +135,11 @@ def test(request, key):
             return redirect('deck_test', deck.key)
         questions = data['questions']
         answers = {str(n): request.POST.get('q%d' % n, '') for n in range(len(questions))}
-        # A test sent twice (back button, double tap) is counted once.
-        if not cache.add('cards:test:%s' % data['nonce'], 1, TEST_MAX_AGE):
-            last = DeckResult.objects.filter(profile=request.profile, deck=deck).first()
-            if last:
-                return redirect('deck_result', deck.key, last.id)
         score, details = logic.grade_test(deck, questions, answers)
-        item = DeckResult.objects.create(profile=request.profile, deck=deck, score=score, total=len(details),
-                                         details=details)
+        # A test sent twice (back button, double tap) is counted once: the unique number settles a race.
+        item, _created = DeckResult.objects.get_or_create(
+            nonce=data['nonce'], defaults={'profile': request.profile, 'deck': deck, 'score': score,
+                                           'total': len(details), 'details': details})
         achievements.forget(request.profile.id)
         return redirect('deck_result', deck.key, item.id)
     typed = request.GET.get('mode') == 'type'
@@ -214,7 +212,9 @@ def quiz_key(value):
 
 def may_copy(quiz, user):
     """An import shows the right answers, so it follows the rule for copying a quiz: one's own or a public one."""
-    return quiz.can_edit(user) or (quiz.access == Quiz.PUBLIC and not quiz.is_hidden)
+    if quiz.can_edit(user):
+        return True
+    return quiz.access == Quiz.PUBLIC and not quiz.is_hidden and not running_game(quiz)
 
 
 def save_cards(deck, post):

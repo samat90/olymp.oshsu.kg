@@ -875,7 +875,8 @@ class CertificateTests(CourseBase):
         page = owner.get(reverse('course_certificate', args=[code]))
         self.assertContains(page, 'Иванов Пётр Сергеевич')
         self.assertNotContains(page, 'name="surname"')
-        self.assertContains(owner.get(reverse('course_certificate', args=[code]) + '?edit=1'), 'value="Иванов"')
+        # The certificate has its name now: the form does not come back.
+        self.assertNotContains(owner.get(reverse('course_certificate', args=[code]) + '?edit=1'), 'name="surname"')
         self.assertEqual(owner.get(reverse('course_certificate_pdf', args=[code]))['Content-Type'],
                          'application/pdf')
 
@@ -890,9 +891,9 @@ class CertificateTests(CourseBase):
     def test_name_on_the_certificate(self):
         from judge.utils.course_certificate import render_certificate
         enrollment = self.named()
-        with patch('judge.utils.course_certificate.full_name', wraps=logic.full_name) as used:
+        with patch('judge.utils.course_certificate.holder_name', wraps=logic.holder_name) as used:
             render_certificate(enrollment, 'https://example.org/c/1')
-        used.assert_called_once_with(self.student)
+        used.assert_called_once_with(enrollment)
         self.assertEqual(logic.full_name(enrollment.profile.user), 'Иванов Пётр Сергеевич')
         self.assertNotIn(self.student.username, logic.full_name(enrollment.profile.user))
 
