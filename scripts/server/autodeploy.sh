@@ -7,8 +7,9 @@
 #   - the commit is signed by a key listed in /etc/olymp/allowed_signers (git SSH signatures);
 #   - it continues the deployed history (a rewritten or force-pushed main is refused);
 #   - no olympiad is running right now (the deploy waits until it ends);
-#   - GitHub Actions has not marked the commit red (a failed CI run skips the commit; "still running" or
-#     "GitHub API not reachable" does not hold anything back).
+#   - GitHub Actions has passed. A failed run skips the commit; a running one is waited for. When GitHub cannot
+#     say (not reachable, rate limit, no check yet) or a run hangs, the deploy goes on after a limit (30 and 60
+#     minutes), so a fault on GitHub never stops updates for good.
 # Then scripts/deploy.sh makes a backup, updates the code, applies migrations and restarts the site.
 # If the site does not come back, the old code is restored (the database stays as it is).
 #
@@ -74,7 +75,7 @@ PY
 }
 
 # ci_state COMMIT: prints red, green, pending or unknown, from GitHub Actions check runs and commit statuses
-# (public repository, no token). Only "red" blocks a deploy; any doubt (API down, rate limit, no CI yet) is "unknown".
+# (public repository, no token). Any doubt (API down, rate limit, no CI yet, a cancelled run) is "unknown".
 # A job that failed without running a single step (account locked for billing, no runners) is not red:
 # the code was never tested.
 ci_state() {
@@ -105,6 +106,8 @@ try:
         print('red')
     elif any(r.get('status') != 'completed' for r in runs):
         print('pending')
+    elif any(r.get('conclusion') == 'cancelled' for r in runs):
+        print('unknown')  # nothing was proved either way
     elif runs:
         print('green')
     else:
@@ -113,6 +116,25 @@ except Exception:
     print('unknown')
 PY
 }
+
+# ci_gate SHORT CI_STATE NOW: prints deploy, wait or skip. NOW is in seconds. The first time a commit has to
+# wait is remembered in $STATE; tested by scripts/dev/test_autodeploy.sh.
+# --- ci gate ---
+ci_gate() {
+    local ci=$2 now=$3 seen="$STATE/ci-wait-$1" since limit
+    case "$ci" in
+        red) echo skip; return ;;
+        green) echo deploy; return ;;
+    esac
+    since=$(cat "$seen" 2>/dev/null)
+    case "$since" in
+        ''|*[!0-9]*) since=$now; echo "$now" > "$seen" ;;
+    esac
+    limit=${OLYMP_CI_WAIT_UNKNOWN:-1800}
+    if [ "$ci" = pending ]; then limit=${OLYMP_CI_WAIT_PENDING:-3600}; fi
+    if [ $(( now - since )) -ge "$limit" ]; then echo deploy; else echo wait; fi
+}
+# --- end of ci gate ---
 
 # Keys of the olympiads going on right now. A contest open for longer than OLYMP_LONG_CONTEST_HOURS
 # (default 48) is a training or practice contest: it does not hold back updates, otherwise one forgotten
@@ -197,7 +219,12 @@ fi
 
 subject=$($G log -1 --format=%s "$new")
 ci=$(ci_state "$new")
-if [ "$ci" = red ]; then
+gate=$(ci_gate "$short" "$ci" "$(date +%s)")
+if [ "$gate" = wait ]; then
+    log "CI of $short: $ci, waiting for it before the deploy"
+    exit 0
+fi
+if [ "$gate" = skip ]; then
     # Looked at again every run: re-running the failed CI jobs to green (or a newer commit) lets the deploy through.
     if [ ! -f "$STATE/ci-red-$short" ]; then
         notify "CI для коммита $short красный, не выкатываю (ждём исправления): $subject"
@@ -206,7 +233,11 @@ if [ "$ci" = red ]; then
     fi
     exit 0
 fi
+if [ "$ci" != green ]; then
+    notify "CI для коммита $short так и не дал ответа ($ci), выкатываю после ожидания"
+fi
 log "CI of $short: $ci"
+rm -f "$STATE"/ci-wait-*
 
 log "deploying $short: $subject"
 # Run copies: deploy.sh replaces the files of the running scripts.

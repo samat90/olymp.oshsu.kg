@@ -72,3 +72,5 @@ jobs:
           shellcheck --shell=bash --severity=error $files
       - name: Backup rotation tests
         run: bash scripts/dev/test_backups.sh
+      - name: Auto-deploy gate tests
+        run: bash scripts/dev/test_autodeploy.sh
