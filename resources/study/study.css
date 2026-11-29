@@ -269,7 +269,9 @@
 .st-bank-row { display: flex; gap: 12px; align-items: flex-start; }
 .st .st-bank-row > input[type=checkbox] { margin-top: 5px; width: 18px; height: 18px; flex: none; }
 .st-bank-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
-.st .st-bank-body summary { cursor: pointer; background: none; border: 0; padding: 2px 0; color: inherit; }
+.st .st-bank-body details, .st .st-bank-body summary { background: none !important; border: 0 !important;
+    box-shadow: none !important; padding: 2px 0 !important; margin: 0; }
+.st .st-bank-body summary { cursor: pointer; color: inherit; }
 .st label.st-bank-row { cursor: pointer; font-weight: 400; }
 .st-clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .st-pick-option { display: inline-block; margin-right: 14px; white-space: pre-line; }
