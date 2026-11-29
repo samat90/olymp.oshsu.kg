@@ -76,7 +76,7 @@ msgid "Daily problem"
 msgstr "Задача дня"
 
 msgid "Learning"
-msgstr "Учёба"
+msgstr "Обучение"
 
 msgid "Achievements"
 msgstr "Достижения"

@@ -76,7 +76,7 @@ msgid "Daily problem"
 msgstr "Күндүн маселеси"
 
 msgid "Learning"
-msgstr "Окуу"
+msgstr "Окутуу"
 
 msgid "Achievements"
 msgstr "Жетишкендиктер"

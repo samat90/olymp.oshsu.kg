@@ -101,7 +101,7 @@ def get_app_list(request, app_label=None):
             apps.append(dict(app, name='Курсы', models=courses,
                              app_url=courses[0].get('admin_url') or app['app_url']))
         if study:
-            apps.append(dict(app, name='Учёба', models=study, app_url=study[0].get('admin_url') or app['app_url']))
+            apps.append(dict(app, name='Обучение', models=study, app_url=study[0].get('admin_url') or app['app_url']))
     return apps
 
 

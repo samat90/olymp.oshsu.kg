@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from judge.models import Course, CourseEnrollment, DailyActivity, DailyProblem, GameSession as QuizGame, Language, \
     MiscConfig, NavigationBar, Quiz, QuizPlayer, StudyStats, Submission, UserAchievement
@@ -138,6 +138,12 @@ class DailyTests(TestCase):
         response = Client().get(reverse('daily_problem'))
         self.assertContains(response, 'Закрыто на время олимпиады', status_code=403)
         self.assertNotContains(Client().get(reverse('home')), 'st-daily-name')
+
+    def test_menu_is_called_obuchenie(self):
+        from judge.user_translations import gettext
+        for language, label in (('ru', 'Обучение'), ('ky', 'Окутуу'), ('en', 'Learning')):
+            with translation.override(language):
+                self.assertEqual(gettext('Learning'), label)
 
     def test_menu_has_learning_drop_down(self):
         self.assertTrue(NavigationBar.objects.filter(key='daily', parent__key='learn').exists())
