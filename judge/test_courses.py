@@ -492,7 +492,8 @@ class ProblemBlockTests(CourseBase):
         block.problem = create_problem(code='cprob')
         block.save()
         for ratio, score, done in ((0.5, 10, False), (1.0, 20, True)):
-            with patch.object(logic, 'problem_ratio', return_value=ratio):
+            found = {(self.student.profile.id, block.problem_id): ratio}
+            with patch.object(logic, 'problem_ratios', return_value=found):
                 state = logic.build_progress(enrollment).states[block.id]
             self.assertEqual((state.score, state.done), (score, done))
         # No problem chosen: never done, no crash.

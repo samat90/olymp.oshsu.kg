@@ -49,9 +49,45 @@ def problem_ratio(profile, problem_id):
     """The best share (0..1) of test points among the user's judged submissions of a problem."""
     if not problem_id:
         return 0.0
-    best = Submission.objects.filter(user=profile, problem_id=problem_id, status='D', case_total__gt=0) \
-        .annotate(ratio=F('case_points') / F('case_total')).aggregate(m=Max('ratio'))['m']
-    return float(best or 0)
+    return problem_ratios([profile.id], [problem_id]).get((profile.id, problem_id), 0.0)
+
+
+def problem_ratios(profile_ids, problem_ids):
+    """problem_ratio for many users and problems with one query: {(profile id, problem id): share}."""
+    if not profile_ids or not problem_ids:
+        return {}
+    solved = Submission.objects.filter(user_id__in=profile_ids, problem_id__in=problem_ids, status='D',
+                                       case_total__gt=0)
+    rows = solved.annotate(ratio=F('case_points') / F('case_total')) \
+        .values('user_id', 'problem_id').annotate(m=Max('ratio')).order_by()
+    return {(row['user_id'], row['problem_id']): float(row['m'] or 0) for row in rows}
+
+
+@dataclass
+class Activity:
+    """What learners did in a course: lesson marks, test attempts, assignments and problem results."""
+    marks: dict = field(default_factory=lambda: defaultdict(list))
+    attempts: dict = field(default_factory=lambda: defaultdict(list))
+    works: dict = field(default_factory=lambda: defaultdict(list))
+    ratios: dict = field(default_factory=dict)
+
+
+def load_activity(enrollments, blocks):
+    """Four queries for any number of learners and practice problems: a page with a list of learners
+    or a course with hundreds of problems must not ask the database about each of them separately."""
+    enrollments = list(enrollments)
+    ids = [e.id for e in enrollments]
+    activity = Activity()
+    for mark in CourseProgress.objects.filter(enrollment_id__in=ids):
+        activity.marks[mark.enrollment_id].append(mark)
+    for attempt in CourseAttempt.objects.filter(enrollment_id__in=ids):
+        activity.attempts[attempt.enrollment_id].append(attempt)
+    for work in CourseWork.objects.filter(enrollment_id__in=ids).order_by('submitted', 'id'):
+        activity.works[work.enrollment_id].append(work)
+    problem_ids = {block.problem_id for items in blocks.values() for block in items
+                   if block.type == CourseBlock.PROBLEM and block.problem_id}
+    activity.ratios = problem_ratios([e.profile_id for e in enrollments], problem_ids)
+    return activity
 
 
 @dataclass
@@ -88,25 +124,26 @@ def lesson_is_closed(lesson, now=None):
     return lesson.deadline is not None and lesson.deadline < (now or timezone.now())
 
 
-def build_progress(enrollment, lessons=None, blocks=None):
+def build_progress(enrollment, lessons=None, blocks=None, activity=None):
     course = enrollment.course
     if lessons is None:
         lessons = ordered_lessons(course)
     if blocks is None:
         blocks = blocks_by_lesson(course)
+    if activity is None:
+        activity = load_activity([enrollment], blocks)
     data = Progress(enrollment=enrollment, lessons=lessons, blocks=blocks)
-    marks = {p.lesson_id: p for p in CourseProgress.objects.filter(enrollment=enrollment)}
+    marks = {p.lesson_id: p for p in activity.marks.get(enrollment.id, ())}
     data.progress = marks
     best = {}
     counts = defaultdict(int)
-    for attempt in CourseAttempt.objects.filter(enrollment=enrollment):
+    for attempt in activity.attempts.get(enrollment.id, ()):
         counts[attempt.block_id] += 1
         if attempt.block_id not in best or attempt.score > best[attempt.block_id].score:
             best[attempt.block_id] = attempt
     works = {}
-    for work in CourseWork.objects.filter(enrollment=enrollment).order_by('submitted', 'id'):
+    for work in activity.works.get(enrollment.id, ()):
         works[work.block_id] = work
-    ratios = {}
     for lesson in lessons:
         for block in blocks.get(lesson.id, ()):
             if not block.graded:
@@ -126,9 +163,7 @@ def build_progress(enrollment, lessons=None, blocks=None):
                     need = int(block_setting(block, 'pass_percent', 0))
                     state.done = state.maximum == 0 or 100 * state.score >= need * state.maximum
             else:
-                if block.problem_id not in ratios:
-                    ratios[block.problem_id] = problem_ratio(enrollment.profile, block.problem_id)
-                ratio = ratios[block.problem_id]
+                ratio = activity.ratios.get((enrollment.profile_id, block.problem_id), 0.0)
                 state.score = round(ratio * state.maximum, 2)
                 need = int(block_setting(block, 'pass_percent', 100))
                 state.done = block.problem_id is not None and ratio * 100 >= need

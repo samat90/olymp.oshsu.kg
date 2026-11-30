@@ -2,12 +2,14 @@
 
     gunicorn -c dmoj/gunicorn_conf.py -b 127.0.0.1:8000 dmoj.wsgi:application
 
-The site is CPU-bound (a page costs ~35 ms of CPU), so one worker per core plus one.
+A page costs ~35 ms of CPU, but a worker is also busy while the database answers. With only one worker per
+core plus one (3 on the 2-core server) three slow pages stopped everything else, the answers of a quiz too.
+So there are two workers per core and two spare; at most 12 to keep the memory of a bigger machine in hand.
 """
 import multiprocessing
 import os
 
-workers = int(os.environ.get('OLYMP_WEB_WORKERS', multiprocessing.cpu_count() + 1))
+workers = int(os.environ.get('OLYMP_WEB_WORKERS', min(multiprocessing.cpu_count() * 2 + 2, 12)))
 timeout = 60
 graceful_timeout = 30
 # A queue of waiting connections during the login rush at the start of an olympiad.

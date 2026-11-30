@@ -516,9 +516,13 @@ def is_local(url):
 def student_rows(course, enrollments, lessons=None, blocks=None):
     lessons = lessons if lessons is not None else logic.ordered_lessons(course)
     blocks = blocks if blocks is not None else logic.blocks_by_lesson(course)
+    enrollments = list(enrollments)
+    activity = logic.load_activity(enrollments, blocks)
     rows = []
     for enrollment in enrollments:
-        progress = logic.build_progress(enrollment, lessons, blocks)
+        # All of them belong to this course: do not load it again for every row.
+        enrollment.course = course
+        progress = logic.build_progress(enrollment, lessons, blocks, activity)
         rows.append({'enrollment': enrollment, 'progress': progress})
     return rows
 
