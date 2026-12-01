@@ -207,6 +207,12 @@ class SaveTest(TeacherCase):
         html = str(markdown('<div style="position:fixed" id="login" class="modal k">x</div>'
                             '<style>p{display:none}</style><noscript>y</noscript>\n\n```python\nprint(1)\n```\n',
                             problem.markdown_style))
+        math = str(markdown('<math id="x"><mi href="javascript:alert(1)" id="y" mathcolor="red">a</mi></math>',
+                            problem.markdown_style))
+        self.assertIn('<mi', math)
+        self.assertIn('mathcolor="red"', math)
+        for bad in ('id=', 'href'):
+            self.assertNotIn(bad, math)
         for bad in ('<style', 'style=', 'id=', 'modal', '<noscript', 'position:fixed'):
             self.assertNotIn(bad, html)
         self.assertIn('class="nb"', html)

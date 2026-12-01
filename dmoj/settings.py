@@ -505,7 +505,7 @@ MARKDOWN_TEACHER_STYLE = {
         'tags': [tag for tag in BLEACH_USER_SAFE_TAGS if tag not in ('style', 'noscript')],
         'attributes': dict(BLEACH_USER_SAFE_ATTRS, **{'*': _teacher_attribute}),
         'styles': False,
-        'mathml': True,
+        'mathml': 'safe',
     },
 }
 

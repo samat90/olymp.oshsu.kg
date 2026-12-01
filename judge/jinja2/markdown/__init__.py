@@ -122,10 +122,14 @@ def get_cleaner(name, params):
     if styles:
         params['css_sanitizer'] = CSSSanitizer(allowed_css_properties=all_styles if styles is True else styles)
 
-    if params.pop('mathml', False):
+    mathml = params.pop('mathml', False)
+    if mathml:
         params['tags'] = params.get('tags', []) + mathml_tags
         params['attributes'] = params.get('attributes', {}).copy()
-        params['attributes'].update(mathml_attrs)
+        # 'safe': formulas without links and ids (for texts written by teachers).
+        params['attributes'].update(
+            {tag: [name for name in names if name not in ('id', 'href')] if mathml == 'safe' else names
+             for tag, names in mathml_attrs.items()})
 
     cleaner = cleaner_cache[name] = Cleaner(**params)
     return cleaner
