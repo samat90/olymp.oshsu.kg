@@ -10538,3 +10538,6 @@ msgstr "Fill in and save the mail server first."
 
 msgid "Теги <style> и <noscript> в условии не разрешены."
 msgstr "The <style> and <noscript> tags are not allowed in a statement."
+
+msgid "Теги <style>, <noscript> и атрибут style в условии не разрешены."
+msgstr "The <style> and <noscript> tags and the style attribute are not allowed in a statement."

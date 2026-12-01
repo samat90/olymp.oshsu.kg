@@ -200,7 +200,8 @@ class SaveTest(TeacherCase):
 
     def test_style_tags_are_refused(self):
         self.sign_in(self.teacher)
-        for text in ('<style>body{display:none}</style>', '< NoScript >x'):
+        for text in ('<style>body{display:none}</style>', '< NoScript >x',
+                     '<div style="position:fixed;top:0;left:0;width:100%;height:100%">fake login</div>'):
             self.assertEqual(self.client.post(reverse('my_problem_new'), self.form(description=text)).status_code, 200)
         self.assertEqual(Problem.objects.count(), 0)
 

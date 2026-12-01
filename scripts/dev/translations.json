@@ -5760,5 +5760,10 @@
   "Теги <style> и <noscript> в условии не разрешены.": {
     "en": "The <style> and <noscript> tags are not allowed in a statement.",
     "ky": "Шартта <style> жана <noscript> тегдерине уруксат жок."
+  },
+
+  "Теги <style>, <noscript> и атрибут style в условии не разрешены.": {
+    "en": "The <style> and <noscript> tags and the style attribute are not allowed in a statement.",
+    "ky": "Шартта <style>, <noscript> тегдерине жана style атрибутуна уруксат жок."
   }
 }

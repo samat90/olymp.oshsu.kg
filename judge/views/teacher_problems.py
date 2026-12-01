@@ -25,7 +25,7 @@ CHECKER_CHOICES = [
     ('floats', gettext_lazy('Вещественные числа (точность 6 знаков)')),
 ]
 MAX_STATEMENT = 100000
-RAW_TAGS = re.compile(r'<[\s/]*(?:style|noscript)(?![a-z])', re.I)
+RAW_TAGS = re.compile(r'<[\s/]*(?:style|noscript)(?![a-z])|\bstyle\s*=', re.I)
 
 
 def topic_choices():
@@ -75,10 +75,11 @@ class TeacherProblemForm(forms.Form):
 
     def clean_description(self):
         text = self.cleaned_data['description']
-        # Rendering already strips scripts and event handlers; these two tags it lets through are not for
-        # teachers: <style> can repaint the whole page, and <noscript> confuses HTML sanitizers.
+        # Rendering already strips scripts and event handlers. What it still lets through is not for teachers:
+        # <style> and style="..." can repaint the page or cover it with a fake form, and <noscript> confuses
+        # HTML sanitizers.
         if RAW_TAGS.search(text):
-            raise forms.ValidationError(_('Теги <style> и <noscript> в условии не разрешены.'))
+            raise forms.ValidationError(_('Теги <style>, <noscript> и атрибут style в условии не разрешены.'))
         return text
 
     def data_object(self):
