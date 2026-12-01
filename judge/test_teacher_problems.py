@@ -198,6 +198,21 @@ class SaveTest(TeacherCase):
         for bad in ('<script>alert(1)', 'onerror="', 'href="javascript:', '<iframe src="//evil', '<svg onload'):
             self.assertNotIn(bad, page)
 
+    def test_the_renderer_itself_drops_style_ids_and_unknown_classes(self):
+        from judge.jinja2.markdown import markdown
+        problem = self.create()
+        Problem.objects.filter(pk=problem.pk).update(is_full_markup=True)
+        problem = Problem.objects.get(pk=problem.pk)
+        self.assertEqual(problem.markdown_style, 'problem-teacher')
+        html = str(markdown('<div style="position:fixed" id="login" class="modal k">x</div>'
+                            '<style>p{display:none}</style><noscript>y</noscript>\n\n```python\nprint(1)\n```\n',
+                            problem.markdown_style))
+        for bad in ('<style', 'style=', 'id=', 'modal', '<noscript', 'position:fixed'):
+            self.assertNotIn(bad, html)
+        self.assertIn('class="nb"', html)
+        self.assertIn('print', html)
+        self.assertEqual(create_problem(code='plain').markdown_style, 'problem')
+
     def test_style_tags_are_refused(self):
         self.sign_in(self.teacher)
         for text in ('<style>body{display:none}</style>', '< NoScript >x',

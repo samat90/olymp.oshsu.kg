@@ -24,7 +24,7 @@ class ProblemFeed(Feed):
         key = 'problem_feed:%d' % problem.id
         desc = cache.get(key)
         if desc is None:
-            desc = str(markdown(problem.description, 'problem'))[:500] + '...'
+            desc = str(markdown(problem.description, problem.markdown_style))[:500] + '...'
             cache.set(key, desc, 86400)
         return desc
 

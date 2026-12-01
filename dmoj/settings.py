@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 import datetime
 import os
+import re
 
 from django.utils.translation import gettext_lazy as _
 from django_jinja.builtins import DEFAULT_EXTENSIONS
@@ -485,6 +486,29 @@ MARKDOWN_STAFF_EDITABLE_STYLE = {
     },
 }
 
+
+def _teacher_attribute(tag, name, value):
+    """Attributes of a teacher's statement: no style, no id, and only the short classes of code and math."""
+    if name == 'class':
+        return all(re.fullmatch(r'[a-z]{1,3}[0-9]?|highlight|hll|tex-[a-z-]+|inline-math|display-math|math', token)
+                   for token in value.split())
+    return False
+
+
+# A teacher's statement may not cover the page or imitate a form, so it gets a narrower style than the staff's.
+MARKDOWN_TEACHER_STYLE = {
+    'safe_mode': False,
+    'use_camo': True,
+    'texoid': True,
+    'math': True,
+    'bleach': {
+        'tags': [tag for tag in BLEACH_USER_SAFE_TAGS if tag not in ('style', 'noscript')],
+        'attributes': dict(BLEACH_USER_SAFE_ATTRS, **{'*': _teacher_attribute}),
+        'styles': False,
+        'mathml': True,
+    },
+}
+
 MARKDOWN_ADMIN_EDITABLE_STYLE = {
     'safe_mode': False,
     'use_camo': True,
@@ -512,6 +536,7 @@ MARKDOWN_STYLES = {
     'self-description': MARKDOWN_USER_LARGE_STYLE,
     'problem': MARKDOWN_STAFF_EDITABLE_STYLE,
     'problem-full': MARKDOWN_ADMIN_EDITABLE_STYLE,
+    'problem-teacher': MARKDOWN_TEACHER_STYLE,
     'contest': MARKDOWN_STAFF_EDITABLE_STYLE,
     'flatpage': MARKDOWN_ADMIN_EDITABLE_STYLE,
     'language': MARKDOWN_STAFF_EDITABLE_STYLE,

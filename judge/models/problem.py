@@ -481,6 +481,8 @@ class Problem(models.Model):
 
     @property
     def markdown_style(self):
+        if hasattr(self, 'teacher_record'):  # made in "My problems": never the wide styles
+            return 'problem-teacher'
         return 'problem-full' if self.is_full_markup else 'problem'
 
     def save(self, *args, **kwargs):
