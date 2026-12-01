@@ -16,6 +16,9 @@
     {% endif %}
     {% if user.user == request.user %}
         {{ make_tab('quiz', 'fa-question-circle', url('quiz_my'), 'Викторины') }}
+        {% if request.profile.is_teacher %}
+            {{ make_tab('my-problems', 'fa-puzzle-piece', url('my_problems'), _('Мои задачи')) }}
+        {% endif %}
         {{ make_tab('edit', 'fa-edit', url('user_edit_profile'), _('Edit profile')) }}
     {% endif %}
 {% endblock %}

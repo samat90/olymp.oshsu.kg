@@ -36,6 +36,7 @@
         <h3>{% trans "Пользователи" %}</h3>
         <a class="oa-main" href="{% url 'admin_generate_users' %}">👥 {% trans "Создать пользователей" %}</a>
         <a class="oa-link" href="{% url 'admin:auth_user_changelist' %}">{% trans "Все пользователи" %}</a>
+        {% if user.is_superuser %}<a class="oa-link" href="{% url 'admin_integrations' %}">✉ {% trans "Почта и вход через Google" %}</a>{% endif %}
         <a class="oa-link" href="{% url 'admin:judge_organization_changelist' %}">{% trans "Организации" %}</a>
         <a class="oa-link" href="{% url 'admin:judge_workspacefile_changelist' %}">{% trans "Проекты и файлы компилятора" %}</a>
     </div>

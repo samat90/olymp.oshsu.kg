@@ -1,0 +1,35 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st">
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Мои задачи') }}</h1>
+        <span class="st-spacer"></span>
+        <a class="st-btn st-btn-primary" href="{{ url('my_problem_new') }}"><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Новая задача') }}</a>
+    </div>
+    {% for message in flash %}
+        <div class="st-banner {% if message.tags == 'error' %}st-bad{% else %}st-ok{% endif %}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% if records %}
+        <ul class="st-list">
+            {% for record in records %}
+                <li class="tp-row">
+                    <a class="tp-name" href="{{ url('problem_detail', record.problem.code) }}">
+                        <span class="st-muted">{{ record.problem.code }}</span> <b>{{ record.problem.name }}</b>
+                    </a>
+                    <span class="tp-meta">
+                        {% if record.problem.is_public %}<span class="st-tag st-tag-ok">{{ _('Видна всем') }}</span>
+                        {% else %}<span class="st-tag">{{ _('Черновик') }}</span>{% endif %}
+                        <span class="st-tag">{{ categories.get(record.problem.group.name, record.problem.group.full_name) }}</span>
+                        <span class="st-muted st-small">{{ _('Посылок:') }} {{ record.solutions }}</span>
+                    </span>
+                    <span class="st-spacer"></span>
+                    <a class="st-btn st-btn-sm" href="{{ url('my_problem_edit', record.problem.code) }}">{{ _('Изменить') }}</a>
+                    <a class="st-btn st-btn-sm st-btn-danger" href="{{ url('my_problem_delete', record.problem.code) }}">{{ _('Удалить') }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="st-panel st-empty">{{ _('Здесь будут задачи, которые вы создадите.') }}</div>
+    {% endif %}
+</div>
+{% endblock %}

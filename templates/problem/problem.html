@@ -156,6 +156,10 @@
         <hr>
         <div><a href="{{ url('problem_editorial', problem.code) }}">{{ _('Read editorial') }}</a></div>
     {% endif %}
+    {% if teacher_record %}
+        <hr>
+        <div><a href="{{ url('my_problem_edit', problem.code) }}">{{ _('Изменить мою задачу') }}</a></div>
+    {% endif %}
     {% if can_edit_problem %}
         <hr>
         <div>

@@ -1,10 +1,12 @@
 import base64
 import binascii
 import datetime
+import hashlib
 import itertools
 import json
 import os
 from operator import attrgetter, itemgetter
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.contrib.auth import logout as auth_logout
@@ -41,7 +43,7 @@ from judge.utils.celery import task_status_by_id, task_status_url_by_id
 from judge.utils.infinite_paginator import InfinitePaginationMixin
 from judge.utils.mail import send_mail
 from judge.utils.problems import contest_completed_ids, user_completed_ids
-from judge.utils import study_profile
+from judge.utils import site_secrets, study_profile
 from judge.utils.ranker import ranker
 from judge.utils.subscription import Subscription
 from judge.utils.unicode import utf8text
@@ -386,6 +388,8 @@ def edit_profile(request):
         'require_staff_2fa': settings.DMOJ_REQUIRE_STAFF_2FA,
         'form': form, 'title': _('Edit profile'), 'profile': request.profile,
         'can_download_data': bool(settings.DMOJ_USER_DATA_DOWNLOAD),
+        'has_google_auth': site_secrets.google_ready(),
+        'google_connected': request.user.social_auth.filter(provider='google-oauth2').exists(),
         'has_math_config': bool(settings.MATHOID_URL),
         'ignore_user_script': True,
         'TIMEZONE_MAP': settings.TIMEZONE_MAP,
@@ -528,9 +532,33 @@ class CustomPasswordResetView(PasswordResetView):
     template_name = 'registration/password_reset.html'
     html_email_template_name = 'registration/password_reset_email.html'
     email_template_name = 'registration/password_reset_email.txt'
-    extra_email_context = {'site_admin_email': settings.SITE_ADMIN_EMAIL}
+
+    def get_context_data(self, **kwargs):
+        kwargs.setdefault('title', _('Восстановление пароля'))
+        return super().get_context_data(mail_ready=site_secrets.mail_ready(),
+                                        site_admin_email=settings.SITE_ADMIN_EMAIL, **kwargs)
+
+    @property
+    def extra_email_context(self):
+        context = {'site_admin_email': settings.SITE_ADMIN_EMAIL, 'site_name': settings.SITE_NAME}
+        if settings.OLYMP_PUBLIC_URL:
+            # Never the Host header of the request: the link in the letter opens the account.
+            public = urlsplit(settings.OLYMP_PUBLIC_URL)
+            context.update(protocol=public.scheme, domain=public.netloc)
+        return context
+
+    def form_valid(self, form):
+        address = form.cleaned_data['email'].strip().lower()
+        key = 'pwreset-mail!%s' % hashlib.sha256(address.encode()).hexdigest()
+        cache.add(key, 0, timeout=settings.DMOJ_PASSWORD_RESET_LIMIT_WINDOW * MINUTES_TO_SECONDS)
+        if cache.incr(key) > settings.OLYMP_PASSWORD_RESET_PER_EMAIL:
+            # The same answer as for a sent letter: it must not show whether the address is registered.
+            return HttpResponseRedirect(self.get_success_url())
+        return super().form_valid(form)
 
     def post(self, request, *args, **kwargs):
+        if not site_secrets.mail_ready():
+            return self.render_to_response(self.get_context_data(form=self.get_form_class()()))
         key = f'pwreset!{request.META["REMOTE_ADDR"]}'
         cache.add(key, 0, timeout=settings.DMOJ_PASSWORD_RESET_LIMIT_WINDOW * MINUTES_TO_SECONDS)
         if cache.incr(key) > settings.DMOJ_PASSWORD_RESET_LIMIT_COUNT:

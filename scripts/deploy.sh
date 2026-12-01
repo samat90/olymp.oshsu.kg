@@ -31,7 +31,7 @@ log "Backup: code"
 tar czf "$BACKUP/code.tgz" -C "$APP" \
     --exclude=./venv --exclude=./problems --exclude=./media --exclude=./static \
     --exclude=./resources/vendor --exclude=./.deploy-history.jsonl --exclude='*.pyc' \
-    --exclude=__pycache__ --exclude=./node_modules --exclude=./.git .
+    --exclude=__pycache__ --exclude=./node_modules --exclude=./.git \n    --exclude=./dmoj/site_secrets.json .
 git --git-dir="$REPO" rev-parse "$REF" > "$BACKUP/revision"
 if [ -f "$APP/.deployed-revision" ]; then
     cp "$APP/.deployed-revision" "$BACKUP/previous-revision"

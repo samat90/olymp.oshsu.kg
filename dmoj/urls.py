@@ -20,9 +20,11 @@ from judge.views import achievements as achievement_views, cards as card_views, 
     ort as ort_views
 from judge.views import classroom as class_views, course_ai as course_ai_views, hints as hint_views
 from judge.views import ort_bank as ort_bank_views, question_insert as question_insert_views
+from judge.views import teacher_problems as teacher_views
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
+from judge.views.integrations import integrations
 from judge.views.online import online_dashboard, online_dashboard_data, online_now
 from judge.views.problem_import import import_problem
 from judge.views.problem_data import ProblemDataView, ProblemSubmissionDiff, \
@@ -62,13 +64,13 @@ register_patterns = [
     path('password/reset/', user.CustomPasswordResetView.as_view(), name='password_reset'),
     re_path(r'^password/reset/confirm/(?P<uidb64>[0-9A-Za-z]+)-(?P<token>.+)/$',
             auth_views.PasswordResetConfirmView.as_view(
-                template_name='registration/password_reset_confirm.html',
+                template_name='registration/password_reset_confirm.html', extra_context={'title': _('Новый пароль')},
             ), name='password_reset_confirm'),
     path('password/reset/complete/', auth_views.PasswordResetCompleteView.as_view(
-        template_name='registration/password_reset_complete.html',
+        template_name='registration/password_reset_complete.html', extra_context={'title': _('Новый пароль')},
     ), name='password_reset_complete'),
     path('password/reset/done/', auth_views.PasswordResetDoneView.as_view(
-        template_name='registration/password_reset_done.html',
+        template_name='registration/password_reset_done.html', extra_context={'title': _('Восстановление пароля')},
     ), name='password_reset_done'),
     path('social/error/', register.social_auth_error, name='social_auth_error'),
     path('email/change/', user.EmailChangeRequestView.as_view(), name='email_change'),
@@ -112,6 +114,7 @@ urlpatterns = [
     path('500/', exception),
     path(f'{settings.ADMIN_URL_PREFIX}/generate-users/', GenerateUsersView.as_view(), name='admin_generate_users'),
     path(f'{settings.ADMIN_URL_PREFIX}/import-problem/', import_problem, name='admin_import_problem'),
+    path(f'{settings.ADMIN_URL_PREFIX}/integrations/', integrations, name='admin_integrations'),
     path(f'{settings.ADMIN_URL_PREFIX}/deploy-status/', deploy_status, name='admin_deploy_status'),
     path(f'{settings.ADMIN_URL_PREFIX}/attendance/', online_dashboard, name='online_dashboard'),
     path(f'{settings.ADMIN_URL_PREFIX}/attendance/data.json', online_dashboard_data, name='online_dashboard_data'),
@@ -287,6 +290,13 @@ urlpatterns = [
     path('sandbox/', lambda request: HttpResponsePermanentRedirect('/compiler/')),
     path('sandbox/share/<str:key>/', lambda request, key: HttpResponsePermanentRedirect('/compiler/share/%s/' % key)),
 
+    path('my-problems/', include([
+        path('', teacher_views.my_problems, name='my_problems'),
+        path('new/', teacher_views.new_problem, name='my_problem_new'),
+        path('<str:problem>/edit/', teacher_views.edit_problem, name='my_problem_edit'),
+        path('<str:problem>/delete/', teacher_views.delete_problem, name='my_problem_delete'),
+        path('<str:problem>/tests.zip', teacher_views.download_tests, name='my_problem_tests'),
+    ])),
     path('problems/', problem.ProblemList.as_view(), name='problem_list'),
     path('problems/random/', problem.RandomProblem.as_view(), name='problem_random'),
 

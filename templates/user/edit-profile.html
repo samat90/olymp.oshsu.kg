@@ -365,6 +365,14 @@
                                 {{ _('Change your email') }}
                             </a>
                         </td></tr>
+                        {% if google_connected %}
+                            <tr><td><span class="inline-header grayed">✓ {{ _('Google подключён') }}</span></td></tr>
+                        {% elif has_google_auth %}
+                            <tr><td>
+                                <a href="{{ url('social:begin', 'google-oauth2') }}?next={{ url('user_edit_profile')|urlencode }}"
+                                   class="inline-header">{{ _('Подключить Google') }}</a>
+                            </td></tr>
+                        {% endif %}
                         {% if can_download_data %}
                             <tr><td>
                                 <a href="{{ url('user_prepare_data') }}" class="inline-header">

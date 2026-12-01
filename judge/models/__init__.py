@@ -26,6 +26,7 @@ from judge.models.ticket import Ticket, TicketMessage
 from judge.models.typing import TypingResult
 from judge.models.workspace import WorkspaceFile
 from judge.models.classroom import GroupMember, Homework, HomeworkItem, HomeworkMark, StudyGroup  # noqa: I100
+from judge.models.teacher import TeacherProblem
 
 revisions.register(Profile, exclude=['points', 'last_access', 'ip', 'rating'])
 revisions.register(Problem, follow=['language_limits'])

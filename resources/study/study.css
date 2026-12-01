@@ -313,3 +313,19 @@
     .st-btn, .st-tile { transition: none; }
     .st-toast { animation: none; }
 }
+
+/* ---------- "My problems" of a teacher ---------- */
+.st ul.st-list > li.tp-row { flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.st ul.st-list > li.tp-row > a.tp-name { flex: 0 1 auto; min-width: min(14em, 100%); overflow-wrap: break-word; }
+@media (max-width: 640px) { .st ul.st-list > li.tp-row > a.tp-name { flex-basis: 100%; } }
+.tp-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tp-form input[type=text], .tp-form input[type=number], .tp-form input[type=file], .tp-form textarea, .tp-form select {
+    box-sizing: border-box; width: 100%; max-width: 100%; padding: 9px 11px; border: 1px solid var(--ui-border, #cfd6e0);
+    border-radius: 8px; background: var(--ui-surface, #fff); color: var(--ui-text, #1b2430); font: inherit; }
+.tp-form textarea { font-family: Consolas, Menlo, monospace; line-height: 1.5; resize: vertical; }
+.tp-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; align-items: start; }
+.tp-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px; margin: 0 0 14px;
+    padding: 10px 12px; border: 1px solid var(--ui-border, #cfd6e0); border-radius: 8px; }
+.tp-topics legend { padding: 0 6px; font-weight: 600; }
+.tp-topics label, .tp-check { display: flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer; }
+.tp-topics input, .tp-check input { flex: none; margin: 0; }

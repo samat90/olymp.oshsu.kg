@@ -18,6 +18,7 @@ from django.utils.translation import gettext_lazy as _, ngettext_lazy
 from judge.models import Contest, Language, Organization, Problem, ProblemPointsVote, Profile, Submission, \
     WebAuthnCredential
 from judge.utils.languages import FILE_LANGUAGES, MAX_PROJECT, MAX_SOURCE
+from judge.utils import site_secrets
 from judge.utils.mail import validate_email_domain
 from judge.utils.subscription import newsletter_id
 from judge.widgets import AceWidget, MartorWidget, Select2MultipleWidget, Select2Widget
@@ -182,7 +183,7 @@ class CustomAuthenticationForm(AuthenticationForm):
         self.fields['username'].widget.attrs.update({'placeholder': _('Username')})
         self.fields['password'].widget.attrs.update({'placeholder': _('Password')})
 
-        self.has_google_auth = self._has_social_auth('GOOGLE_OAUTH2')
+        self.has_google_auth = site_secrets.google_ready()
         self.has_facebook_auth = self._has_social_auth('FACEBOOK')
         self.has_github_auth = self._has_social_auth('GITHUB_SECURE')
 

@@ -1,0 +1,22 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('my_problems') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Мои задачи') }}</a>
+    <h1 class="st-h1">{{ _('Удаление задачи') }}</h1>
+    <form method="post" class="st-panel">
+        {% csrf_token %}
+        <p><b>{{ record.problem.code }} · {{ record.problem.name }}</b></p>
+        {% if locked %}
+            <p class="st-bad">{{ _('Задача стоит в незаконченной олимпиаде, поэтому удалить её сейчас нельзя.') }}</p>
+        {% elif will_hide %}
+            <p>{{ _('Задачей уже пользуются другие (посылки, олимпиада, задание или курс). Она будет скрыта, а посылки и баллы сохранятся.') }}</p>
+        {% else %}
+            <p>{{ _('Задача и её тесты будут удалены навсегда, вместе с вашими пробными посылками.') }}</p>
+        {% endif %}
+        <div class="st-actions">
+            {% if not locked %}<button type="submit" class="st-btn st-btn-danger">{% if will_hide %}{{ _('Скрыть задачу') }}{% else %}{{ _('Удалить навсегда') }}{% endif %}</button>{% endif %}
+            <a class="st-btn" href="{{ url('my_problems') }}">{{ _('Отмена') }}</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -10217,3 +10217,324 @@ msgstr "The quiz has no questions with options."
 
 msgid "Набор карточек"
 msgstr "Card deck"
+
+msgid "Мои задачи"
+msgstr "My problems"
+
+msgid "Новая задача"
+msgstr "New problem"
+
+msgid "Видна всем"
+msgstr "Public"
+
+msgid "Посылок:"
+msgstr "Submissions:"
+
+msgid "Здесь будут задачи, которые вы создадите."
+msgstr "The problems you create will appear here."
+
+msgid "Задача стоит в незаконченной олимпиаде. Пока олимпиада не закончится, изменить её нельзя."
+msgstr "The problem is in a contest that has not ended. It cannot be changed until the contest ends."
+
+msgid "Проверьте отмеченные поля. Архив нужно выбрать ещё раз."
+msgstr "Check the marked fields. Choose the archive again."
+
+msgid "Тестов сейчас:"
+msgstr "Tests now:"
+
+msgid "скачать архив"
+msgstr "download the archive"
+
+msgid "Новый архив заменит все тесты. Старые посылки сами не перепроверяются."
+msgstr "A new archive replaces all tests. Old submissions are not rejudged by themselves."
+
+msgid "Каждая задача стоит 100 баллов: за каждый пройденный тест начисляется часть баллов."
+msgstr "Every problem is worth 100 points: each passed test gives a part of them."
+
+msgid "Открыть задачу"
+msgstr "Open the problem"
+
+msgid "Удаление задачи"
+msgstr "Delete a problem"
+
+msgid "Задача стоит в незаконченной олимпиаде, поэтому удалить её сейчас нельзя."
+msgstr "The problem is in a contest that has not ended, so it cannot be deleted now."
+
+msgid "Задачей уже пользуются другие (посылки, олимпиада, задание или курс). Она будет скрыта, а посылки и баллы сохранятся."
+msgstr "Others already use the problem (submissions, a contest, homework or a course). It will be hidden; submissions and points stay."
+
+msgid "Задача и её тесты будут удалены навсегда, вместе с вашими пробными посылками."
+msgstr "The problem and its tests will be deleted for good, together with your trial submissions."
+
+msgid "Скрыть задачу"
+msgstr "Hide the problem"
+
+msgid "Удалить навсегда"
+msgstr "Delete for good"
+
+msgid "Укажите email из своего профиля. Мы пришлём ссылку для нового пароля и напомним логин."
+msgstr "Enter the email from your profile. We will send a link for a new password and remind you of your username."
+
+msgid "Отправить письмо"
+msgstr "Send the letter"
+
+msgid "Нет email в профиле? Обратитесь к преподавателю или администратору."
+msgstr "No email in your profile? Ask your teacher or the administrator."
+
+msgid "Восстановление по почте пока не настроено. Обратитесь к преподавателю или администратору."
+msgstr "Recovery by email is not set up yet. Ask your teacher or the administrator."
+
+msgid "Если этот email есть на сайте, мы отправили на него письмо со ссылкой."
+msgstr "If this email is on the site, we have sent a letter with a link to it."
+
+msgid "Письма нет? Проверьте папку «Спам» и правильность адреса."
+msgstr "No letter? Check the Spam folder and the address."
+
+msgid "Здравствуйте!"
+msgstr "Hello!"
+
+msgid "Ваш логин:"
+msgstr "Your username:"
+
+msgid "Чтобы задать новый пароль, откройте ссылку:"
+msgstr "To set a new password, open the link:"
+
+msgid "Если вы этого не просили, ничего делать не нужно: пароль не изменится."
+msgstr "If you did not ask for this, do nothing: the password will not change."
+
+msgid "Новый пароль на сайте"
+msgstr "New password for"
+
+msgid "Запросить новую ссылку"
+msgstr "Ask for a new link"
+
+msgid "Забыли пароль?"
+msgstr "Forgot your password?"
+
+msgid "Войти через Google"
+msgstr "Sign in with Google"
+
+msgid "Google подключён"
+msgstr "Google is connected"
+
+msgid "Подключить Google"
+msgstr "Connect Google"
+
+msgid "Изменить мою задачу"
+msgstr "Edit my problem"
+
+msgid "Восстановление пароля"
+msgstr "Password recovery"
+
+msgid "Новый пароль"
+msgstr "New password"
+
+msgid "Тренировочные задачи"
+msgstr "Training problems"
+
+msgid "Олимпиадные задачи"
+msgstr "Olympiad problems"
+
+msgid "Обычное (пробелы в конце строк не важны)"
+msgstr "Standard (trailing spaces do not matter)"
+
+msgid "Вещественные числа (точность 6 знаков)"
+msgstr "Real numbers (6 digits precision)"
+
+msgid "Условие"
+msgstr "Statement"
+
+msgid "Markdown. Формулы: ~n \\le 10^5~. Опишите вход, выход и приведите пример."
+msgstr "Markdown. Formulas: ~n \\le 10^5~. Describe the input and output and give an example."
+
+msgid "Категория"
+msgstr "Category"
+
+msgid "Темы"
+msgstr "Topics"
+
+msgid "Лимит времени, секунд"
+msgstr "Time limit, seconds"
+
+msgid "Один для всех языков."
+msgstr "The same for every language."
+
+msgid "Лимит памяти, МБ"
+msgstr "Memory limit, MB"
+
+msgid "Сравнение ответов"
+msgstr "Answer comparison"
+
+msgid "Архив с тестами (.zip)"
+msgstr "Archive with tests (.zip)"
+
+msgid "Файлы 1.in и 1.out, 2.in и 2.out… До 200 тестов и 64 МБ. Все тесты равноценны."
+msgstr "Files 1.in and 1.out, 2.in and 2.out… Up to 200 tests and 64 MB. All tests count equally."
+
+msgid "Видна всем в архиве задач"
+msgstr "Public in the problem archive"
+
+msgid "Особая проверка (оставить)"
+msgstr "Special checker (keep)"
+
+msgid "Тесты загружаются zip-архивом."
+msgstr "Upload the tests as a zip archive."
+
+msgid "Приложите архив с тестами."
+msgstr "Attach the archive with tests."
+
+msgid "Слишком много задач. Удалите ненужные."
+msgstr "Too many problems. Delete the ones you do not need."
+
+msgid "Задача сохранена, но тесты не приняты: %s"
+msgstr "The problem is saved, but the tests were not accepted: %s"
+
+msgid "Задача сохранена."
+msgstr "The problem is saved."
+
+msgid "Правка задачи"
+msgstr "Edit a problem"
+
+msgid "Задача «%s» скрыта. Посылки и баллы сохранены."
+msgstr "Problem \"%s\" is hidden. Submissions and points are kept."
+
+msgid "Задача «%s» удалена."
+msgstr "Problem \"%s\" is deleted."
+
+msgid "Архив больше 64 МБ."
+msgstr "The archive is larger than 64 MB."
+
+msgid "В архиве нет пар тестов. Назовите файлы 1.in и 1.out, 2.in и 2.out и так далее."
+msgstr "No test pairs in the archive. Name the files 1.in and 1.out, 2.in and 2.out and so on."
+
+msgid "Тестов больше %d."
+msgstr "More than %d tests."
+
+msgid "Тесты в распакованном виде больше 64 МБ."
+msgstr "The unpacked tests are larger than 64 MB."
+
+msgid "Не удалось прочитать архив: это должен быть обычный zip без пароля."
+msgstr "The archive cannot be read: it must be a plain zip without a password."
+
+msgid "Этот логин уже занят."
+msgstr "This username is taken."
+
+msgid "Регистрация сейчас закрыта."
+msgstr "Registration is closed now."
+
+msgid "Выберите логин"
+msgstr "Choose a username"
+
+msgid "Аккаунт с этой почтой уже есть. Войдите по логину и паролю (или восстановите пароль по этой почте) и нажмите «Подключить Google» в профиле."
+msgstr "An account with this email already exists. Sign in with your username and password (or reset the password through this email) and press \"Connect Google\" in your profile."
+
+msgid "Почта и вход через Google"
+msgstr "Mail and Google sign-in"
+
+msgid "Почта (для «Забыли пароль?»)"
+msgstr "Mail (for \"Forgot your password?\")"
+
+msgid "Почта настроена."
+msgstr "Mail is set up."
+
+msgid "Почта не настроена: письма не отправляются."
+msgstr "Mail is not set up: no letters are sent."
+
+msgid "Пароль сохранён. Пустое поле оставляет его прежним."
+msgstr "The password is saved. An empty field keeps it."
+
+msgid "удалить пароль"
+msgstr "remove the password"
+
+msgid "Сохранить почту"
+msgstr "Save mail"
+
+msgid "Тестовое письмо"
+msgstr "Test letter"
+
+msgid "Отправить тестовое письмо"
+msgstr "Send a test letter"
+
+msgid "Вход через Google"
+msgstr "Google sign-in"
+
+msgid "Кнопка Google включена."
+msgstr "The Google button is on."
+
+msgid "Кнопка Google выключена: ключи не заданы."
+msgstr "The Google button is off: no keys."
+
+msgid "Откройте"
+msgstr "Open"
+
+msgid "и создайте проект."
+msgstr "and create a project."
+
+msgid "APIs & Services → OAuth consent screen: тип External, название сайта, ваш email, домен oshsu.kg. Затем Publish app."
+msgstr "APIs & Services → OAuth consent screen: External, the site name, your email, domain oshsu.kg. Then Publish app."
+
+msgid "Скопируйте Client ID и Client secret в поля ниже и сохраните."
+msgstr "Copy the Client ID and Client secret into the fields below and save."
+
+msgid "Secret сохранён. Пустое поле оставляет его прежним."
+msgstr "The secret is saved. An empty field keeps it."
+
+msgid "удалить secret"
+msgstr "remove the secret"
+
+msgid "Сохранить ключи Google"
+msgstr "Save Google keys"
+
+msgid "Почтовый сервер (SMTP)"
+msgstr "Mail server (SMTP)"
+
+msgid "Например mail.oshsu.kg. Пусто — почта выключена."
+msgstr "For example mail.oshsu.kg. Empty: mail is off."
+
+msgid "Шифрование"
+msgstr "Encryption"
+
+msgid "Без шифрования (25)"
+msgstr "No encryption (25)"
+
+msgid "Порт"
+msgstr "Port"
+
+msgid "Пусто — обычный порт для выбранного шифрования."
+msgstr "Empty: the usual port for the encryption."
+
+msgid "Пароль"
+msgstr "Password"
+
+msgid "Адрес отправителя"
+msgstr "Sender address"
+
+msgid "Пусто — тот же, что логин."
+msgstr "Empty: the same as the login."
+
+msgid "Пароль нельзя отправлять без шифрования: выберите SSL или STARTTLS."
+msgstr "A password cannot be sent without encryption: choose SSL or STARTTLS."
+
+msgid "Куда отправить"
+msgstr "Send to"
+
+msgid "Проверка почты сайта"
+msgstr "Site mail check"
+
+msgid "Это тестовое письмо с сайта. Если вы его видите, почта работает."
+msgstr "This is a test letter from the site. If you see it, mail works."
+
+msgid "Письмо не отправлено: %s"
+msgstr "The letter was not sent: %s"
+
+msgid "Письмо отправлено на %s. Проверьте ящик и папку «Спам»."
+msgstr "The letter was sent to %s. Check the inbox and Spam."
+
+msgid "Не удалось сохранить файл настроек: %s"
+msgstr "The settings file could not be saved: %s"
+
+msgid "Сначала заполните и сохраните почтовый сервер."
+msgstr "Fill in and save the mail server first."
+
+msgid "Теги <style> и <noscript> в условии не разрешены."
+msgstr "The <style> and <noscript> tags are not allowed in a statement."

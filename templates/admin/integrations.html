@@ -1,0 +1,67 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        .in-box { max-width: 62em; padding: 16px 18px; margin-bottom: 16px; border: 1px solid var(--border-color, #ccc);
+            border-radius: 8px; background: var(--body-bg, #fff); }
+        .in-box h2 { margin: 0 0 10px; padding: 0; background: none; color: inherit; font-size: 17px; }
+        .in-box p, .in-box li { line-height: 1.6; }
+        .in-box table { width: 100%; }
+        .in-box th { width: 14em; text-align: left; vertical-align: top; padding-top: 10px; }
+        .in-box input[type=text], .in-box input[type=password], .in-box input[type=email] { max-width: 100%; }
+        .in-box .helptext { display: block; color: var(--body-quiet-color, #6a737d); font-size: 12px; }
+        .in-box code { word-break: break-all; }
+        .in-state { font-weight: 600; }
+        .in-actions { margin-top: 12px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    </style>
+{% endblock %}
+
+{% block breadcrumbs %}
+    <div class="breadcrumbs"><a href="{% url 'admin:index' %}">{% trans "Home" %}</a> › {{ title }}</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <form method="post" class="in-box">
+        {% csrf_token %}
+        <h2>{% trans "Почта (для «Забыли пароль?»)" %}</h2>
+        <p class="in-state">{% if mail_ready %}✅ {% trans "Почта настроена." %}{% else %}⚠ {% trans "Почта не настроена: письма не отправляются." %}{% endif %}</p>
+        {{ mail_form.non_field_errors }}
+        <table>{{ mail_form.as_table }}</table>
+        {% if has_password %}
+            <p>{% trans "Пароль сохранён. Пустое поле оставляет его прежним." %}
+                <label><input type="checkbox" name="forget_email_password" value="1"> {% trans "удалить пароль" %}</label></p>
+        {% endif %}
+        <div class="in-actions"><button type="submit" name="action" value="mail" class="button default">{% trans "Сохранить почту" %}</button></div>
+    </form>
+
+    <form method="post" class="in-box">
+        {% csrf_token %}
+        <h2>{% trans "Тестовое письмо" %}</h2>
+        <table>{{ test_form.as_table }}</table>
+        <div class="in-actions"><button type="submit" name="action" value="test" class="button">{% trans "Отправить тестовое письмо" %}</button></div>
+    </form>
+
+    <form method="post" class="in-box">
+        {% csrf_token %}
+        <h2>{% trans "Вход через Google" %}</h2>
+        <p class="in-state">{% if google_ready %}✅ {% trans "Кнопка Google включена." %}{% else %}⚠ {% trans "Кнопка Google выключена: ключи не заданы." %}{% endif %}</p>
+        <ol>
+            <li>{% trans "Откройте" %} <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> {% trans "и создайте проект." %}</li>
+            <li>{% trans "APIs & Services → OAuth consent screen: тип External, название сайта, ваш email, домен oshsu.kg. Затем Publish app." %}</li>
+            <li>{% trans "APIs & Services → Credentials → Create credentials → OAuth client ID → Web application." %}</li>
+            <li>{% trans "Authorized redirect URI:" %} <code>{{ redirect_uri }}</code></li>
+            <li>{% trans "Скопируйте Client ID и Client secret в поля ниже и сохраните." %}</li>
+        </ol>
+        {{ google_form.non_field_errors }}
+        <table>{{ google_form.as_table }}</table>
+        {% if has_secret %}
+            <p>{% trans "Secret сохранён. Пустое поле оставляет его прежним." %}
+                <label><input type="checkbox" name="forget_google_client_secret" value="1"> {% trans "удалить secret" %}</label></p>
+        {% endif %}
+        <div class="in-actions"><button type="submit" name="action" value="google" class="button default">{% trans "Сохранить ключи Google" %}</button></div>
+    </form>
+</div>
+{% endblock %}

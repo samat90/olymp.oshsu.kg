@@ -2,6 +2,7 @@
 {% block lead %}Short instructions for the main sections of the platform. Every section can be read on its own.{% endblock %}
 {% block toc %}
 <a href="#start">Sign up</a>
+<a href="#signin">Sign-in and password</a>
 <a href="#problems">Problems and submissions</a>
 <a href="#compiler">Compiler</a>
 <a href="#contests">Olympiads</a>
@@ -17,6 +18,7 @@
 <a href="#hints">Hints</a>
 <a href="#course-ai">A course with AI</a>
 <a href="#course-make">Create a course</a>
+<a href="#teacher-problems">My problems</a>
 {% endblock %}
 
 {% block guide %}
@@ -29,6 +31,15 @@
 </ol>
 {{ shot('register', 'Sign-up form') }}
 <p>The interface language (Russian, Kyrgyz, English) and the dark theme are switched in the top bar. As a guest you can use the compiler, browse problems and play quizzes; submissions, courses and certificates need an account.</p>
+
+<h2 id="signin">Forgot your password? Sign in with Google</h2>
+<ol>
+    <li>On the sign-in page click “Forgot your password?” and enter the email from your profile. A letter with your username and a link for a new password arrives. If it does not, check Spam.</li>
+    <li>If your profile has no email, ask your teacher or the administrator.</li>
+</ol>
+{{ shot('password-reset', 'Password recovery') }}
+<p>Besides the username and password you can sign in with Google when the sign-in page has the “Sign in with Google” button. A new user chooses a username once. If an account with this email already exists, sign in with your username and password first, then press “Connect Google” on the profile editing page.</p>
+{{ shot('login-google', 'Sign-in page') }}
 
 <h2 id="problems">Problems and submissions</h2>
 <ol>
@@ -207,6 +218,19 @@
     <li>You get a draft only you can see. Check the texts, facts and test answers, then publish the course.</li>
 </ol>
 <p>Do not put personal data into the form: the text is sent to an external AI service.</p>
+
+<h2 id="teacher-problems">My problems (for teachers)</h2>
+<p>Only teachers see this section (the administrator gives the status). Open it from the menu under your name or from your profile page. It shows and changes only the problems you created here.</p>
+<ol>
+    <li>Click “New problem”. Write the name and the statement (Markdown): input, output and an example.</li>
+    <li>Choose the category (training or olympiad), topics, time and memory limits. The limit is the same for every language.</li>
+    <li>Attach a zip archive with tests: 1.in and 1.out, 2.in and 2.out and so on (up to 200 tests, up to 64 MB).</li>
+    <li>Save. The number is given automatically. Until the problem is public only you see it: submit your own solution to check the tests. New tests reach the judge in about a minute.</li>
+    <li>Tick “Public in the problem archive” so that students see it.</li>
+</ol>
+{{ shot('my-problems', 'The “My problems” list') }}
+{{ shot('my-problem-form', 'The problem form') }}
+<p>A problem is worth 100 points: each passed test gives a part. If others have already solved it or it is used in a contest, homework or a course, deleting only hides it: submissions and points stay. While the problem is in a contest that has not ended it cannot be changed or deleted. This section cannot create contests.</p>
 {% endblock %}
 
 {% block shots_note %}Questions? Write to <a href="mailto:skarabaev@oshsu.kg">skarabaev@oshsu.kg</a>. The screenshots show the Russian interface; in Kyrgyz and English the screens are laid out the same way. Names on the screenshots are made up.{% endblock %}

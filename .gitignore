@@ -1,6 +1,8 @@
 # --- Secrets: never commit ---
 dmoj/local_settings.py
 dmoj/prod_settings.py
+dmoj/site_secrets.json
+dmoj/.secrets-*
 .env
 .env.*
 !.env.example

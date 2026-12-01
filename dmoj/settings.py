@@ -598,9 +598,23 @@ CACHES = {}
 # cache.clear() empties a whole database.
 VISIT_STATS_REDIS_DB = 5
 
+# Mail and Google keys filled in on the administrator's page (never in git), see judge/utils/site_secrets.py.
+OLYMP_SECRETS_FILE = os.path.join(BASE_DIR, 'dmoj', 'site_secrets.json')
+# The address people open the site at: links in letters use it, whatever the request looked like behind the proxies.
+OLYMP_PUBLIC_URL = 'https://olymp.oshsu.kg'
+# Password reset letters to one address within an hour.
+OLYMP_PASSWORD_RESET_PER_EMAIL = 3
+# Both may also come from local_settings.py or the environment.
+SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = os.environ.get('OLYMP_GOOGLE_CLIENT_ID')
+SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = os.environ.get('OLYMP_GOOGLE_CLIENT_SECRET')
+# A Google account is known by its permanent number, not by an address that may be given to somebody else.
+SOCIAL_AUTH_GOOGLE_OAUTH2_USE_UNIQUE_USER_ID = True
+# Signing in with Google must never overwrite what the account already has.
+SOCIAL_AUTH_PROTECTED_USER_FIELDS = ['email', 'first_name', 'last_name']
+
 # Authentication
 AUTHENTICATION_BACKENDS = (
-    'social_core.backends.google.GoogleOAuth2',
+    'judge.social_auth.GoogleOAuth2',
     'social_core.backends.facebook.FacebookOAuth2',
     'judge.social_auth.GitHubSecureEmailOAuth2',
     'django.contrib.auth.backends.ModelBackend',
@@ -615,7 +629,7 @@ SOCIAL_AUTH_PIPELINE = (
     'judge.social_auth.verify_email',
     'social_core.pipeline.social_auth.social_user',
     'social_core.pipeline.user.get_username',
-    'social_core.pipeline.social_auth.associate_by_email',
+    'judge.social_auth.block_email_takeover',
     'judge.social_auth.choose_username',
     'social_core.pipeline.user.create_user',
     'judge.social_auth.make_profile',
@@ -653,6 +667,11 @@ try:
 except IOError:
     pass
 
+
+# Letters go through the mail server from the administrator's page; until it is filled in, through the backend
+# configured above or in local_settings.py.
+OLYMP_FALLBACK_EMAIL_BACKEND = globals().get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+EMAIL_BACKEND = 'judge.utils.mail_backend.SiteEmailBackend'
 
 # PostgreSQL JIT compiles the contest visibility query (many OR'ed joins) on every request,
 # which costs ~0.5-0.8 s per page. Plain execution takes milliseconds, so turn JIT off.

@@ -5302,5 +5302,463 @@
   "Набор карточек": {
     "ky": "Карточкалар топтому",
     "en": "Card deck"
+  },
+
+  "Мои задачи": {
+    "en": "My problems",
+    "ky": "Менин маселелерим"
+  },
+  "Новая задача": {
+    "en": "New problem",
+    "ky": "Жаңы маселе"
+  },
+  "Видна всем": {
+    "en": "Public",
+    "ky": "Баарына көрүнөт"
+  },
+  "Посылок:": {
+    "en": "Submissions:",
+    "ky": "Жөнөтүүлөр:"
+  },
+  "Здесь будут задачи, которые вы создадите.": {
+    "en": "The problems you create will appear here.",
+    "ky": "Сиз түзгөн маселелер ушул жерде болот."
+  },
+  "Задача стоит в незаконченной олимпиаде. Пока олимпиада не закончится, изменить её нельзя.": {
+    "en": "The problem is in a contest that has not ended. It cannot be changed until the contest ends.",
+    "ky": "Маселе бүтө элек олимпиадада турат. Олимпиада бүткөнчө аны өзгөртүүгө болбойт."
+  },
+  "Проверьте отмеченные поля. Архив нужно выбрать ещё раз.": {
+    "en": "Check the marked fields. Choose the archive again.",
+    "ky": "Белгиленген талааларды текшериңиз. Архивди кайра тандаңыз."
+  },
+  "Тестов сейчас:": {
+    "en": "Tests now:",
+    "ky": "Азыркы тесттер:"
+  },
+  "скачать архив": {
+    "en": "download the archive",
+    "ky": "архивди жүктөп алуу"
+  },
+  "Новый архив заменит все тесты. Старые посылки сами не перепроверяются.": {
+    "en": "A new archive replaces all tests. Old submissions are not rejudged by themselves.",
+    "ky": "Жаңы архив бардык тесттерди алмаштырат. Эски жөнөтүүлөр өзүнөн өзү кайра текшерилбейт."
+  },
+  "Каждая задача стоит 100 баллов: за каждый пройденный тест начисляется часть баллов.": {
+    "en": "Every problem is worth 100 points: each passed test gives a part of them.",
+    "ky": "Ар бир маселе 100 упай: өткөн ар бир тест үчүн упайдын бир бөлүгү берилет."
+  },
+  "Открыть задачу": {
+    "en": "Open the problem",
+    "ky": "Маселени ачуу"
+  },
+  "Удаление задачи": {
+    "en": "Delete a problem",
+    "ky": "Маселени өчүрүү"
+  },
+  "Задача стоит в незаконченной олимпиаде, поэтому удалить её сейчас нельзя.": {
+    "en": "The problem is in a contest that has not ended, so it cannot be deleted now.",
+    "ky": "Маселе бүтө элек олимпиадада турат, ошондуктан аны азыр өчүрүүгө болбойт."
+  },
+  "Задачей уже пользуются другие (посылки, олимпиада, задание или курс). Она будет скрыта, а посылки и баллы сохранятся.": {
+    "en": "Others already use the problem (submissions, a contest, homework or a course). It will be hidden; submissions and points stay.",
+    "ky": "Маселени башкалар колдонуп жатат (жөнөтүүлөр, олимпиада, тапшырма же курс). Ал жашырылат, жөнөтүүлөр жана упайлар сакталат."
+  },
+  "Задача и её тесты будут удалены навсегда, вместе с вашими пробными посылками.": {
+    "en": "The problem and its tests will be deleted for good, together with your trial submissions.",
+    "ky": "Маселе жана анын тесттери сыноо жөнөтүүлөрүңүз менен кошо биротоло өчүрүлөт."
+  },
+  "Скрыть задачу": {
+    "en": "Hide the problem",
+    "ky": "Маселени жашыруу"
+  },
+  "Удалить навсегда": {
+    "en": "Delete for good",
+    "ky": "Биротоло өчүрүү"
+  },
+  "Укажите email из своего профиля. Мы пришлём ссылку для нового пароля и напомним логин.": {
+    "en": "Enter the email from your profile. We will send a link for a new password and remind you of your username.",
+    "ky": "Профилиңиздеги email дарегин жазыңыз. Жаңы сырсөз үчүн шилтеме жөнөтүп, логиниңизди эске салабыз."
+  },
+  "Отправить письмо": {
+    "en": "Send the letter",
+    "ky": "Кат жөнөтүү"
+  },
+  "Нет email в профиле? Обратитесь к преподавателю или администратору.": {
+    "en": "No email in your profile? Ask your teacher or the administrator.",
+    "ky": "Профилде email жокпу? Окутуучуга же администраторго кайрылыңыз."
+  },
+  "Восстановление по почте пока не настроено. Обратитесь к преподавателю или администратору.": {
+    "en": "Recovery by email is not set up yet. Ask your teacher or the administrator.",
+    "ky": "Почта аркылуу калыбына келтирүү азырынча жөндөлгөн эмес. Окутуучуга же администраторго кайрылыңыз."
+  },
+  "Если этот email есть на сайте, мы отправили на него письмо со ссылкой.": {
+    "en": "If this email is on the site, we have sent a letter with a link to it.",
+    "ky": "Эгер бул email сайтта болсо, ага шилтемеси бар кат жөнөттүк."
+  },
+  "Письма нет? Проверьте папку «Спам» и правильность адреса.": {
+    "en": "No letter? Check the Spam folder and the address.",
+    "ky": "Кат келген жокпу? «Спам» папкасын жана даректи текшериңиз."
+  },
+  "Здравствуйте!": {
+    "en": "Hello!",
+    "ky": "Саламатсызбы!"
+  },
+  "Ваш логин:": {
+    "en": "Your username:",
+    "ky": "Сиздин логин:"
+  },
+  "Чтобы задать новый пароль, откройте ссылку:": {
+    "en": "To set a new password, open the link:",
+    "ky": "Жаңы сырсөз коюу үчүн шилтемени ачыңыз:"
+  },
+  "Если вы этого не просили, ничего делать не нужно: пароль не изменится.": {
+    "en": "If you did not ask for this, do nothing: the password will not change.",
+    "ky": "Эгер муну сиз сурабасаңыз, эч нерсе кылуунун кереги жок: сырсөз өзгөрбөйт."
+  },
+  "Новый пароль на сайте": {
+    "en": "New password for",
+    "ky": "Сайт үчүн жаңы сырсөз:"
+  },
+  "Запросить новую ссылку": {
+    "en": "Ask for a new link",
+    "ky": "Жаңы шилтеме суроо"
+  },
+  "Забыли пароль?": {
+    "en": "Forgot your password?",
+    "ky": "Сырсөздү унуттуңузбу?"
+  },
+  "Войти через Google": {
+    "en": "Sign in with Google",
+    "ky": "Google аркылуу кирүү"
+  },
+  "Google подключён": {
+    "en": "Google is connected",
+    "ky": "Google туташтырылган"
+  },
+  "Подключить Google": {
+    "en": "Connect Google",
+    "ky": "Google туташтыруу"
+  },
+  "Изменить мою задачу": {
+    "en": "Edit my problem",
+    "ky": "Менин маселемди өзгөртүү"
+  },
+  "Восстановление пароля": {
+    "en": "Password recovery",
+    "ky": "Сырсөздү калыбына келтирүү"
+  },
+  "Новый пароль": {
+    "en": "New password",
+    "ky": "Жаңы сырсөз"
+  },
+  "Тренировочные задачи": {
+    "en": "Training problems",
+    "ky": "Машыгуу маселелери"
+  },
+  "Олимпиадные задачи": {
+    "en": "Olympiad problems",
+    "ky": "Олимпиадалык маселелер"
+  },
+  "Обычное (пробелы в конце строк не важны)": {
+    "en": "Standard (trailing spaces do not matter)",
+    "ky": "Кадимки (сап аягындагы боштуктар эсепке алынбайт)"
+  },
+  "Вещественные числа (точность 6 знаков)": {
+    "en": "Real numbers (6 digits precision)",
+    "ky": "Чыныгы сандар (6 орунга чейинки тактык)"
+  },
+  "Условие": {
+    "en": "Statement",
+    "ky": "Шарты"
+  },
+  "Markdown. Формулы: ~n \\le 10^5~. Опишите вход, выход и приведите пример.": {
+    "en": "Markdown. Formulas: ~n \\le 10^5~. Describe the input and output and give an example.",
+    "ky": "Markdown. Формулалар: ~n \\le 10^5~. Кирүү жана чыгуу маалыматтарын сүрөттөп, мисал келтириңиз."
+  },
+  "Категория": {
+    "en": "Category",
+    "ky": "Категория"
+  },
+  "Темы": {
+    "en": "Topics",
+    "ky": "Темалар"
+  },
+  "Лимит времени, секунд": {
+    "en": "Time limit, seconds",
+    "ky": "Убакыт чеги, секунд"
+  },
+  "Один для всех языков.": {
+    "en": "The same for every language.",
+    "ky": "Бардык тилдер үчүн бирдей."
+  },
+  "Лимит памяти, МБ": {
+    "en": "Memory limit, MB",
+    "ky": "Эс тутум чеги, МБ"
+  },
+  "Сравнение ответов": {
+    "en": "Answer comparison",
+    "ky": "Жоопторду салыштыруу"
+  },
+  "Архив с тестами (.zip)": {
+    "en": "Archive with tests (.zip)",
+    "ky": "Тесттер архиви (.zip)"
+  },
+  "Файлы 1.in и 1.out, 2.in и 2.out… До 200 тестов и 64 МБ. Все тесты равноценны.": {
+    "en": "Files 1.in and 1.out, 2.in and 2.out… Up to 200 tests and 64 MB. All tests count equally.",
+    "ky": "Файлдар: 1.in жана 1.out, 2.in жана 2.out… 200 тестке жана 64 МБга чейин. Бардык тесттер бирдей."
+  },
+  "Видна всем в архиве задач": {
+    "en": "Public in the problem archive",
+    "ky": "Маселелер архивинде баарына көрүнөт"
+  },
+  "Особая проверка (оставить)": {
+    "en": "Special checker (keep)",
+    "ky": "Өзгөчө текшергич (калтыруу)"
+  },
+  "Тесты загружаются zip-архивом.": {
+    "en": "Upload the tests as a zip archive.",
+    "ky": "Тесттер zip-архив менен жүктөлөт."
+  },
+  "Приложите архив с тестами.": {
+    "en": "Attach the archive with tests.",
+    "ky": "Тесттер архивин тиркеңиз."
+  },
+  "Слишком много задач. Удалите ненужные.": {
+    "en": "Too many problems. Delete the ones you do not need.",
+    "ky": "Маселе өтө көп. Керексиздерин өчүрүңүз."
+  },
+  "Задача сохранена, но тесты не приняты: %s": {
+    "en": "The problem is saved, but the tests were not accepted: %s",
+    "ky": "Маселе сакталды, бирок тесттер кабыл алынган жок: %s"
+  },
+  "Задача сохранена.": {
+    "en": "The problem is saved.",
+    "ky": "Маселе сакталды."
+  },
+  "Правка задачи": {
+    "en": "Edit a problem",
+    "ky": "Маселени оңдоо"
+  },
+  "Задача «%s» скрыта. Посылки и баллы сохранены.": {
+    "en": "Problem \"%s\" is hidden. Submissions and points are kept.",
+    "ky": "«%s» маселеси жашырылды. Жөнөтүүлөр жана упайлар сакталды."
+  },
+  "Задача «%s» удалена.": {
+    "en": "Problem \"%s\" is deleted.",
+    "ky": "«%s» маселеси өчүрүлдү."
+  },
+  "Архив больше 64 МБ.": {
+    "en": "The archive is larger than 64 MB.",
+    "ky": "Архив 64 МБдан чоң."
+  },
+  "В архиве нет пар тестов. Назовите файлы 1.in и 1.out, 2.in и 2.out и так далее.": {
+    "en": "No test pairs in the archive. Name the files 1.in and 1.out, 2.in and 2.out and so on.",
+    "ky": "Архивде тест жуптары жок. Файлдарды 1.in жана 1.out, 2.in жана 2.out деп атаңыз."
+  },
+  "Тестов больше %d.": {
+    "en": "More than %d tests.",
+    "ky": "Тесттер %d санынан көп."
+  },
+  "Тесты в распакованном виде больше 64 МБ.": {
+    "en": "The unpacked tests are larger than 64 MB.",
+    "ky": "Ачылган тесттер 64 МБдан чоң."
+  },
+  "Не удалось прочитать архив: это должен быть обычный zip без пароля.": {
+    "en": "The archive cannot be read: it must be a plain zip without a password.",
+    "ky": "Архивди окуу мүмкүн болгон жок: сырсөзү жок кадимки zip болушу керек."
+  },
+  "Этот логин уже занят.": {
+    "en": "This username is taken.",
+    "ky": "Бул логин бош эмес."
+  },
+  "Регистрация сейчас закрыта.": {
+    "en": "Registration is closed now.",
+    "ky": "Катталуу азыр жабык."
+  },
+  "Выберите логин": {
+    "en": "Choose a username",
+    "ky": "Логин тандаңыз"
+  },
+  "Аккаунт с этой почтой уже есть. Войдите по логину и паролю (или восстановите пароль по этой почте) и нажмите «Подключить Google» в профиле.": {
+    "en": "An account with this email already exists. Sign in with your username and password (or reset the password through this email) and press \"Connect Google\" in your profile.",
+    "ky": "Бул почта менен аккаунт бар. Логин жана сырсөз менен кириңиз (же ушул почта аркылуу сырсөздү калыбына келтириңиз) жана профилден «Google туташтыруу» баскычын басыңыз."
+  },
+  "Почта и вход через Google": {
+    "en": "Mail and Google sign-in",
+    "ky": "Почта жана Google аркылуу кирүү"
+  },
+  "Почта (для «Забыли пароль?»)": {
+    "en": "Mail (for \"Forgot your password?\")",
+    "ky": "Почта («Сырсөздү унуттуңузбу?» үчүн)"
+  },
+  "Почта настроена.": {
+    "en": "Mail is set up.",
+    "ky": "Почта жөндөлгөн."
+  },
+  "Почта не настроена: письма не отправляются.": {
+    "en": "Mail is not set up: no letters are sent.",
+    "ky": "Почта жөндөлгөн эмес: каттар жөнөтүлбөйт."
+  },
+  "Пароль сохранён. Пустое поле оставляет его прежним.": {
+    "en": "The password is saved. An empty field keeps it.",
+    "ky": "Сырсөз сакталган. Бош талаа аны өзгөртпөйт."
+  },
+  "удалить пароль": {
+    "en": "remove the password",
+    "ky": "сырсөздү өчүрүү"
+  },
+  "Сохранить почту": {
+    "en": "Save mail",
+    "ky": "Почтаны сактоо"
+  },
+  "Тестовое письмо": {
+    "en": "Test letter",
+    "ky": "Сыноо каты"
+  },
+  "Отправить тестовое письмо": {
+    "en": "Send a test letter",
+    "ky": "Сыноо катын жөнөтүү"
+  },
+  "Вход через Google": {
+    "en": "Google sign-in",
+    "ky": "Google аркылуу кирүү"
+  },
+  "Кнопка Google включена.": {
+    "en": "The Google button is on.",
+    "ky": "Google баскычы күйгүзүлгөн."
+  },
+  "Кнопка Google выключена: ключи не заданы.": {
+    "en": "The Google button is off: no keys.",
+    "ky": "Google баскычы өчүк: ачкычтар берилген эмес."
+  },
+  "Откройте": {
+    "en": "Open",
+    "ky": "Ачыңыз:"
+  },
+  "и создайте проект.": {
+    "en": "and create a project.",
+    "ky": "жана долбоор түзүңүз."
+  },
+  "APIs & Services → OAuth consent screen: тип External, название сайта, ваш email, домен oshsu.kg. Затем Publish app.": {
+    "en": "APIs & Services → OAuth consent screen: External, the site name, your email, domain oshsu.kg. Then Publish app.",
+    "ky": "APIs & Services → OAuth consent screen: External түрү, сайттын аты, email, oshsu.kg домени. Андан соң Publish app."
+  },
+  "Скопируйте Client ID и Client secret в поля ниже и сохраните.": {
+    "en": "Copy the Client ID and Client secret into the fields below and save.",
+    "ky": "Client ID жана Client secret маанилерин төмөнкү талааларга көчүрүп, сактаңыз."
+  },
+  "Secret сохранён. Пустое поле оставляет его прежним.": {
+    "en": "The secret is saved. An empty field keeps it.",
+    "ky": "Secret сакталган. Бош талаа аны өзгөртпөйт."
+  },
+  "удалить secret": {
+    "en": "remove the secret",
+    "ky": "secret өчүрүү"
+  },
+  "Сохранить ключи Google": {
+    "en": "Save Google keys",
+    "ky": "Google ачкычтарын сактоо"
+  },
+  "Почтовый сервер (SMTP)": {
+    "en": "Mail server (SMTP)",
+    "ky": "Почта сервери (SMTP)"
+  },
+  "Например mail.oshsu.kg. Пусто — почта выключена.": {
+    "en": "For example mail.oshsu.kg. Empty: mail is off.",
+    "ky": "Мисалы, mail.oshsu.kg. Бош болсо, почта өчүк."
+  },
+  "Шифрование": {
+    "en": "Encryption",
+    "ky": "Шифрлөө"
+  },
+  "Без шифрования (25)": {
+    "en": "No encryption (25)",
+    "ky": "Шифрлөөсүз (25)"
+  },
+  "Порт": {
+    "en": "Port",
+    "ky": "Порт"
+  },
+  "Пусто — обычный порт для выбранного шифрования.": {
+    "en": "Empty: the usual port for the encryption.",
+    "ky": "Бош болсо, тандалган шифрлөөнүн кадимки порту."
+  },
+  "Пароль": {
+    "en": "Password",
+    "ky": "Сырсөз"
+  },
+  "Адрес отправителя": {
+    "en": "Sender address",
+    "ky": "Жөнөтүүчүнүн дареги"
+  },
+  "Пусто — тот же, что логин.": {
+    "en": "Empty: the same as the login.",
+    "ky": "Бош болсо, логин менен бирдей."
+  },
+  "Пароль нельзя отправлять без шифрования: выберите SSL или STARTTLS.": {
+    "en": "A password cannot be sent without encryption: choose SSL or STARTTLS.",
+    "ky": "Сырсөздү шифрлөөсүз жөнөтүүгө болбойт: SSL же STARTTLS тандаңыз."
+  },
+  "Куда отправить": {
+    "en": "Send to",
+    "ky": "Кайда жөнөтүү"
+  },
+  "Проверка почты сайта": {
+    "en": "Site mail check",
+    "ky": "Сайттын почтасын текшерүү"
+  },
+  "Это тестовое письмо с сайта. Если вы его видите, почта работает.": {
+    "en": "This is a test letter from the site. If you see it, mail works.",
+    "ky": "Бул сайттан жөнөтүлгөн сыноо каты. Аны көрүп жатсаңыз, почта иштейт."
+  },
+  "Письмо не отправлено: %s": {
+    "en": "The letter was not sent: %s",
+    "ky": "Кат жөнөтүлгөн жок: %s"
+  },
+  "Письмо отправлено на %s. Проверьте ящик и папку «Спам».": {
+    "en": "The letter was sent to %s. Check the inbox and Spam.",
+    "ky": "Кат %s дарегине жөнөтүлдү. Почта кутусун жана «Спам» папкасын текшериңиз."
+  },
+  "Не удалось сохранить файл настроек: %s": {
+    "en": "The settings file could not be saved: %s",
+    "ky": "Жөндөөлөр файлын сактоо мүмкүн болгон жок: %s"
+  },
+  "Сначала заполните и сохраните почтовый сервер.": {
+    "en": "Fill in and save the mail server first.",
+    "ky": "Адегенде почта серверин толтуруп сактаңыз."
+  },
+  "Reset Password": {
+    "ru": "Сменить пароль",
+    "ky": "Сырсөздү алмаштыруу"
+  },
+  "Invalid password reset link.": {
+    "ru": "Ссылка недействительна или уже использована.",
+    "ky": "Шилтеме жараксыз же колдонулуп бүткөн."
+  },
+  "Your password has been set. You may go ahead and log in now.": {
+    "ru": "Пароль изменён. Теперь можно войти.",
+    "ky": "Сырсөз өзгөртүлдү. Эми кирсеңиз болот."
+  },
+  "Login!": {
+    "ru": "Войти",
+    "ky": "Кирүү"
+  },
+  "Or log in with...": {
+    "ru": "Или войдите через…",
+    "ky": "Же төмөнкү аркылуу кириңиз…"
+  },
+  "Continue >": {
+    "ru": "Продолжить >",
+    "ky": "Улантуу >"
+  },
+  "A username must contain letters, numbers, or underscores.": {
+    "ru": "Логин может содержать буквы, цифры и знак подчёркивания.",
+    "ky": "Логинде тамгалар, сандар жана астыңкы сызыкча гана болушу мүмкүн."
+  },
+
+  "Теги <style> и <noscript> в условии не разрешены.": {
+    "en": "The <style> and <noscript> tags are not allowed in a statement.",
+    "ky": "Шартта <style> жана <noscript> тегдерине уруксат жок."
   }
 }
