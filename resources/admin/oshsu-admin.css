@@ -231,3 +231,60 @@ html[data-theme="dark"] .ace_gutter-active-line, html[data-theme="dark"] .ace_ma
 html[data-theme="dark"] .martor-toolbar a, html[data-theme="dark"] .martor-toolbar .markdown-selector { color: #8db6f0 !important; }
 html[data-theme="dark"] #content a:link:not(.button):not(.addlink):not(.deletelink):not(.closelink), html[data-theme="dark"] #content a:visited:not(.button):not(.addlink):not(.deletelink):not(.closelink) { color: #8db6f0; }
 html[data-theme="dark"] .object-tools a:link, html[data-theme="dark"] .paginator a:link, html[data-theme="dark"] .submit-row a { color: #fff !important; }
+
+/* ---- one palette per theme: top bar, bottom bar, code editors (2026-12-02) ---- */
+/* The top bar follows the page instead of staying dark blue on a light page. */
+#adminbarwrap, #adminbar { background: var(--oa-surface) !important; border-bottom: 1px solid var(--oa-border) !important; }
+#adminbar, #adminbar a, #adminbar li, #adminbar .wp-menu-image a { color: var(--oa-text) !important; }
+#adminbar a:hover, #adminbar li:hover > a { color: var(--oa-accent) !important; }
+#adminbar .wp-menu-image, #adminbar .wp-menu-image * { color: var(--oa-primary-2) !important; }
+html[data-theme="dark"] #adminbar .wp-menu-image, html[data-theme="dark"] #adminbar .wp-menu-image * { color: #8db6f0 !important; }
+/* The sticky save bar */
+#bottombar { background: var(--oa-surface) !important; border-top: 1px solid var(--oa-border) !important; box-shadow: 0 -4px 16px rgba(16, 24, 40, .08); }
+#bottombar .button, #bottombar button, #bottombar input[type=submit], #bottombar a.button { border: 0; }
+/* Code editors follow the theme whatever Ace theme the user picked in the profile. */
+.ace_editor, .ace_editor .ace_scroller, .ace_editor .ace_content { background: var(--oa-surface) !important; color: var(--oa-text) !important; }
+.ace_editor .ace_gutter { background: var(--oa-surface-2) !important; color: var(--oa-muted) !important; }
+.ace_editor .ace_gutter-active-line, .ace_editor .ace_marker-layer .ace_active-line { background: color-mix(in srgb, var(--oa-accent) 10%, transparent) !important; }
+.ace_editor .ace_cursor { color: var(--oa-text) !important; border-color: var(--oa-text) !important; }
+.ace_editor .ace_marker-layer .ace_selection { background: color-mix(in srgb, var(--oa-accent) 30%, transparent) !important; }
+.ace_editor .ace_print-margin { background: var(--oa-border) !important; }
+.ace_editor .ace_indent-guide { opacity: .35; }
+.ace_editor .ace_keyword, .ace_editor .ace_storage, .ace_editor .ace_meta.ace_tag { color: #0b57d0 !important; }
+.ace_editor .ace_string, .ace_editor .ace_string.ace_regexp { color: #0b7a3b !important; }
+.ace_editor .ace_comment { color: #6b7684 !important; font-style: italic; }
+.ace_editor .ace_constant, .ace_editor .ace_constant.ace_numeric, .ace_editor .ace_constant.ace_language { color: #b3261e !important; }
+.ace_editor .ace_support, .ace_editor .ace_entity.ace_name, .ace_editor .ace_variable { color: #7b3fb0 !important; }
+html[data-theme="dark"] .ace_editor .ace_keyword, html[data-theme="dark"] .ace_editor .ace_storage, html[data-theme="dark"] .ace_editor .ace_meta.ace_tag { color: #79b0ff !important; }
+html[data-theme="dark"] .ace_editor .ace_string { color: #7fd99b !important; }
+html[data-theme="dark"] .ace_editor .ace_comment { color: #8b95a1 !important; }
+html[data-theme="dark"] .ace_editor .ace_constant, html[data-theme="dark"] .ace_editor .ace_constant.ace_numeric { color: #ff9a8f !important; }
+html[data-theme="dark"] .ace_editor .ace_support, html[data-theme="dark"] .ace_editor .ace_entity.ace_name, html[data-theme="dark"] .ace_editor .ace_variable { color: #c9a0f0 !important; }
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]):not([data-theme="dark"]) .ace_editor .ace_keyword { color: #79b0ff !important; }
+    html:not([data-theme="light"]):not([data-theme="dark"]) .ace_editor .ace_string { color: #7fd99b !important; }
+    html:not([data-theme="light"]):not([data-theme="dark"]) .ace_editor .ace_comment { color: #8b95a1 !important; }
+}
+/* Markdown editor (martor): panels, preview and handles in both themes. */
+.martor-container, .martor-preview, .martor-toolbar, .martor-container .ui.bottom, .martor-container .ui.segment { background: var(--oa-surface) !important; color: var(--oa-text) !important; border-color: var(--oa-border) !important; }
+.martor-container .resizable-handle { background: var(--oa-surface-2) !important; }
+.martor-toolbar a, .martor-toolbar .markdown-selector { color: var(--oa-primary-2) !important; }
+.martor-container .ui.tabular.menu .item { color: var(--oa-muted) !important; }
+.martor-container .ui.tabular.menu .active.item { color: var(--oa-text) !important; background: var(--oa-surface) !important; border-color: var(--oa-border) !important; }
+/* Low-contrast helper text */
+.help, .form-row .help, div.help, .help-tooltip { color: var(--oa-muted); }
+#content .help, #content p.help, #content div.help, #content .help-tooltip, #content .timezonewarning { color: var(--oa-muted) !important; }
+a.showall, .paginator a.showall { color: var(--oa-primary-2) !important; background: transparent !important; }
+html[data-theme="dark"] a.showall { color: #8db6f0 !important; }
+#content div.ui.bottom.attached.segment, div.ui.bottom.attached.segment, div.ui.segment, .ui.attached.segment, .martor-container .ui.tab.segment { background: var(--oa-surface) !important; color: var(--oa-text) !important; border-color: var(--oa-border) !important; }
+#content .resizable-handle, .resizable-handle { background: var(--oa-surface-2) !important; }
+.ace_editor .ace_scrollbar { background: transparent !important; }
+.ace_editor .ace_scrollbar-inner { background: transparent; }
+/* Dark theme: buttons keep white text on a dark blue, table footers stay readable. */
+html[data-theme="dark"] #content a.button, html[data-theme="dark"] #content a.addlink, html[data-theme="dark"] #content .button,
+html[data-theme="dark"] #content .object-tools a, html[data-theme="dark"] #content a.action-link { background: #2f5a91 !important; color: #fff !important; border-color: transparent !important; }
+html[data-theme="dark"] #content a.button:hover, html[data-theme="dark"] #content a.addlink:hover { background: #3d6aa3 !important; }
+#result_list tfoot th, #result_list tfoot td, #result_list tfoot th *, #result_list tfoot td * { color: var(--oa-muted) !important; background: var(--oa-surface-2) !important; }
+html[data-theme="dark"] #result_list tfoot a { color: #8db6f0 !important; }
+#bottombar a, #bottombar button, #bottombar input[type=submit] { opacity: 1 !important; background: var(--oa-primary) !important; color: #fff !important; }
+#bottombar a.deletelink, #bottombar .deletelink, #bottombar button.deletelink { background: var(--oa-danger) !important; }
