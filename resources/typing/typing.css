@@ -161,8 +161,11 @@
     .ty-podium-place b { font-size: 22px; } .ty-podium-1 b { font-size: 26px; }
 }
 @media (max-width: 900px) {
-    .ty-key { width: 7vw; height: 40px; font-size: 13px; }
-    .ty-wide15 { width: 11vw; } .ty-wide2 { width: 13vw; } .ty-wide25 { width: 16vw; } .ty-space { width: 45vw; }
+    .ty-keyboard { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; gap: 4px; }
+    .ty-row { width: 100%; gap: 4px; }
+    .ty-key { flex: 1 1 0; min-width: 0; width: auto; height: clamp(34px, 9vw, 46px); font-size: clamp(11px, 3vw, 14px);
+        border-width: 1px; border-bottom-width: 3px; border-radius: 6px; }
+    .ty-wide15 { flex-grow: 1.5; } .ty-wide2 { flex-grow: 2; } .ty-wide25 { flex-grow: 2.5; } .ty-space { flex-grow: 6; }
     .ty-text { font-size: 19px; }
     .ty-stats, .ty-result-grid { grid-template-columns: repeat(3, 1fr); }
 }

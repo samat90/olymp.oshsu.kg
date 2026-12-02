@@ -356,7 +356,37 @@ button.oe-close:hover { background: none; box-shadow: none; }
 /* ---------- narrow screens ---------- */
 
 @media (max-width: 900px) {
-    .oe-solve { display: block; height: auto; }
+    body:has(.oe-solve) #content { padding: 0 8px; margin-top: 10px; }
+    .oe-mtabs { display: flex; gap: 4px; margin-bottom: 6px; padding: 3px; border: 1px solid var(--oe-border);
+        border-radius: 10px; background: var(--oe-bg-soft); }
+    button.oe-mtab { flex: 1; height: 44px; border: 0; border-radius: 8px; background: none; color: var(--oe-muted) !important;
+        font: inherit; font-size: 15px; font-weight: 600; box-shadow: none; cursor: pointer; }
+    button.oe-mtab.oe-active { background: var(--oe-bg); color: var(--oe-text) !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .18), inset 0 -2px 0 var(--oe-accent); }
+    .oe-solve { display: flex; flex-direction: column; height: calc(100vh - 116px); height: calc(100dvh - 116px);
+        min-height: 360px; }
+    .oe-statement { flex: 1 1 auto; min-height: 0; border-bottom: 0; padding: 14px 14px 32px; }
+    .oe-splitter, .oe-hsplit { display: none; }
+    .oe-work { flex: 1 1 auto; min-height: 0; }
+    .oe-editor { flex: 1 1 auto; height: auto; min-height: 0; }
+    .oe-panel { flex: 1 1 auto; min-height: 0; }
+    .oe-pane-statement .oe-work, .oe-pane-code .oe-statement, .oe-pane-result .oe-statement { display: none; }
+    .oe-pane-code .oe-panel { display: none; }
+    .oe-pane-result .oe-editor { display: none; }
+    .oe-toolbar { flex-wrap: wrap; gap: 6px; padding: 6px; }
+    .oe-toolbar .oe-select { flex: 1 1 100%; min-width: 0; max-width: none; height: 44px; font-size: 16px; }
+    .oe-toolbar .oe-status { display: none; }
+    .oe-toolbar .oe-spacer { display: none; }
+    .oe-toolbar .oe-btn { height: 44px; padding: 0 14px; flex: 1 1 0; justify-content: center; font-size: 15px; }
+    .oe-toolbar #oe-stop-btn { flex: none; width: 44px; padding: 0; }
+    #oe-terminal { padding-left: 6px; }
+    .ws { grid-template-columns: 1fr; height: auto; }
+    .ws-side { max-height: 220px; border-right: 0; border-bottom: 1px solid var(--oe-border); }
+    .ws-main .oe-editor { height: 55vh; }
+    .oe-compare { grid-template-columns: 1fr; }
+    .oe-btn kbd { display: none; }
+}
+@media (min-width: 901px) { .oe-mtabs { display: none; } }
     .oe-statement { max-height: none; border-bottom: 1px solid var(--oe-border); }
     .oe-splitter, .oe-hsplit { display: none; }
     .oe-editor { height: 60vh; }

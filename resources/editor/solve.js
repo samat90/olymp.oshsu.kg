@@ -77,7 +77,28 @@ document.addEventListener('DOMContentLoaded', function () {
         return editor ? editor.getValue() : null;
     }
 
+    /* ---- phones: Statement / Code / Console tabs ---- */
+    var solveEl = $('#oe-solve');
+    var phone = window.matchMedia('(max-width: 900px)');
+    function setPane(name) {
+        if (!solveEl) return;
+        solveEl.className = solveEl.className.replace(/oe-pane-\w+/g, '').trim() + ' oe-pane-' + name;
+        document.querySelectorAll('.oe-mtab').forEach(function (b) {
+            b.classList.toggle('oe-active', b.getAttribute('data-pane') === name);
+        });
+        setTimeout(function () {
+            if (editor && editor.layout) editor.layout();
+            if (cons) cons.refit();
+            window.scrollTo(0, 0);
+        }, 30);
+    }
+    document.querySelectorAll('.oe-mtab').forEach(function (b) {
+        b.addEventListener('click', function () { setPane(b.getAttribute('data-pane')); });
+    });
+    if (location.hash === '#code') setPane('code');
+
     function run() {
+        if (phone.matches) setPane('result');
         var code = source();
         if (!cons || code === null || cons.running()) return;
         if (!code) { setStatus(E.T.scratchEmpty); return; }

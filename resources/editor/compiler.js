@@ -5,7 +5,7 @@
     var vp = document.getElementById('viewport');
     if (vp) {
         vp.removeAttribute('id');
-        vp.setAttribute('content', 'width=device-width, initial-scale=1');
+        vp.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content');
     }
 })();
 

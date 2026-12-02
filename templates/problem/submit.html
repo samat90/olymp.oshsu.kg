@@ -59,7 +59,14 @@
 
     <form id="problem_submit" action="" method="post">
         {% csrf_token %}
-        <div class="oe-solve" id="oe-solve">
+        <div class="oe-mtabs" id="oe-mtabs" role="tablist">
+            <button type="button" role="tab" data-pane="statement" class="oe-mtab oe-active">{{ _('Statement') }}</button>
+            <button type="button" role="tab" data-pane="code" class="oe-mtab">{{ _('Code') }}</button>
+            {% if runner_enabled and not no_judges %}
+                <button type="button" role="tab" data-pane="result" class="oe-mtab">{{ _('Console') }}</button>
+            {% endif %}
+        </div>
+        <div class="oe-solve oe-pane-statement" id="oe-solve">
             <section class="oe-statement" id="oe-statement">
                 <h1>{{ statement_title }}</h1>
                 <div class="oe-limits">

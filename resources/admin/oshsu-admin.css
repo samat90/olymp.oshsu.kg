@@ -131,6 +131,15 @@ ul.messagelist li.error { background: color-mix(in srgb, var(--oa-danger) 14%, v
     #content { padding: 0 12px 24px; }
     #result_list { display: block; overflow-x: auto; }
     .form-row { padding: 10px 12px; }
+    #content-main form > table, #content-main form > table > tbody, #content-main form > table > tbody > tr,
+    #content-main form > table > tbody > tr > th, #content-main form > table > tbody > tr > td {
+        display: block; width: 100%; box-sizing: border-box; text-align: left; }
+    #content input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
+    #content textarea, #content select { max-width: 100%; box-sizing: border-box; }
+    #content input[type=submit], #content button, #content .button { min-height: 44px; }
+    .module table, #changelist .results { max-width: 100%; }
+    #changelist .actions { box-sizing: border-box; max-width: 100%; flex-wrap: wrap; }
+    #changelist .actions label, #changelist .actions select { box-sizing: border-box; max-width: 100%; width: 100%; }
 }
 
 /* ---- dark theme: stock rules that stay light on their own ---- */

@@ -365,3 +365,53 @@ footer #footer-content .footer-credit, footer #footer-content .footer-year { fon
 .online-name { padding: 1px 7px; border-radius: 10px; background: var(--ui-surface); border: 1px solid var(--ui-border); }
 .online-guest { color: var(--ui-muted); }
 .online-more { padding: 1px 8px; border-radius: 10px; border: 1px solid var(--ui-border); background: transparent; color: var(--ui-accent) !important; cursor: pointer; font-size: 13px; min-height: 24px; }
+
+/* ---------- adaptive layer 2026-12-02 ---------- */
+/* Statements, blog posts and comments never push the page wider than the screen. */
+.content-description, .comment-body, .blog-content, #content-body { overflow-wrap: break-word; }
+.content-description pre, .comment-body pre, .blog-content pre { max-width: 100%; overflow-x: auto; }
+.content-description table, .comment-body table, .blog-content table { display: block; max-width: 100%; overflow-x: auto; }
+.content-description code, .comment-body code { overflow-wrap: anywhere; }
+.content-description img, .comment-body img, .blog-content img { max-width: 100%; height: auto; }
+mjx-container[display="true"], .MathJax_Display, .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+/* iOS zooms into inputs below 16px; phones also get roomier controls. */
+@media (max-width: 700px) {
+    input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px; }
+    input[type=text], input[type=password], input[type=email], input[type=number], input[type=search], input[type=url], select, textarea { max-width: 100%; box-sizing: border-box; }
+    button, .button, a.button, input[type=submit] { min-height: 40px; }
+}
+/* Fingers: no tiny icon buttons on touch screens. */
+@media (pointer: coarse) {
+    .action-link, .icon-link { min-height: 36px; display: inline-flex; align-items: center; }
+}
+/* The home bar of phones. */
+footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
+/* Phone tables: shorter headings and tighter cells so that rows fit the screen. */
+@media (max-width: 520px) {
+    table.table th { letter-spacing: 0; text-transform: none; font-size: 12px; padding-left: 6px; padding-right: 6px; }
+    table.table td { padding-left: 6px; padding-right: 6px; }
+    .users-table th.rate, .users-table td.rate, .users-table th.user-problems, .users-table td.user-problems { display: none; }
+}
+/* Contest lists turn into cards on phones. */
+@media (max-width: 700px) {
+    table.contest-list { display: block; overflow: visible; }
+    table.contest-list thead { display: none; }
+    table.contest-list tbody, table.contest-list tr, table.contest-list td { display: block; width: auto !important; }
+    table.contest-list tr, table.contest-list tbody tr { height: auto !important; padding: 12px 12px 10px; border-bottom: 1px solid var(--ui-border); }
+    table.contest-list .participate-button { width: auto; }
+    table.contest-list td:nth-child(2)::before { content: "\f0c0"; font-family: FontAwesome; margin-right: 6px; opacity: .6; }
+    table.contest-list td.contest-block { padding-left: 0 !important; }
+    table.contest-list td { padding: 3px 0 !important; border: 0 !important; text-align: left; }
+    table.contest-list td .button, table.contest-list td a.button { margin-top: 6px; }
+}
+/* Sign-in, registration and password forms: one column. */
+@media (max-width: 700px) {
+    form.form-area { width: auto; max-width: 100%; box-sizing: border-box; }
+    form.form-area table, form.form-area tbody, form.form-area tr, form.form-area th, form.form-area td {
+        display: block; width: 100%; box-sizing: border-box; text-align: left; }
+    form.form-area input:not([type=checkbox]):not([type=radio]), form.form-area select, form.form-area textarea { width: 100%; box-sizing: border-box; }
+}
+/* Wide data tables scroll sideways inside themselves instead of widening the page. */
+@media (max-width: 700px) {
+    #judge-status, #judge-versions, #ticket-list, .runtime-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
