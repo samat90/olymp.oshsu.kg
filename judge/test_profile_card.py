@@ -166,6 +166,11 @@ class EditFormTests(TestCase):
             self.assertEqual(response.status_code, 200, field)
             self.assertTrue(response.context['form'].errors, field)
 
+    def test_website_needs_a_solved_problem(self):
+        response = self.client.post(reverse('user_edit_profile'), self.payload(website='https://example.com'))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('website', response.context['form'].errors)
+
     def test_existing_fields_still_work(self):
         response = self.client.post(reverse('user_edit_profile'), self.payload(ace_theme='monokai'))
         self.assertEqual(response.status_code, 302)

@@ -114,6 +114,9 @@ class ProfileForm(ModelForm):
 
     def clean_website(self):
         value = self.cleaned_data.get('website') or ''
+        if 'website' in self.changed_data and value and not self.instance.has_any_solves:
+            # The same rule as for the self-description: no public links from accounts that solved nothing.
+            raise ValidationError(_('Ссылку на сайт можно указать после первой решённой задачи.'))
         if value and not value.lower().startswith(('http://', 'https://')):
             raise ValidationError(_('Ссылка должна начинаться с http:// или https://'))
         return value

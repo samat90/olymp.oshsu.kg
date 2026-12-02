@@ -10631,3 +10631,6 @@ msgstr "The link must start with http:// or https://"
 
 msgid "Проверьте дату рождения."
 msgstr "Check the date of birth."
+
+msgid "Ссылку на сайт можно указать после первой решённой задачи."
+msgstr "You can add a website link after solving your first problem."
