@@ -1,62 +1,45 @@
-var active_tooltip = null;
-
-function display_tooltip(where) {
-    if (active_tooltip !== null) {
-        active_tooltip.removeClass(['tooltipped', 'tooltipped-e', 'tooltipped-w']).removeAttr('aria-label');
-    }
-    if (where !== null) {
-        var day_num = parseInt(where.attr('data-day'));
-        var tooltip_direction = day_num < 183 ? 'tooltipped-e' : 'tooltipped-w';
-        where.addClass(['tooltipped', tooltip_direction])
-            .attr('aria-label', where.attr('data-submission-activity'));
-    }
-    active_tooltip = where;
-}
-
-function install_tooltips($) {
-    display_tooltip(null);
-    $('.activity-label').each(function () {
-        var link = $(this);
-        link.hover(
-            function (e) {
-                display_tooltip(link);
-            },
-            function (e) {
-                display_tooltip(null);
-            }
-        );
-    });
-}
-
+// Submission activity on the profile page: a GitHub-like grid, one column per week, Monday on top.
 function init_submission_table($, submission_activity, metadata, language_code) {
-    var activity_levels = 5; // 5 levels of activity
+    var activity_levels = 5;
     var current_year = new Date().getFullYear();
     var $div = $('#submission-activity');
+    var $grid = $div.find('#submission-activity-grid');
+    var $scroll = $div.find('.sa-scroll');
+    var $box = $div.find('.sa-box');
+    var $tip = $div.find('.sa-tip');
+
+    function isodate(day) {
+        var m = day.getMonth() + 1, d = day.getDate();
+        return day.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
+    }
+
+    function show_tip(cell) {
+        var c = cell.getBoundingClientRect(), b = $box[0].getBoundingClientRect();
+        $tip.text(cell.getAttribute('data-submission-activity')).prop('hidden', false);
+        var w = $tip.outerWidth();
+        var left = Math.max(4, Math.min(c.left - b.left + c.width / 2 - w / 2, b.width - w - 4));
+        $tip.css({left: left, top: c.top - b.top - $tip.outerHeight() - 6});
+    }
 
     function draw_contribution(year) {
-        $div.find('#submission-activity-table td').remove();
+        $grid.empty();
+        $tip.prop('hidden', true);
         $div.find('#year').attr('data-year', year);
-        $div.find('#prev-year-action').css('display', year > (metadata.min_year || current_year) ? '' : 'none');
-        $div.find('#next-year-action').css('display', year < current_year ? '' : 'none');
+        $div.find('#prev-year-action').css('visibility', year > (metadata.min_year || current_year) ? '' : 'hidden');
+        $div.find('#next-year-action').css('visibility', year < current_year ? '' : 'hidden');
 
         var start_day = new Date(year, 0, 1);
         var end_day = new Date(year + 1, 0, 0);
         if (year == current_year) {
             end_day = new Date();
             start_day = new Date(end_day.getFullYear() - 1, end_day.getMonth(), end_day.getDate() + 1);
-            $div.find('#year').text(gettext('past year'));
+            $div.find('#year').text('');
         } else {
             $div.find('#year').text(year);
         }
         var days = [];
-        for (var day = start_day, day_num = 1; day <= end_day; day.setDate(day.getDate() + 1), day_num++) {
-            var isodate = day.toISOString().split('T')[0];
-            days.push({
-                date: new Date(day),
-                weekday: day.getDay(),
-                day_num: day_num,
-                activity: submission_activity[isodate] || 0,
-            });
+        for (var day = new Date(start_day); day <= end_day; day.setDate(day.getDate() + 1)) {
+            days.push({date: new Date(day), row: (day.getDay() + 6) % 7, activity: submission_activity[isodate(day)] || 0});
         }
 
         var sum_activity = days.reduce(function (sum, obj) { return sum + obj.activity; }, 0);
@@ -64,48 +47,39 @@ function init_submission_table($, submission_activity, metadata, language_code) 
             ngettext('%(cnt)d total submission', '%(cnt)d total submissions', sum_activity)
                 .replace('%(cnt)d', sum_activity)
         );
-        if (year == current_year) {
-            $('#submission-activity-header').text(
-                ngettext('%(cnt)d submission in the last year', '%(cnt)d submissions in the last year', sum_activity)
-                    .replace('%(cnt)d', sum_activity)
-            );
-        } else {
-            $('#submission-activity-header').text(
-                ngettext('%(cnt)d submission in %(year)d', '%(cnt)d submissions in %(year)d', sum_activity)
-                    .replace('%(cnt)d', sum_activity)
-                    .replace('%(year)d', year)
-            );
-        }
+        $('#submission-activity-header').text(year == current_year
+            ? ngettext('%(cnt)d submission in the last year', '%(cnt)d submissions in the last year', sum_activity)
+                .replace('%(cnt)d', sum_activity)
+            : ngettext('%(cnt)d submission in %(year)d', '%(cnt)d submissions in %(year)d', sum_activity)
+                .replace('%(cnt)d', sum_activity).replace('%(year)d', year));
 
-        for (var current_weekday = 0; current_weekday < days[0].weekday; current_weekday++) {
-            $div.find('#submission-' + current_weekday)
-                .append($('<td>').addClass('activity-blank').append('<div>'));
-        }
-
+        var offset = days[0].row;
+        var weeks = Math.ceil((days.length + offset) / 7);
+        $grid.css('grid-template-columns', 'repeat(' + weeks + ', minmax(10px, 1fr))');
         var max_activity = Math.max(1, Math.max.apply(null, days.map(function (obj) { return obj.activity; })));
-        days.forEach(function (obj) {
+        var cells = [], last_month_col = -3;
+        days.forEach(function (obj, i) {
+            var col = Math.floor((i + offset) / 7) + 1;
+            if (obj.date.getDate() === 1 && col - last_month_col >= 3 && col <= weeks - 2) {
+                last_month_col = col;
+                cells.push($('<span class="sa-month">').css('grid-column', col + ' / span 3')
+                    .text(obj.date.toLocaleDateString(language_code, {month: 'short'}).replace('.', '')));
+            }
             var level = Math.ceil((obj.activity / max_activity) * (activity_levels - 1));
             var text = ngettext('%(cnt)d submission on %(date)s', '%(cnt)d submissions on %(date)s', obj.activity)
                 .replace('%(cnt)d', obj.activity)
-                .replace(
-                    '%(date)s',
-                    obj.date.toLocaleDateString(
-                        language_code,
-                        { month: 'short', year: 'numeric', day: 'numeric' }
-                    )
-                );
-
-            $div.find('#submission-' + obj.weekday)
-                .append(
-                    $('<td>').addClass(['activity-label', 'activity-' + level])
-                        .attr('data-submission-activity', text)
-                        .attr('data-day', obj.day_num)
-                        .append('<div>')
-                );
+                .replace('%(date)s', obj.date.toLocaleDateString(language_code, {month: 'short', year: 'numeric', day: 'numeric'}));
+            cells.push($('<span class="activity-label activity-' + level + '">')
+                .css({'grid-column': col, 'grid-row': obj.row + 2})
+                .attr('data-submission-activity', text));
         });
-
-        install_tooltips($);
+        $grid.append(cells);
+        $scroll.scrollLeft($scroll[0].scrollWidth);
     }
+
+    $grid.on('mouseenter click', '.activity-label', function () { show_tip(this); });
+    $grid.on('mouseleave', function () { $tip.prop('hidden', true); });
+    $scroll.on('scroll', function () { $tip.prop('hidden', true); });
 
     $('#prev-year-action').click(function () {
         draw_contribution(parseInt($div.find('#year').attr('data-year')) - 1);
@@ -114,8 +88,8 @@ function init_submission_table($, submission_activity, metadata, language_code) 
         draw_contribution(parseInt($div.find('#year').attr('data-year')) + 1);
     });
 
+    $div.css('display', '');
     draw_contribution(current_year);
-    $('#submission-activity').css('display', '');
 }
 
 window.init_submission_table = init_submission_table;

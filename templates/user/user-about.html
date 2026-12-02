@@ -52,68 +52,37 @@
 
         {% include "study/profile.html" %}
 
-        <h4 id="submission-activity-header"></h4>
-        <div id="submission-activity" style="display: none;">
-            <div id="submission-activity-actions">
-                <a href="javascript:void(0)" id="prev-year-action">&laquo;</a>
-                &nbsp;<span id="year"></span>&nbsp;
-                <a href="javascript:void(0)" id="next-year-action">&raquo;</a>
-            </div>
-            <div id="submission-activity-display">
-                <table id="submission-activity-table">
-                    <tr id="submission-0">
-                        <th class="submission-date-col info-text">
-                            {{ _('Sun') }}
-                        </th>
-                    </tr>
-                    <tr id="submission-1">
-                        <th class="submission-date-col info-text">
-                            {{ _('Mon') }}
-                        </th>
-                    </tr>
-                    <tr id="submission-2">
-                        <th class="submission-date-col info-text">
-                            {{ _('Tues') }}
-                        </th>
-                    </tr>
-                    <tr id="submission-3">
-                        <th class="submission-date-col info-text">
-                            {{ _('Wed') }}
-                        </th>
-                    </tr>
-                    <tr id="submission-4">
-                        <th class="submission-date-col info-text">
-                            {{ _('Thurs') }}
-                        </th>
-                    </tr>
-                    <tr id="submission-5">
-                        <th class="submission-date-col info-text">
-                            {{ _('Fri') }}
-                        </th>
-                    </tr>
-                    <tr id="submission-6">
-                        <th class="submission-date-col info-text">
-                            {{ _('Sat') }}
-                        </th>
-                    </tr>
-                </table>
-                <div class="info-bar">
-                    <span id="submission-total-count" class="info-text">
-                    </span>
-                    <table class="info-table">
-                        <tr>
-                            <th class="info-table-text info-text">{{ _('Less') }}</th>
-                            <td class="activity-0"><div></div></td>
-                            <td class="activity-1"><div></div></td>
-                            <td class="activity-2"><div></div></td>
-                            <td class="activity-3"><div></div></td>
-                            <td class="activity-4"><div></div></td>
-                            <th class="info-table-text info-text">{{ _('More') }}</th>
-                        <tr>
-                    </table>
+        <section id="submission-activity" class="sa" style="display: none;">
+            <div class="sa-head">
+                <h4 id="submission-activity-header"></h4>
+                <div id="submission-activity-actions" class="sa-years">
+                    <a href="javascript:void(0)" id="prev-year-action" aria-label="&laquo;">&lsaquo;</a>
+                    <span id="year"></span>
+                    <a href="javascript:void(0)" id="next-year-action" aria-label="&raquo;">&rsaquo;</a>
                 </div>
             </div>
-        </div>
+            <div id="submission-activity-display" class="sa-box">
+                <div class="sa-body">
+                    <div class="sa-days" aria-hidden="true">
+                        <span></span>
+                        <span>{{ _('Mon') }}</span><span></span><span>{{ _('Wed') }}</span><span></span>
+                        <span>{{ _('Fri') }}</span><span></span><span></span>
+                    </div>
+                    <div class="sa-scroll">
+                        <div id="submission-activity-grid" class="sa-grid"></div>
+                    </div>
+                </div>
+                <div class="sa-foot">
+                    <span id="submission-total-count"></span>
+                    <span class="sa-legend">
+                        {{ _('Less') }}
+                        <i class="activity-0"></i><i class="activity-1"></i><i class="activity-2"></i><i class="activity-3"></i><i class="activity-4"></i>
+                        {{ _('More') }}
+                    </span>
+                </div>
+                <div class="sa-tip" role="status" hidden></div>
+            </div>
+        </section>
 
         {% if rating %}
             <h4>{{ _('Rating history') }}</h4>
@@ -137,7 +106,7 @@
         {% include "mathjax-load.html" %}
     {% endif %}
 
-    <script type="text/javascript" src="{{ static('user_profile.js') }}"></script>
+    <script type="text/javascript" src="{{ static('user_profile.js') }}?v={{ STATIC_VERSION }}"></script>
     <script type="text/javascript">
         $(function () {
             window.init_submission_table($, {{ submission_data }}, {{ submission_metadata }}, "{{ LANGUAGE_CODE }}");
