@@ -242,7 +242,7 @@ urlpatterns = [
     ])),
     path('quiz/', include([
         path('', quiz_views.catalog, name='quiz_catalog'),
-        path('my/', quiz_views.my_quizzes, name='quiz_my'),
+        path('my/', user.UserQuizzesPage.as_view(), name='quiz_my'),
         path('join/', quiz_views.join, name='quiz_join'),
         path('join/check/', quiz_views.pin_lookup, name='quiz_pin_lookup'),
         path('qr/<str:pin>.svg', quiz_views.qr_code, name='quiz_qr'),
@@ -370,10 +370,8 @@ urlpatterns = [
     path('data/download/', user.UserDownloadData.as_view(), name='user_download_data'),
     path('user/<str:user>', include([
         path('', user.UserAboutPage.as_view(), name='user_page'),
-        path('/solved', include([
-            path('', user.UserProblemsPage.as_view(), name='user_problems'),
-            path('/ajax', user.UserPerformancePointsAjax.as_view(), name='user_pp_ajax'),
-        ])),
+        path('/solved', user.UserProblemsPage.as_view(), name='user_problems'),
+        path('/quizzes', user.UserQuizzesPage.as_view(), name='user_quizzes'),
         path('/submissions/', paged_list_view(submission.AllUserSubmissions, 'all_user_submissions_old')),
         path('/submissions/', lambda _, user:
              HttpResponsePermanentRedirect(reverse('all_user_submissions', args=[user]))),

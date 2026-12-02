@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block media %}
+    <link rel="stylesheet" href="{{ static('profile/profile.css') }}?v={{ STATIC_VERSION }}">
     {% block user_media %}{% endblock %}
 {% endblock %}
 
@@ -10,50 +11,28 @@
 
 {% block body %}
     <div class="user-info-page">
-        <div class="user-sidebar">
-            <img src="{{ gravatar(user, 135) }}" class="user-gravatar">
-            <br>
-
-            <div><b>
-                {%- trans trimmed counter=user.problem_count %}
-                    {{ counter }} problem solved
-                {% pluralize %}
-                    {{ counter }} problems solved
-                {% endtrans -%}
-            </b></div>
-
-            {% if not user.is_unlisted %}
-                <div><b class="semibold">{{ _('Rank by points:') }}</b> #{{ rank }}</div>
-            {% endif %}
-            <div>
-                <b class="semibold">{{ _('Total points:') }}</b>
-                <span title="{{ user.performance_points|floatformat(2) }}">
-                    {{ user.performance_points|floatformat(0) }}
-                </span>
-            </div>
-
-            <br>
-            <div>
-                <a href="{{ url('all_user_submissions', user.user.username) }}">{{ _('View submissions') }}</a>
-            </div>
-
-            {% if ratings %}
-                <br>
-                <div><b>
-                    {%- trans trimmed counter=ratings|length %}
-                        {{ counter }} contest written
-                    {% pluralize %}
-                        {{ counter }} contests written
-                    {% endtrans -%}
-                </b></div>
-                {% if not user.is_unlisted %}
-                    <div><b class="semibold">{{ _('Rank by rating:') }}</b> #{{ rating_rank }}</div>
+        <aside class="user-sidebar up-side">
+            <img src="{{ gravatar(user, 135) }}" class="user-gravatar up-avatar" alt="">
+            <dl class="up-stats">
+                <div><dt>{{ _('Решено задач') }}</dt><dd>{{ user.problem_count }}</dd></div>
+                <div>
+                    <dt>{{ _('Баллы') }}</dt>
+                    <dd title="{{ user.performance_points|floatformat(2) }}">{{ user.performance_points|floatformat(0) }}</dd>
+                </div>
+                {% if not user.is_unlisted %}<div><dt>{{ _('Место') }}</dt><dd>#{{ rank }}</dd></div>{% endif %}
+                {% if rating %}
+                    <div><dt>{{ _('Rating') }}</dt><dd>{{ rating_number(rating) }}</dd></div>
+                    <div>
+                        <dt>{{ _('Олимпиад') }}</dt>
+                        <dd>{{ contests }}{% if not user.is_unlisted %} <small>#{{ rating_rank }}</small>{% endif %}</dd>
+                    </div>
+                    <div><dt>{{ _('Мин. / макс.') }}</dt><dd>{{ rating_number(min_rating) }} / {{ rating_number(max_rating) }}</dd></div>
                 {% endif %}
-                <div><b class="semibold">{{ _('Rating:') }}</b> {{ rating_number(rating) }}</div>
-                <div><b class="semibold">{{ _('Min. rating:') }}</b> {{ rating_number(min_rating) }}</div>
-                <div><b class="semibold">{{ _('Max rating:') }}</b> {{ rating_number(max_rating) }}</div>
-            {% endif %}
-        </div>
+            </dl>
+            <a class="up-link" href="{{ url('all_user_submissions', user.user.username) }}">
+                <i class="fa fa-list-ul" aria-hidden="true"></i> {{ _('Посылки') }}
+            </a>
+        </aside>
         <div class="user-content">{% block user_content %}{% endblock %}</div>
     </div>
 {% endblock %}

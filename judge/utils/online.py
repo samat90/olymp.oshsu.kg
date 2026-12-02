@@ -36,6 +36,7 @@ PAGE_LABELS = {
     'user_ranking_redirect': gettext_noop('Leaderboard'),
     'user_page': gettext_noop('Profiles'),
     'user_problems': gettext_noop('Profiles'),
+    'user_quizzes': gettext_noop('Profiles'),
     'user_edit_profile': gettext_noop('Profiles'),
     'organization_list': gettext_noop('Organizations'),
     'organization_home': gettext_noop('Organizations'),

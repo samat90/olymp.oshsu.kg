@@ -3,22 +3,25 @@
 {% block tab_title %}{% if user.user != request.user %}<h2>{{ content_title or title }}</h2>{% endif %}{% endblock %}
 
 {% block tabs %}
-    {{ make_tab('about', 'fa-info-circle', url('user_page', user.user.username), _('About')) }}
-    {{ make_tab('problems', 'fa-puzzle-piece', url('user_problems', user.user.username), _('Problems')) }}
-    {% if request.user.is_superuser and user.user != request.user and not user.user.is_superuser %}
-        {{ make_tab('impersonate', 'fa-eye', url('impersonate-start', user.user.id), _('Impersonate')) }}
+    {% set own = user.user == request.user %}
+    {{ make_tab('about', 'fa-user', url('user_page', user.user.username), _('Профиль')) }}
+    {{ make_tab('problems', 'fa-check-square-o', url('user_problems', user.user.username), _('Решённые задачи')) }}
+    {% if own or public_quiz_count %}
+        {{ make_tab('quiz', 'fa-question-circle', url('user_quizzes', user.user.username),
+                    _('Мои викторины') if own else _('Викторины')) }}
     {% endif %}
-    {% if perms.auth.change_user %}
-        {{ make_tab('admin', 'fa-edit', url('admin:auth_user_change', user.user.id), _('Admin User')) }}
+    {% if own and request.profile.is_teacher %}
+        {{ make_tab('my-problems', 'fa-puzzle-piece', url('my_problems'), _('Мои задачи')) }}
+    {% endif %}
+    {% if own %}
+        {{ make_tab('edit', 'fa-cog', url('user_edit_profile'), _('Настройки')) }}
     {% endif %}
     {% if perms.judge.change_profile %}
-        {{ make_tab('admin', 'fa-edit', url('admin:judge_profile_change', user.id), _('Admin Profile')) }}
+        {{ make_tab('admin', 'fa-wrench', url('admin:judge_profile_change', user.id), _('Админка')) }}
+    {% elif perms.auth.change_user %}
+        {{ make_tab('admin', 'fa-wrench', url('admin:auth_user_change', user.user.id), _('Админка')) }}
     {% endif %}
-    {% if user.user == request.user %}
-        {{ make_tab('quiz', 'fa-question-circle', url('quiz_my'), 'Викторины') }}
-        {% if request.profile.is_teacher %}
-            {{ make_tab('my-problems', 'fa-puzzle-piece', url('my_problems'), _('Мои задачи')) }}
-        {% endif %}
-        {{ make_tab('edit', 'fa-edit', url('user_edit_profile'), _('Edit profile')) }}
+    {% if request.user.is_superuser and not own and not user.user.is_superuser %}
+        {{ make_tab('impersonate', 'fa-eye', url('impersonate-start', user.user.id), _('Impersonate')) }}
     {% endif %}
 {% endblock %}

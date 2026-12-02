@@ -34,8 +34,7 @@ from django.views.generic import DetailView, FormView, ListView, TemplateView, V
 from reversion import revisions
 
 from judge.forms import CustomAuthenticationForm, DownloadDataForm, EmailChangeForm, ProfileForm, newsletter_id
-from judge.models import Profile, Submission
-from judge.performance_points import get_pp_breakdown
+from judge.models import Profile, Quiz, Submission
 from judge.ratings import rating_class, rating_progress
 from judge.tasks import prepare_user_data
 from judge.utils.avatar import AvatarError, remove_avatar, set_avatar
@@ -46,8 +45,8 @@ from judge.utils.problems import contest_completed_ids, user_completed_ids
 from judge.utils import profile_card, site_secrets, study_profile
 from judge.utils.ranker import ranker
 from judge.utils.subscription import Subscription
-from judge.utils.unicode import utf8text
 from judge.utils.views import DiggPaginatorMixin, QueryStringSortMixin, TitleMixin, add_file_response, generic_message
+from . import quiz as quiz_views
 from .contests import ContestRanking
 
 __all__ = ['UserPage', 'UserAboutPage', 'UserProblemsPage', 'UserDownloadData', 'UserPrepareData',
@@ -126,6 +125,11 @@ class UserPage(TitleMixin, UserMixin, DetailView):
             ).count() + 1
         context.update(self.object.ratings.aggregate(min_rating=Min('rating'), max_rating=Max('rating'),
                                                      contests=Count('contest')))
+        # Other people see the quiz tab only when the author has open quizzes.
+        if self.request.user != self.object.user:
+            context['public_quiz_count'] = Quiz.objects.filter(author=self.object, is_deleted=False, is_hidden=False,
+                                                               access=Quiz.PUBLIC, questions__isnull=False) \
+                .distinct().count()
         return context
 
     def get(self, request, *args, **kwargs):
@@ -219,37 +223,22 @@ class UserProblemsPage(UserPage):
                     'problem__group__full_name': 'group',
                 }), itemgetter('group'))
         ]
-        breakdown, has_more = get_pp_breakdown(self.object, start=0, end=10)
-        context['pp_breakdown'] = breakdown
-        context['pp_has_more'] = has_more
-
         return context
 
 
-class UserPerformancePointsAjax(UserProblemsPage):
-    template_name = 'user/pp-table-body.html'
+class UserQuizzesPage(UserPage):
+    """«Мои викторины» in the owner's profile (also /quiz/my/); other people see the author's open quizzes."""
+    template_name = 'user/user-quizzes.html'
+
+    def get_title(self):
+        if self.request.user == self.object.user:
+            return _('Мои викторины')
+        return _('Викторины: %s') % self.object.display_name
 
     def get_context_data(self, **kwargs):
-        context = super(UserPerformancePointsAjax, self).get_context_data(**kwargs)
-        try:
-            start = int(self.request.GET.get('start', 0))
-            end = int(self.request.GET.get('end', settings.DMOJ_PP_ENTRIES))
-            if start < 0 or end < 0 or start > end:
-                raise ValueError
-        except ValueError:
-            start, end = 0, 100
-        breakdown, self.has_more = get_pp_breakdown(self.object, start=start, end=end)
-        context['pp_breakdown'] = breakdown
+        context = super().get_context_data(**kwargs)
+        context.update(quiz_views.profile_quizzes(self.request, self.object, self.request.user == self.object.user))
         return context
-
-    def get(self, request, *args, **kwargs):
-        httpresp = super(UserPerformancePointsAjax, self).get(request, *args, **kwargs)
-        httpresp.render()
-
-        return JsonResponse({
-            'results': utf8text(httpresp.content),
-            'has_more': self.has_more,
-        })
 
 
 class UserDataMixin:

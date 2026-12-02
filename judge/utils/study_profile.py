@@ -1,7 +1,7 @@
 """The study part of a user's profile: level, streak, badges, courses, solved topics, own materials."""
 from django.db.models import Count, F, Q
 
-from judge.models import CourseEnrollment, Deck, ProblemType, Quiz, StudyStats, Submission, UserAchievement
+from judge.models import CourseEnrollment, Deck, ProblemType, StudyStats, Submission, UserAchievement
 from judge.utils import achievements, daily, study
 
 TOPICS_SHOWN = 10
@@ -45,10 +45,9 @@ def build(request, profile):
         enrollments = enrollments.filter(course__access='public', course__status='published',
                                          completed_at__isnull=False)
     courses = list(enrollments.order_by(F('completed_at').desc(nulls_last=True), '-joined')[:12])
-    quizzes = Quiz.objects.filter(author=profile, is_deleted=False, is_hidden=False)
     decks = Deck.objects.filter(author=profile, is_deleted=False, is_hidden=False)
     if not own:
-        quizzes, decks = quizzes.filter(access=Quiz.PUBLIC), decks.filter(access=Deck.PUBLIC)
+        decks = decks.filter(access=Deck.PUBLIC)
     return {
         'own': own, 'level': level, 'badges': badges[:BADGES_SHOWN] if badges is not None else None,
         'badge_count': len(badges) if badges is not None else 0, 'badge_total': len(achievements.ACHIEVEMENTS),
@@ -56,5 +55,5 @@ def build(request, profile):
         # A certificate carries the full name: its link is for the owner and administrators.
         'certificates': own or study.is_study_admin(request.user),
         'topics': solved_topics(profile),
-        'quizzes': list(quizzes.order_by('-updated')[:6]), 'decks': list(decks.order_by('-updated')[:6]),
+        'decks': list(decks.order_by('-updated')[:6]),
     }

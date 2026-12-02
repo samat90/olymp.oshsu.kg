@@ -10634,3 +10634,54 @@ msgstr "Check the date of birth."
 
 msgid "Ссылку на сайт можно указать после первой решённой задачи."
 msgstr "You can add a website link after solving your first problem."
+
+msgid "Профиль"
+msgstr "Profile"
+
+msgid "Решённые задачи"
+msgstr "Solved problems"
+
+msgid "Викторины"
+msgstr "Quizzes"
+
+msgid "Админка"
+msgstr "Admin"
+
+msgid "Решено задач"
+msgstr "Problems solved"
+
+msgid "Баллы"
+msgstr "Points"
+
+msgid "Олимпиад"
+msgstr "Olympiads"
+
+msgid "Мин. / макс."
+msgstr "Min / max"
+
+msgid "Посылки"
+msgstr "Submissions"
+
+msgid "О себе"
+msgstr "About me"
+
+msgid "Рассказать о себе"
+msgstr "Tell about yourself"
+
+msgid "Наборы карточек"
+msgstr "Card sets"
+
+msgid "%(val)s баллов"
+msgstr "%(val)s points"
+
+msgid "Пока нет решённых задач."
+msgstr "No solved problems yet."
+
+msgid "Викторины: %s"
+msgstr "Quizzes: %s"
+
+msgid "История игр"
+msgstr "Game history"
+
+msgid "Образование"
+msgstr "Education"

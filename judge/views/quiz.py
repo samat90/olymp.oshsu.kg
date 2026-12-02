@@ -137,23 +137,32 @@ def catalog(request):
     })
 
 
-@login_required
-def my_quizzes(request):
-    profile = request.profile
-    quizzes = Quiz.objects.filter(author=profile, is_deleted=False).annotate(question_count=Count('questions')) \
-        .order_by('-updated')
-    hosted = GameSession.objects.filter(host=profile).select_related('quiz') \
-        .annotate(player_count=Count('players')).order_by('-created')[:30]
-    played = QuizPlayer.objects.filter(profile=profile).select_related('game__quiz') \
-        .order_by('-joined')[:30]
-    # The host page works only while the game state lives (engine.get_state looks back 12 hours); older unfinished
-    # games and solo games have no host page.
-    cutoff = timezone.now() - timedelta(hours=12)
-    for game in hosted:
-        game.can_open = game.is_active and game.mode != GameSession.SOLO and game.created >= cutoff
-    return render(request, 'quiz/my.html', {
-        'title': _('Мои викторины'), 'quizzes': quizzes, 'hosted': hosted, 'played': played,
-    })
+QUIZZES_PER_PAGE = 20
+
+
+def profile_quizzes(request, profile, own):
+    """The quiz tab of a profile: the author's quizzes (others see only open ones with questions) and, for the owner,
+    the games they hosted and played. A page of quizzes is 20 long; the next one comes by infinite scroll."""
+    quizzes = Quiz.objects.filter(author=profile, is_deleted=False)
+    if not own:
+        quizzes = quizzes.filter(access=Quiz.PUBLIC, is_hidden=False)
+    quizzes = quizzes.annotate(question_count=Count('questions')).order_by('-updated', '-id')
+    if not own:
+        quizzes = quizzes.filter(question_count__gt=0)
+    page = Paginator(quizzes, QUIZZES_PER_PAGE).get_page(request.GET.get('page'))
+    context = {'quiz_page': page, 'own': own, 'hosted': (), 'played': ()}
+    if own and not page.has_previous():
+        hosted = list(GameSession.objects.filter(host=profile).select_related('quiz')
+                      .annotate(player_count=Count('players')).order_by('-created')[:30])
+        # The host page works only while the game state lives (engine.get_state looks back 12 hours); older
+        # unfinished games and solo games have no host page.
+        cutoff = timezone.now() - timedelta(hours=12)
+        for game in hosted:
+            game.can_open = game.is_active and game.mode != GameSession.SOLO and game.created >= cutoff
+        context['hosted'] = hosted
+        context['played'] = QuizPlayer.objects.filter(profile=profile).select_related('game__quiz') \
+            .order_by('-joined')[:30]
+    return context
 
 
 def get_quiz(request, key):

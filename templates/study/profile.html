@@ -55,11 +55,10 @@
         </ul>
     {% endif %}
 
-    {% if study.quizzes or study.decks %}
-        <h4 class="st-h3">{{ _('Свои материалы') }}</h4>
+    {% if study.decks %}
+        <h4 class="st-h3">{{ _('Наборы карточек') }}</h4>
         <ul class="st-list">
-            {% for quiz in study.quizzes %}<li><span class="st-tag">{{ _('Викторина') }}</span><a href="{{ url('quiz_detail', quiz.key) }}">{{ quiz.title }}</a></li>{% endfor %}
-            {% for deck in study.decks %}<li><span class="st-tag">{{ _('Карточки') }}</span><a href="{{ url('deck_detail', deck.key) }}">{{ deck.title }}</a></li>{% endfor %}
+            {% for deck in study.decks %}<li><a href="{{ url('deck_detail', deck.key) }}">{{ deck.title }}</a></li>{% endfor %}
         </ul>
     {% endif %}
 </div>

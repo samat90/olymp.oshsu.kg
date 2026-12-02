@@ -1232,7 +1232,7 @@ class QuizAccessTest(QuizGameTestCase):
                          .status_code, 403)
         self.assertFalse(GameSession.objects.exists())
 
-    @needs_templates('quiz/catalog.html', 'quiz/detail.html', 'quiz/my.html')
+    @needs_templates('quiz/catalog.html', 'quiz/detail.html', 'user/user-quizzes.html')
     def test_pages_render(self):
         self.assertContains(self.client.get(reverse('quiz_catalog')), 'Столицы')
         self.assertEqual(self.client.get(reverse('quiz_catalog') + '?q=Стол&order=popular').status_code, 200)
