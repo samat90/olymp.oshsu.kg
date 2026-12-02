@@ -211,6 +211,24 @@ class Profile(models.Model):
                                                  help_text=_('Name displayed in place of username.'))
     avatar = models.CharField(max_length=100, blank=True, default='', verbose_name=_('avatar'),
                               help_text=_('Uploaded picture, relative to MEDIA_ROOT.'))
+    # Questionnaire (anketa): personal data and contacts. `privacy` maps a field key to True (shown to
+    # everybody) or False (owner and administrators only); keys that are absent use the defaults
+    # from judge.utils.profile_card.
+    birth_date = models.DateField(verbose_name=_('Дата рождения'), null=True, blank=True)
+    city = models.CharField(max_length=64, blank=True, default='', verbose_name=_('Город'))
+    country = models.CharField(max_length=64, blank=True, default='', verbose_name=_('Страна'))
+    institution = models.CharField(max_length=128, blank=True, default='', verbose_name=_('Школа или университет'))
+    grade = models.CharField(max_length=32, blank=True, default='', verbose_name=_('Класс или курс'))
+    faculty = models.CharField(max_length=128, blank=True, default='', verbose_name=_('Факультет'))
+    phone = models.CharField(max_length=32, blank=True, default='', verbose_name=_('Телефон'))
+    whatsapp = models.CharField(max_length=32, blank=True, default='', verbose_name=_('WhatsApp'))
+    telegram = models.CharField(max_length=40, blank=True, default='', verbose_name=_('Telegram'))
+    instagram = models.CharField(max_length=40, blank=True, default='', verbose_name=_('Instagram'))
+    vk = models.CharField(max_length=40, blank=True, default='', verbose_name=_('ВКонтакте'))
+    github = models.CharField(max_length=40, blank=True, default='', verbose_name=_('GitHub'))
+    codeforces = models.CharField(max_length=40, blank=True, default='', verbose_name=_('Codeforces'))
+    website = models.URLField(max_length=200, blank=True, default='', verbose_name=_('Сайт'))
+    privacy = models.JSONField(default=dict, blank=True, verbose_name=_('Видимость данных анкеты'))
 
     @cached_property
     def organization(self):

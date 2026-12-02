@@ -4,6 +4,7 @@
 
 {% block user_media %}
     <link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('profile/profile.css') }}?v={{ STATIC_VERSION }}">
 {% endblock %}
 
 {% block title_row %}
@@ -23,6 +24,7 @@
                 </p>
             {% endif %}
         {% endwith %}
+        {% include "user/profile-card.html" %}
         {% if perms.judge.change_profile %}
             {% with notes=user.notes %}
                 {% if notes %}

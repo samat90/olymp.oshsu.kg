@@ -4,6 +4,12 @@ from django.db import migrations, models
 BATCH = 1000
 
 
+# Profile columns added by later migrations: the real model is used here, so they must not be read.
+DEFER_LATER = ('birth_date', 'city', 'country', 'institution', 'grade', 'faculty',
+               'phone', 'whatsapp', 'telegram', 'instagram', 'vk', 'github', 'codeforces', 'website', 'privacy',
+               )
+
+
 def to_partial(apps, schema_editor):
     """Every problem gives partial points: old submissions on all-or-nothing problems are rescored by passed tests.
 
@@ -29,7 +35,8 @@ def to_partial(apps, schema_editor):
     if changed:
         Submission.objects.bulk_update(changed, ['points'])
 
-    for profile in Profile.objects.filter(submission__isnull=False).distinct().defer('is_teacher').iterator():
+    for profile in Profile.objects.filter(submission__isnull=False).distinct().defer('is_teacher', *DEFER_LATER) \
+            .iterator():
         profile._updating_stats_only = True
         profile.calculate_points()
         cache.delete('user_complete:%d' % profile.id)

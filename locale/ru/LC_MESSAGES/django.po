@@ -8152,3 +8152,6 @@ msgstr "проверен преподавателем"
 
 msgid "checked by"
 msgstr "кто проверил"
+
+msgid "Statement"
+msgstr "Условие"

@@ -12,13 +12,14 @@ from django.core.validators import RegexValidator
 from django.db.models import Q
 from django.forms import BooleanField, CharField, ChoiceField, Form, ModelForm, MultipleChoiceField
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _, ngettext_lazy
 
 from judge.models import Contest, Language, Organization, Problem, ProblemPointsVote, Profile, Submission, \
     WebAuthnCredential
 from judge.utils.languages import FILE_LANGUAGES, MAX_PROJECT, MAX_SOURCE
-from judge.utils import site_secrets
+from judge.utils import profile_card, site_secrets
 from judge.utils.mail import validate_email_domain
 from judge.utils.subscription import newsletter_id
 from judge.widgets import AceWidget, MartorWidget, Select2MultipleWidget, Select2Widget
@@ -44,15 +45,39 @@ two_factor_validators_by_length = {
 }
 
 
+QUESTIONNAIRE_TEXT = ('city', 'country', 'institution', 'grade', 'faculty')
+QUESTIONNAIRE_HANDLES = tuple(profile_card.HANDLES)
+QUESTIONNAIRE_LAYOUT = (
+    ('name', ('last_name', 'first_name')), ('birth_date', ('birth_date',)),
+    ('location', ('city', 'country')), ('education', ('institution', 'grade', 'faculty')),
+    ('phone', ('phone',)), ('whatsapp', ('whatsapp',)), ('telegram', ('telegram',)),
+    ('instagram', ('instagram',)), ('vk', ('vk',)), ('github', ('github',)),
+    ('codeforces', ('codeforces',)), ('website', ('website',)),
+)
+
+
 class ProfileForm(ModelForm):
     if newsletter_id is not None:
         newsletter = forms.BooleanField(label=_('Subscribe to contest updates'), initial=False, required=False)
     test_site = forms.BooleanField(label=_('Enable experimental features'), initial=False, required=False)
+    last_name = CharField(max_length=64, required=False, label=_('Фамилия'),
+                          widget=forms.TextInput(attrs={'autocomplete': 'family-name'}))
+    first_name = CharField(max_length=64, required=False, label=_('Имя'),
+                           widget=forms.TextInput(attrs={'autocomplete': 'given-name'}))
 
     class Meta:
         model = Profile
-        fields = ['about', 'organizations', 'timezone', 'language', 'ace_theme', 'site_theme', 'user_script']
+        fields = ['about', 'organizations', 'timezone', 'language', 'ace_theme', 'site_theme', 'user_script',
+                  'birth_date', *QUESTIONNAIRE_TEXT, 'phone', 'whatsapp', *QUESTIONNAIRE_HANDLES, 'website']
         widgets = {
+            'birth_date': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'autocomplete': 'bday'}),
+            'city': forms.TextInput(attrs={'autocomplete': 'address-level2'}),
+            'country': forms.TextInput(attrs={'autocomplete': 'country-name'}),
+            'phone': forms.TextInput(attrs={'type': 'tel', 'inputmode': 'tel', 'autocomplete': 'tel',
+                                            'placeholder': '+996 700 123 456'}),
+            'whatsapp': forms.TextInput(attrs={'type': 'tel', 'inputmode': 'tel', 'autocomplete': 'off',
+                                               'placeholder': '+996 700 123 456'}),
+            'website': forms.URLInput(attrs={'placeholder': 'https://'}),
             'timezone': Select2Widget(attrs={'style': 'width:200px'}),
             'language': Select2Widget(attrs={'style': 'width:200px'}),
             'ace_theme': Select2Widget(attrs={'style': 'width:200px'}),
@@ -65,6 +90,39 @@ class ProfileForm(ModelForm):
             widgets['math_engine'] = Select2Widget(attrs={'style': 'width:200px'})
 
         widgets['about'] = MartorWidget(attrs={'data-markdownfy-url': reverse_lazy('profile_preview')})
+
+    def clean_telegram(self):
+        return profile_card.clean_handle('telegram', self.cleaned_data.get('telegram') or '')
+
+    def clean_instagram(self):
+        return profile_card.clean_handle('instagram', self.cleaned_data.get('instagram') or '')
+
+    def clean_vk(self):
+        return profile_card.clean_handle('vk', self.cleaned_data.get('vk') or '')
+
+    def clean_github(self):
+        return profile_card.clean_handle('github', self.cleaned_data.get('github') or '')
+
+    def clean_codeforces(self):
+        return profile_card.clean_handle('codeforces', self.cleaned_data.get('codeforces') or '')
+
+    def clean_phone(self):
+        return profile_card.clean_phone(self.cleaned_data.get('phone') or '')
+
+    def clean_whatsapp(self):
+        return profile_card.clean_phone(self.cleaned_data.get('whatsapp') or '')
+
+    def clean_website(self):
+        value = self.cleaned_data.get('website') or ''
+        if value and not value.lower().startswith(('http://', 'https://')):
+            raise ValidationError(_('Ссылка должна начинаться с http:// или https://'))
+        return value
+
+    def clean_birth_date(self):
+        value = self.cleaned_data.get('birth_date')
+        if value and not 1920 <= value.year or value and value > timezone.localdate():
+            raise ValidationError(_('Проверьте дату рождения.'))
+        return value
 
     def clean_about(self):
         if 'about' in self.changed_data and not self.instance.has_any_solves:
@@ -92,6 +150,26 @@ class ProfileForm(ModelForm):
         if not self.fields['organizations'].queryset:
             self.fields.pop('organizations')
         self.fields['user_script'].widget = AceWidget(mode='javascript', theme=user.profile.resolved_ace_theme)
+        self.user = user
+        self.fields['last_name'].initial = user.last_name
+        self.fields['first_name'].initial = user.first_name
+        for key in profile_card.KEYS:
+            self.fields['show_' + key] = BooleanField(
+                required=False, label=_('Видно всем'), initial=profile_card.is_public(self.instance, key),
+            )
+
+    def questionnaire_rows(self):
+        """The questionnaire for the template: key -> (fields, 'visible to everybody' switch)."""
+        return {key: ([self[name] for name in names], self['show_' + key]) for key, names in QUESTIONNAIRE_LAYOUT}
+
+    def save(self, commit=True):
+        self.instance.privacy = {key: bool(self.cleaned_data['show_' + key]) for key in profile_card.KEYS}
+        profile = super().save(commit)
+        if commit:
+            self.user.first_name = self.cleaned_data['first_name']
+            self.user.last_name = self.cleaned_data['last_name']
+            self.user.save(update_fields=['first_name', 'last_name'])
+        return profile
 
 
 class EmailChangeForm(Form):

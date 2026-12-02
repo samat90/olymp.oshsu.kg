@@ -2,6 +2,12 @@ from django.core.cache import cache
 from django.db import migrations, models, transaction
 
 
+# Profile columns added by later migrations: the real model is used here, so they must not be read.
+DEFER_LATER = ('birth_date', 'city', 'country', 'institution', 'grade', 'faculty',
+               'phone', 'whatsapp', 'telegram', 'instagram', 'vk', 'github', 'codeforces', 'website', 'privacy',
+               )
+
+
 def to_100(apps, schema_editor):
     """Every problem and contest problem is worth 100 points; old submissions are rescored, nothing is deleted."""
     # Recalculation needs the model methods (contest formats, user points), so the real models are used.
@@ -46,7 +52,7 @@ def to_100(apps, schema_editor):
         except Exception as e:  # e.g. the MySQL-only "ioi16" format; the table can be rebuilt from the admin later
             print('  contest %s: results not recomputed (%s)' % (participation.contest.key, e))
 
-    for profile in Profile.objects.filter(id__in=users).defer('is_teacher'):
+    for profile in Profile.objects.filter(id__in=users).defer('is_teacher', *DEFER_LATER):
         profile._updating_stats_only = True
         profile.calculate_points()
         cache.delete('user_complete:%d' % profile.id)

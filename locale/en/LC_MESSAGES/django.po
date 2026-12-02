@@ -10541,3 +10541,93 @@ msgstr "The <style> and <noscript> tags are not allowed in a statement."
 
 msgid "Теги <style>, <noscript> и атрибут style в условии не разрешены."
 msgstr "The <style> and <noscript> tags and the style attribute are not allowed in a statement."
+
+msgid "Видно всем"
+msgstr "Visible to everyone"
+
+msgid "Только мне"
+msgstr "Only me"
+
+msgid "Скрыто от других"
+msgstr "Hidden from others"
+
+msgid "Личные данные"
+msgstr "Personal details"
+
+msgid "Фамилия и имя"
+msgstr "Last and first name"
+
+msgid "Дата рождения"
+msgstr "Date of birth"
+
+msgid "Город и страна"
+msgstr "City and country"
+
+msgid "Город"
+msgstr "City"
+
+msgid "Страна"
+msgstr "Country"
+
+msgid "Часовой пояс"
+msgstr "Time zone"
+
+msgid "Учёба"
+msgstr "Education"
+
+msgid "Школа или университет"
+msgstr "School or university"
+
+msgid "Класс или курс"
+msgstr "Grade or year"
+
+msgid "Факультет"
+msgstr "Faculty"
+
+msgid "Учебное заведение"
+msgstr "School or university"
+
+msgid "Контакты"
+msgstr "Contacts"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Telegram"
+msgstr "Telegram"
+
+msgid "Instagram"
+msgstr "Instagram"
+
+msgid "ВКонтакте"
+msgstr "VKontakte"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "Codeforces"
+msgstr "Codeforces"
+
+msgid "Сайт"
+msgstr "Website"
+
+msgid "Соцсети и сайт"
+msgstr "Social networks and website"
+
+msgid "Видимость данных анкеты"
+msgstr "Visibility of the questionnaire"
+
+msgid "Проверьте поля формы, ошибки отмечены красным."
+msgstr "Check the form fields, errors are marked in red."
+
+msgid "Укажите имя пользователя без пробелов (можно вставить ссылку на профиль)."
+msgstr "Enter the username without spaces (a link to the profile also works)."
+
+msgid "Введите номер телефона, например +996 700 123 456."
+msgstr "Enter a phone number, for example +996 700 123 456."
+
+msgid "Ссылка должна начинаться с http:// или https://"
+msgstr "The link must start with http:// or https://"
+
+msgid "Проверьте дату рождения."
+msgstr "Check the date of birth."

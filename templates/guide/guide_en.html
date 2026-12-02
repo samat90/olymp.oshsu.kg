@@ -3,6 +3,7 @@
 {% block toc %}
 <a href="#start">Sign up</a>
 <a href="#signin">Sign-in and password</a>
+<a href="#profile">Profile and questionnaire</a>
 <a href="#problems">Problems and submissions</a>
 <a href="#compiler">Compiler</a>
 <a href="#contests">Olympiads</a>
@@ -40,6 +41,15 @@
 {{ shot('password-reset', 'Password recovery') }}
 <p>Besides the username and password you can sign in with Google when the sign-in page has the “Sign in with Google” button. A new user chooses a username once. If an account with this email already exists, sign in with your username and password first, then press “Connect Google” on the profile editing page.</p>
 {{ shot('login-google', 'Sign-in page') }}
+
+<h2 id="profile">Profile and questionnaire</h2>
+<ol>
+    <li>Open your page (your name in the top bar) and go to the "Edit profile" tab.</li>
+    <li>Fill in the questionnaire by section: "Personal details" (last and first name, date of birth, city and country, time zone), "Education" (school or university, grade or year, faculty), "Contacts" (phone, WhatsApp), "Social networks and website" (Telegram, Instagram, VKontakte, GitHub, Codeforces, website). Every field is optional. For social networks a username is enough, and a link also works.</li>
+    <li>Each field has a switch. "Visible to everyone" shows the data on your page to any visitor, "Only me" keeps it visible to you and the administrators. Phone, WhatsApp, date of birth and name are "Only me" by default, everything else is "Visible to everyone".</li>
+    <li>Press "Update profile" at the bottom of the page.</li>
+</ol>
+<p>On your own page hidden data is marked "Hidden from others", so you always see exactly what other people can see. Your avatar, password, email and the Google connection are changed on the same page, below the questionnaire.</p>
 
 <h2 id="problems">Problems and submissions</h2>
 <ol>

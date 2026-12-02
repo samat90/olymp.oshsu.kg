@@ -8,6 +8,7 @@ from django.utils.translation import gettext, gettext_lazy as _, ngettext
 from reversion.admin import VersionAdmin
 
 from judge.models import Profile, WebAuthnCredential
+from judge.utils import profile_card
 from judge.utils.views import NoBatchDeleteMixin
 from judge.widgets import AdminAceWidget, AdminMartorWidget, AdminSelect2Widget
 
@@ -61,10 +62,12 @@ class WebAuthnInline(admin.TabularInline):
 
 
 class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
-    fields = ('user', 'is_teacher', 'display_rank', 'about', 'organizations', 'timezone', 'language', 'ace_theme',
+    fields = ('user', 'full_name', 'is_teacher', 'display_rank', 'about', 'organizations', 'timezone', 'language',
+              'birth_date', 'city', 'country', 'institution', 'grade', 'faculty', 'phone', 'whatsapp', 'telegram',
+              'instagram', 'vk', 'github', 'codeforces', 'website', 'visibility', 'ace_theme',
               'math_engine', 'last_access', 'ip', 'mute', 'is_unlisted', 'is_banned_from_problem_voting',
               'username_display_override', 'notes', 'is_totp_enabled', 'user_script', 'current_contest')
-    readonly_fields = ('user',)
+    readonly_fields = ('user', 'full_name', 'visibility')
     list_display = ('admin_user_admin', 'email', 'teacher_flag', 'is_totp_enabled', 'timezone_full',
                     'date_joined', 'last_access', 'ip', 'show_public')
     ordering = ('user__username',)
@@ -120,6 +123,17 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
             actions[name] = (func, name, desc)
 
         return actions
+
+    @admin.display(description='Фамилия и имя')
+    def full_name(self, obj):
+        return ' '.join(part for part in (obj.user.last_name, obj.user.first_name) if part) or '—'
+
+    @admin.display(description='Что видно всем в анкете')
+    def visibility(self, obj):
+        shown = [str(profile_card.LABELS[key]) for key in profile_card.KEYS if profile_card.is_public(obj, key)]
+        hidden = [str(profile_card.LABELS[key]) for key in profile_card.KEYS if not profile_card.is_public(obj, key)]
+        return 'Видно всем: %s. Только владельцу и администраторам: %s.' % (
+            ', '.join(shown) or '—', ', '.join(hidden) or '—')
 
     @admin.display(description=TEACHER_LABEL, ordering='is_teacher', boolean=True)
     def teacher_flag(self, obj):

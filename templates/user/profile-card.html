@@ -1,0 +1,17 @@
+{% if card %}
+    <div class="pf-card">
+        <dl>
+            {% for item in card %}
+                <div class="pf-row">
+                    <dt>{{ item.label }}</dt>
+                    <dd>
+                        {%- if item.href %}<a href="{{ item.href }}" rel="nofollow noopener noreferrer"
+                                              {% if item.href.startswith('http') %}target="_blank"{% endif %}>{{ item.text }}</a>
+                        {%- else %}{{ item.text }}{% endif %}
+                        {%- if not item.public %}<span class="pf-hidden">{{ _('Скрыто от других') }}</span>{% endif -%}
+                    </dd>
+                </div>
+            {% endfor %}
+        </dl>
+    </div>
+{% endif %}

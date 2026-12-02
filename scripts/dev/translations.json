@@ -5765,5 +5765,141 @@
   "Теги <style>, <noscript> и атрибут style в условии не разрешены.": {
     "en": "The <style> and <noscript> tags and the style attribute are not allowed in a statement.",
     "ky": "Шартта <style>, <noscript> тегдерине жана style атрибутуна уруксат жок."
+  },
+  "Statement": {
+    "ru": "Условие",
+    "ky": "Шарты"
+  },
+  "Видно всем": {
+    "en": "Visible to everyone",
+    "ky": "Баарына көрүнөт"
+  },
+  "Только мне": {
+    "en": "Only me",
+    "ky": "Мага гана"
+  },
+  "Скрыто от других": {
+    "en": "Hidden from others",
+    "ky": "Башкалардан жашырылган"
+  },
+  "Личные данные": {
+    "en": "Personal details",
+    "ky": "Жеке маалымат"
+  },
+  "Фамилия и имя": {
+    "en": "Last and first name",
+    "ky": "Фамилиясы жана аты"
+  },
+  "Фамилия": {
+    "en": "Last name",
+    "ky": "Фамилиясы"
+  },
+  "Имя": {
+    "en": "First name",
+    "ky": "Аты"
+  },
+  "Дата рождения": {
+    "en": "Date of birth",
+    "ky": "Туулган күнү"
+  },
+  "Город и страна": {
+    "en": "City and country",
+    "ky": "Шаар жана өлкө"
+  },
+  "Город": {
+    "en": "City",
+    "ky": "Шаар"
+  },
+  "Страна": {
+    "en": "Country",
+    "ky": "Өлкө"
+  },
+  "Часовой пояс": {
+    "en": "Time zone",
+    "ky": "Убакыт алкагы"
+  },
+  "Учёба": {
+    "en": "Education",
+    "ky": "Окуу"
+  },
+  "Школа или университет": {
+    "en": "School or university",
+    "ky": "Мектеп же университет"
+  },
+  "Класс или курс": {
+    "en": "Grade or year",
+    "ky": "Класс же курс"
+  },
+  "Факультет": {
+    "en": "Faculty",
+    "ky": "Факультет"
+  },
+  "Учебное заведение": {
+    "en": "School or university",
+    "ky": "Окуу жайы"
+  },
+  "Контакты": {
+    "en": "Contacts",
+    "ky": "Байланыш"
+  },
+  "WhatsApp": {
+    "en": "WhatsApp",
+    "ky": "WhatsApp"
+  },
+  "Telegram": {
+    "en": "Telegram",
+    "ky": "Telegram"
+  },
+  "Instagram": {
+    "en": "Instagram",
+    "ky": "Instagram"
+  },
+  "ВКонтакте": {
+    "en": "VKontakte",
+    "ky": "ВКонтакте"
+  },
+  "GitHub": {
+    "en": "GitHub",
+    "ky": "GitHub"
+  },
+  "Codeforces": {
+    "en": "Codeforces",
+    "ky": "Codeforces"
+  },
+  "Сайт": {
+    "en": "Website",
+    "ky": "Сайт"
+  },
+  "Соцсети и сайт": {
+    "en": "Social networks and website",
+    "ky": "Социалдык тармактар жана сайт"
+  },
+  "Видимость данных анкеты": {
+    "en": "Visibility of the questionnaire",
+    "ky": "Анкета маалыматынын көрүнүшү"
+  },
+  "Проверьте поля формы, ошибки отмечены красным.": {
+    "en": "Check the form fields, errors are marked in red.",
+    "ky": "Форманын талааларын текшериңиз, каталар кызыл менен белгиленген."
+  },
+  "Укажите имя пользователя без пробелов (можно вставить ссылку на профиль).": {
+    "en": "Enter the username without spaces (a link to the profile also works).",
+    "ky": "Колдонуучу атын боштуксуз жазыңыз (профилдин шилтемесин да киргизсе болот)."
+  },
+  "Введите номер телефона, например +996 700 123 456.": {
+    "en": "Enter a phone number, for example +996 700 123 456.",
+    "ky": "Телефон номерин жазыңыз, мисалы +996 700 123 456."
+  },
+  "Ссылка должна начинаться с http:// или https://": {
+    "en": "The link must start with http:// or https://",
+    "ky": "Шилтеме http:// же https:// менен башталышы керек"
+  },
+  "Проверьте дату рождения.": {
+    "en": "Check the date of birth.",
+    "ky": "Туулган күндү текшериңиз."
+  },
+  "Update profile": {
+    "ru": "Обновить профиль",
+    "ky": "Профилди жаңыртуу"
   }
 }

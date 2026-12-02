@@ -2,6 +2,7 @@
 
 {% block user_media %}
     {% include "timezone/media-css.html" %}
+    <link rel="stylesheet" href="{{ static('profile/profile.css') }}?v={{ STATIC_VERSION }}">
     {{ form.media.css }}
     <style>
         .sortedm2m-container, .sortedm2m-container p.selector-filter {
@@ -278,10 +279,13 @@
                     <a href="#" class="close">x</a>
                     {{ form.non_field_errors() }}
                     {{ form.about.errors }}
+                    {% if not form.non_field_errors() and not form.about.errors %}{{ _('Проверьте поля формы, ошибки отмечены красным.') }}{% endif %}
                 </div>
             {% endif %}
 
             {% csrf_token %}
+
+            {% include "user/profile-questionnaire.html" %}
 
             <div style="padding-top:0.5em" class="block-header grayed">{{ _('Self-description:') }}</div>
             {{ form.about }}
@@ -290,10 +294,6 @@
             <div class="settings" style="padding-top:0.7em">
                 <div class="pane" style="vertical-align:top">
                     <table style="padding-right:0.8em">
-                        <tr title="{{ _('Select your closest major city') }}">
-                            <td><label class="inline-header grayed">{{ _('Time zone:') }}</label></td>
-                            <td><span class="fullwidth">{{ form.timezone }}</span></td>
-                        </tr>
                         <tr>
                             <td><label class="inline-header grayed">{{ _('Language:') }}</label></td>
                             <td><span class="fullwidth">{{ form.language }}</span></td>
