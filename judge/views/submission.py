@@ -27,14 +27,16 @@ from judge.utils.infinite_paginator import InfinitePaginationMixin
 from judge.utils.lazy import memo_lazy
 from judge.utils.problems import get_result_data, user_completed_ids, user_editable_ids, user_tester_ids
 from judge.utils.raw_sql import join_sql_subquery, use_straight_join
+from judge.utils.submission_time import attach_max_case_times, time_over_limit
 from judge.utils.views import DiggPaginatorMixin, TitleMixin, generic_message
 
 
 def submission_related(queryset):
     return queryset.select_related('user__user', 'problem', 'language') \
         .only('id', 'user__user__username', 'user__display_rank', 'user__is_teacher', 'user__rating', 'problem__name',
-              'problem__code', 'problem__is_public', 'problem__points', 'language__short_name', 'language__key',
-              'date', 'is_archived', 'time', 'memory', 'points', 'result', 'status', 'case_points', 'case_total', 'current_testcase', 'contest_object',
+              'problem__code', 'problem__is_public', 'problem__points', 'problem__time_limit',
+              'language__short_name', 'language__key', 'date', 'is_archived', 'time', 'memory', 'points', 'result',
+              'status', 'case_points', 'case_total', 'current_testcase', 'contest_object',
               'locked_after', 'problem__submission_source_visibility_mode', 'user__username_display_override') \
         .prefetch_related('contest_object__authors', 'contest_object__curators')
 
@@ -186,6 +188,8 @@ class SubmissionStatus(SubmissionDetailBase):
             pass
         else:
             context['time_limit'] = lang_limit.time_limit
+        has_tle = any(case.status == 'TLE' for batch in context['batches'] for case in batch['cases'])
+        context['max_case_tle'] = time_over_limit(context['max_execution_time'], has_tle, context['time_limit'])
         return context
 
 
@@ -332,6 +336,8 @@ class SubmissionsListBase(DiggPaginatorMixin, TitleMixin, ListView):
         context['dynamic_update'] = False
         context['dynamic_contest_id'] = self.in_contest and self.contest.id
         context['show_problem'] = self.show_problem
+        if context.get('submissions') is not None:
+            context['submissions'] = attach_max_case_times(context['submissions'])
 
         profile = self.request.profile
         context['completed_problem_ids'] = memo_lazy(lambda: user_completed_ids(profile), set) if authenticated else []
@@ -533,6 +539,7 @@ def single_submission(request):
     submission = get_object_or_404(submission_related(Submission.objects.all()), id=int(request.GET['id']))
     if not submission.problem.is_accessible_by(request.user):
         raise Http404()
+    attach_max_case_times([submission])
 
     return render(request, 'submission/row.html', {
         'submission': submission,

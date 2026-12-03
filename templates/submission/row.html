@@ -51,8 +51,9 @@
 </td>
 <td class="sub-time">
     {%- if submission.status in ('QU', 'P', 'G', 'CE', 'IE', 'AB') -%}—
-    {%- elif submission.result == 'TLE' -%}—
-    {%- else -%}{{ (submission.time or 0)|floatformat(2) }}s{%- endif -%}
+    {%- elif submission.max_case_tle -%}&gt;{{ submission.problem.time_limit|floatformat(2) }}s
+    {%- elif submission.result == 'TLE' and submission.max_case_time is none -%}—
+    {%- else -%}{{ (submission.shown_time or 0)|floatformat(2) }}s{%- endif -%}
 </td>
 <td class="sub-mem">
     {%- if submission.status in ('QU', 'P', 'G', 'CE', 'IE', 'AB') -%}—

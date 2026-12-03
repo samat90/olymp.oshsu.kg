@@ -90,6 +90,15 @@ class Submission(models.Model):
     locked_after = models.DateTimeField(verbose_name=_('submission lock'), null=True, blank=True)
     is_archived = models.BooleanField(verbose_name=_('is archived'), default=False)
 
+    # Slowest test and whether it ran out of time; set for a page of rows by attach_max_case_times.
+    max_case_time = None
+    max_case_tle = False
+
+    @property
+    def shown_time(self):
+        """Time for lists: the slowest test when known, otherwise the stored sum."""
+        return self.time if self.max_case_time is None else self.max_case_time
+
     @classmethod
     def result_class_from_code(cls, result, case_points, case_total):
         if result == 'AC':
