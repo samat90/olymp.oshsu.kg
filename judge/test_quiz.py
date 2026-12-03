@@ -1175,6 +1175,13 @@ class QuizAccessTest(QuizGameTestCase):
         self.launch()
         self.launch(client=self.login(self.admin))
         self.assertEqual(self.host.post(solo_url).status_code, 302)
+        # A game left open by its host stops counting after half an hour without a phase change.
+        old = timezone.now() - timedelta(minutes=engine.ACTIVE_GAME_MINUTES + 1)
+        GameSession.objects.update(phase_started=old, created=old)
+        self.assertFalse(engine.running_game(self.quiz))
+        self.assertFalse(engine.running_games().exists())
+        GameSession.objects.filter(pin=pin).update(phase_started=timezone.now())
+        self.assertTrue(engine.running_game(self.quiz))
         # When the games are over, anyone may play or host the public quiz again.
         GameSession.objects.update(status=GameSession.FINISHED)
         self.assertEqual(self.login(self.other).post(solo_url).status_code, 302)

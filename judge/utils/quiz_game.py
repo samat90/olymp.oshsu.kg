@@ -26,6 +26,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.core.cache import cache
 from django.db import IntegrityError, connection, transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -45,7 +46,7 @@ LEADERBOARD_SIZE = 10
 OPEN_SHOWN = 60
 MAX_PLAYERS = GameSession.MAX_PLAYERS
 JOINS_PER_IP = getattr(settings, 'QUIZ_JOINS_PER_IP', 1500)   # per 10 minutes; classrooms share one IP
-RUNNING_GAME_HOURS = 3
+ACTIVE_GAME_MINUTES = 30   # a hosted game with no phase change for this long was left open by its host
 
 
 class GameError(Exception):
@@ -864,13 +865,20 @@ def leaderboard_data(game_id):
     return cache.get(k('lb', game_id)) or {'top': [], 'total': 0}
 
 
+def running_games():
+    """Hosted and automatic games being played now. Every phase change (question, reveal, leaderboard) stamps
+    phase_started, so a game whose last change is older than ACTIVE_GAME_MINUTES was left open by its host
+    and no longer counts; a game still in its lobby counts from its creation. Solo games never count.
+    Used by running_game() and by scripts/server/autodeploy.sh (no restart in the middle of a game)."""
+    since = timezone.now() - timedelta(minutes=ACTIVE_GAME_MINUTES)
+    return GameSession.objects.exclude(status=GameSession.FINISHED).exclude(mode=GameSession.SOLO) \
+        .filter(Q(phase_started__gte=since) | Q(phase_started__isnull=True, created__gte=since))
+
+
 def running_game(quiz, except_host=None):
-    """True while a game with players answering may be going on: the answers must not be copied out then.
-    Solo games do not count, and a game left open longer than a few hours is forgotten. Games hosted by
-    `except_host` (a profile) do not count either: their host sees the answers anyway."""
-    since = timezone.now() - timedelta(hours=RUNNING_GAME_HOURS)
-    games = GameSession.objects.filter(quiz=quiz, created__gte=since) \
-        .exclude(status=GameSession.FINISHED).exclude(mode=GameSession.SOLO)
+    """True while a game of this quiz may be going on: the answers must not be copied out then (see
+    running_games). Games hosted by `except_host` (a profile) do not count: their host sees the answers."""
+    games = running_games().filter(quiz=quiz)
     if except_host is not None:
         games = games.exclude(host=except_host)
     return games.exists()

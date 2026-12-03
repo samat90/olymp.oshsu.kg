@@ -263,19 +263,14 @@ print(','.join(qs.values_list('key', flat=True)))" 2>/dev/null) || log "WARN: co
 }
 
 # PINs of the quiz games being played right now (hosted or auto, not solo): a restart in the middle of a
-# game turns every phone into "no network" for half a minute (seen 01.12 and 02.12.2026). A game counts while
-# its current phase began in the last OLYMP_QUIZ_IDLE_MINUTES (default 15): a forgotten open game does not
-# hold back updates for long. Like running_olympiads, a database that cannot be asked prints nothing.
+# game turns every phone into "no network" for half a minute (seen 01.12 and 02.12.2026). Same rule as the
+# site uses against copies of a running game (judge.utils.quiz_game.running_games): a game left open with no
+# phase change for 30 minutes does not hold back updates. Like running_olympiads, a database that cannot be
+# asked prints nothing.
 running_quizzes() {
     (cd "$APP" && venv/bin/python manage.py shell -c "
-from datetime import timedelta
-from django.db.models import Q
-from django.utils import timezone
-from judge.models import GameSession
-since = timezone.now() - timedelta(minutes=${OLYMP_QUIZ_IDLE_MINUTES:-15})
-qs = GameSession.objects.exclude(status=GameSession.FINISHED).exclude(mode=GameSession.SOLO) \
-    .filter(Q(phase_started__gte=since) | Q(created__gte=since))
-print(','.join(qs.values_list('pin', flat=True)[:20]))" 2>/dev/null) || log "WARN: could not check for running quizzes" >&2
+from judge.utils.quiz_game import running_games
+print(','.join(running_games().values_list('pin', flat=True)[:20]))" 2>/dev/null) || log "WARN: could not check for running quizzes" >&2
 }
 
 [ -f "$PAUSED" ] && exit 0
