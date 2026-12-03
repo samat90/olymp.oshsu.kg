@@ -81,7 +81,7 @@ log "installing version $version (was ${current:-none})"
 # On the judge: back up what is replaced, install what differs, then reload/restart only what is needed.
 if (cd "$bundle/files" && tar cf - .) | $SSH "$JUDGE" "set -u
     b=/home/admin/judge-backup/\$(date +%Y%m%d-%H%M%S); t=\$(mktemp -d); tar xf - -C \$t; cd \$t
-    units=0; execs=0; runner=0; fail=0
+    units=0; execs=0; runner=0; sysctl=0; fail=0
     for f in \$(find . -type f | sort); do
         p=\${f#.}
         cmp -s \"\$f\" \"\$p\" 2>/dev/null && continue
@@ -95,10 +95,12 @@ if (cd "$bundle/files" && tar cf - .) | $SSH "$JUDGE" "set -u
             */systemd/system/olymp-runner*) units=1; runner=1 ;;
             */systemd/system/*) units=1 ;;
             */dmoj/executors/*) execs=1 ;;
+            /etc/sysctl.d/*) sysctl=1 ;;
         esac
     done
     rm -rf \$t
     [ \$units = 1 ] && { sudo -n systemctl daemon-reload || fail=1; }
+    [ \$sysctl = 1 ] && { sudo -n sysctl -q --system || fail=1; }
     [ \$runner = 1 ] && { sudo -n systemctl restart olymp-runner || fail=1; }
     if [ \$execs = 1 ]; then
         js=\$(systemctl list-units --plain --no-legend 'olymp-judge*.service' | awk '{print \$1}')

@@ -81,7 +81,7 @@ check_is() { # check_is <description> <got> <expected>
 }
 run_daily() { # run_daily <stamp> ; extra settings come from the environment
     OLYMP_BACKUP_DIR=$D OLYMP_APP=$W/app OLYMP_REDIS_RDB=$W/dump.rdb OLYMP_MIN_DB_BYTES=1000 \
-        OLYMP_BACKUP_STAMP=$1 bash "$DAILY" > "$W/log" 2>&1
+        OLYMP_KEEP_DB=${KEEP_DB:-1} OLYMP_BACKUP_STAMP=$1 bash "$DAILY" > "$W/log" 2>&1
 }
 fresh() { # a daily folder with three old good copies and a few files that must never be touched
     rm -rf "$W/app" "$W/olymp"
@@ -215,6 +215,15 @@ export FAKE_DUMP=small
 run_daily 20261104-0330
 unset FAKE_DUMP
 check_is "database copies" "$(names 'db-2026????-????.dump')" "db-20261103-0330.dump db-20261104-0330.dump "
+
+echo "daily: the newest database dumps are kept (KEEP_DB), the other kinds only once"
+fresh
+for day in 04 05 06 07 08; do
+    KEEP_DB=3 run_daily 202611$day-0330; check_is "exit status $day" "$?" 0
+done
+check_is "three newest dumps" "$(names 'db-2026????-????.dump')" "db-20261106-0330.dump db-20261107-0330.dump db-20261108-0330.dump "
+check_is "one problem archive" "$(names 'problems-*')" "problems-20261108-0330.tgz "
+check "hand-made copies untouched" manual_untouched
 
 echo "daily: uploaded files are in the copy, unchanged ones are stored once"
 fresh

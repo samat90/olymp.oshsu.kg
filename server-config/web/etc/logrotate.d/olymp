@@ -1,8 +1,11 @@
 # Logs of olymp.oshsu.kg (gunicorn, deploy, health). Installed from git by scripts/server/sync_system.sh.
+# Daily: the gunicorn access log alone grows ~25 MB a day (quiz phones poll every second); two weeks are kept,
+# compressed ~10x. django.log is written by several processes through WatchedFileHandler (local_settings.py),
+# so logrotate is the only thing that rotates it.
 /var/log/olymp/*.log {
-    weekly
-    rotate 8
-    maxsize 100M
+    daily
+    rotate 14
+    maxsize 50M
     compress
     delaycompress
     missingok

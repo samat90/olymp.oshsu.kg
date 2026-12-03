@@ -49,7 +49,7 @@ if [ -d "$APP/server-config/web" ]; then
     done < <(find "$APP/server-config/web" -type f -print0 | sort -z)
 fi
 
-changed_systemd=0 changed_nginx=0 status=0
+changed_systemd=0 changed_nginx=0 changed_sysctl=0 changed_pg=0 status=0
 installed=()
 for pair in "${pairs[@]}"; do
     src=${pair%% *} dst=${pair#* }
@@ -70,7 +70,12 @@ for pair in "${pairs[@]}"; do
     if $SUDO install -D -m "$mode" "$src" "$dst"; then
         log "installed $dst"
         installed+=("$dst")
-        case "$dst" in */systemd/system/*) changed_systemd=1 ;; */nginx/*) changed_nginx=1 ;; esac
+        case "$dst" in
+            */systemd/system/*) changed_systemd=1 ;;
+            */nginx/*) changed_nginx=1 ;;
+            */sysctl.d/*) changed_sysctl=1 ;;
+            */postgresql/*) changed_pg=1 ;;
+        esac
     else
         log "could not install $dst"; status=1
     fi
@@ -86,6 +91,14 @@ if [ "$changed_systemd" = 1 ]; then
             $SUDO systemctl enable --now "$unit" && log "started $unit" || { log "could not start $unit"; status=1; }
         fi
     done
+fi
+if [ "$changed_sysctl" = 1 ]; then
+    $SUDO sysctl -q --system && log "kernel settings applied" || { log "could not apply kernel settings"; status=1; }
+fi
+# A reload applies the logging settings; shared_buffers and max_connections wait for a restart of PostgreSQL,
+# which is never done here (it would break every open connection in the middle of the day).
+if [ "$changed_pg" = 1 ]; then
+    $SUDO systemctl reload postgresql && log "PostgreSQL settings reloaded" || { log "could not reload PostgreSQL"; status=1; }
 fi
 if [ "$changed_nginx" = 1 ]; then
     if $SUDO nginx -t 2>&1 | sed 's/^/    /'; [ "${PIPESTATUS[0]}" = 0 ]; then
