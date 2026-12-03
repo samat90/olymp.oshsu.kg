@@ -149,6 +149,16 @@ def math_setting(request):
     return {'MATH_ENGINE': engine, 'REQUIRE_JAX': engine == 'jax', 'caniuse': caniuse}
 
 
+def teacher_request_news(request):
+    """A decision on the user's teacher request that they have not seen yet (looked up only when shown)."""
+    def news():
+        if not request.user.is_authenticated:
+            return None
+        from judge.utils.teacher_request import news
+        return news(request.profile)
+    return {'teacher_request_news': news}
+
+
 def anticheat(request):
     from judge.views.anticheat import anticheat_state
     return {'anticheat_config': partial(anticheat_state, request)}
