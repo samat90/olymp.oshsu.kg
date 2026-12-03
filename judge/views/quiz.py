@@ -216,6 +216,19 @@ def quiz_detail(request, key):
     })
 
 
+def copy_blocked(request, quiz):
+    """A player of a live game could start a copy of it (hosted, or solo with the right answer after every
+    question) and read the answers. While someone else's game of a quiz is on, only its author and site admins
+    may start another game of it. Returns the refusal page, or None."""
+    if quiz.can_edit(request.user) or request.user.is_superuser:
+        return None
+    profile = request.profile if request.user.is_authenticated else None
+    if not engine.running_game(quiz, except_host=profile):
+        return None
+    return render(request, 'quiz/message.html', {'title': quiz.title, 'message': _(
+        'По этой викторине сейчас идёт игра. Свою игру можно будет запустить после её окончания.')}, status=409)
+
+
 @login_required
 @require_POST
 def launch(request, key):
@@ -224,12 +237,9 @@ def launch(request, key):
     disabled = engine.games_disabled()
     if disabled and not request.user.is_superuser:
         return render(request, 'quiz/message.html', {'title': _('Викторина'), 'message': disabled}, status=403)
-    # A player of a live game could start a copy of it as host and click through the questions with their
-    # answers. Only the author and site admins may host a quiz while someone else's game of it is on.
-    if not quiz.can_edit(request.user) and not request.user.is_superuser and \
-            engine.running_game(quiz, except_host=request.profile):
-        return render(request, 'quiz/message.html', {'title': quiz.title, 'message': _(
-            'По этой викторине сейчас идёт игра. Свою игру можно будет запустить после её окончания.')}, status=409)
+    blocked = copy_blocked(request, quiz)
+    if blocked:
+        return blocked
     mode = request.POST.get('mode')
     if mode != GameSession.AUTO:
         mode = GameSession.HOST
@@ -273,6 +283,9 @@ def solo(request, key):
     disabled = engine.games_disabled()
     if disabled and not request.user.is_superuser:
         return render(request, 'quiz/message.html', {'title': _('Викторина'), 'message': disabled}, status=403)
+    blocked = copy_blocked(request, quiz)
+    if blocked:
+        return blocked
     profile = request.profile if request.user.is_authenticated else None
     nickname = profile.user.username if profile else request.POST.get('nickname', '').strip()
     if profile is None and not engine.nickname_ok(' '.join(nickname.split())[:24]):

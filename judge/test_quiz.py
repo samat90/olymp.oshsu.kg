@@ -938,6 +938,8 @@ class QuizPhasesTest(QuizGameTestCase):
         self.assertEqual(self.host.post(reverse('quiz_solo_next', args=[self.launch()])).status_code, 404)
         records = quiz_records(self.quiz)
         self.assertEqual(records, [{'place': 1, 'nickname': 'Соло', 'score': 950, 'is_user': False}])
+        # The hosted game launched above is over (while it runs, other people may not play the quiz).
+        GameSession.objects.exclude(mode=GameSession.SOLO).update(status=GameSession.FINISHED)
         user = self.login(self.student)
         user.post(reverse('quiz_solo', args=[self.quiz.key]))
         self.assertEqual(QuizPlayer.objects.get(profile=self.student.profile).nickname, 'pupil')
@@ -1164,13 +1166,18 @@ class QuizAccessTest(QuizGameTestCase):
             self.assertContains(response, 'сейчас идёт игра', status_code=409)
             self.assertEqual(client.post(url, {'mode': 'auto'}).status_code, 409)
         self.assertEqual(GameSession.objects.count(), 1)
-        # Solo play still works, and so do the author and an admin.
-        solo = self.login(self.other).post(reverse('quiz_solo', args=[self.quiz.key]))
-        self.assertEqual(solo.status_code, 302)
+        # Solo play would show the right answer after every question: refused too, for guests as well.
+        solo_url = reverse('quiz_solo', args=[self.quiz.key])
+        self.assertEqual(self.login(self.other).post(solo_url).status_code, 409)
+        self.assertEqual(Client().post(solo_url, {'nickname': 'Гость'}).status_code, 409)
+        self.assertEqual(GameSession.objects.count(), 1)
+        # The author and an admin may start games, solo ones included.
         self.launch()
         self.launch(client=self.login(self.admin))
-        # When the games are over, anyone may host the public quiz again.
+        self.assertEqual(self.host.post(solo_url).status_code, 302)
+        # When the games are over, anyone may play or host the public quiz again.
         GameSession.objects.update(status=GameSession.FINISHED)
+        self.assertEqual(self.login(self.other).post(solo_url).status_code, 302)
         self.launch(client=self.login(self.other))
 
     def test_hidden_quiz(self):
