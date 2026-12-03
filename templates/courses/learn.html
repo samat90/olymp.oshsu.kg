@@ -107,22 +107,24 @@
                             {% csrf_token %}
                             {% for q in t.questions %}
                                 {% set review = t.last and t.show %}
+                                {# The key only once no attempt is left, the test is passed or closed: otherwise a learner could read it and resubmit. #}
+                                {% set reveal = review and (not t.can_try or closed or (item.state and item.state.done)) %}
                                 <div class="co-q{% if review %}{% if t.last.results[q.id] %} co-right{% else %} co-wrong{% endif %}{% endif %}" id="question-{{ q.id }}">
                                     <div class="co-q-text">{{ loop.index }}. {{ q.text|markdown('comment', MATH_ENGINE, strip_paragraphs=True) }}</div>
                                     {% if q.type == 'single' or q.type == 'multi' %}
                                         {% for o in q.options.all() %}
                                             {% set given = t.last.answers.get(q.id|string) if t.last else none %}
                                             {% set chosen = (given == o.id) if q.type == 'single' else (given is not none and o.id in given) %}
-                                            <label class="co-opt{% if review and o.is_correct %} co-key{% endif %}">
+                                            <label class="co-opt{% if reveal and o.is_correct %} co-key{% endif %}">
                                                 <input type="{% if q.type == 'single' %}radio{% else %}checkbox{% endif %}" name="q{{ q.id }}" value="{{ o.id }}" {% if chosen %}checked{% endif %}>
                                                 <span>{{ o.text }}</span>
                                             </label>
                                         {% endfor %}
                                     {% else %}
                                         <input class="co-input" name="q{{ q.id }}" maxlength="300" autocomplete="off" {% if q.type == 'number' %}inputmode="decimal"{% endif %} value="{% if t.last %}{{ t.last.answers.get(q.id|string, '') }}{% endif %}">
-                                        {% if review and not t.last.results[q.id] %}<div class="co-small co-muted" style="margin-top:6px">{{ _('Верный ответ') }}: {% for o in q.options.all() %}{{ o.text }}{% if not loop.last %}; {% endif %}{% endfor %}</div>{% endif %}
+                                        {% if reveal and not t.last.results[q.id] %}<div class="co-small co-muted" style="margin-top:6px">{{ _('Верный ответ') }}: {% for o in q.options.all() %}{{ o.text }}{% if not loop.last %}; {% endif %}{% endfor %}</div>{% endif %}
                                     {% endif %}
-                                    {% if review and q.explanation %}<div class="co-explain">{{ q.explanation }}</div>{% endif %}
+                                    {% if reveal and q.explanation %}<div class="co-explain">{{ q.explanation }}</div>{% endif %}
                                 </div>
                             {% endfor %}
                             <div class="co-actions">

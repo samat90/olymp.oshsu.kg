@@ -355,12 +355,23 @@ class TestBlockTests(CourseBase):
         review = self.client.get(self.page + '?attempt=%d' % attempt.id)
         self.assertContains(review, 'co-wrong')
         self.assertContains(review, 'Не зачтено')
+        # An attempt is still left, so the correct answers stay hidden.
+        self.assertNotContains(review, 'co-key')
+        self.assertNotContains(review, 'Верный ответ:')
         self.client.post(self.url, right_answers(self.block))
         self.assertEqual(CourseAttempt.objects.count(), 2)
         self.assertContains(self.client.get(self.page), 'Зачтено')
         blocked = self.client.post(self.url, right_answers(self.block))
         self.assertContains(blocked, 'Попытки закончились')
         self.assertEqual(CourseAttempt.objects.count(), 2)
+
+    def test_answers_shown_when_no_attempt_is_left(self):
+        self.client.post(self.url, {})
+        self.assertNotContains(self.client.get(self.page), 'co-key')
+        self.client.post(self.url, {})
+        page = self.client.get(self.page)
+        self.assertContains(page, 'co-key')
+        self.assertContains(page, 'Верный ответ:')
 
     def test_hidden_answers_setting(self):
         self.block.data = {'attempts': 0, 'pass_percent': 0, 'show_answers': False}

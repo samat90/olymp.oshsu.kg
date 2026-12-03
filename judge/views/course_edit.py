@@ -11,6 +11,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
@@ -508,7 +509,8 @@ def edit_do(request, key):
 
 
 def is_local(url):
-    return bool(url) and url.startswith('/') and not url.startswith('//')
+    # A path on this site only: '/\evil.example' passes a plain startswith check but browsers treat it as '//'.
+    return bool(url) and url.startswith('/') and url_has_allowed_host_and_scheme(url, allowed_hosts=set())
 
 
 # ---------------------------------------------------------------- learners and grading
