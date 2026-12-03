@@ -5,13 +5,14 @@ from functools import wraps
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.core.paginator import Paginator
+from django.db.models import Count, Exists, OuterRef, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.http import require_GET
 
-from judge.models import ProblemData, ProblemType
+from judge.models import Problem, ProblemData, ProblemType, Submission
 from judge.models.problem import disallowed_characters_validator
 from judge.user_translations import gettext as user_gettext
 from judge.utils import teacher_problems as logic
@@ -117,12 +118,39 @@ def own_record(request, problem):
     return get_object_or_404(logic.own_records(request.profile), problem__code=problem)
 
 
+PROBLEMS_PER_PAGE = 30
+
+
 @teacher_page
 def my_problems(request):
-    records = logic.own_records(request.profile).annotate(solutions=Count('problem__submission'))
+    """A teacher sees the problems they made here. A superuser sees every problem of the site (the archive is not
+    made in this section), the ones where they are an author or curator first. Search by code or name; the next
+    page comes by infinite scroll."""
+    query = request.GET.get('q', '').strip()[:100]
+    if request.user.is_superuser:
+        problems = Problem.objects.select_related('group', 'teacher_record')
+        if query:
+            problems = problems.filter(Q(code__icontains=query) | Q(name__icontains=query))
+        problems = problems.annotate(
+            by_author=Exists(Problem.authors.through.objects.filter(problem=OuterRef('pk'), profile=request.profile)),
+            by_curator=Exists(Problem.curators.through.objects.filter(problem=OuterRef('pk'), profile=request.profile)),
+        ).order_by('-by_author', '-by_curator', '-id')
+    else:
+        problems = Problem.objects.filter(teacher_record__in=logic.own_records(request.profile)) \
+            .select_related('group', 'teacher_record')
+        if query:
+            problems = problems.filter(Q(code__icontains=query) | Q(name__icontains=query))
+        problems = problems.order_by('-teacher_record__created', '-id')
+    page = Paginator(problems, PROBLEMS_PER_PAGE).get_page(request.GET.get('page'))
+    rows = list(page.object_list)
+    counts = dict(Submission.objects.filter(problem__in=rows).values_list('problem').annotate(n=Count('id')))
+    owned = set(logic.own_records(request.profile).filter(problem__in=rows).values_list('problem_id', flat=True))
+    for problem in rows:
+        problem.solutions = counts.get(problem.id, 0)
+        problem.is_own = problem.id in owned
     return render(request, 'teacher/problems.html', {
-        'title': _('Мои задачи'), 'records': records, 'categories': dict(CATEGORY_CHOICES),
-        'flash': list(messages.get_messages(request)),
+        'title': _('Мои задачи'), 'rows': rows, 'page': page, 'query': query,
+        'categories': dict(CATEGORY_CHOICES), 'flash': list(messages.get_messages(request)),
     })
 
 

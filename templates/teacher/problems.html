@@ -9,27 +9,40 @@
     {% for message in flash %}
         <div class="st-banner {% if message.tags == 'error' %}st-bad{% else %}st-ok{% endif %}" role="status">{{ message }}</div>
     {% endfor %}
-    {% if records %}
-        <ul class="st-list">
-            {% for record in records %}
+    <form class="st-search" method="get" role="search">
+        <input class="st-input" type="search" name="q" value="{{ query }}" placeholder="{{ _('Поиск по коду или названию') }}" maxlength="100">
+        <button class="st-btn" type="submit">{{ _('Найти') }}</button>
+    </form>
+    {% if rows %}
+        <ul class="st-list" id="tp-rows">
+            {% for problem in rows %}
                 <li class="tp-row">
-                    <a class="tp-name" href="{{ url('problem_detail', record.problem.code) }}">
-                        <span class="st-muted">{{ record.problem.code }}</span> <b>{{ record.problem.name }}</b>
+                    <a class="tp-name" href="{{ url('problem_detail', problem.code) }}">
+                        <span class="st-muted">{{ problem.code }}</span> <b>{{ problem.name }}</b>
                     </a>
                     <span class="tp-meta">
-                        {% if record.problem.is_public %}<span class="st-tag st-tag-ok">{{ _('Видна всем') }}</span>
+                        {% if problem.is_public %}<span class="st-tag st-tag-ok">{{ _('Видна всем') }}</span>
                         {% else %}<span class="st-tag">{{ _('Черновик') }}</span>{% endif %}
-                        <span class="st-tag">{{ categories.get(record.problem.group.name, record.problem.group.full_name) }}</span>
-                        <span class="st-muted st-small">{{ _('Посылок:') }} {{ record.solutions }}</span>
+                        <span class="st-tag">{{ categories.get(problem.group.name, problem.group.full_name) }}</span>
+                        <span class="st-muted st-small">{{ _('Посылок:') }} {{ problem.solutions }}</span>
                     </span>
                     <span class="st-spacer"></span>
-                    <a class="st-btn st-btn-sm" href="{{ url('my_problem_edit', record.problem.code) }}">{{ _('Изменить') }}</a>
-                    <a class="st-btn st-btn-sm st-btn-danger" href="{{ url('my_problem_delete', record.problem.code) }}">{{ _('Удалить') }}</a>
+                    {% if problem.is_own %}
+                        <a class="st-btn st-btn-sm" href="{{ url('my_problem_edit', problem.code) }}">{{ _('Изменить') }}</a>
+                        <a class="st-btn st-btn-sm st-btn-danger" href="{{ url('my_problem_delete', problem.code) }}">{{ _('Удалить') }}</a>
+                    {% elif request.user.is_superuser %}
+                        <a class="st-btn st-btn-sm" href="{{ url('admin:judge_problem_change', problem.id) }}">{{ _('Изменить') }}</a>
+                    {% endif %}
                 </li>
             {% endfor %}
         </ul>
+        {% if page.has_next() %}
+            <div class="st-more" data-infinite="#tp-rows">
+                <a class="st-btn" rel="next" href="?q={{ query|urlencode }}&amp;page={{ page.next_page_number() }}">{{ _('Показать ещё') }}</a>
+            </div>
+        {% endif %}
     {% else %}
-        <div class="st-panel st-empty">{{ _('Здесь будут задачи, которые вы создадите.') }}</div>
+        <div class="st-panel st-empty">{% if query %}{{ _('Ничего не нашлось.') }}{% else %}{{ _('Здесь будут задачи, которые вы создадите.') }}{% endif %}</div>
     {% endif %}
 </div>
 {% endblock %}

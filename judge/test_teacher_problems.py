@@ -342,3 +342,50 @@ class DeleteTest(TeacherCase):
         self.delete(problem)
         self.assertTrue(Problem.objects.filter(pk=problem.pk).exists())
         self.assertTrue(contest.contest_problems.exists())
+
+
+class MyProblemsListTest(TeacherCase):
+    def admin_account(self):
+        user = self.account('boss')
+        user.is_superuser = True
+        user.is_staff = True
+        user.save()
+        return user
+
+    def test_superuser_sees_site_problems_with_authored_first(self):
+        boss = self.admin_account()
+        create_problem(code='sitemade', name='Задача сайта', authors=['teacher'])
+        mine = create_problem(code='bossmade', name='Моя задача', authors=['boss'])
+        self.sign_in(boss)
+        response = self.client.get(reverse('my_problems'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Задача сайта')
+        self.assertContains(response, reverse('admin:judge_problem_change', args=(mine.id,)))
+        content = response.content.decode()
+        self.assertLess(content.index('Моя задача'), content.index('Задача сайта'))
+
+    def test_superuser_search(self):
+        boss = self.admin_account()
+        create_problem(code='alpha', name='Альфа')
+        create_problem(code='beta', name='Бета')
+        self.sign_in(boss)
+        response = self.client.get(reverse('my_problems'), {'q': 'alph'})
+        self.assertContains(response, 'Альфа')
+        self.assertNotContains(response, 'Бета')
+
+    def test_next_page_by_link(self):
+        boss = self.admin_account()
+        for number in range(35):
+            create_problem(code='bulk%02d' % number, name='Массовая %02d' % number)
+        self.sign_in(boss)
+        first = self.client.get(reverse('my_problems'))
+        self.assertContains(first, 'data-infinite="#tp-rows"')
+        self.assertContains(self.client.get(reverse('my_problems'), {'page': 2}), 'Массовая')
+
+    def test_teacher_still_sees_only_own_problems(self):
+        own = self.create()
+        create_problem(code='adminmade', name='Чужая', authors=['teacher'])
+        self.sign_in(self.teacher)
+        response = self.client.get(reverse('my_problems'))
+        self.assertContains(response, own.name)
+        self.assertNotContains(response, 'Чужая')
