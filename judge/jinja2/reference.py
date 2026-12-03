@@ -151,8 +151,8 @@ def link_user(user):
         user, profile = user.user, user
     else:
         raise ValueError('Expected profile or user, got %s' % (type(user),))
-    badge = ('<i class="fa fa-graduation-cap" style="margin-left:3px;color:#0b7a72" title="%s"></i>'
-             % escape(gettext('Преподаватель')) if getattr(profile, 'is_teacher', False) else '')
+    badge = ('<i class="fa fa-graduation-cap teacher-mark" title="{0}" aria-label="{0}" role="img"></i>'
+             .format(escape(gettext('Преподаватель'))) if getattr(profile, 'is_teacher', False) else '')
     return mark_safe(f'<span class="{profile.css_class}">'
                      f'<a href="{escape(reverse("user_page", args=[user.username]))}">'
                      f'{escape(profile.display_name)}</a>{badge}</span>')

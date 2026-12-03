@@ -415,3 +415,21 @@ footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
 @media (max-width: 700px) {
     #judge-status, #judge-versions, #ticket-list, .runtime-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
+
+/* Teacher accounts: a cap after the name everywhere (link_user) and a label in the profile. */
+:root { --teacher-color: #0b7a72; }
+html[data-theme="dark"] { --teacher-color: #35b3a8; }
+@media (prefers-color-scheme: dark) { html[data-theme="auto"], html:not([data-theme]) { --teacher-color: #35b3a8; } }
+.teacher-mark { margin-left: 4px; color: var(--teacher-color); font-size: .9em; }
+.teacher-label { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    background: color-mix(in srgb, var(--teacher-color) 14%, transparent); color: var(--teacher-color);
+    font-size: 13px; font-weight: 700; }
+/* A decision on the user's teacher request, shown above the page until they open their profile. */
+.teacher-news { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 8px 0 12px; padding: 10px 14px;
+    border-radius: 10px; border: 1px solid color-mix(in srgb, var(--teacher-color) 40%, transparent);
+    background: color-mix(in srgb, var(--teacher-color) 10%, transparent);
+    color: var(--ui-text, #1b2430) !important; font-weight: 600; text-decoration: none !important; }
+.teacher-news > .fa { color: var(--teacher-color); }
+.teacher-news-rejected { border-color: rgba(201, 58, 82, .4); background: rgba(201, 58, 82, .08); }
+.teacher-news-rejected > .fa { color: #c93a52; }
+.teacher-news > span { margin-left: auto; font-weight: 400; opacity: .8; }

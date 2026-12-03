@@ -20,7 +20,7 @@ from judge.views import achievements as achievement_views, cards as card_views, 
     ort as ort_views
 from judge.views import classroom as class_views, course_ai as course_ai_views, hints as hint_views
 from judge.views import ort_bank as ort_bank_views, question_insert as question_insert_views
-from judge.views import teacher_problems as teacher_views
+from judge.views import teacher_problems as teacher_views, teacher_request as teacher_request_views
 from judge.views.default_avatar import default_avatar
 from judge.views.admin_files import user_files
 from judge.views.deploy_status import deploy_status
@@ -292,6 +292,7 @@ urlpatterns = [
     path('sandbox/', lambda request: HttpResponsePermanentRedirect('/compiler/')),
     path('sandbox/share/<str:key>/', lambda request, key: HttpResponsePermanentRedirect('/compiler/share/%s/' % key)),
 
+    path('teacher-request/', teacher_request_views.ask, name='teacher_request'),
     path('my-problems/', include([
         path('', teacher_views.my_problems, name='my_problems'),
         path('new/', teacher_views.new_problem, name='my_problem_new'),

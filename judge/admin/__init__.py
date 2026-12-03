@@ -17,6 +17,7 @@ from judge.admin.study import DailyActivityAdmin, DailyProblemAdmin, DeckAdmin, 
     OrtQuestionAdmin, StudyGroupAdmin, UserAchievementAdmin
 from judge.admin.submission import SubmissionAdmin
 from judge.admin.taxon import ProblemGroupAdmin, ProblemTypeAdmin
+from judge.admin.teacher_request import TeacherRequestAdmin
 from judge.admin.ticket import TicketAdmin
 from judge.admin.workspace import TypingResultAdmin, WorkspaceFileAdmin
 from judge.models import BlogPost, Class, Comment, CommentLock, Contest, ContestParticipation, \
@@ -25,6 +26,7 @@ from judge.models import BlogPost, Class, Comment, CommentLock, Contest, Contest
     OrganizationRequest, Problem, ProblemGroup, ProblemPointsVote, ProblemType, Profile, Quiz, QuizReport, \
     Submission, Ticket, TypingResult, WorkspaceFile
 from judge.models import DailyActivity, DailyProblem, Deck, OrtPassage, OrtQuestion, StudyGroup, UserAchievement
+from judge.models import TeacherRequest
 
 admin.site.register(BlogPost, BlogPostAdmin)
 admin.site.register(Comment, CommentAdmin)
@@ -70,6 +72,7 @@ admin.site.register(Deck, DeckAdmin)
 admin.site.register(OrtQuestion, OrtQuestionAdmin)
 admin.site.register(OrtPassage, OrtPassageAdmin)
 admin.site.register(StudyGroup, StudyGroupAdmin)
+admin.site.register(TeacherRequest, TeacherRequestAdmin)
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
 
@@ -77,7 +80,7 @@ admin.site.register(User, UserAdmin)
 # The quiz lives in the judge app too; show it as its own block in the admin, apart from olympiads.
 QUIZ_MODELS = {'Quiz', 'QuizReport', 'GameSession'}
 COURSE_MODELS = {'Course', 'CourseLesson', 'CourseBlock', 'CourseQuestion', 'CourseEnrollment', 'CourseWork',
-                 'CourseComment', 'CourseReview'}
+                 'CourseComment', 'CourseReview', 'TeacherRequest'}
 STUDY_MODELS = {'DailyProblem', 'DailyActivity', 'UserAchievement', 'Deck', 'OrtQuestion', 'OrtPassage', 'StudyGroup'}
 _judge_app_list = admin.site.get_app_list
 

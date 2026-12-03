@@ -1,0 +1,32 @@
+{% extends "cards/base.html" %}
+{% block body %}
+<div class="st st-study tr-page">
+    <a class="st-back" href="{{ url('user_page', request.user.username) }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Профиль') }}</a>
+    <h1 class="st-h1">{{ _('Запросить статус преподавателя') }}</h1>
+    <p class="st-muted">{{ _('Преподаватель создаёт курсы, задачи, классы и викторины. Документы не нужны.') }}</p>
+    {% if missing %}<div class="st-banner st-bad" role="alert">{{ _('Заполните обязательные поля.') }}</div>{% endif %}
+    <form method="post" class="st-panel tr-form">
+        {% csrf_token %}
+        {% macro field(name, label, required=True, maxlength=60, type='text', autocomplete='') %}
+            <label class="st-field{% if name in missing %} tr-missing{% endif %}">
+                <span>{{ label }}{% if required %} <span class="st-bad" aria-hidden="true">*</span>{% else %} <span class="st-muted st-small">({{ _('необязательно') }})</span>{% endif %}</span>
+                <input class="st-input" type="{{ type }}" name="{{ name }}" value="{{ values[name] }}" maxlength="{{ maxlength }}"
+                       {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}{% if required %} required{% endif %}>
+            </label>
+        {% endmacro %}
+        <div class="tr-grid">
+            {{ field('last_name', _('Фамилия'), autocomplete='family-name') }}
+            {{ field('first_name', _('Имя'), autocomplete='given-name') }}
+            {{ field('middle_name', _('Отчество'), required=False, autocomplete='additional-name') }}
+            {{ field('phone', _('Телефон'), maxlength=32, type='tel', autocomplete='tel') }}
+        </div>
+        {{ field('workplace', _('Место работы (школа, вуз, организация)'), maxlength=160, autocomplete='organization') }}
+        {{ field('position', _('Должность или предмет'), maxlength=120) }}
+        <label class="st-field">
+            <span>{{ _('Комментарий') }} <span class="st-muted st-small">({{ _('необязательно') }})</span></span>
+            <textarea class="st-area" name="comment" maxlength="1000" rows="3">{{ values.comment }}</textarea>
+        </label>
+        <div class="st-actions"><button type="submit" class="st-btn st-btn-primary"><i class="fa fa-paper-plane" aria-hidden="true"></i> {{ _('Отправить заявку') }}</button></div>
+    </form>
+</div>
+{% endblock %}

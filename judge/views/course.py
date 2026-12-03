@@ -58,7 +58,7 @@ def get_course(request, key, edit=False):
 
 
 def can_teach(user):
-    return user.is_authenticated and (user.profile.is_teacher or Course.is_admin(user))
+    return user.is_authenticated and (user.profile.has_teacher_right('courses') or Course.is_admin(user))
 
 
 def course_stats(courses):

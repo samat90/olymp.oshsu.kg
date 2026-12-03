@@ -106,7 +106,7 @@ def teacher_page(view):
     @login_required
     @wraps(view)
     def wrapped(request, *args, **kwargs):
-        if not (request.profile.is_teacher or request.user.is_superuser) or request.profile.mute:
+        if not (request.profile.has_teacher_right('problems') or request.user.is_superuser) or request.profile.mute:
             raise Http404()
         return view(request, *args, **kwargs)
     return wrapped
@@ -195,6 +195,6 @@ def download_tests(request, problem):
 
 def teacher_record_of(user, problem):
     """The record that lets `user` edit `problem` in "My problems", or None."""
-    if not user.is_authenticated or not (user.profile.is_teacher or user.is_superuser):
+    if not user.is_authenticated or not (user.profile.has_teacher_right('problems') or user.is_superuser):
         return None
     return logic.own_records(user.profile).filter(problem=problem).first()

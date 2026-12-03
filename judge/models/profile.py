@@ -144,6 +144,15 @@ class Class(models.Model):
         constraints = [UniqueConstraint(fields=['name'], condition=Q(is_active=True), name='unique_active_name')]
 
 
+# Parts of the site a teacher may use; the administrator picks them when approving a request.
+TEACHER_RIGHTS = (
+    ('courses', _('Курсы')),
+    ('problems', _('Мои задачи')),
+    ('classes', _('Классы')),
+    ('ort', _('Банк вопросов ОРТ для викторин')),
+)
+
+
 class Profile(models.Model):
     user = models.OneToOneField(User, verbose_name=_('user associated'), on_delete=models.CASCADE)
     about = models.TextField(verbose_name=_('self-description'), null=True, blank=True)
@@ -176,6 +185,9 @@ class Profile(models.Model):
     )
     is_teacher = models.BooleanField(verbose_name=_('teacher'), default=False, db_index=True,
                                      help_text=_('May create courses.'))
+    # What a teacher may do (keys of TEACHER_RIGHTS). None means everything: teachers made before the
+    # rights existed keep all of them.
+    teacher_rights = models.JSONField(verbose_name=_('Права преподавателя'), null=True, blank=True)
     rating = models.IntegerField(null=True, default=None)
     user_script = models.TextField(verbose_name=_('user script'), default='', blank=True, max_length=65536,
                                    help_text=_('User-defined JavaScript for site customization.'))
@@ -350,6 +362,9 @@ class Profile(models.Model):
         if rating_colors:
             return 'rating %s %s' % (rating_class(rating) if rating is not None else 'rate-none', display_rank)
         return display_rank
+
+    def has_teacher_right(self, key):
+        return self.is_teacher and (self.teacher_rights is None or key in self.teacher_rights)
 
     @cached_property
     def css_class(self):

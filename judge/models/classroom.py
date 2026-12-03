@@ -51,7 +51,7 @@ class StudyGroup(models.Model):
             return False
         if self.is_admin(user):
             return True
-        return self.teacher_id == user.profile.id and user.profile.is_teacher
+        return self.teacher_id == user.profile.id and user.profile.has_teacher_right('classes')
 
 
 class GroupMember(models.Model):

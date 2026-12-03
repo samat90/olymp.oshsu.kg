@@ -10685,3 +10685,111 @@ msgstr "Game history"
 
 msgid "Образование"
 msgstr "Education"
+
+msgid "Права преподавателя"
+msgstr "Teacher rights"
+
+msgid "Классы"
+msgstr "Classes"
+
+msgid "Банк вопросов ОРТ для викторин"
+msgstr "ORT question bank for quizzes"
+
+msgid "На рассмотрении"
+msgstr "Under review"
+
+msgid "Одобрена"
+msgstr "Approved"
+
+msgid "Отклонена"
+msgstr "Rejected"
+
+msgid "Отчество"
+msgstr "Patronymic"
+
+msgid "Место работы"
+msgstr "Workplace"
+
+msgid "Должность или предмет"
+msgstr "Position or subject"
+
+msgid "Выданные права"
+msgstr "Granted rights"
+
+msgid "Причина отказа"
+msgstr "Reason for rejection"
+
+msgid "Подана"
+msgstr "Submitted"
+
+msgid "Решение принято"
+msgstr "Decided"
+
+msgid "Кто решил"
+msgstr "Decided by"
+
+msgid "Заявка преподавателя"
+msgstr "Teacher request"
+
+msgid "Заявки преподавателей"
+msgstr "Teacher requests"
+
+msgid "Заявка на статус преподавателя одобрена"
+msgstr "Your teacher status request is approved"
+
+msgid "Заявка на статус преподавателя отклонена"
+msgstr "Your teacher status request is rejected"
+
+msgid "здравствуйте!"
+msgstr "hello!"
+
+msgid "Ваша заявка на статус преподавателя одобрена."
+msgstr "Your teacher status request is approved."
+
+msgid "Доступно:"
+msgstr "Available:"
+
+msgid "Ваша заявка на статус преподавателя отклонена."
+msgstr "Your teacher status request is rejected."
+
+msgid "Причина:"
+msgstr "Reason:"
+
+msgid "Статус преподавателя"
+msgstr "Teacher status"
+
+msgid "Запросить статус преподавателя"
+msgstr "Request teacher status"
+
+msgid "Преподаватель создаёт курсы, задачи, классы и викторины. Документы не нужны."
+msgstr "Teachers create courses, problems, classes and quizzes. No documents are needed."
+
+msgid "Заполните обязательные поля."
+msgstr "Fill in the required fields."
+
+msgid "необязательно"
+msgstr "optional"
+
+msgid "Место работы (школа, вуз, организация)"
+msgstr "Workplace (school, university, organization)"
+
+msgid "Отправить заявку"
+msgstr "Send request"
+
+msgid "Заявка на статус преподавателя на рассмотрении"
+msgstr "Your teacher status request is under review"
+
+msgid "Заявка одобрена: вы преподаватель."
+msgstr "Request approved: you are a teacher."
+
+msgid "Заявка на статус преподавателя отклонена."
+msgstr "Your teacher status request is rejected."
+
+msgid "Подать заявку снова"
+msgstr "Send the request again"
+
+msgid "Заявка на статус преподавателя одобрена."
+msgstr "Your teacher status request is approved."
+
+msgid "Подробнее"
+msgstr "Details"

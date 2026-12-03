@@ -18,13 +18,18 @@ from judge.models import Course, CourseLesson, Deck, GroupMember, Homework, Home
 from judge.models.classroom import new_join_code
 from judge.utils import classroom as logic, ort, study
 from judge.utils.cards import TEST_SIZE
-from judge.views.course import can_teach
 
 MAX_GROUPS = 50
 MAX_MEMBERS = 500
 MAX_ITEMS = 20
 MAX_HOMEWORK = 100
 JOIN_TRIES_PER_HOUR = 20
+
+
+def can_teach(user):
+    """Teachers with the "classes" right and administrators create classes."""
+    return user.is_authenticated and (user.profile.has_teacher_right('classes') or StudyGroup.is_admin(user) or
+                                      Course.is_admin(user))
 
 
 def closed(request):
@@ -62,7 +67,8 @@ def get_homework(group, homework_id):
 def my_classes(request):
     profile = request.profile
     members = Count('members', filter=Q(members__is_removed=False))
-    teaching = StudyGroup.objects.filter(teacher=profile).annotate(size=members) if profile.is_teacher else []
+    teaching = StudyGroup.objects.filter(teacher=profile).annotate(size=members) \
+        if profile.has_teacher_right('classes') else []
     joined = StudyGroup.objects.filter(members__profile=profile, members__is_removed=False, is_archived=False) \
         .select_related('teacher__user')
     everything = []

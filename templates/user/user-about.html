@@ -23,6 +23,7 @@
                 </p>
             {% endif %}
         {% endwith %}
+        {% if user.user == request.user %}{% include "teacher_request/profile-status.html" %}{% endif %}
         {% include "user/profile-card.html" %}
         {% if perms.judge.change_profile %}
             {% with notes=user.notes %}

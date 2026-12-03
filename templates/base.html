@@ -292,7 +292,7 @@
                             {% if request.user.is_staff or request.user.is_superuser %}
                                 <li><a href="{{ url('admin:index') }}">{{ _('Admin') }}</a></li>
                             {% endif %}
-                            {% if request.profile.is_teacher or request.user.is_superuser %}
+                            {% if request.profile.has_teacher_right('problems') or request.user.is_superuser %}
                                 <li><a href="{{ url('my_problems') }}">{{ _('Мои задачи') }}</a></li>
                             {% endif %}
                             <li><a href="{{ url('user_edit_profile') }}">{{ _('Edit profile') }}</a></li>
@@ -496,6 +496,14 @@
         {% block title_ruler %}
             <hr>
         {% endblock %}
+        {% set tr_news = teacher_request_news() %}
+        {% if tr_news %}
+            <a class="teacher-news teacher-news-{{ tr_news }}" href="{{ url('user_page', request.user.username) }}">
+                <i class="fa fa-graduation-cap" aria-hidden="true"></i>
+                {% if tr_news == 'approved' %}{{ _('Заявка на статус преподавателя одобрена.') }}{% else %}{{ _('Заявка на статус преподавателя отклонена.') }}{% endif %}
+                <span>{{ _('Подробнее') }} &rsaquo;</span>
+            </a>
+        {% endif %}
         <div id="content-body">{% block body %}{% endblock %}</div>
     </main>
 

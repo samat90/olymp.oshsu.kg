@@ -182,3 +182,18 @@
 /* Profile tabs wrap at any width (the frame is narrower than the page: tabs would run off it). */
 .tabs > ul { display: flex; flex-wrap: wrap; gap: 2px 4px; overflow: visible; white-space: normal; }
 .tabs > ul > li { float: none; flex: 0 0 auto; }
+
+/* Teacher status request in the owner's profile, and the teacher mark everywhere. */
+.up-tr { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 10px 14px;
+    border: 1px solid var(--ui-border, #e1e6ed); border-radius: 10px; background: var(--ui-surface-2, #f0f3f7);
+    font-weight: 600; line-height: 1.4; }
+.up-tr > .fa { margin-top: 3px; }
+.up-tr small { font-weight: 400; color: var(--ui-muted, #667085); }
+.up-tr-wait > .fa { color: #b9770e; }
+.up-tr-ok > .fa { color: #0b7a72; }
+.up-tr-bad > .fa { color: #c93a52; }
+.up-teacher { margin: 10px 0 0; }
+@media (max-width: 760px) {
+    .up-teacher { margin: 0; justify-self: start; }
+    .up-side:has(.up-teacher) .up-avatar { grid-row: span 3; }
+}

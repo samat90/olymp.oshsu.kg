@@ -329,3 +329,9 @@
 .tp-topics legend { padding: 0 6px; font-weight: 600; }
 .tp-topics label, .tp-check { display: flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer; }
 .tp-topics input, .tp-check input { flex: none; margin: 0; }
+
+/* ---------- teacher status request ---------- */
+.tr-page { max-width: 760px; }
+.tr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.tr-missing .st-input { border-color: var(--st-bad); }
+@media (max-width: 600px) { .tr-grid { grid-template-columns: 1fr; } }

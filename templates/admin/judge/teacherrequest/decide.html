@@ -1,0 +1,86 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        .tq { max-width: 52em; }
+        .tq-box { padding: 14px 16px; margin-bottom: 14px; border: 1px solid var(--border-color, #ccc); border-radius: 10px;
+            background: var(--body-bg, #fff); }
+        .tq-box h2 { margin: 0 0 10px; padding: 0; background: none; color: inherit; font-size: 16px; text-transform: none; letter-spacing: 0; }
+        .tq-data { display: grid; grid-template-columns: 12em minmax(0, 1fr); gap: 6px 14px; margin: 0; }
+        .tq-data dt { color: var(--body-quiet-color, #6a737d); }
+        .tq-data dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+        .tq .tq-status { font-weight: 700; }
+        .tq .tq-pending { color: #b9770e; } .tq .tq-approved { color: #0b7a72; } .tq .tq-rejected { color: #c93a52; }
+        .tq-rights { display: grid; gap: 4px; margin: 0 0 12px; }
+        .tq .tq-rights label { display: flex; align-items: center; gap: 10px; width: auto !important; max-width: none !important;
+            min-width: 0 !important; float: none; min-height: 36px;
+            padding: 0; cursor: pointer; font-size: 14px; font-weight: 400; }
+        .tq-right { white-space: nowrap; }
+        .tq-rights input { flex: none; width: 18px; height: 18px; margin: 0; }
+        .tq textarea { box-sizing: border-box; width: 100%; max-width: 100%; min-height: 70px; }
+        .tq-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        .tq-actions .button { min-height: 38px; padding: 8px 18px; }
+        .tq .tq-actions .button.tq-reject, .tq .tq-actions .button.tq-reject:hover { background: #c93a52 !important;
+            border-color: #c93a52 !important; color: #fff !important; }
+        .tq-warn { color: #b9770e; font-weight: 600; }
+        @media (max-width: 600px) {
+            .tq-data { grid-template-columns: 1fr; gap: 2px; }
+            .tq-data dd { margin-bottom: 8px; }
+            .tq-actions .button { flex: 1 1 100%; }
+        }
+    </style>
+{% endblock %}
+
+{% block breadcrumbs %}
+    <div class="breadcrumbs"><a href="{% url 'admin:index' %}">{% trans "Home" %}</a>
+        › <a href="{% url 'admin:judge_teacherrequest_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+        › {{ row.full_name }}</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="tq">
+    <div class="tq-box">
+        <h2 class="tq-status tq-{{ row.status }}">{{ row.get_status_display }}</h2>
+        <dl class="tq-data">
+            <dt>{% trans "Аккаунт" %}</dt><dd><a href="{% url 'user_page' applicant.user.username %}">{{ applicant.user.username }}</a>{% if applicant.user.email %} · {{ applicant.user.email }}{% endif %}</dd>
+            <dt>{% trans "Телефон" %}</dt><dd><a href="tel:{{ row.phone }}">{{ row.phone }}</a></dd>
+            <dt>{% trans "Место работы" %}</dt><dd>{{ row.workplace }}</dd>
+            <dt>{% trans "Должность или предмет" %}</dt><dd>{{ row.position }}</dd>
+            {% if row.comment %}<dt>{% trans "Комментарий" %}</dt><dd>{{ row.comment }}</dd>{% endif %}
+            <dt>{% trans "Подана" %}</dt><dd>{{ row.created|date:"d.m.Y H:i" }}</dd>
+            {% if row.decided %}
+                <dt>{% trans "Решение" %}</dt><dd>{{ row.decided|date:"d.m.Y H:i" }}{% if row.decided_by %} · {{ row.decided_by.user.username }}{% endif %}</dd>
+                {% if granted %}<dt>{% trans "Выданные права" %}</dt><dd>{{ granted|join:", " }}</dd>{% endif %}
+                {% if row.reason %}<dt>{% trans "Причина отказа" %}</dt><dd>{{ row.reason }}</dd>{% endif %}
+            {% endif %}
+        </dl>
+        {% if already_teacher %}<p class="tq-warn">{% trans "Пользователь уже преподаватель." %}</p>{% endif %}
+        {% if earlier %}
+            <p>{% trans "Прошлые заявки:" %}
+                {% for old in earlier %}<a href="{% url 'admin:judge_teacherrequest_change' old.id %}">{{ old.created|date:"d.m.Y" }} — {{ old.get_status_display }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        {% endif %}
+    </div>
+
+    {% if can_decide %}
+        <form method="post" class="tq-box">
+            {% csrf_token %}
+            <h2>{% trans "Одобрить" %}</h2>
+            <div class="tq-rights">
+                {% for key, label in rights %}
+                    <label><input type="checkbox" name="rights" value="{{ key }}" checked> <span class="tq-right">{{ label }}</span></label>
+                {% endfor %}
+            </div>
+            <div class="tq-actions"><button type="submit" name="action" value="approve" class="button default">✓ {% trans "Одобрить" %}</button></div>
+        </form>
+        <form method="post" class="tq-box">
+            {% csrf_token %}
+            <h2>{% trans "Отклонить" %}</h2>
+            <label for="tq-reason">{% trans "Причина (необязательно)" %}</label>
+            <textarea id="tq-reason" name="reason" maxlength="500" rows="2"></textarea>
+            <div class="tq-actions"><button type="submit" name="action" value="reject" class="button tq-reject">✕ {% trans "Отклонить" %}</button></div>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

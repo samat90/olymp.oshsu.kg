@@ -10,7 +10,7 @@
         {{ make_tab('quiz', 'fa-question-circle', url('user_quizzes', user.user.username),
                     _('Мои викторины') if own else _('Викторины')) }}
     {% endif %}
-    {% if own and request.profile.is_teacher %}
+    {% if own and request.profile.has_teacher_right('problems') %}
         {{ make_tab('my-problems', 'fa-puzzle-piece', url('my_problems'), _('Мои задачи')) }}
     {% endif %}
     {% if own %}

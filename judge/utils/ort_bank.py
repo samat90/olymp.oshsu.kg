@@ -34,7 +34,7 @@ def is_admin(user):
 
 def can_manage(user):
     """Administrators and teachers keep the bank together."""
-    return user.is_authenticated and (is_admin(user) or user.profile.is_teacher)
+    return user.is_authenticated and (is_admin(user) or user.profile.has_teacher_right('ort'))
 
 
 def can_delete(user, row):
