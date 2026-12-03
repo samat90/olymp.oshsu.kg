@@ -17,6 +17,7 @@ Cache keys (G = game id):
     qz:lb:G               leaderboard (top players)
     qz:x:G:P              player P was removed by the host
 """
+import os
 import random
 import secrets
 import time
@@ -46,7 +47,11 @@ LEADERBOARD_SIZE = 10
 OPEN_SHOWN = 60
 MAX_PLAYERS = GameSession.MAX_PLAYERS
 JOINS_PER_IP = getattr(settings, 'QUIZ_JOINS_PER_IP', 1500)   # per 10 minutes; classrooms share one IP
-ACTIVE_GAME_MINUTES = 30   # a hosted game with no phase change for this long was left open by its host
+ACTIVE_GAME_MINUTES = 15   # a hosted game with no phase change for this long was left open by its host
+ABANDONED_MINUTES = 10     # no phase change and nobody at the host screen (solo: no poll): the game is closed
+SWEEP_EVERY = 60           # seconds between two looks for abandoned games (done by a request, no worker)
+SWEEP_BATCH = 20           # games closed in one look at most
+BUSY_LOAD_PER_CPU = 2.0    # load average per core above which new games wait (see server_overloaded)
 
 
 class GameError(Exception):
@@ -133,6 +138,7 @@ def create_game(quiz, host, mode, options=None):
     }
     if mode == GameSession.SOLO:
         game_settings['max_players'] = 1
+    close_abandoned()
     game = GameSession.objects.create(quiz=quiz, host=host if mode != GameSession.SOLO else None, pin=new_pin(),
                                       mode=mode, settings=game_settings, question_ids=questions,
                                       snapshot=snapshot(quiz))
@@ -432,9 +438,18 @@ def close_question(state):
         GameSession.objects.filter(id=game.id).update(status=GameSession.REVEAL, phase_started=timezone.now())
 
     total = len(players)
+    # A solo game of a quiz that someone is playing with a class right now: the right answers would leak
+    # to that class, so they wait for the final screen.
+    hidden = game.mode == GameSession.SOLO and running_game(game.quiz)
     results = {}
     for p in players:
         a = answers.get(p.id)
+        if hidden:
+            results[k('me', game.id, p.id)] = {
+                'i': index, 'answered': a is not None, 'correct': False, 'fraction': 0, 'points': 0,
+                'score': None, 'rank': None, 'total': total, 'streak': 0, 'scored': False,
+                'value': a.value if a else None, 'hidden': True}
+            continue
         results[k('me', game.id, p.id)] = {
             'i': index, 'answered': a is not None, 'correct': bool(a and a.is_correct),
             'fraction': round(a.fraction, 3) if a else 0, 'points': a.points if a else 0,
@@ -442,7 +457,12 @@ def close_question(state):
             'value': a.value if a else None,
         }
     cache.set_many(results, TTL)
-    cache.set(k('r', game.id, index), reveal_payload(question, key, list(answers.values()), len(players)), TTL)
+    if hidden:
+        reveal = {'i': None, 'type': 'hidden', 'hidden': True, 'answered': len(answers), 'players': len(players),
+                  'correct_count': 0, 'explanation': ''}
+    else:
+        reveal = reveal_payload(question, key, list(answers.values()), len(players))
+    cache.set(k('r', game.id, index), reveal, TTL)
     cache.set(k('lb', game.id), leaderboard(players, old_rank, answers), TTL)
     state.update({'ph': GameSession.REVEAL, 'paused': None})
     return save_state(state)
@@ -873,6 +893,56 @@ def running_games():
     since = timezone.now() - timedelta(minutes=ACTIVE_GAME_MINUTES)
     return GameSession.objects.exclude(status=GameSession.FINISHED).exclude(mode=GameSession.SOLO) \
         .filter(Q(phase_started__gte=since) | Q(phase_started__isnull=True, created__gte=since))
+
+
+def heartbeat(game_id):
+    """Someone is at the game: the host screen (every poll) or the player of a solo game."""
+    cache.set(k('hb', game_id), 1, ABANDONED_MINUTES * 60)
+
+
+def close_abandoned():
+    """Close games nobody plays any more, so they stop holding the cache, the deploy and the statistics:
+    no phase change for ABANDONED_MINUTES and no host screen (solo: no player) polling in that time. Results
+    stay in the database (the game is finished, not deleted). Called now and then by requests that create a
+    game, so no background worker is needed."""
+    if not cache.add(k('sweep'), 1, SWEEP_EVERY):
+        return 0
+    since = timezone.now() - timedelta(minutes=ABANDONED_MINUTES)
+    stale = GameSession.objects.exclude(status=GameSession.FINISHED) \
+        .filter(Q(phase_started__lt=since) | Q(phase_started__isnull=True, created__lt=since)) \
+        .filter(created__gte=timezone.now() - timedelta(days=2)).values_list('id', 'pin')[:SWEEP_BATCH * 5]
+    closed = 0
+    for game_id, pin in stale:
+        if closed >= SWEEP_BATCH:
+            break
+        if cache.get(k('hb', game_id)):
+            continue
+        try:
+            with phase_lock(game_id):
+                state = fresh_state(pin)
+                if state['id'] != game_id:      # the PIN went to a newer game: close the old one in the database
+                    GameSession.objects.filter(id=game_id).update(status=GameSession.FINISHED,
+                                                                  finished=timezone.now())
+                    closed += 1
+                    continue
+                if state['ph'] == GameSession.FINISHED:
+                    continue
+                if state['ph'] == GameSession.QUESTION:
+                    close_question(state)
+                finish(state)
+                closed += 1
+        except (GameError, GameSession.DoesNotExist):
+            continue
+    return closed
+
+
+def server_overloaded():
+    """True when the load average of the last minute is above BUSY_LOAD_PER_CPU per core."""
+    try:
+        load = os.getloadavg()[0]
+    except (AttributeError, OSError):
+        return False
+    return load > BUSY_LOAD_PER_CPU * (os.cpu_count() or 1)
 
 
 def running_game(quiz, except_host=None):

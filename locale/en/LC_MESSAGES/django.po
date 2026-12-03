@@ -10796,3 +10796,6 @@ msgstr "Details"
 
 msgid "По этой викторине сейчас идёт игра. Свою игру можно будет запустить после её окончания."
 msgstr "A game of this quiz is on right now. You can start your own game after it ends."
+
+msgid "Сервер сейчас сильно загружен, попробуйте через пару минут."
+msgstr "The server is very busy right now, please try again in a couple of minutes."

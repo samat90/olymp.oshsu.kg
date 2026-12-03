@@ -938,8 +938,6 @@ class QuizPhasesTest(QuizGameTestCase):
         self.assertEqual(self.host.post(reverse('quiz_solo_next', args=[self.launch()])).status_code, 404)
         records = quiz_records(self.quiz)
         self.assertEqual(records, [{'place': 1, 'nickname': 'Соло', 'score': 950, 'is_user': False}])
-        # The hosted game launched above is over (while it runs, other people may not play the quiz).
-        GameSession.objects.exclude(mode=GameSession.SOLO).update(status=GameSession.FINISHED)
         user = self.login(self.student)
         user.post(reverse('quiz_solo', args=[self.quiz.key]))
         self.assertEqual(QuizPlayer.objects.get(profile=self.student.profile).nickname, 'pupil')
@@ -1154,38 +1152,94 @@ class QuizAccessTest(QuizGameTestCase):
         self.launch(mode='solo')                       # not a hosted mode: falls back to the screen
         self.assertEqual(GameSession.objects.get().mode, GameSession.HOST_SCREEN)
 
-    def test_no_copy_of_a_running_game_for_others(self):
+    def test_anyone_starts_games_while_another_runs(self):
         pin, (player,) = self.game_with_players('Аня')
         url = reverse('quiz_launch', args=[self.quiz.key])
-        # A player (or anyone but the author and admins) cannot host a copy while the game is on.
+        player.force_login(self.student)
         for client in (player, self.login(self.other)):
-            if client is player:
-                client.force_login(self.student)
-            response = client.post(url, {'mode': 'screen'})
-            self.assertEqual(response.status_code, 409)
-            self.assertContains(response, 'сейчас идёт игра', status_code=409)
-            self.assertEqual(client.post(url, {'mode': 'auto'}).status_code, 409)
-        self.assertEqual(GameSession.objects.count(), 1)
-        # Solo play would show the right answer after every question: refused too, for guests as well.
-        solo_url = reverse('quiz_solo', args=[self.quiz.key])
-        self.assertEqual(self.login(self.other).post(solo_url).status_code, 409)
-        self.assertEqual(Client().post(solo_url, {'nickname': 'Гость'}).status_code, 409)
-        self.assertEqual(GameSession.objects.count(), 1)
-        # The author and an admin may start games, solo ones included.
-        self.launch()
-        self.launch(client=self.login(self.admin))
-        self.assertEqual(self.host.post(solo_url).status_code, 302)
-        # A game left open by its host stops counting after half an hour without a phase change.
+            self.assertEqual(client.post(url, {'mode': 'screen'}).status_code, 302)
+            self.assertEqual(client.post(url, {'mode': 'auto'}).status_code, 302)
+        self.assertEqual(Client().post(reverse('quiz_solo', args=[self.quiz.key]), {'nickname': 'Гость'})
+                         .status_code, 302)
+        self.assertEqual(GameSession.objects.count(), 6)
+
+    def solo_game(self, nickname='Соло'):
+        player = Client()
+        player.post(reverse('quiz_solo', args=[self.quiz.key]), {'nickname': nickname})
+        pin = GameSession.objects.filter(mode=GameSession.SOLO).latest('id').pin
+        next_url = reverse('quiz_solo_next', args=[pin])
+        player.post(next_url)
+        self.question(player, pin)
+        self.t += 2
+        self.answer(player, pin, 0, option_id(self.q1, 'Два'))
+        return player, pin, next_url
+
+    def test_solo_keeps_the_answers_while_a_class_plays(self):
+        self.game_with_players('Аня')                      # a class is playing this quiz now
+        player, pin, next_url = self.solo_game()
+        result = self.result(player, pin).json()
+        self.assertTrue(result['reveal']['hidden'])
+        self.assertNotIn('correct', result['reveal'])
+        self.assertTrue(result['me']['hidden'])
+        self.assertIsNone(result['me']['score'])
+        self.assertFalse(result['me']['correct'])
+        self.assertNotIn('Два', json.dumps(result, ensure_ascii=False))
+        # The final screen after the last question shows the result and the right answers.
+        player.post(next_url)
+        self.answer(player, pin, 1, option_id(self.q2, 'Нет'))
+        self.assertEqual(player.post(next_url).json()['ph'], 'finished')
+        final = self.state(player, pin)['final']
+        self.assertEqual(final['me']['score'], 950)
+        self.assertEqual([m['correct'] for m in final['mistakes']], ['Да'])
+
+    def test_solo_shows_the_answers_when_no_class_plays(self):
+        player, pin, next_url = self.solo_game()
+        result = self.result(player, pin).json()
+        self.assertNotIn('hidden', result['reveal'])
+        self.assertEqual(result['reveal']['correct'], [option_id(self.q1, 'Два')])
+        self.assertEqual(result['me']['points'], 950)
+
+    def test_running_games_forget_a_game_left_open(self):
+        pin, (player,) = self.game_with_players('Аня')
+        self.assertTrue(engine.running_game(self.quiz))
         old = timezone.now() - timedelta(minutes=engine.ACTIVE_GAME_MINUTES + 1)
         GameSession.objects.update(phase_started=old, created=old)
         self.assertFalse(engine.running_game(self.quiz))
         self.assertFalse(engine.running_games().exists())
-        GameSession.objects.filter(pin=pin).update(phase_started=timezone.now())
-        self.assertTrue(engine.running_game(self.quiz))
-        # When the games are over, anyone may play or host the public quiz again.
-        GameSession.objects.update(status=GameSession.FINISHED)
-        self.assertEqual(self.login(self.other).post(solo_url).status_code, 302)
-        self.launch(client=self.login(self.other))
+
+    def test_abandoned_games_are_closed(self):
+        pin, (a,) = self.game_with_players('Аня')
+        self.action(pin, 'start')
+        busy_pin, (b,) = self.game_with_players('Бек')
+        self.assertEqual(self.phase(pin), 'question')
+        old = timezone.now() - timedelta(minutes=engine.ABANDONED_MINUTES + 1)
+        GameSession.objects.update(phase_started=old, created=old)
+        cache.delete(engine.k('hb', self.game(pin).id))
+        engine.heartbeat(self.game(busy_pin).id)         # its host screen is still open
+        cache.delete(engine.k('sweep'))
+        self.assertEqual(engine.close_abandoned(), 1)
+        game = self.game(pin)
+        self.assertEqual(game.status, GameSession.FINISHED)
+        self.assertIsNotNone(game.finished)
+        self.assertEqual(QuizPlayer.objects.filter(game=game).count(), 1)   # results stay
+        self.assertEqual(self.state(a, pin)['ph'], 'finished')
+        self.assertEqual(self.game(busy_pin).status, GameSession.LOBBY)
+        self.assertEqual(engine.close_abandoned(), 0)        # looked at once a minute at most
+
+    def test_new_games_wait_only_when_the_server_is_overloaded(self):
+        url = reverse('quiz_launch', args=[self.quiz.key])
+        stranger = self.login(self.other)
+        with patch.object(engine, 'server_overloaded', lambda: True):
+            response = stranger.post(url, {'mode': 'screen'})
+            self.assertContains(response, 'сильно загружен', status_code=503)
+            self.assertEqual(Client().post(reverse('quiz_solo', args=[self.quiz.key]), {'nickname': 'Гость'})
+                             .status_code, 503)
+            self.launch(client=self.login(self.admin))            # a site admin still can
+        self.assertEqual(GameSession.objects.count(), 1)
+        with patch.object(engine.os, 'getloadavg', lambda: (0.5, 0.5, 0.5)):
+            self.assertFalse(engine.server_overloaded())
+        with patch.object(engine.os, 'getloadavg', lambda: (99.0, 9.0, 9.0)):
+            self.assertTrue(engine.server_overloaded())
 
     def test_hidden_quiz(self):
         self.quiz.is_hidden = True
