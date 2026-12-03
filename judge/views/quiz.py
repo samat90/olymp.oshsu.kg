@@ -224,6 +224,12 @@ def launch(request, key):
     disabled = engine.games_disabled()
     if disabled and not request.user.is_superuser:
         return render(request, 'quiz/message.html', {'title': _('Викторина'), 'message': disabled}, status=403)
+    # A player of a live game could start a copy of it as host and click through the questions with their
+    # answers. Only the author and site admins may host a quiz while someone else's game of it is on.
+    if not quiz.can_edit(request.user) and not request.user.is_superuser and \
+            engine.running_game(quiz, except_host=request.profile):
+        return render(request, 'quiz/message.html', {'title': quiz.title, 'message': _(
+            'По этой викторине сейчас идёт игра. Свою игру можно будет запустить после её окончания.')}, status=409)
     mode = request.POST.get('mode')
     if mode != GameSession.AUTO:
         mode = GameSession.HOST

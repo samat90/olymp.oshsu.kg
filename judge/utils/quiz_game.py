@@ -864,9 +864,13 @@ def leaderboard_data(game_id):
     return cache.get(k('lb', game_id)) or {'top': [], 'total': 0}
 
 
-def running_game(quiz):
+def running_game(quiz, except_host=None):
     """True while a game with players answering may be going on: the answers must not be copied out then.
-    Solo games do not count, and a game left open longer than a few hours is forgotten."""
+    Solo games do not count, and a game left open longer than a few hours is forgotten. Games hosted by
+    `except_host` (a profile) do not count either: their host sees the answers anyway."""
     since = timezone.now() - timedelta(hours=RUNNING_GAME_HOURS)
-    return GameSession.objects.filter(quiz=quiz, created__gte=since) \
-        .exclude(status=GameSession.FINISHED).exclude(mode=GameSession.SOLO).exists()
+    games = GameSession.objects.filter(quiz=quiz, created__gte=since) \
+        .exclude(status=GameSession.FINISHED).exclude(mode=GameSession.SOLO)
+    if except_host is not None:
+        games = games.exclude(host=except_host)
+    return games.exists()

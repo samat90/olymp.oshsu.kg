@@ -1152,6 +1152,27 @@ class QuizAccessTest(QuizGameTestCase):
         self.launch(mode='solo')                       # not a hosted mode: falls back to the screen
         self.assertEqual(GameSession.objects.get().mode, GameSession.HOST_SCREEN)
 
+    def test_no_copy_of_a_running_game_for_others(self):
+        pin, (player,) = self.game_with_players('Аня')
+        url = reverse('quiz_launch', args=[self.quiz.key])
+        # A player (or anyone but the author and admins) cannot host a copy while the game is on.
+        for client in (player, self.login(self.other)):
+            if client is player:
+                client.force_login(self.student)
+            response = client.post(url, {'mode': 'screen'})
+            self.assertEqual(response.status_code, 409)
+            self.assertContains(response, 'сейчас идёт игра', status_code=409)
+            self.assertEqual(client.post(url, {'mode': 'auto'}).status_code, 409)
+        self.assertEqual(GameSession.objects.count(), 1)
+        # Solo play still works, and so do the author and an admin.
+        solo = self.login(self.other).post(reverse('quiz_solo', args=[self.quiz.key]))
+        self.assertEqual(solo.status_code, 302)
+        self.launch()
+        self.launch(client=self.login(self.admin))
+        # When the games are over, anyone may host the public quiz again.
+        GameSession.objects.update(status=GameSession.FINISHED)
+        self.launch(client=self.login(self.other))
+
     def test_hidden_quiz(self):
         self.quiz.is_hidden = True
         self.quiz.save()

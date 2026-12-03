@@ -10793,3 +10793,6 @@ msgstr "Your teacher status request is approved."
 
 msgid "Подробнее"
 msgstr "Details"
+
+msgid "По этой викторине сейчас идёт игра. Свою игру можно будет запустить после её окончания."
+msgstr "A game of this quiz is on right now. You can start your own game after it ends."
