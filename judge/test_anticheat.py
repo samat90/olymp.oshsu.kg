@@ -35,17 +35,15 @@ class AnticheatTest(TestCase):
         # Make the previous events old so the next one is not merged with them.
         ContestCheatEvent.objects.update(time=timezone.now() - timezone.timedelta(minutes=1))
 
-    def test_three_warnings_then_disqualified(self):
-        for i in range(1, 4):
+    def test_many_events_never_disqualify_automatically(self):
+        for i in range(1, 9):
             data = self.report()
             self.assertTrue(data['counted'])
             self.assertEqual(data['warnings'], i)
             self.assertFalse(data['disqualified'])
             self.age_events()
-        data = self.report()
-        self.assertTrue(data['disqualified'])
         self.participation.refresh_from_db()
-        self.assertTrue(self.participation.is_disqualified)
+        self.assertFalse(self.participation.is_disqualified)
 
     def test_quick_events_are_merged(self):
         self.assertTrue(self.report('blur')['counted'])
@@ -53,9 +51,13 @@ class AnticheatTest(TestCase):
         self.assertEqual(self.participation.cheat_events.filter(counted=True).count(), 1)
         self.assertEqual(self.participation.cheat_events.count(), 2)
 
-    def test_paste_is_never_merged(self):
+    def test_paste_is_only_a_note(self):
         self.report('blur')
-        self.assertTrue(self.report('paste')['counted'])
+        data = self.report('paste')
+        self.assertFalse(data['counted'])
+        self.assertEqual(data['warnings'], 1)
+        self.assertFalse(data['disqualified'])
+        self.assertEqual(self.participation.cheat_events.count(), 2)
 
     def test_disabled_contest_does_not_track(self):
         self.contest.anticheat_enabled = False
@@ -83,6 +85,11 @@ class AnticheatTest(TestCase):
         admin.set_password('ac-pass-123')
         admin.save()
         self.client.login(username='ac_admin', password='ac-pass-123')
+        # The organizer disqualifies by hand, then changes their mind.
+        self.client.post(reverse('contest_participation_disqualify', args=('acx',)),
+                         {'participation': self.participation.id, 'next': 'violations'})
+        self.participation.refresh_from_db()
+        self.assertTrue(self.participation.is_disqualified)
         self.client.post(reverse('contest_participation_disqualify', args=('acx',)),
                          {'participation': self.participation.id, 'next': 'violations'})
         self.participation.refresh_from_db()

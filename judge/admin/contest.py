@@ -119,7 +119,7 @@ class ContestAdmin(NoBatchDeleteMixin, SortableAdminBase, VersionAdmin):
         (None, {'fields': ('key', 'name', 'start_time', 'end_time', 'time_limit', 'format_name', 'description')}),
         (_('Participants and access'), {'fields': ('is_visible', 'access_code', 'private_contestants',
                                                    'organizations', 'banned_users')}),
-        (_('Integrity'), {'fields': ('anticheat_enabled', 'anticheat_max_warnings')}),
+        (_('Integrity'), {'fields': ('anticheat_enabled',)}),
         (_('Results'), {'fields': ('scoreboard_visibility', 'results_public_after_end', 'publish_problems_after_end',
                                    'points_precision')}),
         (_('Additional settings'), {

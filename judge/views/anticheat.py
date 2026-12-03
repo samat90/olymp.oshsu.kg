@@ -1,4 +1,7 @@
-"""Tab-switch and paste tracking during a contest."""
+"""Soft tab-leave and paste notes during a contest.
+
+Nothing here punishes anyone: events are only shown to the organizers, who decide by hand.
+"""
 import json
 
 from django.contrib.auth.decorators import login_required
@@ -64,24 +67,22 @@ def report(request, contest):
         participation = ContestParticipation.objects.select_for_update().get(id=participation.id)
         last = participation.cheat_events.filter(counted=True).order_by('-time').first()
         now = timezone.now()
-        counted = not (last and (now - last.time).total_seconds() < MERGE_SECONDS and kind != ContestCheatEvent.PASTE)
+        # A paste is only a note (people copy their own code from another tab); it is never a warning.
+        counted = kind != ContestCheatEvent.PASTE and not (
+            last and (now - last.time).total_seconds() < MERGE_SECONDS)
         # A script posting in a loop must not fill the table; long before this the limit has been reached.
         if participation.cheat_events.count() < MAX_EVENTS:
             ContestCheatEvent.objects.create(participation=participation, kind=kind, counted=counted,
                                              detail=detail, ip=request.META.get('REMOTE_ADDR'))
         warnings = participation.cheat_events.filter(counted=True).count()
         limit = participation.contest.anticheat_max_warnings
-        disqualify = counted and warnings > limit and not participation.is_disqualified
-
-    if disqualify:
-        participation.set_disqualified(True)
     return JsonResponse({
         'ok': True,
         'tracking': True,
         'counted': counted,
         'warnings': warnings,
         'max': limit,
-        'disqualified': disqualify or participation.is_disqualified,
+        'disqualified': participation.is_disqualified,
     })
 
 

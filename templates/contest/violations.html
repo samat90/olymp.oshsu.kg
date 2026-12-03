@@ -23,7 +23,7 @@
 {% block body %}
     <p class="violations-note">
         {% if contest.anticheat_enabled %}
-            {{ _('Warnings before disqualification: %(n)s', n=contest.anticheat_max_warnings) }}
+            {{ _('Nobody is removed automatically. These are only notes: a long absence from the page or a big paste. The decision is yours.') }}
         {% else %}
             {{ _('Tab tracking is off for this contest.') }}
         {% endif %}
@@ -48,13 +48,13 @@
                         {% endif %}
                         {% if participation.is_disqualified %}<br><span class="dq">{{ _('Disqualified') }}</span>{% endif %}
                     </td>
-                    <td>{{ participation.warnings }} / {{ contest.anticheat_max_warnings }}</td>
+                    <td>{{ participation.warnings }}</td>
                     <td class="events">
                         {% for event in events %}
                             <div{% if not event.counted %} class="muted"{% endif %}>
                                 {{ event.time|date('H:i:s') }} · {{ event.get_kind_display() }}
                                 {% if event.detail %}({{ event.detail }}){% endif %}
-                                {% if not event.counted %} · {{ _('merged with the previous one') }}{% endif %}
+                                {% if not event.counted and event.kind != 'paste' %} · {{ _('merged with the previous one') }}{% endif %}
                             </div>
                         {% endfor %}
                     </td>

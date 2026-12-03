@@ -1,16 +1,16 @@
-/* Contest integrity: warns when a participant leaves the contest tab and
- * reports it to the server. The server decides when to disqualify. */
+/* Contest integrity, soft mode. Nothing here blocks or punishes a participant:
+ * a long absence from the contest page and a big paste are only noted for the organizers,
+ * who decide by hand. Short switches, copying inside the site and working in another
+ * tab of this site (the Compiler) are never reported. */
 (function (window, document) {
     'use strict';
 
     var cfg = window.OLYMP_ANTICHEAT;
     if (!cfg) return;
 
-    var T = cfg.t;
-    var warnings = cfg.warnings;
-    var lastSent = 0;
+    // Being away shorter than this is normal life: a message, a call, a dictionary.
+    var MIN_AWAY_MS = 30000;
     var queueKey = 'anticheat-queue:' + cfg.contest + ':' + (cfg.user || 0);
-    var disqualified = false;
 
     function readQueue() {
         try { return JSON.parse(localStorage.getItem(queueKey) || '[]'); } catch (e) { return []; }
@@ -34,64 +34,26 @@
         if (!q.length) return;
         writeQueue([]);
         q.reduce(function (p, ev) {
-            return p.then(function () { return send(ev).then(handle); });
+            return p.then(function () { return send(ev); });
         }, Promise.resolve()).catch(function () { writeQueue(readQueue().concat(q)); });
     }
 
     function report(kind, detail) {
-        if (disqualified) return;
-        var now = Date.now();
-        // "blur" and "hidden" arrive together on a tab switch; send one of them.
-        if (kind !== 'paste' && now - lastSent < 1500) return;
-        lastSent = now;
         var event = {kind: kind, detail: detail || ''};
-        send(event).then(handle).catch(function () {
-            writeQueue(readQueue().concat([event]));
-        });
+        send(event).catch(function () { writeQueue(readQueue().concat([event])); });
     }
 
-    function handle(res) {
-        if (!res || !res.tracking) return;
-        if (res.disqualified) {
-            disqualified = true;
-            showModal(T.dq, T.dqText, T.ok, function () { location.reload(); }, true);
-            return;
-        }
-        if (res.counted) {
-            warnings = res.warnings;
-            updateBadge();
-            var left = res.max - res.warnings;
-            showModal(T.warning + ' ' + res.warnings + ' / ' + res.max,
-                T.rule + ' ' + (left > 0 ? T.left + ' ' + left + '.' : T.last),
-                T.back);
+    // Another tab of this site (the Compiler, the problem list) announces itself in localStorage.
+    function anotherSiteTabActive() {
+        try {
+            var mark = JSON.parse(localStorage.getItem('olymp-active-tab') || 'null');
+            return !!mark && mark.id !== window.OLYMP_TAB_ID && Date.now() - mark.t < 3500;
+        } catch (e) {
+            return false;
         }
     }
 
-    var modal = null;
-
-    function showModal(title, text, button, onClose, danger) {
-        if (modal) modal.remove();
-        modal = document.createElement('div');
-        modal.className = 'ac-backdrop';
-        modal.innerHTML = '<div class="ac-modal' + (danger ? ' ac-danger' : '') + '" role="alertdialog" aria-modal="true">' +
-            '<div class="ac-icon">!</div><div class="ac-title"></div><div class="ac-text"></div>' +
-            '<button type="button" class="ac-btn"></button></div>';
-        modal.querySelector('.ac-title').textContent = title;
-        modal.querySelector('.ac-text').textContent = text;
-        var btn = modal.querySelector('.ac-btn');
-        btn.textContent = button;
-        btn.addEventListener('click', function () {
-            modal.remove();
-            modal = null;
-            if (onClose) onClose();
-        });
-        document.body.appendChild(modal);
-        btn.focus();
-    }
-
-    // Going to another page of the site also hides this one for a moment; that is not a violation.
-    // A download link or a cancelled form also fires beforeunload without leaving, so the flag
-    // clears itself after a few seconds; otherwise every later tab switch would be missed.
+    // Leaving to another page of the site hides this one for a moment; that is not an absence.
     var leaving = false;
     var leavingTimer = null;
     function markLeaving() {
@@ -103,54 +65,58 @@
     window.addEventListener('pagehide', markLeaving);
     window.addEventListener('pageshow', function () { leaving = false; });
 
-    // Switching to another tab of this site (the Compiler, the problem list) is allowed.
-    // Every page of the site notes in localStorage when it becomes active (see base.html).
-    function anotherSiteTabActive() {
-        try {
-            var mark = JSON.parse(localStorage.getItem('olymp-active-tab') || 'null');
-            return mark && mark.id !== window.OLYMP_TAB_ID && Date.now() - mark.t < 2000;
-        } catch (e) {
-            return false;
+    function present() {
+        if (document.visibilityState === 'hidden') return false;
+        if (document.hasFocus()) return true;
+        var active = document.activeElement;
+        // Focus inside an iframe of our own page (the editor) still counts as being here.
+        return !!(active && active.tagName === 'IFRAME');
+    }
+
+    var awayStart = 0;
+    var excused = false;
+    var kind = 'hidden';
+    var poll = null;
+
+    function check() {
+        if (leaving) { stopAway(); return; }
+        if (present()) { backAgain(); return; }
+        if (anotherSiteTabActive()) excused = true;
+        if (!awayStart) {
+            awayStart = Date.now();
+            excused = anotherSiteTabActive();
+            kind = document.visibilityState === 'hidden' ? 'hidden' : 'blur';
+        }
+        if (!poll) poll = setInterval(check, 1000);
+    }
+
+    function stopAway() {
+        awayStart = 0;
+        excused = false;
+        if (poll) { clearInterval(poll); poll = null; }
+    }
+
+    function backAgain() {
+        var away = awayStart ? Date.now() - awayStart : 0;
+        var skip = excused;
+        stopAway();
+        if (away >= MIN_AWAY_MS && !skip) {
+            report(kind, 'отсутствовал ' + Math.round(away / 1000) + ' с');
         }
     }
 
-    document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState !== 'hidden') return;
-        setTimeout(function () {
-            if (!leaving && document.visibilityState === 'hidden' && !anotherSiteTabActive()) {
-                report('hidden', 'вкладка скрыта');
-            }
-        }, 700);
-    });
-
-    window.addEventListener('blur', function () {
-        setTimeout(function () {
-            if (leaving || document.hasFocus() || anotherSiteTabActive()) return;
-            // Focus moving into an iframe on our own page is not leaving the page.
-            var active = document.activeElement;
-            if (active && active.tagName === 'IFRAME') return;
-            report('blur', 'окно потеряло фокус');
-        }, 400);
-    });
-
-    var badge = document.createElement('div');
-    function updateBadge() {
-        badge.className = 'ac-badge' + (warnings ? ' ac-warned' : '');
-        badge.textContent = T.badge + ' ' + warnings + ' / ' + cfg.max;
-    }
-    document.addEventListener('DOMContentLoaded', function () {
-        updateBadge();
-        document.body.appendChild(badge);
-    });
+    document.addEventListener('visibilitychange', function () { setTimeout(check, 300); });
+    window.addEventListener('blur', function () { setTimeout(check, 400); });
+    window.addEventListener('focus', function () { setTimeout(check, 100); });
 
     window.addEventListener('online', flushQueue);
     flushQueue();
 
     window.OlympAnticheat = {
-        onPaste: function (text, undo) {
-            undo();
+        // A big paste from outside is only noted. The code stays in the editor.
+        onPaste: function (text) {
             report('paste', 'вставлено ' + text.length + ' символов');
         },
-        warnings: function () { return warnings; }
+        warnings: function () { return cfg.warnings; }
     };
 })(window, document);
