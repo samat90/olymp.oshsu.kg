@@ -1,0 +1,60 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        .uf-stats { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+        .uf-stat { padding: 10px 16px; border: 1px solid var(--border-color, #ccc); border-radius: 8px; }
+        .uf-stat b { display: block; font-size: 20px; }
+        .uf-search { margin-bottom: 12px; display: flex; gap: 8px; }
+        .uf-search input[type=text] { padding: 8px 10px; min-width: 220px; }
+        .uf-table { width: 100%; max-width: 62em; }
+        .uf-more { margin-top: 12px; }
+        .uf-wrap { overflow-x: auto; }
+        @media (max-width: 600px) {
+            #content-main .uf-table th, #content-main .uf-table td { padding: 6px 5px !important; font-size: 13px; }
+            .uf-table .uf-wide { display: none; }
+            .uf-search input[type=text] { min-width: 0; flex: 1; }
+        }
+    </style>
+{% endblock %}
+
+{% block breadcrumbs %}
+    <div class="breadcrumbs"><a href="{% url 'admin:index' %}">{% trans "Home" %}</a> › {{ title }}</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <div class="uf-stats">
+        <div class="uf-stat"><b>{{ total_users }}</b>{% trans "пользователей с файлами" %}</div>
+        <div class="uf-stat"><b>{{ totals.files }}</b>{% trans "файлов" %}</div>
+        <div class="uf-stat"><b>{{ totals.folders }}</b>{% trans "папок" %}</div>
+        <div class="uf-stat"><b>{{ total_size }}</b>{% trans "общий размер" %}</div>
+    </div>
+    <form class="uf-search" method="get">
+        <input type="text" name="q" value="{{ query }}" placeholder="{% trans 'Имя пользователя' %}">
+        <input type="submit" value="{% trans 'Найти' %}">
+    </form>
+    <div class="uf-wrap">
+    <table class="uf-table">
+        <thead><tr><th>{% trans "Пользователь" %}</th><th>{% trans "Файлы" %}</th><th class="uf-wide">{% trans "Папки" %}</th>
+            <th>{% trans "Размер" %}</th><th>{% trans "Изменено" %}</th></tr></thead>
+        <tbody>
+        {% for owner in rows %}
+            <tr>
+                <td><a href="?user={{ owner.user.username|urlencode }}">{{ owner.user.username }}</a></td>
+                <td>{{ owner.files }}</td><td class="uf-wide">{{ owner.folders }}</td><td>{{ owner.human }}</td>
+                <td>{{ owner.last|date:"d.m.y H:i" }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">{% trans "Ничего не найдено" %}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% if more %}
+        <p class="uf-more"><a class="button" href="?q={{ query|urlencode }}&limit={{ more }}">{% trans "Показать ещё" %}</a></p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -22,6 +22,7 @@ from judge.views import classroom as class_views, course_ai as course_ai_views, 
 from judge.views import ort_bank as ort_bank_views, question_insert as question_insert_views
 from judge.views import teacher_problems as teacher_views
 from judge.views.default_avatar import default_avatar
+from judge.views.admin_files import user_files
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
 from judge.views.integrations import integrations
@@ -115,6 +116,7 @@ urlpatterns = [
     path(f'{settings.ADMIN_URL_PREFIX}/generate-users/', GenerateUsersView.as_view(), name='admin_generate_users'),
     path(f'{settings.ADMIN_URL_PREFIX}/import-problem/', import_problem, name='admin_import_problem'),
     path(f'{settings.ADMIN_URL_PREFIX}/integrations/', integrations, name='admin_integrations'),
+    path(f'{settings.ADMIN_URL_PREFIX}/user-files/', user_files, name='admin_user_files'),
     path(f'{settings.ADMIN_URL_PREFIX}/deploy-status/', deploy_status, name='admin_deploy_status'),
     path(f'{settings.ADMIN_URL_PREFIX}/attendance/', online_dashboard, name='online_dashboard'),
     path(f'{settings.ADMIN_URL_PREFIX}/attendance/data.json', online_dashboard_data, name='online_dashboard_data'),

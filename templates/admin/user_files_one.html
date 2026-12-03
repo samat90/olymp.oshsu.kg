@@ -1,0 +1,113 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        .uf-head { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+        .uf-head .muted { color: var(--body-quiet-color, #6a737d); }
+        .uf-cols { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 16px; align-items: start; }
+        .uf-tree { border: 1px solid var(--border-color, #ccc); border-radius: 8px; padding: 6px 0; max-height: 75vh; overflow: auto; }
+        .uf-row { display: flex; gap: 6px; padding: 4px 10px; cursor: pointer; align-items: baseline; white-space: nowrap; }
+        .uf-row:hover { background: var(--darkened-bg, #f4f6f9); }
+        .uf-row.sel { background: var(--selected-row, #e8f0fb); font-weight: 600; }
+        .uf-row .sz { margin-left: auto; padding-left: 10px; font-size: 12px; color: var(--body-quiet-color, #6a737d); }
+        .uf-row a { color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; }
+        .uf-view { border: 1px solid var(--border-color, #ccc); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+        .uf-view pre { margin: 10px 0 0; padding: 10px; max-height: 65vh; overflow: auto; background: var(--darkened-bg, #f4f6f9);
+            border-radius: 6px; font-size: 13px; white-space: pre; }
+        .uf-view .meta { color: var(--body-quiet-color, #6a737d); font-size: 13px; }
+        .uf-empty { color: var(--body-quiet-color, #6a737d); }
+        @media (max-width: 800px) {
+            .uf-cols { grid-template-columns: 1fr; }
+            /* On a phone the chosen file comes first, the tree below it. */
+            .uf-cols.has-file .uf-view { order: -1; }
+            .uf-tree { max-height: 60vh; }
+        }
+    </style>
+{% endblock %}
+
+{% block breadcrumbs %}
+    <div class="breadcrumbs"><a href="{% url 'admin:index' %}">{% trans "Home" %}</a> ›
+        <a href="{% url 'admin_user_files' %}">{% trans "Файлы пользователей в компиляторе" %}</a> › {{ owner.user.username }}</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <div class="uf-head">
+        <b><a href="{% url 'user_page' owner.user.username %}">{{ owner.user.username }}</a></b>
+        <span class="muted">{{ n_files }} {% trans "файлов" %}, {{ n_folders }} {% trans "папок" %}, {{ size }}</span>
+        <a class="button" href="?user={{ owner.user.username|urlencode }}&download=zip">⬇ {% trans "Скачать всё (zip)" %}</a>
+    </div>
+    <div class="uf-cols{% if selected and not selected.is_folder %} has-file{% endif %}">
+        <div class="uf-tree" id="uf-tree">
+            {% for row in rows %}
+                <div class="uf-row{% if row.selected %} sel{% endif %}" data-id="{{ row.node.id }}" data-parent="{{ row.parent }}"
+                     data-folder="{{ row.node.is_folder|yesno:'1,0' }}" data-open="{{ row.open|yesno:'1,0' }}"
+                     style="padding-left: calc(10px + {{ row.depth }} * 16px)">
+                    <span class="tg">{% if row.node.is_folder %}▸{% else %}&nbsp;{% endif %}</span>
+                    <a href="?user={{ owner.user.username|urlencode }}&file={{ row.node.id }}">{% if row.node.is_folder %}📁{% else %}📄{% endif %} {{ row.node.name }}</a>
+                    <span class="sz">{% if row.node.is_folder %}{{ row.node.count }} · {% endif %}{{ row.size }}</span>
+                </div>
+            {% empty %}
+                <div class="uf-row uf-empty">{% trans "Файлов нет" %}</div>
+            {% endfor %}
+        </div>
+        <div class="uf-view">
+            {% if selected %}
+                <b>{{ selected_path }}</b>
+                <div class="meta">
+                    {% if selected.language %}{{ selected.language }} · {% endif %}{{ selected_size }}
+                    · {% trans "изменён" %} {{ selected.modified|date:"d.m.Y H:i" }}
+                    {% if selected.share_key %}· <a href="{% url 'workspace_shared' selected.share_key %}">{% trans "публичная ссылка" %}</a>{% endif %}
+                    {% if not selected.is_folder %}· <a href="?user={{ owner.user.username|urlencode }}&file={{ selected.id }}&download=file">{% trans "Скачать" %}</a>{% endif %}
+                </div>
+                {% if selected.is_folder %}
+                    <p class="uf-empty">{% trans "Папка: выберите файл слева." %}</p>
+                {% elif binary %}
+                    <p class="uf-empty">{% trans "Файл проекта, здесь его не показать. Скачайте его." %}</p>
+                {% else %}
+                    <pre>{{ content }}</pre>
+                    {% if truncated %}<p class="uf-empty">{% trans "Показано только начало." %}</p>{% endif %}
+                    {% if selected.stdin %}<div class="meta">{% trans "Ввод" %}:</div><pre>{{ selected.stdin }}</pre>{% endif %}
+                {% endif %}
+            {% else %}
+                <p class="uf-empty">{% trans "Выберите файл слева." %}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#uf-tree .uf-row[data-id]'));
+    var byId = {}, open = {};
+    rows.forEach(function (r) { byId[r.dataset.id] = r; open[r.dataset.id] = r.dataset.open === '1'; });
+    function visible(r) {
+        var p = r.dataset.parent;
+        while (p !== '0' && byId[p]) {
+            if (!open[p]) return false;
+            p = byId[p].dataset.parent;
+        }
+        return true;
+    }
+    function render() {
+        rows.forEach(function (r) {
+            r.style.display = visible(r) ? '' : 'none';
+            if (r.dataset.folder === '1') r.querySelector('.tg').textContent = open[r.dataset.id] ? '▾' : '▸';
+        });
+    }
+    rows.forEach(function (r) {
+        r.addEventListener('click', function (e) {
+            if (r.dataset.folder === '1' && (e.target.classList.contains('tg') || e.target.closest('.sz'))) {
+                open[r.dataset.id] = !open[r.dataset.id];
+                render();
+                e.preventDefault();
+                return;
+            }
+            if (e.target.tagName !== 'A') r.querySelector('a').click();
+        });
+    });
+    render();
+})();
+</script>
+{% endblock %}

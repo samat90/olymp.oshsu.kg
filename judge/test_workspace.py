@@ -197,3 +197,41 @@ class GuestCompilerTest(TestCase):
         response = self.client.post(reverse('workspace_api_create'), '{"name": "a.py"}',
                                     content_type='application/json')
         self.assertNotEqual(response.status_code, 200)
+
+
+class AdminUserFilesTest(TestCase):
+    fixtures = ['language_small.json']
+
+    def setUp(self):
+        self.student = create_user(username='uf_student')
+        self.admin = create_user(username='uf_admin')
+        self.admin.is_staff = self.admin.is_superuser = True
+        self.admin.set_password('uf-pass-123')
+        self.admin.save()
+        folder = WorkspaceFile.objects.create(owner=self.student.profile, name='lab', is_folder=True)
+        self.file = WorkspaceFile.objects.create(owner=self.student.profile, parent=folder, name='a.py',
+                                                 language='PY3', content='print("<hi>")')
+
+    def test_only_superuser(self):
+        url = reverse('admin_user_files')
+        self.assertNotEqual(self.client.get(url).status_code, 200)
+        self.student.is_staff = True
+        self.student.set_password('uf-pass-123')
+        self.student.save()
+        self.client.login(username='uf_student', password='uf-pass-123')
+        self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_browse_view_and_download(self):
+        import io
+        import zipfile
+        self.client.login(username='uf_admin', password='uf-pass-123')
+        response = self.client.get(reverse('admin_user_files'))
+        self.assertContains(response, 'uf_student')
+        response = self.client.get(reverse('admin_user_files') + '?user=uf_student')
+        self.assertContains(response, 'lab')
+        response = self.client.get(reverse('admin_user_files') + '?user=uf_student&file=%d' % self.file.id)
+        self.assertContains(response, 'print(&quot;&lt;hi&gt;&quot;)')
+        self.assertContains(response, 'lab/a.py')
+        response = self.client.get(reverse('admin_user_files') + '?user=uf_student&download=zip')
+        self.assertIn('lab/a.py', zipfile.ZipFile(io.BytesIO(response.content)).namelist())
+        self.assertEqual(self.client.get(reverse('admin_user_files') + '?user=nobody').status_code, 404)
