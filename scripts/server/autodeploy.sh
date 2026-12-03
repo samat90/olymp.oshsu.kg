@@ -7,9 +7,10 @@
 #   - the commit is signed by a key listed in /etc/olymp/allowed_signers (git SSH signatures);
 #   - it continues the deployed history (a rewritten or force-pushed main is refused);
 #   - no olympiad is running right now (the deploy waits until it ends);
-#   - GitHub Actions has passed. A failed run skips the commit; a running one is waited for. When GitHub cannot
-#     say (not reachable, rate limit, no check yet) or a run hangs, the deploy goes on after a limit (30 and 60
-#     minutes), so a fault on GitHub never stops updates for good.
+#   - GitHub Actions has passed. A failed run skips the commit; a running one is waited for. When the GitHub
+#     API cannot be asked at all (network, rate limit) for OLYMP_CI_WAIT_UNREACHABLE (15 minutes) in a row,
+#     the signed commit goes out without CI; a run that hangs or gives no answer goes out after 60 / 30
+#     minutes. So only an explicit red CI blocks a deploy, and a fault on GitHub never stops updates for good.
 # Then scripts/deploy.sh makes a backup, updates the code, applies migrations and restarts the site.
 # If the site does not come back, the old code is restored (the database stays as it is).
 #
@@ -20,6 +21,8 @@
 # Log: /var/log/olymp/deploy.log. Telegram (optional): /etc/olymp-monitor.env, as healthcheck.sh.
 # Deploy by hand now:  sudo systemctl start olymp-autodeploy
 # Pause auto-deploy:   sudo touch /etc/olymp/autodeploy.paused
+# Dry run (no fetch, no deploy, prints the CI decision for GitHub main as last fetched):
+#   OLYMP_AUTODEPLOY_DRY_RUN=1 OLYMP_AUTODEPLOY_STATE=$(mktemp -d) OLYMP_DEPLOY_CI_STATUS=/tmp/ci.json #   OLYMP_DEPLOY_HISTORY=/tmp/h.jsonl bash scripts/server/autodeploy.sh
 set -uo pipefail
 
 APP=${OLYMP_APP:-/var/www/olymp.oshsu.kg}
@@ -32,6 +35,12 @@ HISTORY=${OLYMP_DEPLOY_HISTORY:-$APP/.deploy-history.jsonl}
 GH_REPO=${OLYMP_GH_REPO:-samat90/olymp.oshsu.kg}
 GH_API=${OLYMP_GH_API:-https://api.github.com}
 BACKUP_ROOT=${OLYMP_BACKUPS:-/var/backups/olymp/deploy}
+# Optional read-only GitHub token (60 API requests an hour without it, shared by the whole university NAT;
+# 5000 with it). One line, readable by admin only: sudo install -o root -g admin -m 640 ... (docs, section 9).
+GH_TOKEN_FILE=${OLYMP_GH_TOKEN_FILE:-/etc/olymp/github-token}
+# The last CI answer, for the administrators' deploy-status page.
+CI_STATUS=${OLYMP_DEPLOY_CI_STATUS:-$APP/.deploy-ci.json}
+DRY_RUN=${OLYMP_AUTODEPLOY_DRY_RUN:-}
 [ -f /etc/olymp-monitor.env ] && . /etc/olymp-monitor.env
 
 log() { echo "[$(date '+%F %T')] autodeploy: $*"; }
@@ -74,23 +83,89 @@ PY
     fi
 }
 
-# ci_state COMMIT: prints red, green, pending or unknown, from GitHub Actions check runs and commit statuses
-# (public repository, no token). Any doubt (API down, rate limit, no CI yet, a cancelled run) is "unknown".
-# A job that failed without running a single step (account locked for billing, no runners) is not red:
-# the code was never tested.
+# ci_state COMMIT: prints red, green, pending, unknown or unreachable, from GitHub Actions check runs and
+# commit statuses. "unreachable": the API could not be asked (network, rate limit); "unknown": it answered,
+# but proves nothing (no CI yet, a cancelled run). A job that failed without running a single step (account
+# locked for billing, no runners) is not red: the code was never tested.
+# Requests carry the token when $GH_TOKEN_FILE is readable and are conditional (ETag, kept in
+# $STATE/gh-cache): an unchanged answer is a 304 that a token does not pay for. After a rate-limit answer the
+# API is left alone until the reset time GitHub gave ($STATE/gh-ratelimit). The remaining limit goes to
+# $STATE/gh-rate for the status page.
 ci_state() {
-    python3 - "$GH_API" "$GH_REPO" "$1" <<'PY' 2>/dev/null || echo unknown
-import json, sys, urllib.request
-api, repo, sha = sys.argv[1:4]
+    python3 - "$GH_API" "$GH_REPO" "$1" "$GH_TOKEN_FILE" "$STATE" <<'PY' 2>/dev/null || echo unknown
+import hashlib, json, os, sys, time, urllib.error, urllib.request
+api, repo, sha, token_file, state_dir = sys.argv[1:6]
+cache = os.path.join(state_dir, 'gh-cache')
+limit_file = os.path.join(state_dir, 'gh-ratelimit')
+try:
+    token = open(token_file, encoding='utf-8').read().strip()
+except OSError:
+    token = ''
+
+
+class Unreachable(Exception):
+    pass
+
+
+def save_rate(headers):
+    remaining, reset = headers.get('X-RateLimit-Remaining'), headers.get('X-RateLimit-Reset')
+    if remaining is not None:
+        with open(os.path.join(state_dir, 'gh-rate'), 'w') as f:
+            json.dump({'remaining': int(remaining), 'reset': int(reset or 0), 'token': bool(token)}, f)
+
+
 def get(path):
-    req = urllib.request.Request(api + path, headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'olymp-autodeploy'})
-    return json.load(urllib.request.urlopen(req, timeout=20))
+    try:
+        if time.time() < float(open(limit_file).read()):
+            raise Unreachable('rate limit')
+    except (OSError, ValueError):
+        pass
+    key = os.path.join(cache, hashlib.sha1(path.encode()).hexdigest())
+    headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'olymp-autodeploy'}
+    if token:
+        headers['Authorization'] = 'Bearer ' + token
+    try:
+        etag, body = open(key + '.etag').read(), open(key + '.json', encoding='utf-8').read()
+        headers['If-None-Match'] = etag
+    except OSError:
+        etag = body = None
+    try:
+        resp = urllib.request.urlopen(urllib.request.Request(api + path, headers=headers), timeout=20)
+    except urllib.error.HTTPError as e:
+        save_rate(e.headers)
+        if e.code == 304 and body is not None:
+            return json.loads(body)
+        if e.code in (403, 429) and (e.headers.get('X-RateLimit-Remaining') == '0' or e.headers.get('Retry-After')):
+            reset = float(e.headers.get('X-RateLimit-Reset') or 0) or time.time() + float(e.headers.get('Retry-After') or 600)
+            with open(limit_file, 'w') as f:
+                f.write(str(reset))
+            raise Unreachable('rate limit')
+        if e.code == 401 or e.code >= 500 or e.code in (403, 429):
+            raise Unreachable('HTTP %d' % e.code)
+        raise
+    except OSError as e:  # network, DNS, timeout
+        raise Unreachable(str(e))
+    save_rate(resp.headers)
+    data = resp.read().decode('utf-8')
+    if resp.headers.get('ETag'):
+        os.makedirs(cache, exist_ok=True)
+        with open(key + '.json', 'w', encoding='utf-8') as f:
+            f.write(data)
+        with open(key + '.etag', 'w') as f:
+            f.write(resp.headers['ETag'])
+    return json.loads(data)
+
+
 try:
     runs = get('/repos/%s/commits/%s/check-runs?per_page=100' % (repo, sha)).get('check_runs')
-    try:
-        state = get('/repos/%s/commits/%s/status' % (repo, sha)).get('state')
-    except Exception:
-        state = None
+    # CI is GitHub Actions (check runs). Older commit statuses are asked only with a token: without one the
+    # whole university shares 60 requests an hour, and this halves what each run spends.
+    state = None
+    if token:
+        try:
+            state = get('/repos/%s/commits/%s/status' % (repo, sha)).get('state')
+        except Exception:
+            pass
     if runs is None:
         print('unknown'); sys.exit()
     red = state in ('failure', 'error')
@@ -112,16 +187,28 @@ try:
         print('green')
     else:
         print('unknown')
+except Unreachable:
+    print('unreachable')
 except Exception:
     print('unknown')
 PY
 }
 
 # ci_gate SHORT CI_STATE NOW: prints deploy, wait or skip. NOW is in seconds. The first time a commit has to
-# wait is remembered in $STATE; tested by scripts/dev/test_autodeploy.sh.
+# wait is remembered in $STATE; tested by scripts/dev/test_autodeploy.sh. An unreachable API is counted from
+# its first failure in a row, whatever commit was waiting: new pushes during an outage must not restart it.
 # --- ci gate ---
 ci_gate() {
-    local ci=$2 now=$3 seen="$STATE/ci-wait-$1" since limit
+    local ci=$2 now=$3 seen="$STATE/ci-wait-$1" down="$STATE/ci-unreachable-since" since limit
+    if [ "$ci" = unreachable ]; then
+        since=$(cat "$down" 2>/dev/null)
+        case "$since" in
+            ''|*[!0-9]*) since=$now; echo "$now" > "$down" ;;
+        esac
+        if [ $(( now - since )) -ge "${OLYMP_CI_WAIT_UNREACHABLE:-900}" ]; then echo deploy; else echo wait; fi
+        return
+    fi
+    rm -f "$down"
     case "$ci" in
         red) echo skip; return ;;
         green) echo deploy; return ;;
@@ -135,6 +222,29 @@ ci_gate() {
     if [ $(( now - since )) -ge "$limit" ]; then echo deploy; else echo wait; fi
 }
 # --- end of ci gate ---
+
+# write_ci_status COMMIT CI GATE: the last CI answer and the GitHub request limit, for the deploy-status page.
+write_ci_status() {
+    python3 - "$CI_STATUS" "$1" "$2" "$3" "$STATE" "$GH_TOKEN_FILE" <<'PY' 2>/dev/null || true
+import json, os, sys, time
+path, commit, ci, gate, state_dir, token_file = sys.argv[1:7]
+def read(name):
+    try:
+        return open(os.path.join(state_dir, name)).read().strip()
+    except OSError:
+        return ''
+since = read('ci-unreachable-since')
+try:
+    rate = json.loads(read('gh-rate') or '{}')
+except ValueError:
+    rate = {}
+row = {'time': time.strftime('%Y-%m-%d %H:%M:%S'), 'commit': commit[:9], 'ci': ci, 'gate': gate,
+       'token': os.access(token_file, os.R_OK), 'unreachable_since': int(since) if since.isdigit() else None,
+       'rate_remaining': rate.get('remaining'), 'rate_reset': rate.get('reset')}
+with open(path, 'w', encoding='utf-8') as f:
+    json.dump(row, f)
+PY
+}
 
 # Keys of the olympiads going on right now. A contest open for longer than OLYMP_LONG_CONTEST_HOURS
 # (default 48) is a training or practice contest: it does not hold back updates, otherwise one forgotten
@@ -179,7 +289,9 @@ G="git --git-dir=$REPO"
 # is brought in over the university network instead (docs/OBSLUZHIVANIE-2026-11.md, "Большой коммит").
 # Give the download its own generous limit, give up when it stalls for 5 minutes, and log how long it took.
 fetch_start=$(date +%s)
-if ! timeout "${OLYMP_FETCH_TIMEOUT:-7200}" $G -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=300 \
+if [ -n "$DRY_RUN" ]; then
+    log "dry run: no fetch, using GitHub main as fetched last time"
+elif ! timeout "${OLYMP_FETCH_TIMEOUT:-7200}" $G -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=300 \
         fetch -q "$REMOTE" "+refs/heads/main:refs/remotes/origin/main"; then
     log "GitHub is not reachable or the download stalled (after $(( $(date +%s) - fetch_start )) s), will retry"
     # An interrupted download leaves its partial pack behind (10-15 MB each time); only this run fetches
@@ -191,6 +303,10 @@ fetch_secs=$(( $(date +%s) - fetch_start ))
 [ "$fetch_secs" -gt 60 ] && log "fetch from GitHub took $fetch_secs s"
 new=$($G rev-parse refs/remotes/origin/main)
 current=$(cat "$APP/.deployed-revision" 2>/dev/null || $G rev-parse main)
+if [ -n "$DRY_RUN" ] && [ "$new" = "$current" ]; then
+    log "dry run: ${new:0:9} is deployed already, asking about its CI anyway"
+    current=$($G rev-parse "$new^")
+fi
 if [ "$new" = "$current" ]; then
     # Nothing to deploy: use the quiet time to add new problem sets (only when no olympiad is running,
     # the tests are generated on the judge machine).
@@ -241,6 +357,11 @@ fi
 subject=$($G log -1 --format=%s "$new")
 ci=$(ci_state "$new")
 gate=$(ci_gate "$short" "$ci" "$(date +%s)")
+write_ci_status "$new" "$ci" "$gate"
+if [ -n "$DRY_RUN" ]; then
+    log "dry run: CI of $short: $ci, decision: $gate"
+    exit 0
+fi
 if [ "$gate" = wait ]; then
     log "CI of $short: $ci, waiting for it before the deploy"
     exit 0
@@ -254,11 +375,13 @@ if [ "$gate" = skip ]; then
     fi
     exit 0
 fi
-if [ "$ci" != green ]; then
+if [ "$ci" = unreachable ]; then
+    notify "GitHub API не отвечает больше $(( ${OLYMP_CI_WAIT_UNREACHABLE:-900} / 60 )) мин (сеть или лимит запросов), выкатываю подписанный коммит $short без CI"
+elif [ "$ci" != green ]; then
     notify "CI для коммита $short так и не дал ответа ($ci), выкатываю после ожидания"
 fi
 log "CI of $short: $ci"
-rm -f "$STATE"/ci-wait-*
+rm -f "$STATE"/ci-wait-* "$STATE/ci-unreachable-since"
 
 log "deploying $short: $subject"
 # Run copies: deploy.sh replaces the files of the running scripts.
