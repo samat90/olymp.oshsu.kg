@@ -27,7 +27,7 @@ if [ -n "$failed" ]; then bad "failed systemd units: $failed"; else ok "no faile
 if as_admin sudo -n true 2>/dev/null; then ok "admin has sudo without a password"; else info "admin has no full sudo without a password (sync_system.sh / sync_judge.sh need it)"; fi
 
 if [ "$ROLE" = web ]; then
-    for s in nginx postgresql redis-server olymp-web olymp-bridge; do
+    for s in nginx postgresql redis-server olymp-web olymp-quiz olymp-bridge; do
         if active "$s"; then ok "service $s is running"; else bad "service $s is NOT running"; fi
     done
     for t in olymp-autodeploy.timer olymp-publish-problems.timer; do

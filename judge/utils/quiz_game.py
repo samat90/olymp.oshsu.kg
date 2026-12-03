@@ -60,12 +60,36 @@ def now():
     return time.time()
 
 
-def poll_interval(players):
+OLYMPIAD_POLL = 3000         # ms between polls while an olympiad is running: the server is theirs first
+OLYMPIAD_CHECK = 60          # seconds an answer to "is an olympiad running?" is kept in the cache
+LONG_CONTEST_HOURS = 48      # a contest open longer than this is a training, not an olympiad (as in autodeploy)
+
+
+def olympiad_running():
+    """Is an olympiad (a contest of at most two days) going on right now? Asked once a minute, then cached,
+    so the polls of players stay free of database queries."""
+    value = cache.get(k('olymp'))
+    if value is None:
+        from django.db.models import F
+        from judge.models import Contest
+        moment = timezone.now()
+        value = int(Contest.objects.filter(
+            start_time__lte=moment, end_time__gt=moment,
+            end_time__lte=F('start_time') + timedelta(hours=LONG_CONTEST_HOURS)).exists())
+        cache.set(k('olymp'), value, OLYMPIAD_CHECK)
+    return bool(value)
+
+
+def poll_interval(players, olympiad=False):
     if players <= 200:
-        return 1000
-    if players <= 500:
-        return 1500
-    return 2000
+        interval = 1000
+    elif players <= 500:
+        interval = 1500
+    else:
+        interval = 2000
+    # During an olympiad the quiz still works, only more slowly: fewer polls leave the processes to the
+    # olympiad. Answers are timed from when the player received the question, so nobody loses points.
+    return max(interval, OLYMPIAD_POLL) if olympiad else interval
 
 
 def games_disabled():
@@ -200,13 +224,15 @@ def player_count(game_id):
     return cache.get(k('np', game_id)) or 0
 
 
-def public_state(state, players=None):
-    """What every player polls. No database queries."""
+def public_state(state, players=None, olympiad=None):
+    """What every player polls. No database queries (but one a minute to see whether an olympiad runs)."""
     if players is None:
         players = player_count(state['id'])
+    if olympiad is None:
+        olympiad = olympiad_running()
     return {'v': state['v'], 'ph': state['ph'], 'i': state['i'], 'n': state['n'], 'now': round(now(), 3),
             'start': state['start'], 'end': state['end'], 'paused': state['paused'], 'mode': state['mode'],
-            'poll': poll_interval(players)}
+            'poll': poll_interval(players, bool(olympiad))}
 
 
 # ---------------------------------------------------------------- the lock around phase changes

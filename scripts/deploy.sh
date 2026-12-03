@@ -16,6 +16,8 @@ BACKUP_ROOT=${OLYMP_BACKUPS:-/var/backups/olymp/deploy}
 BACKUP=$BACKUP_ROOT/$STAMP
 PY=$APP/venv/bin/python
 SERVICES="olymp-web olymp-bridge"
+# The quiz pool (scripts/systemd/olymp-quiz.service) once scripts/server/sync_system.sh has installed it.
+systemctl cat olymp-quiz.service > /dev/null 2>&1 && SERVICES="$SERVICES olymp-quiz"
 RESTART=${OLYMP_RESTART:-sudo systemctl restart $SERVICES}
 SITE=${OLYMP_SITE:-http://127.0.0.1:8000/}
 

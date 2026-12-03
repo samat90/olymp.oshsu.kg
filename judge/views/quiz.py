@@ -430,7 +430,7 @@ def host(request, pin):
 def state_view(request, pin):
     """GET ?v=N. The hot path: one cache round trip, no middleware, no database. `{}` when nothing changed."""
     ids = cookie_ids(request, pin)
-    keys = [engine.k('s', pin)]
+    keys = [engine.k('s', pin), engine.k('olymp')]
     if ids:
         keys += [engine.k('np', ids[0]), engine.k('x', ids[0], ids[1])]
     got = cache.get_many(keys)
@@ -443,13 +443,14 @@ def state_view(request, pin):
     player_id = players = None
     if ids and ids[0] == state['id']:
         player_id = ids[1]
-        if got.get(keys[2]):
+        if got.get(keys[3]):
             return JsonResponse({'kicked': True})
-        players = got.get(keys[1])
+        players = got.get(keys[2])
     if request.GET.get('v') == str(state['v']):
         response = JsonResponse({})
     else:
-        data = engine.public_state(state, players)
+        olympiad = got.get(keys[1])
+        data = engine.public_state(state, players, None if olympiad is None else bool(olympiad))
         if request.GET.get('full') != '0':
             engine.with_details(state, data, player_id)
         response = JsonResponse(data)

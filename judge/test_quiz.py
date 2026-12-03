@@ -15,8 +15,9 @@ from django.template import TemplateDoesNotExist
 from django.template.loader import get_template
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
-from judge.models import GameSession, MiscConfig, Quiz, QuizAnswer, QuizOption, QuizPlayer, QuizQuestion
+from judge.models import Contest, GameSession, MiscConfig, Quiz, QuizAnswer, QuizOption, QuizPlayer, QuizQuestion
 from judge.models.tests.util import create_user
 from judge.utils import quiz_game as engine
 from judge.utils import quiz_scoring as scoring
@@ -997,8 +998,8 @@ class QuizStateTest(QuizGameTestCase):
                 patch.object(cache, 'get_many',
                              side_effect=lambda *x, **y: calls.append('get_many') or real_get_many(*x, **y)):
             self.assertEqual(self.state(a, pin, v=v), {})
-        # One get_many of three keys (the local-memory backend runs it as one get per key, Redis as MGET).
-        self.assertEqual(calls, ['get_many', 'get', 'get', 'get'])
+        # One get_many of four keys (the local-memory backend runs it as one get per key, Redis as MGET).
+        self.assertEqual(calls, ['get_many', 'get', 'get', 'get', 'get'])
 
     def test_removed_player_is_seen_by_the_poll(self):
         pin, (a, b) = self.game_with_players('Аня', 'Бек')
@@ -1016,6 +1017,27 @@ class QuizStateTest(QuizGameTestCase):
         for players, interval in ((100, 1000), (300, 1500), (800, 2000)):
             cache.set(engine.k('np', game_id), players)
             self.assertEqual(self.state(a, pin)['poll'], interval)
+
+    def test_olympiad_slows_the_polls_but_not_the_game(self):
+        self.assertEqual(engine.poll_interval(30, olympiad=True), engine.OLYMPIAD_POLL)
+        self.assertEqual(engine.poll_interval(800, olympiad=True), engine.OLYMPIAD_POLL)
+        pin, (a,) = self.game_with_players('Аня')
+        cache.delete(engine.k('olymp'))
+        self.assertEqual(self.state(a, pin)['poll'], 1000)
+        olympiad = Contest.objects.create(key='olymp_now', name='Олимпиада',
+                                          start_time=timezone.now() - timedelta(hours=1),
+                                          end_time=timezone.now() + timedelta(hours=3))
+        # The answer is cached for a minute; a new one is asked when it runs out.
+        self.assertEqual(self.state(a, pin)['poll'], 1000)
+        cache.delete(engine.k('olymp'))
+        self.assertEqual(self.state(a, pin)['poll'], engine.OLYMPIAD_POLL)
+        # The game itself goes on: the host starts it and the player still answers.
+        self.action(pin, 'start')
+        self.assertEqual(self.state(a, pin)['ph'], 'question')
+        olympiad.end_time = olympiad.start_time + timedelta(days=30)  # a month-long training is no olympiad
+        olympiad.save()
+        cache.delete(engine.k('olymp'))
+        self.assertEqual(self.state(a, pin)['poll'], 1000)
 
 
 class QuizResultsTest(QuizGameTestCase):

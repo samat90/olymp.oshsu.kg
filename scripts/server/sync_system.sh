@@ -19,9 +19,11 @@ ROOT=${OLYMP_SYSTEM_ROOT:-}            # tests install into a scratch folder ins
 BACKUP=${OLYMP_SYSTEM_BACKUPS:-$ROOT/var/backups/olymp/system}/$(date +%Y%m%d-%H%M%S)
 CHECK=0
 [ "${1:-}" = "--check" ] && CHECK=1
-WEB_UNITS="olymp-web.service olymp-bridge.service olymp-event.service
+WEB_UNITS="olymp-web.service olymp-quiz.service olymp-bridge.service olymp-event.service
            olymp-autodeploy.service olymp-autodeploy.timer olymp-bridge-firewall.service
            olymp-publish-problems.service olymp-publish-problems.timer"
+# Services that are switched on (enable --now) the first time they arrive from git.
+START_UNITS="olymp-quiz.service"
 
 log() { echo "[$(date +%H:%M:%S)] system: $*"; }
 if [ -z "$ROOT" ]; then
@@ -79,6 +81,11 @@ done
 
 if [ "$changed_systemd" = 1 ]; then
     $SUDO systemctl daemon-reload && log "systemd reloaded"
+    for unit in $START_UNITS; do
+        if $SUDO test -f "/etc/systemd/system/$unit" && ! systemctl is-enabled -q "$unit" 2>/dev/null; then
+            $SUDO systemctl enable --now "$unit" && log "started $unit" || { log "could not start $unit"; status=1; }
+        fi
+    done
 fi
 if [ "$changed_nginx" = 1 ]; then
     if $SUDO nginx -t 2>&1 | sed 's/^/    /'; [ "${PIPESTATUS[0]}" = 0 ]; then

@@ -16,6 +16,20 @@ set_real_ip_from 10.10.8.178;
 real_ip_header X-Forwarded-For;
 real_ip_recursive on;
 
+# Quiz games (/quiz/g/: polls, answers, host buttons) have their own small gunicorn pool
+# (scripts/systemd/olymp-quiz.service), so a class of phones never takes the processes of an olympiad.
+# While that pool is down (a restart, before its first install) the main one answers instead.
+upstream olymp_quiz {
+    server 127.0.0.1:8001 max_fails=1 fail_timeout=5s;
+    server 127.0.0.1:8000 backup;
+}
+
+# How long each quiz request took: rt = in nginx (from the first byte to the last, includes a slow
+# phone), urt = in gunicorn, ua = which pool answered. /var/log/nginx/quiz.log, rotated with the other
+# nginx logs (/etc/logrotate.d/nginx).
+log_format quiz '$remote_addr [$time_local] "$request" $status $body_bytes_sent '
+                'rt=$request_time urt=$upstream_response_time ua=$upstream_addr';
+
 server {
     server_name olymp.oshsu.kg www.olymp.oshsu.kg _;
 
@@ -98,6 +112,18 @@ server {
         add_header Retry-After 30 always;
         add_header Cache-Control no-store always;
         return 429 '<!doctype html><html lang="ru"><meta charset="utf-8"><title>Повторите попытку</title><h1>Слишком много попыток</h1><p>Подождите 30 секунд и отправьте форму снова.</p></html>';
+    }
+
+    location ^~ /quiz/g/ {
+        proxy_pass http://olymp_quiz;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Request-Start "t=${msec}";
+        proxy_read_timeout 60s;
+        access_log /var/log/nginx/access.log;
+        access_log /var/log/nginx/quiz.log quiz;
     }
 
     location / {
