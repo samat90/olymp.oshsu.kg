@@ -263,9 +263,9 @@ print(','.join(qs.values_list('key', flat=True)))" 2>/dev/null) || log "WARN: co
 }
 
 # PINs of the quiz games being played right now (hosted or auto, not solo): a restart in the middle of a
-# game turns every phone into "no network" for half a minute (seen 01.12 and 02.12.2026). Same rule as the
-# site uses against copies of a running game (judge.utils.quiz_game.running_games): a game left open with no
-# phase change for 30 minutes does not hold back updates. Like running_olympiads, a database that cannot be
+# game turns every phone into "no network" for half a minute (seen 01.12 and 02.12.2026). The rule is
+# judge.utils.quiz_game.running_games (the solo screen uses it too): a game left open with no
+# phase change for 15 minutes does not hold back updates. Like running_olympiads, a database that cannot be
 # asked prints nothing.
 running_quizzes() {
     (cd "$APP" && venv/bin/python manage.py shell -c "
