@@ -168,7 +168,7 @@
 .up-history > summary { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; cursor: pointer;
     font-weight: 700; list-style: none; }
 .up-history > summary::-webkit-details-marker { display: none; }
-.up-history > summary::before { content: "105"; font-family: FontAwesome; width: 10px; color: var(--ui-muted, #667085);
+.up-history > summary::before { content: "\f105"; font-family: FontAwesome; width: 10px; color: var(--ui-muted, #667085);
     transition: transform .15s; }
 .up-history[open] > summary::before { transform: rotate(90deg); }
 .up-history > summary small { font-weight: 500; color: var(--ui-muted, #667085); }

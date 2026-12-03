@@ -387,16 +387,6 @@ button.oe-close:hover { background: none; box-shadow: none; }
     .oe-btn kbd { display: none; }
 }
 @media (min-width: 901px) { .oe-mtabs { display: none; } }
-    .oe-statement { max-height: none; border-bottom: 1px solid var(--oe-border); }
-    .oe-splitter, .oe-hsplit { display: none; }
-    .oe-editor { height: 60vh; }
-    .oe-panel { flex-basis: auto; min-height: 240px; }
-    .ws { grid-template-columns: 1fr; height: auto; }
-    .ws-side { max-height: 220px; border-right: 0; border-bottom: 1px solid var(--oe-border); }
-    .ws-main .oe-editor { height: 55vh; }
-    .oe-compare { grid-template-columns: 1fr; }
-    .oe-btn kbd { display: none; }
-}
 
 /* ---------- Compiler section ---------- */
 
