@@ -13,8 +13,10 @@
     copytruncate
     su admin admin
 }
-# The daily backup writes here as root.
+# The daily backup writes here as root. /var/log is group-writable (syslog), so logrotate needs "su" here,
+# otherwise it skips the file ("insecure permissions") and the log was never rotated.
 /var/log/olymp-backup.log {
+    su root syslog
     monthly
     rotate 6
     compress

@@ -158,14 +158,48 @@ olymp-runner и их файрвол работают, ошибок за 3 дня
 Вход и регистрация ограничены в nginx (`limit_req` 10 POST/с на адрес и 30 в минуту на сессию);
 отдельного счётчика неудачных входов по логину в приложении нет — можно добавить позже.
 
-## 6. Список на уборку и оптимизацию (не сделано, ждёт команды)
+## 6. Уборка и оптимизация (3 декабря, после остальных задач)
 
-1. Ротация/отключение gunicorn-access.log, сжатие старых django.log.*, понизить уровень логов bridge.
-2. Удалить старое ядро 6.8.0-149 на обоих серверах (`apt autoremove --purge`).
-3. Удалить учебные базы `test_olymp_stage_20261008`, `olymp_ids_rehearsal_20261008` и старые ручные
-   бэкапы сентября–октября в /var/backups/olymp (~30 МБ, кроме 20261021-preolymp и 20261126-premaint).
-4. Хранить 7 последних дампов базы; включить копию вне сервера (backup_offsite.sh на судью и/или ноутбук).
-5. PostgreSQL: `log_min_duration_statement = 500ms`, pg_stat_statements (перезапуск вне олимпиады).
-6. sysctl `net.ipv4.tcp_max_syn_backlog = 4096`; nginx `http2`.
-7. Разобраться, почему olymp-bridge не завершается по SIGTERM.
-8. Отдельный gunicorn для викторин с низким CPUWeight (если задержки викторин мешают олимпиаде).
+Перед началом: активных контестов нет, шли только викторины (выкат ждал их окончания). Рабочая база и Redis
+не трогались, перезагрузок не было. Настройки — через git (`sync_system.sh` при выкате 67ed627f3,
+`sync_judge.sh` для судьи).
+
+Сделано:
+
+| что | как | проверено |
+|---|---|---|
+| Логи | `/var/log/olymp/*.log` ротируются **ежедневно**, хранятся 14 дней, сжатые (было: раз в неделю, access-лог gunicorn 120 МБ). Принудительная ротация сделана, старые несжатые `django.log.N` сжаты: /var/log/olymp 240 → 143 МБ (остаток — вчерашний access-лог, сожмётся завтра). Исправлены две старые ошибки logrotate: `olymp-backup.log` никогда не ротировался (нужен `su root syslog`), `maint-reboot.log` принадлежал root | `logrotate -d` без ошибок |
+| django.log | писали 6 процессов через RotatingFileHandler — каждый «крутил» файл сам, отсюда мусор `django.log.N`. В `local_settings.py` (на сервере, не в git) — WatchedFileHandler, вращает только logrotate. Копия старого файла: `/home/admin/local_settings.py.bak-20261203` | настройки грузятся, сайт 200 |
+| Бэкап базы | хранятся **7 последних ежедневных дампов** (`OLYMP_KEEP_DB`, ~50 МБ), задачи/media/Redis — по одному, как было | тест `test_backups.sh` |
+| Копия вне сервера | `scripts/laptop/pull_backups.ps1`: копирует свежий комплект на ноутбук в `D:\olymp-backups\daily` с проверкой SHA-256, хранит 30 дампов базы и по одному архиву задач/media/Redis. Первый прогон: 1,7 ГБ, все суммы совпали | `D:\olymp-backups\daily\pull.log` |
+| PostgreSQL | запросы дольше 500 мс пишутся в лог (`log_min_duration_statement`, reload без перезапуска); VACUUM ANALYZE сделан; `clearsessions` удалил просроченные сессии | `show log_min_duration_statement` = 500ms |
+| sysctl | `net.ipv4.tcp_max_syn_backlog = 4096` на обоих серверах (было 256) | `sysctl` |
+| Мост судей | причина принудительной остановки: потоки подключённых судей не были «демонами» и держали процесс после SIGTERM. Исправлено (`daemon_threads`, закрытие сокета), тест `judge/test_bridge_server.py`. Перезапуск моста теперь **1,5 с** вместо 10 с и kill | журнал systemd: «Deactivated successfully», оба судьи переподключились |
+| Воркеры | после правок других задач: olymp-web 6 воркеров, olymp-quiz 3 (Nice 5, CPUWeight 40), памяти свободно ~1,7 ГБ — оставлено как есть | |
+| Мусор | `cleanup.sh --apply`: журнал, кэши pip, git gc — освободилось немного (всё уже было чисто) | |
+
+**Не сделано — автоматический режим не дал выполнить без прямого «да» Самата** (команды готовы):
+
+- старое ядро 6.8.0-149 (оба сервера, ~300 МБ каждый; работает 151):
+  `sudo apt-get purge -y $(dpkg -l | awk '/^ii/ && /6\.8\.0-149/ {print $2}')`
+- учебные базы на сайте (0 подключений, нигде не упоминаются; копии уже лежат на ноутбуке в
+  `D:\olymp-backups\old-test-dbs-20261203`):
+  `sudo -u postgres dropdb test_olymp_stage_20261008; sudo -u postgres dropdb olymp_ids_rehearsal_20261008`
+- задача Windows для ежедневной копии на ноутбук (10:30, пропущенный день догоняет при включении):
+  `powershell -ExecutionPolicy Bypass -File scripts\laptop\install_pull_task.ps1`
+- старые ручные бэкапы сентября–октября в /var/backups/olymp (~45 МБ) — оставлены.
+
+На потом: pg_stat_statements (нужен перезапуск PostgreSQL), HTTP/2 в nginx, предупреждение при выкате
+«models have changes that are not yet reflected in a migration» (шум `choices`/`help_text`, см. check_migrations.sh).
+
+## 7. Итоговая проверка (3 декабря, 09:00 UTC)
+
+- Выкачено 67ed627f3, deploy-status: ok; CI зелёный.
+- Службы: olymp-web, olymp-quiz, olymp-bridge, olymp-event, nginx, PostgreSQL, Redis — active; на судье
+  olymp-judge, olymp-judge2, olymp-runner — active. Упавших юнитов нет, кроме certbot (п. 4).
+- Страницы (через nginx): главная, задачи, вход, викторины, компилятор — 200 за 0,06–0,13 с; пул викторин
+  :8001 — 200; `/runner/health` — 200.
+- Судьи judge1 и judge2 в сети, последняя посылка (9548) проверена (AC), очередь пуста.
+- Логи после выката: ошибок в журнале нет, 5xx в nginx нет (два отказа соединения в момент перезапуска
+  при выкате).
+- Бэкап 09:30 Бишкека отработал, копия на ноутбуке совпадает с сервером.
