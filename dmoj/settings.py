@@ -386,6 +386,7 @@ TEMPLATES = [
                 'judge.template_context.misc_config',
                 'judge.template_context.math_setting',
                 'judge.template_context.anticheat',
+                'judge.template_context.teacher_request_news',
                 'social_django.context_processors.backends',
                 'social_django.context_processors.login_redirect',
             ],
@@ -705,6 +706,10 @@ for _db in DATABASES.values():
         _options = _db.setdefault('OPTIONS', {})
         if 'jit' not in _options.get('options', ''):
             _options['options'] = (_options.get('options', '') + ' -c jit=off').strip()
+    # Connections live for CONN_MAX_AGE seconds. When PostgreSQL restarts (an automatic security update
+    # restarts it), every worker's kept connection is dead and the next page answered 500; check it first.
+    if _db.get('CONN_MAX_AGE'):
+        _db.setdefault('CONN_HEALTH_CHECKS', True)
 
 # Django's Redis cache builds a new client object for every operation; quiz games poll the cache
 # hundreds of times a second, so use the same cache keeping one client per process.
