@@ -1288,3 +1288,23 @@ class CourseRefreshTests(CourseBase):
                 options = list(question.options.all())
                 self.assertTrue(any(o.is_correct for o in options), (course.key, question.text))
         self.assertEqual(Client().get(reverse('course_catalog')).status_code, 200)
+
+    def test_olympiad_cpp_course_loads(self):
+        create_user(username='samat1')
+        from io import StringIO
+
+        from django.core.management import call_command
+        call_command('load_courses', only='olymp_cpp', stdout=StringIO())
+        course = Course.objects.get(key='olymp-cpp')
+        self.assertEqual((course.title, course.status), ('Олимпиадное программирование на C++', Course.PUBLISHED))
+        self.assertGreaterEqual(course.modules.count(), 40)
+        self.assertGreaterEqual(course.lessons.count(), 80)
+        self.assertGreaterEqual(CourseQuestion.objects.filter(block__lesson__course=course).count(), 300)
+        self.assertGreaterEqual(course.lessons.filter(blocks__type=CourseBlock.VIDEO).distinct().count(), 35)
+        self.assertTrue(course.certificate)
+        for question in CourseQuestion.objects.filter(block__lesson__course=course):
+            options = list(question.options.all())
+            self.assertTrue(any(o.is_correct for o in options), question.text)
+            if question.type == CourseQuestion.SINGLE:
+                self.assertEqual(sum(o.is_correct for o in options), 1, question.text)
+        self.assertEqual(Client().get(reverse('course_detail', args=['olymp-cpp'])).status_code, 200)
