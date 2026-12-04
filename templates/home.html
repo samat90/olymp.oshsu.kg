@@ -41,14 +41,30 @@
     {% endif %}
 {% endblock %}
 {% block meta %}
-    {% if misc_config.meta_description %}
-        <meta name="description" content="{{ misc_config['meta_description'] }}">
-    {% endif %}
+    {% set home_description = misc_config.meta_description or 'OshSU Olymp — платформа Ошского государственного университета для олимпиад и занятий по программированию. Разработана на кафедре информационных систем и программирования Института математики, физики, техники и информационных технологий (МФТИТ) ОшГУ.' %}
+    <meta name="description" content="{{ home_description }}">
+    <meta property="og:description" content="{{ home_description }}">
     <script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "WebSite",
+            "name": "OshSU Olymp",
             "url": "{{ DMOJ_SCHEME }}://{{ site.domain }}/",
+            "inLanguage": ["ru", "ky", "en"],
+            "publisher": {
+                "@type": "EducationalOrganization",
+                "name": "Кафедра информационных систем и программирования",
+                "parentOrganization": {
+                    "@type": "EducationalOrganization",
+                    "name": "Институт математики, физики, техники и информационных технологий (МФТИТ)",
+                    "url": "https://mftit.oshsu.kg/",
+                    "parentOrganization": {
+                        "@type": "CollegeOrUniversity",
+                        "name": "Ошский государственный университет",
+                        "url": "https://oshsu.kg/"
+                    }
+                }
+            },
             "potentialAction": {
                 "@type": "SearchAction",
                 "target": "{{ DMOJ_SCHEME }}://{{ site.domain }}/problems/?search={search_term_string}",
