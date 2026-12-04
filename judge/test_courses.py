@@ -1269,6 +1269,37 @@ class CourseRefreshTests(CourseBase):
         self.assertEqual(CourseAttempt.objects.filter(enrollment=enrollment).count(), 1)
         self.assertEqual(MiscConfig.objects.get(key='course_version:demo').value, '2')
 
+    def test_refresh_moves_problem_blocks_and_keeps_unchanged_options(self):
+        import os
+        import shutil
+        import tempfile
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, True)
+        shutil.copy(os.path.join(os.path.dirname(__file__), '..', 'scripts', 'content', 'courses', '_dsl.py'), root)
+        create_user(username='samat1')
+        create_problem(code='prold', name='Старая', is_public=True)
+        create_problem(code='prnew', name='Новая', is_public=True)
+        folder = os.path.join(root, 'demo')
+        os.makedirs(folder)
+
+        def write(version, code):
+            with open(os.path.join(folder, 'course.py'), 'w', encoding='utf-8') as f:
+                f.write("META = {'key': 'demo', 'title': 'Демо', 'version': %d, 'lang': 'python'}\n" % version)
+            with open(os.path.join(folder, 'm01.py'), 'w', encoding='utf-8') as f:
+                f.write("MODULE = module('Модуль', pair('Урок', 'текст', '- a', [Q('Вопрос?', ['да', 'нет'], 0, 'п')],"
+                        " problems=[(%r, 'подсказка')]))\n" % code)
+
+        write(1, 'prold')
+        self.load(root)
+        block = CourseBlock.objects.get(type=CourseBlock.PROBLEM)
+        options = list(CourseOption.objects.values_list('id', flat=True))
+        self.assertEqual((block.problem.code, block.title), ('prold', 'Старая'))
+        write(2, 'prnew')
+        self.assertIn('refreshed to version 2', self.load(root))
+        block.refresh_from_db()
+        self.assertEqual((block.problem.code, block.title), ('prnew', 'Новая'))
+        self.assertEqual(list(CourseOption.objects.values_list('id', flat=True)), options)
+
     def test_all_ready_made_courses_load(self):
         create_user(username='samat1')
         from io import StringIO

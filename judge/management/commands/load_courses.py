@@ -265,6 +265,7 @@ class Command(BaseCommand):
                 keep['youtube_id'] = fields['youtube_id']
             if block.type == 'problem':
                 keep.pop('title')
+                changed += self.refresh_problem(block, spec)
             if any(getattr(block, k) != v for k, v in keep.items()):
                 for k, v in keep.items():
                     setattr(block, k, v)
@@ -273,6 +274,30 @@ class Command(BaseCommand):
             if block.type == 'test':
                 changed += self.refresh_questions(block, spec['questions'], lang)
         return changed
+
+    def refresh_problem(self, block, spec):
+        """Point the block at the problem the content names now; a title equal to the old problem's name follows."""
+        if block.problem_id and block.problem.code == spec['code']:
+            return 0
+        problem = Problem.objects.filter(code=spec['code'], is_public=True).first()
+        if problem is None:
+            self.stdout.write('Courses: problem %s is not public here, block left as it was' % spec['code'])
+            return 0
+        if not block.title or (block.problem_id and block.title == block.problem.name):
+            block.title = problem.name
+        block.problem = problem
+        block.save(update_fields=['problem', 'title'])
+        return 1
+
+    def same_question(self, question, q, lang):
+        kind = q.get('type', CourseQuestion.SINGLE)
+        answers = q['answer'] if isinstance(q['answer'], list) else [q['answer']]
+        wanted = [(i, str(text), kind in (CourseQuestion.NUMBER, CourseQuestion.TEXT) or i in answers)
+                  for i, text in enumerate(q['options'])]
+        have = list(question.options.order_by('order', 'id').values_list('order', 'text', 'is_correct'))
+        same = (question.type, question.text, question.explanation, question.points) == \
+            (kind, question_text(q, lang), q.get('expl', ''), q.get('points', 1))
+        return same and have == wanted
 
     def refresh_questions(self, block, specs, lang):
         changed = 0
@@ -283,6 +308,8 @@ class Command(BaseCommand):
                 self.add_question(block, qi, q, lang)
                 changed += 1
                 continue
+            if self.same_question(question, q, lang):
+                continue  # unchanged: keep the options, so earlier attempts still point at them
             question.type = q.get('type', CourseQuestion.SINGLE)
             question.text = question_text(q, lang)
             question.explanation = q.get('expl', '')
