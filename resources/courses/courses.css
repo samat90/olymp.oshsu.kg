@@ -151,6 +151,8 @@ a.co-lesson-row:hover { background: var(--co-soft); }
 .co-q-text { font-weight: 600; margin-bottom: 8px; }
 .co-opt { display: flex; align-items: flex-start; gap: 8px; padding: 6px 4px; }
 .co-opt input { margin-top: 5px; }
+.co-opt-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.co-opt-text code, .co-explain code { white-space: pre-wrap; }
 .co-opt.co-key { font-weight: 700; color: var(--co-ok); }
 .co-explain { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--co-soft); font-size: 14px; }
 .co-score { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; }

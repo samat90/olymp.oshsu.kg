@@ -117,14 +117,14 @@
                                             {% set chosen = (given == o.id) if q.type == 'single' else (given is not none and o.id in given) %}
                                             <label class="co-opt{% if reveal and o.is_correct %} co-key{% endif %}">
                                                 <input type="{% if q.type == 'single' %}radio{% else %}checkbox{% endif %}" name="q{{ q.id }}" value="{{ o.id }}" {% if chosen %}checked{% endif %}>
-                                                <span>{{ o.text }}</span>
+                                                {% if '`' in o.text and '\n' not in o.text %}<span class="co-opt-text">{{ o.text|markdown('comment', MATH_ENGINE, strip_paragraphs=True) }}</span>{% else %}<span class="co-opt-text">{{ o.text }}</span>{% endif %}
                                             </label>
                                         {% endfor %}
                                     {% else %}
                                         <input class="co-input" name="q{{ q.id }}" maxlength="300" autocomplete="off" {% if q.type == 'number' %}inputmode="decimal"{% endif %} value="{% if t.last %}{{ t.last.answers.get(q.id|string, '') }}{% endif %}">
                                         {% if reveal and not t.last.results[q.id] %}<div class="co-small co-muted" style="margin-top:6px">{{ _('Верный ответ') }}: {% for o in q.options.all() %}{{ o.text }}{% if not loop.last %}; {% endif %}{% endfor %}</div>{% endif %}
                                     {% endif %}
-                                    {% if reveal and q.explanation %}<div class="co-explain">{{ q.explanation }}</div>{% endif %}
+                                    {% if reveal and q.explanation %}<div class="co-explain">{{ q.explanation|markdown('comment', MATH_ENGINE, strip_paragraphs=True) }}</div>{% endif %}
                                 </div>
                             {% endfor %}
                             <div class="co-actions">
