@@ -125,7 +125,7 @@
                     <div class="co-field"><label for="s-kind">{{ _('Тип курса') }}</label>
                         <select id="s-kind" class="co-select" name="kind">{% for value, label in kinds %}<option value="{{ value }}" {% if course.kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
                     <div class="co-field"><label for="s-periods">{{ _('Число четвертей или семестров') }}</label>
-                        <select id="s-periods" class="co-select" name="periods">{% for n in range(0, 5) %}<option value="{{ n }}" {% if cfg.periods == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+                        <select id="s-periods" class="co-select" name="periods">{% for n in range(0, 5) %}<option value="{{ n }}" {% if cfg.periods == n %}selected{% endif %}>{{ n or _('Без деления') }}</option>{% endfor %}</select></div>
                     <div class="co-field"><label for="s-show">{{ _('Шкала оценок') }}</label>
                         <select id="s-show" class="co-select" name="show">
                             <option value="five" {% if cfg.show == 'five' %}selected{% endif %}>5 / 4 / 3 / 2</option>

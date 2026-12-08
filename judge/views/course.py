@@ -114,9 +114,8 @@ def my_courses(request):
                          'visible': course.can_view(request.user)})
     teaching = course_stats(Course.objects.filter(Q(author=profile) | Q(coauthors=profile), is_deleted=False)
                             .distinct()).order_by('-updated')
-    waiting = CourseWork.objects.filter(
-        status=CourseWork.PENDING, block__lesson__course__in=[c.id for c in teaching]).values(
-        'block__lesson__course').annotate(c=Count('id'))
+    waiting = logic.pending_works().filter(block__lesson__course__in=[c.id for c in teaching]).values(
+        'block__lesson__course').annotate(c=Count('id')).order_by()
     waiting = {row['block__lesson__course']: row['c'] for row in waiting}
     for course in teaching:
         course.waiting = waiting.get(course.id, 0)

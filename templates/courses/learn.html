@@ -100,7 +100,7 @@
                         {% if t.last %}
                             <p class="co-score">
                                 {{ _('Результат') }}: {{ t.last.attempt.score|round|int }} / {{ t.last.attempt.total|round|int }} ({{ t.last.attempt.percent }}%)
-                                {% if item.state and item.state.done %}<span class="co-tag co-tag-ok">{{ _('Зачтено') }}</span>{% elif t.pass_percent %}<span class="co-tag co-tag-bad">{{ _('Не зачтено') }}</span>{% endif %}
+                                {% if item.state and item.state.done and not t.pass_percent and not t.last.attempt.percent %}<span class="co-tag">{{ _('Выполнено') }}</span>{% elif item.state and item.state.done %}<span class="co-tag co-tag-ok">{{ _('Зачтено') }}</span>{% elif t.pass_percent %}<span class="co-tag co-tag-bad">{{ _('Не зачтено') }}</span>{% endif %}
                             </p>
                         {% endif %}
                         {% if t.questions %}

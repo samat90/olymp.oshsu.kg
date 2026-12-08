@@ -451,6 +451,22 @@ class AssignmentTests(CourseBase):
         stale = self.grade(first, result='grade', grade='9')
         self.assertContains(stale, 'новую версию')
 
+    def test_replaced_version_stops_waiting(self):
+        self.client.post(self.url, {'text': 'Первая версия'})
+        self.client.post(self.url, {'text': 'Вторая версия'})
+        first, second = CourseWork.objects.order_by('id')
+        teacher = self.login(self.teacher)
+        editor = reverse('course_edit', args=[self.course.key])
+        self.assertEqual(teacher.get(editor).context['pending'], 1)
+        self.grade(second, result='grade', grade='9')
+        first.refresh_from_db()
+        self.assertEqual(first.status, CourseWork.PENDING)
+        self.assertEqual(teacher.get(editor).context['pending'], 0)
+        journal = teacher.get(reverse('course_journal', args=[self.course.key]))
+        self.assertEqual(journal.context['pending'], 0)
+        mine = teacher.get(reverse('course_my'))
+        self.assertEqual([c.waiting for c in mine.context['teaching']], [0])
+
     def test_graded_work_is_locked(self):
         self.client.post(self.url, {'text': 'Готово'})
         self.grade(CourseWork.objects.get(), result='grade', grade='10')

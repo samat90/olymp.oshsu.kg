@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Exists, OuterRef
+from django.db.models import Count
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -159,7 +159,7 @@ def edit(request, key):
         (index[item.module_id][1] if item.module_id in index else flat).append(item)
     return render(request, 'courses/edit.html', {
         'title': course.title, 'course': course, 'flat': flat, 'modules': list(index.values()), 'groups': groups,
-        'pending': CourseWork.objects.filter(block__lesson__course=course, status=CourseWork.PENDING).count(),
+        'pending': logic.pending_works().filter(block__lesson__course=course).count(),
         'disabled': section_closed(), 'lesson_count': len(lessons),
         'learners': course.enrollments_count,
     })
@@ -501,7 +501,7 @@ def students(request, key):
         'title': _('Слушатели: %s') % course.title, 'course': course, 'page': page, 'rows': rows, 'query': query,
         'lessons': lessons, 'sort': sort or 'new', 'total': course.enrollments_count,
         'finished': CourseEnrollment.objects.filter(course=course, completed_at__isnull=False).count(),
-        'pending': CourseWork.objects.filter(block__lesson__course=course, status=CourseWork.PENDING).count(),
+        'pending': logic.pending_works().filter(block__lesson__course=course).count(),
     })
 
 
@@ -555,10 +555,8 @@ def students_xlsx(request, key):
 @login_required
 def grading(request, key):
     course = get_course(request, key, edit=True)
-    later = CourseWork.objects.filter(enrollment=OuterRef('enrollment'), block=OuterRef('block'),
-                                      id__gt=OuterRef('id'))
-    works = CourseWork.objects.filter(block__lesson__course=course).annotate(newer=Exists(later)) \
-        .filter(newer=False).select_related('enrollment__profile__user', 'block__lesson')
+    works = logic.latest_works().filter(block__lesson__course=course) \
+        .select_related('enrollment__profile__user', 'block__lesson')
     show = request.GET.get('show')
     works = works.filter(status=CourseWork.PENDING) if show != 'all' else works
     works = works.order_by('submitted' if show != 'all' else '-submitted', 'id')

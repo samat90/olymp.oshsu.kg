@@ -11423,3 +11423,6 @@ msgstr "Next attempt in %d min."
 
 msgid "Комментарий ИИ"
 msgstr "AI comment"
+
+msgid "Без деления"
+msgstr "No split"

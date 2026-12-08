@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.db.models import F, Max
+from django.db.models import Exists, F, Max, OuterRef
 from django.utils import timezone
 
 from judge.models import CourseAttempt, CourseBlock, CourseEnrollment, CourseLesson, CourseProgress, CourseQuestion, \
@@ -213,6 +213,17 @@ def build_progress(enrollment, lessons=None, blocks=None, activity=None):
     return data
 
 
+def latest_works():
+    """The newest version of every handed-in work."""
+    newer = CourseWork.objects.filter(enrollment=OuterRef('enrollment'), block=OuterRef('block'), id__gt=OuterRef('id'))
+    return CourseWork.objects.filter(~Exists(newer))
+
+
+def pending_works():
+    """The works that wait for a check: an older version replaced by a new one no longer waits."""
+    return latest_works().filter(status=CourseWork.PENDING)
+
+
 def autograde(work, block=None):
     """Automatic mode: an assignment counts as soon as it is handed in (full points, no teacher in the loop)."""
     block = block or work.block
@@ -222,8 +233,7 @@ def autograde(work, block=None):
 
 def autograde_pending(course):
     """Counts the works that were waiting for a teacher when a course went automatic; returns how many."""
-    works = list(CourseWork.objects.filter(block__lesson__course=course, status=CourseWork.PENDING)
-                 .select_related('block', 'enrollment'))
+    works = list(pending_works().filter(block__lesson__course=course).select_related('block', 'enrollment'))
     for work in works:
         autograde(work)
     for enrollment in {w.enrollment_id: w.enrollment for w in works}.values():
@@ -337,8 +347,7 @@ def refresh(enrollment, progress=None):
         year = gradebook.for_enrollment(enrollment, progress).year
         progress.finished = year is None or year.mark >= gradebook.config(enrollment.course)['min_mark']
         # Nor while a work still waits for its mark: the certificate would be printed without it.
-        progress.finished = progress.finished and not CourseWork.objects.filter(
-            enrollment=enrollment, status=CourseWork.PENDING).exists()
+        progress.finished = progress.finished and not pending_works().filter(enrollment=enrollment).exists()
     for lesson in progress.lessons:
         mark = progress.progress.get(lesson.id)
         if mark is None:

@@ -165,7 +165,7 @@ def journal(request, key):
         'columns': columns(course, lessons, period, cfg),
         'rows': journal_rows(course, page.object_list, lessons, period, cfg),
         'total_name': _('Год') if period == 'year' else period_title(course, period),
-        'pending': CourseWork.objects.filter(block__lesson__course=course, status=CourseWork.PENDING).count(),
+        'pending': logic.pending_works().filter(block__lesson__course=course).count(),
     })
 
 
