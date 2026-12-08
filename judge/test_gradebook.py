@@ -102,6 +102,14 @@ class GradebookTests(CourseBase):
         self.assertEqual(book.periods[2].mark, 3)
         self.assertEqual(book.year.mark, 4)
 
+    def test_a_quarter_is_the_average_of_lesson_marks(self):
+        third = add_lesson(self.course, 'Логика', period=1)
+        CourseMark.objects.create(enrollment=self.enrollment, lesson=third, work='class', mark=3)
+        for work in ('class', 'home', 'test'):
+            CourseMark.objects.create(enrollment=self.enrollment, lesson=self.first, work=work, mark=5)
+        # two lessons, marks 5 and 3: 4, however many works each lesson had
+        self.assertEqual(self.book().periods[1].average, 4.0)
+
     def test_pending_work_is_not_counted(self):
         CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='-')
         self.assertNotIn(self.second.id, self.book().lessons)

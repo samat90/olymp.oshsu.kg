@@ -52,7 +52,19 @@ def read_folder(folder):
             with open(os.path.join(folder, name), encoding='utf-8') as f:
                 exec(compile(f.read(), name, 'exec'), part)
             modules.append(part['MODULE'])
-    return scope['META'], modules
+    meta = scope['META']
+    return meta, by_quarter(modules) if meta.get('modules_by_period') else modules
+
+
+def by_quarter(modules):
+    """A school course shows one module per quarter; the files keep the sections of the calendar plan."""
+    names = ('', 'I четверть', 'II четверть', 'III четверть', 'IV четверть')
+    result = {}
+    for module in modules:
+        period = module['period']
+        row = result.setdefault(period, {'title': names[period], 'period': period, 'lessons': []})
+        row['lessons'] = row['lessons'] + module['lessons']
+    return [result[key] for key in sorted(result)]
 
 
 def check_question(q, where):
@@ -164,7 +176,8 @@ class Command(BaseCommand):
         if not author.is_teacher:
             Profile.objects.filter(id=author.id).update(is_teacher=True)
         course = Course.objects.create(
-            author=author, key=meta['key'], title=meta['title'], instructor_name=full_name(author.user),
+            author=author, key=meta['key'], title=meta['title'],
+            instructor_name=meta.get('instructor') or full_name(author.user),
             subject=meta.get('subject', ''),
             language=meta.get('language', 'ru'), description=meta.get('description', ''), access=Course.PUBLIC,
             status=Course.PUBLISHED, sequential=meta.get('sequential', False),

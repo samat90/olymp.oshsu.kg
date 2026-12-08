@@ -1,8 +1,9 @@
 """Marks of a course with a grading system: lesson, quarter (or semester) and year results.
 
-Every graded work gives a percent and a mark (5, 4, 3, 2 by the thresholds). A lesson and a quarter are the
-weighted average of their works, the year is the average of the quarters. The teacher's own mark (CourseMark)
-replaces the calculated one.
+Every graded work gives a percent and a mark (5, 4, 3, 2 by the thresholds). A lesson's mark is the weighted
+average of its works; a quarter is the average of its lesson marks, as in a paper journal, a lesson weighing as
+much as its heaviest work (a control work counts for more); the year is the average of the quarters. The
+teacher's own mark (CourseMark) replaces the calculated one.
 """
 import math
 from dataclasses import dataclass, field
@@ -118,6 +119,15 @@ def average(entries, cfg):
                    sum(w * item.percent for w, item in pairs) / total, cfg)
 
 
+def of_lessons(lessons, cfg):
+    """The result of a quarter from [(lesson result, weight)]."""
+    total = sum(weight for _result_, weight in lessons)
+    if not total:
+        return None
+    return _result(sum(w * (r.mark if cfg['method'] == 'marks' else r.average) for r, w in lessons) / total,
+                   sum(w * r.percent for r, w in lessons) / total, cfg)
+
+
 def hand_result(mark, cfg):
     item = manual_entry('', mark.mark, mark.percent, cfg)
     return Result(float(item.mark), int(item.percent + 0.5), item.mark, True)
@@ -181,10 +191,15 @@ def build(progress, manual, cfg, now=None):
             continue
         book.entries[lesson.id] = entries
         book.lessons[lesson.id] = result
-        in_period.setdefault(lesson.period, []).extend(entries)
+        weight = max((cfg['weights'].get(item.work, 1) for item in entries), default=1)
+        if '' in own:
+            # The teacher replaced the whole lesson: it keeps the weight of the lesson's own works.
+            weight = max([cfg['weights'].get(b.work_kind, 1) for b in progress.blocks.get(lesson.id, ()) if b.graded],
+                         default=1)
+        in_period.setdefault(lesson.period, []).append((result, weight))
     periods = cfg['periods']
     for period in range(1, periods + 1):
-        result = hand_result(totals[period], cfg) if period in totals else average(in_period.get(period, []), cfg)
+        result = hand_result(totals[period], cfg) if period in totals else of_lessons(in_period.get(period, []), cfg)
         if result:
             book.periods[period] = result
     if YEAR in totals:
@@ -194,7 +209,7 @@ def build(progress, manual, cfg, now=None):
         book.year = _result(sum(r.mark for r in results) / len(results),
                             sum(r.percent for r in results) / len(results), cfg)
     elif not periods:
-        book.year = average([item for items in book.entries.values() for item in items], cfg)
+        book.year = of_lessons([item for items in in_period.values() for item in items], cfg)
     return book
 
 
