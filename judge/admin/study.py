@@ -23,10 +23,10 @@ class StudyGroupAdmin(admin.ModelAdmin):
         return super().get_queryset(request).select_related('teacher__user')
 
     def has_add_permission(self, request):
-        return False
+        return False  # classes are made on the site: /classes/
 
     def has_delete_permission(self, request, obj=None):
-        return False  # classes keep marks: put them in the archive instead
+        return request.user.is_superuser  # classes keep marks: normally they go to the archive instead
 
 
 class OrtPassageAdmin(admin.ModelAdmin):
@@ -40,7 +40,7 @@ class OrtPassageAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
 
     def has_delete_permission(self, request, obj=None):
-        return False
+        return request.user.is_superuser
 
 
 class OrtQuestionAdmin(admin.ModelAdmin):
@@ -60,7 +60,7 @@ class OrtQuestionAdmin(admin.ModelAdmin):
         return obj.text[:80]
 
     def has_delete_permission(self, request, obj=None):
-        return False
+        return request.user.is_superuser
 
 
 class CardInline(admin.TabularInline):

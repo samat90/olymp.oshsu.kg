@@ -33,8 +33,9 @@ class ClassAdmin(VersionAdmin):
         return queryset
 
     def has_add_permission(self, request):
-        return (request.user.has_perm('judge.add_class') and
-                Organization.objects.filter(admins__id=request.profile.id).exists())
+        return request.user.is_superuser or (
+            request.user.has_perm('judge.add_class') and
+            Organization.objects.filter(admins__id=request.profile.id).exists())
 
     def has_change_permission(self, request, obj=None):
         if not request.user.has_perm('judge.change_class'):
@@ -48,13 +49,14 @@ class ClassAdmin(VersionAdmin):
         fields = []
         if obj:
             fields.append('organization')
-            if not obj.organization.admins.filter(id=request.profile.id).exists():
+            if not (request.user.is_superuser or
+                    obj.organization.admins.filter(id=request.profile.id).exists()):
                 fields.append('admins')
         return fields
 
     def get_form(self, request, obj=None, change=False, **kwargs):
         form = super().get_form(request, obj, change, **kwargs)
-        if 'organization' in form.base_fields:
+        if 'organization' in form.base_fields and not request.user.is_superuser:
             form.base_fields['organization'].queryset = Organization.objects.filter(admins__id=request.profile.id)
         return form
 

@@ -12,6 +12,11 @@ from judge.admin.organization import ClassAdmin, OrganizationAdmin, Organization
 from judge.admin.problem import ProblemAdmin, ProblemPointsVoteAdmin
 from judge.admin.profile import ProfileAdmin, UserAdmin
 from judge.admin.quiz import GameSessionAdmin, QuizAdmin, QuizReportAdmin
+from judge.admin.records import CardStateAdmin, CommentVoteAdmin, ContestCheatEventAdmin, ContestMossAdmin, \
+    CourseAIJobAdmin, CourseAttemptAdmin, CourseMarkAdmin, CourseProgressAdmin, DeckResultAdmin, HintViewAdmin, \
+    HomeworkAdmin, LanguageLimitAdmin, OrtAttemptAdmin, OrtDayAnswerAdmin, OrtSectionAdmin, PlayerAdmin, \
+    ProblemClarificationAdmin, ProblemCodeAliasAdmin, QuestionAdmin, RatingAdmin, RuntimeVersionAdmin, \
+    StudyStatsAdmin, TeacherProblemAdmin
 from judge.admin.runtime import JudgeAdmin, LanguageAdmin
 from judge.admin.study import DailyActivityAdmin, DailyProblemAdmin, DeckAdmin, OrtPassageAdmin, \
     OrtQuestionAdmin, StudyGroupAdmin, UserAchievementAdmin
@@ -27,6 +32,9 @@ from judge.models import BlogPost, Class, Comment, CommentLock, Contest, Contest
     Submission, Ticket, TypingResult, WorkspaceFile
 from judge.models import DailyActivity, DailyProblem, Deck, OrtPassage, OrtQuestion, StudyGroup, UserAchievement
 from judge.models import TeacherRequest
+from judge.models import CardState, CommentVote, ContestCheatEvent, ContestMoss, CourseAIJob, CourseAttempt, \
+    CourseMark, CourseProgress, DeckResult, HintView, Homework, LanguageLimit, OrtAttempt, OrtDayAnswer, OrtSection, \
+    ProblemClarification, ProblemCodeAlias, QuizPlayer, QuizQuestion, Rating, RuntimeVersion, StudyStats, TeacherProblem
 
 admin.site.register(BlogPost, BlogPostAdmin)
 admin.site.register(Comment, CommentAdmin)
@@ -73,15 +81,28 @@ admin.site.register(OrtQuestion, OrtQuestionAdmin)
 admin.site.register(OrtPassage, OrtPassageAdmin)
 admin.site.register(StudyGroup, StudyGroupAdmin)
 admin.site.register(TeacherRequest, TeacherRequestAdmin)
+for _model, _model_admin in (
+        (ProblemClarification, ProblemClarificationAdmin), (LanguageLimit, LanguageLimitAdmin),
+        (ProblemCodeAlias, ProblemCodeAliasAdmin), (Rating, RatingAdmin), (ContestCheatEvent, ContestCheatEventAdmin),
+        (ContestMoss, ContestMossAdmin), (CommentVote, CommentVoteAdmin), (RuntimeVersion, RuntimeVersionAdmin),
+        (QuizQuestion, QuestionAdmin), (QuizPlayer, PlayerAdmin), (CourseMark, CourseMarkAdmin),
+        (CourseProgress, CourseProgressAdmin), (CourseAttempt, CourseAttemptAdmin), (CourseAIJob, CourseAIJobAdmin),
+        (HintView, HintViewAdmin), (CardState, CardStateAdmin), (DeckResult, DeckResultAdmin),
+        (OrtSection, OrtSectionAdmin), (OrtAttempt, OrtAttemptAdmin), (OrtDayAnswer, OrtDayAnswerAdmin),
+        (Homework, HomeworkAdmin), (StudyStats, StudyStatsAdmin), (TeacherProblem, TeacherProblemAdmin)):
+    admin.site.register(_model, _model_admin)
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
 
 
 # The quiz lives in the judge app too; show it as its own block in the admin, apart from olympiads.
-QUIZ_MODELS = {'Quiz', 'QuizReport', 'GameSession'}
+QUIZ_MODELS = {'Quiz', 'QuizReport', 'GameSession', 'Question', 'Player'}
 COURSE_MODELS = {'Course', 'CourseLesson', 'CourseBlock', 'CourseQuestion', 'CourseEnrollment', 'CourseWork',
-                 'CourseComment', 'CourseReview', 'TeacherRequest'}
-STUDY_MODELS = {'DailyProblem', 'DailyActivity', 'UserAchievement', 'Deck', 'OrtQuestion', 'OrtPassage', 'StudyGroup'}
+                 'CourseComment', 'CourseReview', 'TeacherRequest', 'CourseMark', 'CourseProgress', 'CourseAttempt',
+                 'CourseAIJob'}
+STUDY_MODELS = {'DailyProblem', 'DailyActivity', 'UserAchievement', 'Deck', 'OrtQuestion', 'OrtPassage', 'StudyGroup',
+                'CardState', 'DeckResult', 'OrtSection', 'OrtAttempt', 'OrtDayAnswer', 'Homework', 'StudyStats',
+                'HintView', 'TeacherProblem'}
 _judge_app_list = admin.site.get_app_list
 
 
