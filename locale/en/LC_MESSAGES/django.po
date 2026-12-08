@@ -10952,3 +10952,12 @@ msgstr "Accept tasks at once, without checking"
 
 msgid "Проверять письменные работы с помощью ИИ"
 msgstr "Check written work with AI"
+
+msgid "Разработчик"
+msgstr "Developer"
+
+msgid "Разработчик сайта"
+msgstr "Site developer"
+
+msgid "Значок разработчика сайта рядом с именем."
+msgstr "The site developer mark next to the name."

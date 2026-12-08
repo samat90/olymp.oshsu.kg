@@ -424,6 +424,14 @@ html[data-theme="dark"] { --teacher-color: #35b3a8; }
 .teacher-label { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
     background: color-mix(in srgb, var(--teacher-color) 14%, transparent); color: var(--teacher-color);
     font-size: 13px; font-weight: 700; }
+/* The developer of the site, same places as the teacher mark. */
+:root { --developer-color: #7b3fc4; }
+html[data-theme="dark"] { --developer-color: #bb9af7; }
+@media (prefers-color-scheme: dark) { html[data-theme="auto"], html:not([data-theme]) { --developer-color: #bb9af7; } }
+.developer-mark { margin-left: 4px; color: var(--developer-color); font-size: .9em; }
+.developer-label { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    background: color-mix(in srgb, var(--developer-color) 14%, transparent); color: var(--developer-color);
+    font-size: 13px; font-weight: 700; }
 /* A decision on the user's teacher request, shown above the page until they open their profile. */
 .teacher-news { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 8px 0 12px; padding: 10px 14px;
     border-radius: 10px; border: 1px solid color-mix(in srgb, var(--teacher-color) 40%, transparent);

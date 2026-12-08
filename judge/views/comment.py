@@ -178,7 +178,8 @@ class CommentVotesAjax(PermissionRequiredMixin, CommentMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super(CommentVotesAjax, self).get_context_data(**kwargs)
         context['votes'] = (self.object.votes.select_related('voter__user')
-                            .only('id', 'voter__display_rank', 'voter__is_teacher', 'voter__user__username', 'score'))
+                            .only('id', 'voter__display_rank', 'voter__is_teacher', 'voter__is_developer',
+                                  'voter__user__username', 'score'))
         return context
 
 
