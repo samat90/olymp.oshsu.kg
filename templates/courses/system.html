@@ -34,7 +34,7 @@
             <div class="co-field"><label for="s-show">{{ _('Что показывать') }}</label>
                 <select id="s-show" class="co-select" name="show">
                     <option value="five" {% if cfg.show == 'five' %}selected{% endif %}>5 / 4 / 3 / 2</option>
-                    <option value="percent" {% if cfg.show == 'percent' %}selected{% endif %}>{{ _('Проценты') }}</option>
+                    <option value="percent" {% if cfg.show == 'percent' %}selected{% endif %}>{{ _('Баллы, 100-балльная шкала') }}</option>
                     <option value="none" {% if cfg.show == 'none' %}selected{% endif %}>{{ _('Без оценок') }}</option>
                 </select></div>
             <div class="co-field"><label for="s-method">{{ _('Как считать итог') }}</label>
@@ -66,7 +66,7 @@
                 <select id="s-cert" class="co-select" name="cert">
                     <option value="" {% if not chosen.get('cert') %}selected{% endif %}>{{ _('По типу курса') }}</option>
                     <option value="mark" {% if chosen.get('cert') == 'mark' %}selected{% endif %}>{{ _('Оценку') }} (5 / 4 / 3)</option>
-                    <option value="percent" {% if chosen.get('cert') == 'percent' %}selected{% endif %}>{{ _('Балл в процентах') }}</option>
+                    <option value="percent" {% if chosen.get('cert') == 'percent' %}selected{% endif %}>{{ _('Балл из 100') }}</option>
                     <option value="none" {% if chosen.get('cert') == 'none' %}selected{% endif %}>{{ _('Без оценки') }}</option>
                 </select></div>
             <div class="co-field"><label for="s-need">{{ _('Пройти уроков не меньше, процентов') }}</label>

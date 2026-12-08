@@ -4,6 +4,9 @@ Every graded work gives a percent and a mark (5, 4, 3, 2 by the thresholds). A l
 average of its works; a quarter is the average of its lesson marks, as in a paper journal, a lesson weighing as
 much as its heaviest work (a control work counts for more); the year is the average of the quarters. The
 teacher's own mark (CourseMark) replaces the calculated one.
+
+On the 100-point scale the quarter and the course are points gathered so far: the weighted share of all the works
+of the course, one that is not done yet bringing nothing.
 """
 import math
 from dataclasses import dataclass, field
@@ -20,7 +23,7 @@ THRESHOLDS = {'5': 85, '4': 70, '3': 50}
 PERIODS = {Course.SCHOOL: 4, Course.UNIVERSITY: 2}
 MAX_PERIODS = 4
 MAX_WEIGHT = 10
-SHOW = ('five', 'percent', 'none')          # 'none': no marks, only passing the course
+SHOW = ('five', 'percent', 'none')          # 5-4-3-2, 100 points, or only passing the course
 METHODS = ('marks', 'percent')
 CERTIFICATE = ('mark', 'percent', 'none')   # what the certificate says about the result
 
@@ -142,6 +145,37 @@ def of_lessons(lessons, cfg):
                    sum(w * r.percent for r, w in lessons) / total, cfg)
 
 
+def points_of(blocks, entries, own, result, cfg):
+    """(earned, possible) weight of one lesson on the 100-point scale."""
+    weights = cfg['weights']
+    counts = {}
+    for block in blocks:
+        if block.graded:
+            counts[block.work_kind] = counts.get(block.work_kind, 0) + 1
+    if '' in own:   # the teacher's mark for the whole lesson
+        possible = sum(weights.get(kind, 1) * n for kind, n in counts.items()) or 1
+        return possible * result.percent, possible
+    earned = possible = 0.0
+    for kind in set(counts) | {item.work for item in entries}:
+        total = weights.get(kind, 1) * max(counts.get(kind, 0), 1)
+        possible += total
+        if kind in own:
+            earned += total * next(item.percent for item in entries if item.work == kind)
+        else:
+            earned += weights.get(kind, 1) * sum(item.percent for item in entries if item.work == kind)
+    return earned, possible
+
+
+def gathered(pairs, cfg):
+    """The result from [(earned, possible)] of lessons; None while nothing has been marked."""
+    possible = sum(p for _earned, p in pairs)
+    earned = sum(e for e, _possible in pairs)
+    if not possible:
+        return None
+    percent = earned / possible
+    return Result(float(mark_of(percent, cfg)), int(percent + 0.5), mark_of(percent, cfg))
+
+
 def hand_result(mark, cfg):
     item = manual_entry('', mark.mark, mark.percent, cfg)
     return Result(float(item.mark), int(item.percent + 0.5), item.mark, True)
@@ -185,7 +219,7 @@ def build(progress, manual, cfg, now=None):
         else:
             totals[mark.period] = mark
     book = Book()
-    in_period = {}
+    in_period, points, marked = {}, {}, set()
     for lesson in progress.lessons:
         passed = lesson.deadline is not None and lesson.deadline < now
         entries = []
@@ -201,8 +235,11 @@ def build(progress, manual, cfg, now=None):
         if '' in own:   # the teacher's mark for the whole lesson
             result = hand_result(own[''], cfg)
             entries = [Entry('class', float(result.percent), result.mark)]
+        points.setdefault(lesson.period, []).append(
+            points_of(progress.blocks.get(lesson.id, ()), entries, own, result, cfg))
         if result is None:
             continue
+        marked.add(lesson.period)
         book.entries[lesson.id] = entries
         book.lessons[lesson.id] = result
         weight = max((cfg['weights'].get(item.work, 1) for item in entries), default=1)
@@ -212,12 +249,20 @@ def build(progress, manual, cfg, now=None):
                          default=1)
         in_period.setdefault(lesson.period, []).append((result, weight))
     periods = cfg['periods']
+    on_points = cfg['show'] == 'percent'
     for period in range(1, periods + 1):
-        result = hand_result(totals[period], cfg) if period in totals else of_lessons(in_period.get(period, []), cfg)
+        if period in totals:
+            result = hand_result(totals[period], cfg)
+        elif on_points:
+            result = gathered(points.get(period, []), cfg) if period in marked else None
+        else:
+            result = of_lessons(in_period.get(period, []), cfg)
         if result:
             book.periods[period] = result
     if YEAR in totals:
         book.year = hand_result(totals[YEAR], cfg)
+    elif on_points:
+        book.year = gathered([pair for pairs in points.values() for pair in pairs], cfg) if marked else None
     elif periods and book.periods:
         results = list(book.periods.values())
         book.year = _result(sum(r.mark for r in results) / len(results),
@@ -251,6 +296,6 @@ def certificate_marks(enrollment):
         return None
 
     def value(result):
-        return str(result.mark) if cfg['cert'] == 'mark' else '%d%%' % result.percent
+        return str(result.mark) if cfg['cert'] == 'mark' else '%d/100' % result.percent
 
     return value(book.year), {period: value(result) for period, result in sorted(book.periods.items())}

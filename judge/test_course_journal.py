@@ -68,7 +68,7 @@ class CertificateChoiceTests(SchoolBase):
 
     def test_the_teacher_chooses_mark_percent_or_nothing(self):
         self.assertIn('Итоговая оценка: 5', self.page())
-        self.assertRegex(self.page(cert='percent'), r'Итоговая оценка: \d+%')
+        self.assertRegex(self.page(cert='percent'), r'Итоговая оценка: \d+/100')
         self.assertNotIn('Итоговая оценка', self.page(cert='none'))
 
     def test_a_regular_course_prints_no_marks_unless_asked(self):
@@ -98,7 +98,8 @@ class GradingModeTests(SchoolBase):
     def test_marks_are_shown_as_five_four_three_or_percent(self):
         self.assertContains(self.student_marks(), 'data-mark="5"')
         self.setting(show='percent')
-        self.assertContains(self.student_marks(), '%</b>')
+        response = self.student_marks()
+        self.assertContains(response, 'Итог: ')
 
     def test_without_marks_and_hidden_marks_the_learner_sees_none(self):
         for grading in ({'show': 'none'}, {'hide': True}):

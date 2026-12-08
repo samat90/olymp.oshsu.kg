@@ -41,7 +41,7 @@ def shown(result, cfg):
         return ''
     if cfg['show'] == 'none':
         return '✓'
-    return result.mark if cfg['show'] == 'five' else '%d%%' % result.percent
+    return result.mark if cfg['show'] == 'five' else result.percent
 
 
 def read_period(value, cfg):

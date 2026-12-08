@@ -110,6 +110,26 @@ class GradebookTests(CourseBase):
         # two lessons, marks 5 and 3: 4, however many works each lesson had
         self.assertEqual(self.book().periods[1].average, 4.0)
 
+    def test_points_of_the_hundred_scale_grow_with_the_course(self):
+        self.course.grading = {'show': 'percent'}
+        self.course.save()
+        self.enrollment.course = self.course
+        self.assertIsNone(self.book().year)
+        self.solve_test()                                  # test weighs 1, the control work (3) is not done yet
+        book = self.book()
+        self.assertEqual(book.year.percent, 25)
+        self.assertEqual(book.periods[1].percent, 100)
+        CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='-', status=CourseWork.GRADED,
+                                  grade=10)
+        self.assertEqual(self.book().year.percent, 100)
+
+    def test_a_pending_work_is_not_counted_twice(self):
+        self.course.grading = {'show': 'percent'}
+        self.course.save()
+        self.enrollment.course = self.course
+        CourseMark.objects.create(enrollment=self.enrollment, lesson=self.second, work='check', percent=60)
+        self.assertEqual(self.book().year.percent, 45)     # 60 of the control work's 3 shares of 4
+
     def test_pending_work_is_not_counted(self):
         CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='-')
         self.assertNotIn(self.second.id, self.book().lessons)

@@ -10982,3 +10982,9 @@ msgstr "Hide marks from learners"
 
 msgid "Пройти уроков не меньше, процентов"
 msgstr "Lessons to complete, at least percent"
+
+msgid "Баллы, 100-балльная шкала"
+msgstr "Points, 100-point scale"
+
+msgid "Балл из 100"
+msgstr "Score out of 100"
