@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" font-family="sans-serif">
+<rect width="320" height="180" fill="#ffffff"/>
+<rect x="10" y="10" width="300" height="160" fill="#f0f0f0" stroke="#555"/><rect x="10" y="10" width="300" height="28" fill="#dcdcdc" stroke="#555"/>
+<text x="22" y="29" font-size="14" fill="#111" text-anchor="start">Анкета</text><text x="292" y="29" font-size="18" fill="#111" text-anchor="middle">×</text><text x="160" y="68" font-size="14" fill="#111" text-anchor="middle">Как тебя зовут?</text>
+<rect x="95" y="82" width="130" height="24" fill="#ffffff" stroke="#777"/><rect x="125" y="118" width="70" height="28" rx="3" fill="#e1e1e1" stroke="#777"/>
+<text x="160" y="137" font-size="14" fill="#111" text-anchor="middle">Готово</text>
+</svg>
