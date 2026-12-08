@@ -35,6 +35,7 @@
                 <select id="s-show" class="co-select" name="show">
                     <option value="five" {% if cfg.show == 'five' %}selected{% endif %}>5 / 4 / 3 / 2</option>
                     <option value="percent" {% if cfg.show == 'percent' %}selected{% endif %}>{{ _('Проценты') }}</option>
+                    <option value="none" {% if cfg.show == 'none' %}selected{% endif %}>{{ _('Без оценок') }}</option>
                 </select></div>
             <div class="co-field"><label for="s-method">{{ _('Как считать итог') }}</label>
                 <select id="s-method" class="co-select" name="method">
@@ -50,12 +51,31 @@
             <div class="co-field"><label for="s-round">{{ _('Округлять вверх с дробной части') }}</label>
                 <input id="s-round" class="co-input" type="number" min="0.1" max="0.9" step="0.05" name="round_from" value="{{ cfg.round_from }}"></div>
         </div>
+        <label class="co-check"><input type="checkbox" name="hide" value="1" {% if cfg.hide %}checked{% endif %}> {{ _('Не показывать оценки слушателям') }}</label>
         <h2 class="co-h2" style="margin:0">{{ _('Вес видов работ') }}</h2>
         <div class="co-grid2">
             {% for work, label, weight in works %}
                 <div class="co-field"><label for="s-w-{{ work }}">{{ label }}</label>
                     <input id="s-w-{{ work }}" class="co-input" type="number" min="0" max="10" step="0.5" name="w_{{ work }}" value="{{ weight }}"></div>
             {% endfor %}
+        </div>
+        <h2 class="co-h2" style="margin:0">{{ _('Сертификат') }}</h2>
+        <label class="co-check"><input type="checkbox" name="certificate" value="1" {% if course.certificate %}checked{% endif %}> {{ _('Выдавать сертификат') }}</label>
+        <div class="co-grid2">
+            <div class="co-field"><label for="s-cert">{{ _('Что писать в сертификате') }}</label>
+                <select id="s-cert" class="co-select" name="cert">
+                    <option value="" {% if not chosen.get('cert') %}selected{% endif %}>{{ _('По типу курса') }}</option>
+                    <option value="mark" {% if chosen.get('cert') == 'mark' %}selected{% endif %}>{{ _('Оценку') }} (5 / 4 / 3)</option>
+                    <option value="percent" {% if chosen.get('cert') == 'percent' %}selected{% endif %}>{{ _('Балл в процентах') }}</option>
+                    <option value="none" {% if chosen.get('cert') == 'none' %}selected{% endif %}>{{ _('Без оценки') }}</option>
+                </select></div>
+            <div class="co-field"><label for="s-need">{{ _('Пройти уроков не меньше, процентов') }}</label>
+                <input id="s-need" class="co-input" type="number" min="1" max="100" name="need_lessons" value="{{ cfg.need_lessons }}"></div>
+            <div class="co-field"><label for="s-min">{{ _('Не выдавать при итоге ниже') }}</label>
+                <select id="s-min" class="co-select" name="min_mark">
+                    <option value="" {% if chosen.get('min_mark') is none %}selected{% endif %}>{{ _('По типу курса') }}</option>
+                    {% for m in (0, 3, 4, 5) %}<option value="{{ m }}" {% if chosen.get('min_mark') == m %}selected{% endif %}>{{ m or '—' }}</option>{% endfor %}
+                </select></div>
         </div>
         <label class="co-check"><input type="checkbox" name="auto_mode" value="1" {% if course.auto_mode %}checked{% endif %}> {{ _('Засчитывать задания сразу, без проверки') }}</label>
         <label class="co-check"><input type="checkbox" name="ai_check" value="1" {% if course.ai_check %}checked{% endif %}> {{ _('Проверять письменные работы с помощью ИИ') }}</label>

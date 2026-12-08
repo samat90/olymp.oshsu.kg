@@ -17,6 +17,8 @@
             {% csrf_token %}
             <div class="co-field"><label for="c-title">{{ _('Название') }}</label>
                 <input id="c-title" class="co-input" name="title" maxlength="120" required autofocus></div>
+            <div class="co-field"><label for="c-kind">{{ _('Тип курса') }}</label>
+                <select id="c-kind" class="co-select" name="kind">{% for value, label in kinds %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
             <div class="co-field"><label for="c-instr">{{ _('ФИО преподавателя (печатается в сертификате)') }}</label>
                 <input id="c-instr" class="co-input" name="instructor_name" maxlength="200" value="{{ instructor_default }}" required></div>
             <div class="co-grid2">

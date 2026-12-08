@@ -130,13 +130,16 @@ def new_course(request):
         instructor = ' '.join(request.POST.get('instructor_name', '').split())[:200] or \
             logic.full_name(request.user) or request.user.get_username()
         language = request.POST.get('language')
+        kind = request.POST.get('kind', '')
+        kind = kind if kind in dict(Course.KINDS) else ''
         course = Course.objects.create(
             author=request.profile, title=title, subject=request.POST.get('subject', '').strip()[:60],
-            instructor_name=instructor,
+            instructor_name=instructor, kind=kind, auto_mode=not kind,
             language=language if language in dict(Course.LANGUAGES) else 'ru', key=new_key())
-        return redirect('course_edit', key=course.key)
+        # A subject with marks goes to its marking settings first.
+        return redirect('course_system' if kind else 'course_edit', key=course.key)
     return render(request, 'courses/new.html', {
-        'title': _('Новый курс'), 'languages': Course.LANGUAGES,
+        'title': _('Новый курс'), 'languages': Course.LANGUAGES, 'kinds': Course.KINDS,
         'instructor_default': logic.full_name(request.user) or request.user.get_username()})
 
 

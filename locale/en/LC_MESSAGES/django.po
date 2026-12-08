@@ -10952,3 +10952,33 @@ msgstr "Accept tasks at once, without checking"
 
 msgid "Проверять письменные работы с помощью ИИ"
 msgstr "Check written work with AI"
+
+msgid "Что писать в сертификате"
+msgstr "What the certificate says"
+
+msgid "По типу курса"
+msgstr "As the course kind"
+
+msgid "Оценку"
+msgstr "The mark"
+
+msgid "Балл в процентах"
+msgstr "Score in percent"
+
+msgid "Без оценки"
+msgstr "No marks"
+
+msgid "Не выдавать при итоге ниже"
+msgstr "Not issued when the result is below"
+
+msgid "модуль"
+msgstr "module"
+
+msgid "Без оценок"
+msgstr "No marks"
+
+msgid "Не показывать оценки слушателям"
+msgstr "Hide marks from learners"
+
+msgid "Пройти уроков не меньше, процентов"
+msgstr "Lessons to complete, at least percent"

@@ -124,6 +124,14 @@ def lesson_is_closed(lesson, now=None):
     return lesson.deadline is not None and lesson.deadline < (now or timezone.now())
 
 
+def enough_lessons(course, complete, counted):
+    """The share of required lessons a certificate asks for: all of them unless the course says less."""
+    grading = course.grading if isinstance(course.grading, dict) else {}
+    need = grading.get('need_lessons')
+    need = need if isinstance(need, int) and 1 <= need <= 100 else 100
+    return 100 * sum(1 for lesson in counted if complete[lesson.id]) >= need * len(counted)
+
+
 def build_progress(enrollment, lessons=None, blocks=None, activity=None):
     course = enrollment.course
     if lessons is None:
@@ -190,7 +198,7 @@ def build_progress(enrollment, lessons=None, blocks=None, activity=None):
                 earned += data.states[block.id].score
                 total += data.states[block.id].maximum
     data.score_percent = round(100 * earned / total) if total else None
-    data.finished = bool(counted) and all(data.complete[lesson.id] for lesson in counted) and \
+    data.finished = bool(counted) and enough_lessons(course, data.complete, counted) and \
         (data.score_percent is None or data.score_percent >= course.pass_percent)
     # Availability: the date opens a lesson, and in a sequential course the earlier required lessons come first.
     now = timezone.now()
@@ -310,10 +318,10 @@ def refresh(enrollment, progress=None):
     progress = progress or build_progress(enrollment)
     now = timezone.now()
     if progress.finished and enrollment.completed_at is None and enrollment.course.kind:
-        # A subject with marks is not finished while the final mark is 2.
+        # A subject with marks is not finished while the final mark is below the one the teacher set.
         from judge.utils import gradebook
         year = gradebook.for_enrollment(enrollment, progress).year
-        progress.finished = year is None or year.mark > 2
+        progress.finished = year is None or year.mark >= gradebook.config(enrollment.course)['min_mark']
     for lesson in progress.lessons:
         mark = progress.progress.get(lesson.id)
         if mark is None:

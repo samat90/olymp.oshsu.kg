@@ -20,12 +20,14 @@ THRESHOLDS = {'5': 85, '4': 70, '3': 50}
 PERIODS = {Course.SCHOOL: 4, Course.UNIVERSITY: 2}
 MAX_PERIODS = 4
 MAX_WEIGHT = 10
-SHOW = ('five', 'percent')
+SHOW = ('five', 'percent', 'none')          # 'none': no marks, only passing the course
 METHODS = ('marks', 'percent')
+CERTIFICATE = ('mark', 'percent', 'none')   # what the certificate says about the result
 
 
 def defaults(kind):
     return {'show': 'five', 'method': 'marks', 'round_from': 0.5, 'periods': PERIODS.get(kind, 0),
+            'cert': 'mark' if kind else 'none', 'min_mark': 3 if kind else 0, 'hide': False, 'need_lessons': 100,
             'thresholds': dict(THRESHOLDS), 'weights': dict(WEIGHTS)}
 
 
@@ -45,6 +47,13 @@ def clean_config(raw, kind):
         cfg['show'] = raw['show']
     if raw.get('method') in METHODS:
         cfg['method'] = raw['method']
+    if raw.get('cert') in CERTIFICATE:
+        cfg['cert'] = raw['cert']
+    cfg['min_mark'] = int(_number(raw.get('min_mark'), 0, 5, cfg['min_mark']))
+    cfg['hide'] = raw.get('hide') in (True, '1', 'on')
+    cfg['need_lessons'] = int(_number(raw.get('need_lessons'), 1, 100, 100))
+    if cfg['show'] == 'none':
+        cfg['cert'], cfg['min_mark'] = 'none', 0
     cfg['round_from'] = _number(raw.get('round_from'), 0.1, 0.9, cfg['round_from'])
     cfg['periods'] = int(_number(raw.get('periods'), 0, MAX_PERIODS, cfg['periods']))
     given = raw.get('thresholds') if isinstance(raw.get('thresholds'), dict) else {}
@@ -58,6 +67,11 @@ def clean_config(raw, kind):
 
 def config(course):
     return clean_config(course.grading, course.kind)
+
+
+def learner_sees_marks(course):
+    cfg = config(course)
+    return bool(course.kind) and cfg['show'] != 'none' and not cfg['hide']
 
 
 def mark_of(percent, cfg):
@@ -225,3 +239,18 @@ def for_rows(course, rows):
 def for_enrollment(enrollment, progress=None):
     progress = progress or logic.build_progress(enrollment)
     return build(progress, list(CourseMark.objects.filter(enrollment=enrollment)), config(enrollment.course))
+
+
+def certificate_marks(enrollment):
+    """(final value, {period: value}) to print on the certificate, as the course settings say; None for nothing."""
+    cfg = config(enrollment.course)
+    if cfg['cert'] == 'none':
+        return None
+    book = for_enrollment(enrollment)
+    if book.year is None:
+        return None
+
+    def value(result):
+        return str(result.mark) if cfg['cert'] == 'mark' else '%d%%' % result.percent
+
+    return value(book.year), {period: value(result) for period, result in sorted(book.periods.items())}

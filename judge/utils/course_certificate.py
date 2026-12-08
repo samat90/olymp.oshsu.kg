@@ -139,22 +139,16 @@ def format_date(date, lang):
 
 
 def grade_line(enrollment, text):
-    """'Итоговая оценка: 5 (по четвертям: 5, 4, 5, 5)' for a subject with marks, '' otherwise."""
+    """'Итоговая оценка: 5 (по четвертям: 5, 4, 5, 5)', or '' when the course prints no marks."""
+    marks = gradebook.certificate_marks(enrollment)
+    if marks is None:
+        return ''
+    final, periods = marks
     course = enrollment.course
-    if not course.kind:
-        return ''
-    cfg = gradebook.config(course)
-    book = gradebook.for_enrollment(enrollment)
-    if book.year is None:
-        return ''
-
-    def value(result):
-        return str(result.mark) if cfg['show'] == 'five' else '%d%%' % result.percent
-
-    line = '%s: %s' % (text['grade'], value(book.year))
-    if book.periods:
+    line = '%s: %s' % (text['grade'], final)
+    if periods:
         parts = text['semesters' if course.kind == course.UNIVERSITY else 'quarters']
-        line += ' (%s: %s)' % (parts, ', '.join(value(book.periods[p]) for p in sorted(book.periods)))
+        line += ' (%s: %s)' % (parts, ', '.join(periods.values()))
     return line
 
 

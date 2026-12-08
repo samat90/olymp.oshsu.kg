@@ -53,6 +53,87 @@ class SystemTests(SchoolBase):
         self.assertContains(response, 'ИИ не подключён')
 
 
+class CertificateChoiceTests(SchoolBase):
+    def setUp(self):
+        super().setUp()
+        from django.utils import timezone
+        enrollment = self.enroll(self.course)
+        CourseMark.objects.create(enrollment=enrollment, lesson=self.lesson, work='class', mark=5)
+        CourseEnrollment.objects.filter(id=enrollment.id).update(completed_at=timezone.now(),
+                                                                 certificate_code='OL26-000002-AA')
+
+    def page(self, **grading):
+        Course.objects.filter(id=self.course.id).update(grading=grading)
+        return self.client.get(reverse('course_certificate', args=['OL26-000002-AA'])).content.decode()
+
+    def test_the_teacher_chooses_mark_percent_or_nothing(self):
+        self.assertIn('Итоговая оценка: 5', self.page())
+        self.assertRegex(self.page(cert='percent'), r'Итоговая оценка: \d+%')
+        self.assertNotIn('Итоговая оценка', self.page(cert='none'))
+
+    def test_a_regular_course_prints_no_marks_unless_asked(self):
+        Course.objects.filter(id=self.course.id).update(kind='')
+        self.assertNotIn('Итоговая оценка', self.page())
+        self.assertIn('Итоговая оценка: 5', self.page(cert='mark'))
+
+    def test_the_kind_is_chosen_when_the_course_is_created(self):
+        response = self.login(self.teacher).post(reverse('course_new'), {'title': 'Алгебра 9', 'kind': 'school'})
+        course = Course.objects.get(title='Алгебра 9')
+        self.assertEqual((course.kind, course.auto_mode), ('school', False))
+        self.assertEqual(response['Location'], reverse('course_system', args=[course.key]))
+
+
+class GradingModeTests(SchoolBase):
+    def setUp(self):
+        super().setUp()
+        self.enrollment = self.enroll(self.course)
+        CourseMark.objects.create(enrollment=self.enrollment, lesson=self.lesson, work='class', mark=5)
+
+    def setting(self, **grading):
+        Course.objects.filter(id=self.course.id).update(grading=grading)
+
+    def student_marks(self):
+        return self.login(self.student).get(self.url('course_grades'))
+
+    def test_marks_are_shown_as_five_four_three_or_percent(self):
+        self.assertContains(self.student_marks(), 'data-mark="5"')
+        self.setting(show='percent')
+        self.assertContains(self.student_marks(), '%</b>')
+
+    def test_without_marks_and_hidden_marks_the_learner_sees_none(self):
+        for grading in ({'show': 'none'}, {'hide': True}):
+            self.setting(**grading)
+            self.assertEqual(self.student_marks().status_code, 302)
+            self.assertNotContains(self.login(self.student).get(self.url('course_detail')), 'Мои оценки')
+        self.assertEqual(self.login(self.teacher).get(self.url('course_journal')).status_code, 200)
+
+    def test_a_certificate_may_ask_for_a_share_of_the_lessons(self):
+        add_lesson(self.course, 'Второй урок', period=2)
+        client = self.login(self.student)
+        self.test.is_required = False
+        self.test.save()
+        self.task.is_required = False
+        self.task.save()
+        self.setting(need_lessons=50)
+        client.get(self.url('course_lesson', self.lesson.id))
+        client.post(self.url('course_mark', self.lesson.id))
+        self.enrollment.refresh_from_db()
+        self.assertIsNotNone(self.enrollment.completed_at)
+        self.assertIsNotNone(self.enrollment.certificate_code)
+
+    def test_no_certificate_below_the_chosen_mark(self):
+        CourseMark.objects.update(mark=3)
+        self.test.is_required = self.task.is_required = False
+        self.test.save()
+        self.task.save()
+        self.setting(min_mark=4)
+        client = self.login(self.student)
+        client.get(self.url('course_lesson', self.lesson.id))
+        client.post(self.url('course_mark', self.lesson.id))
+        self.enrollment.refresh_from_db()
+        self.assertIsNone(self.enrollment.completed_at)
+
+
 class InviteTests(SchoolBase):
     def setUp(self):
         super().setUp()

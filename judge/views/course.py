@@ -17,7 +17,7 @@ from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
     CourseReview, CourseWork, MiscConfig
-from judge.utils import course_grader, course_logic as logic
+from judge.utils import course_grader, course_logic as logic, gradebook
 
 CATALOG_PAGE = 24
 WORK_MAX = 10 * 1024 * 1024
@@ -338,7 +338,8 @@ def lesson(request, key, lesson_id):
         'complete': progress_view.complete.get(current.id, False), 'draft': current.is_draft,
         'finished': enrollment is not None and enrollment.completed_at is not None,
         'certificate': enrollment.certificate_code if enrollment else None,
-        'disabled': section_closed(),
+        'disabled': section_closed(), 'sees_marks': gradebook.learner_sees_marks(course),
+        'grades_hidden': bool((course.grading or {}).get('hide')) or (course.grading or {}).get('show') == 'none',
     })
 
 
@@ -568,7 +569,7 @@ def certificate_enrollment(request, code):
 
 
 def certificate_page(request, code):
-    from judge.views.course_journal import grade_summary
+    from judge.views.course_journal import certificate_summary
     enrollment = certificate_enrollment(request, code)
     is_owner = request.user.is_authenticated and request.profile.id == enrollment.profile_id
     name = logic.holder_name(enrollment)
@@ -576,7 +577,7 @@ def certificate_page(request, code):
     surname, first, patronymic = logic.split_name(enrollment.profile.user)
     return render(request, 'courses/certificate.html', {
         'title': _('Сертификат'), 'enrollment': enrollment, 'course': enrollment.course,
-        'grades': grade_summary(enrollment),
+        'grades': certificate_summary(enrollment),
         'instructor': logic.short_name(logic.instructor_name(enrollment.course)),
         'code': enrollment.certificate_code, 'is_owner': is_owner, 'name': name,
         'ask_name': is_owner and not locked and (not name or request.GET.get('edit') == '1'), 'locked': locked,

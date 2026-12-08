@@ -24,7 +24,7 @@ ROMAN = ('', 'I', 'II', 'III', 'IV')
 
 
 def period_name(course):
-    return {Course.SCHOOL: _('четверть'), Course.UNIVERSITY: _('семестр')}.get(course.kind, _('период'))
+    return {Course.SCHOOL: _('четверть'), Course.UNIVERSITY: _('семестр')}.get(course.kind, _('модуль'))
 
 
 def period_title(course, period):
@@ -39,6 +39,8 @@ def shown(result, cfg):
     """What the journal prints for a result: the mark or the percent."""
     if result is None:
         return ''
+    if cfg['show'] == 'none':
+        return '✓'
     return result.mark if cfg['show'] == 'five' else '%d%%' % result.percent
 
 
@@ -62,7 +64,8 @@ def save_system(request, course):
     kind = post.get('kind', '')
     if kind not in dict(Course.KINDS):
         kind = course.kind
-    raw = {key: post.get(key) for key in ('show', 'method', 'periods', 'round_from')}
+    raw = {key: post.get(key) for key in ('show', 'method', 'periods', 'round_from', 'cert', 'min_mark', 'hide',
+                                          'need_lessons')}
     raw['thresholds'] = {mark: post.get('t' + mark) for mark in gradebook.THRESHOLDS}
     raw['weights'] = {work: post.get('w_' + work) for work in gradebook.WEIGHTS}
     if kind != course.kind and kind and not course.kind:
@@ -72,9 +75,15 @@ def save_system(request, course):
     else:
         course.auto_mode = checked(request, 'auto_mode')
     course.kind = kind
-    course.grading = gradebook.clean_config(raw, kind)
+    cfg = gradebook.clean_config(raw, kind)
+    # Left to the kind of course unless the teacher chose something.
+    for key in ('cert', 'min_mark'):
+        if raw[key] in (None, ''):
+            del cfg[key]
+    course.grading = cfg
+    course.certificate = checked(request, 'certificate')
     course.ai_check = checked(request, 'ai_check')
-    course.save(update_fields=['kind', 'grading', 'ai_check', 'auto_mode', 'updated'])
+    course.save(update_fields=['kind', 'grading', 'ai_check', 'auto_mode', 'certificate', 'updated'])
 
 
 @login_required
@@ -99,6 +108,7 @@ def system(request, key):
         if course.invite_code else ''
     return render(request, 'courses/system.html', {
         'title': _('Оценки и приглашение'), 'course': course, 'cfg': cfg, 'kinds': Course.KINDS, 'invite': invite,
+        'chosen': course.grading if isinstance(course.grading, dict) else {},
         'works': [(work, label, '%g' % cfg['weights'][work]) for work, label in CourseBlock.WORKS],
         'ai_available': course_grader.is_available(),
     })
@@ -320,16 +330,24 @@ def ai_check(request, key, work_id):
 
 # ---------------------------------------------------------------- the learner's marks
 
+def certificate_summary(enrollment):
+    marks = gradebook.certificate_marks(enrollment)
+    if marks is None:
+        return None
+    final, periods = marks
+    return {'year': final, 'periods': [(ROMAN[p], value) for p, value in periods.items()],
+            'period_name': period_name(enrollment.course)}
+
+
 def grade_summary(enrollment, progress=None):
-    """{'year', 'periods': [(title, value)]} of a subject course, for the course page and the certificate."""
+    """{'year', 'periods': [(title, value)]} of a subject course, for the course page."""
     course = enrollment.course
-    if not course.kind:
+    if not gradebook.learner_sees_marks(course):
         return None
     cfg = gradebook.config(course)
     book = gradebook.for_enrollment(enrollment, progress)
     return {'year': shown(book.year, cfg),
-            'periods': [(ROMAN[p], shown(book.periods[p], cfg)) for p in sorted(book.periods)],
-            'period_name': period_name(course)}
+            'periods': [(ROMAN[p], shown(book.periods[p], cfg)) for p in sorted(book.periods)]}
 
 
 @login_required
@@ -339,6 +357,8 @@ def grades(request, key):
     if enrollment is None:
         return redirect('course_journal' if course.can_edit(request.user) else 'course_detail', key=key)
     cfg = gradebook.config(course)
+    if cfg['show'] == 'none' or cfg['hide']:
+        return redirect('course_detail', key=key)
     progress = logic.build_progress(enrollment)
     book = gradebook.for_enrollment(enrollment, progress)
     notes = {}
