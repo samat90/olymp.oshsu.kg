@@ -49,6 +49,21 @@ class SystemTests(SchoolBase):
         response = self.login(self.student).post(self.url('course_system'), {'action': 'save', 'section': 'grading'})
         self.assertEqual(response.status_code, 404)
 
+    def test_ai_checking_wins_over_counting_unchecked(self):
+        Course.objects.filter(id=self.course.id).update(auto_mode=False)
+        MiscConfig.objects.create(key='ai_gemini_key', value='test-key')
+        self.post(auto_mode='1', ai_check='1')
+        self.course.refresh_from_db()
+        self.assertEqual((self.course.auto_mode, self.course.ai_check), (False, True))
+        self.post(auto_mode='1')
+        self.course.refresh_from_db()
+        self.assertEqual((self.course.auto_mode, self.course.ai_check), (True, False))
+
+    def test_without_ai_both_choices_are_stored_as_sent(self):
+        self.post(auto_mode='1', ai_check='1')
+        self.course.refresh_from_db()
+        self.assertEqual((self.course.auto_mode, self.course.ai_check), (True, True))
+
     def test_the_page_says_when_ai_is_not_connected(self):
         response = self.login(self.teacher).get(self.url('course_system') + '?s=grading')
         self.assertContains(response, 'ИИ не подключён')
@@ -332,6 +347,16 @@ class AICheckTests(SchoolBase):
         work = CourseWork.objects.get()
         self.assertEqual((work.status, work.grade, work.checked_by_ai), (CourseWork.GRADED, 8.0, True))
         self.assertEqual(work.comment, 'Почти верно.')
+        page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
+        self.assertContains(page, 'Комментарий ИИ')
+        self.assertNotContains(page, 'Комментарий преподавателя')
+
+    def test_ai_checks_a_course_that_also_counts_unchecked(self):
+        Course.objects.filter(id=self.course.id).update(auto_mode=True)
+        with self.run_inline(), self.reply('{"percent": 50, "comment": "Половина."}'):
+            self.submit(text='1101')
+        work = CourseWork.objects.get()
+        self.assertEqual((work.grade, work.checked_by_ai), (5.0, True))
 
     def test_a_text_file_is_read(self):
         seen = []

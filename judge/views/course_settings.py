@@ -121,9 +121,12 @@ def save_grading(request, course):
         changes['periods'] = changes['periods'] if changes['periods'] != '0' else ''
     else:
         course.auto_mode = checked(request, 'auto_mode')
+    course.ai_check = checked(request, 'ai_check')
+    # Counting work unchecked and having it checked exclude each other: a connected AI wins.
+    if course.ai_check and course_grader.is_available():
+        course.auto_mode = False
     course.grading = merge_grading(course, kind, changes)
     course.kind = kind
-    course.ai_check = checked(request, 'ai_check')
     course.save(update_fields=['kind', 'grading', 'ai_check', 'auto_mode', 'updated'])
     if course.auto_mode and not was_auto:
         logic.autograde_pending(course)

@@ -476,10 +476,11 @@ def submit_work(request, key, lesson_id, block_id):
         work.file = upload
     work.save()
     logic.touch_lesson(enrollment, current)
-    if course.auto_mode:
+    by_ai = course.ai_check and course_grader.is_available()   # wins over counting unchecked
+    if course.auto_mode and not by_ai:
         logic.autograde(work, block)
         logic.refresh(enrollment)
-    elif course.ai_check and course_grader.is_available():
+    elif by_ai:
         transaction.on_commit(lambda: course_grader.launch(work.id))
     return redirect(back)
 

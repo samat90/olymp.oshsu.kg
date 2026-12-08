@@ -154,7 +154,7 @@
                                 </div>
                                 {% if work.text %}<div class="co-work-text">{{ work.text }}</div>{% endif %}
                                 {% if work.file %}<a class="co-btn co-btn-sm" href="{{ url('course_work_file', course.key, work.id) }}"><i class="fa fa-paperclip"></i> {{ work.file_name or _('Файл') }}</a>{% endif %}
-                                {% if work.comment %}<div class="co-explain"><b>{{ _('Комментарий преподавателя') }}:</b> {{ work.comment }}</div>{% endif %}
+                                {% if work.comment %}<div class="co-explain"><b>{{ _('Комментарий ИИ') if work.checked_by_ai else _('Комментарий преподавателя') }}:</b> {{ work.comment }}</div>{% endif %}
                             </div>
                         {% endif %}
                         {% if not preview and not closed and (not work or work.status != 'graded') %}

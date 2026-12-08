@@ -21,6 +21,12 @@
             button.form.appendChild(field);
         }
     });
+    // Checkboxes that exclude each other: ticking one clears the other.
+    document.addEventListener('change', function (e) {
+        var name = e.target.getAttribute('data-excludes');
+        var other = name && e.target.checked && e.target.form && e.target.form.elements[name];
+        if (other) other.checked = false;
+    });
     // Capture phase: a cancelled confirmation must stop before the site's handler disables the buttons.
     document.addEventListener('submit', function (e) {
         var message = e.target.getAttribute('data-confirm') ||

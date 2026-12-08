@@ -15,8 +15,8 @@
     <div class="co-actions"><button class="co-btn co-btn-primary" type="submit">{{ _('Сохранить') }}</button></div>
 {% endmacro %}
 
-{% macro check(name, on, label) %}
-    <label class="co-check"><input type="checkbox" name="{{ name }}" value="1" {% if on %}checked{% endif %}> {{ label }}</label>
+{% macro check(name, on, label, excludes='') %}
+    <label class="co-check"><input type="checkbox" name="{{ name }}" value="1" {% if on %}checked{% endif %}{% if excludes %} data-excludes="{{ excludes }}"{% endif %}> {{ label }}</label>
 {% endmacro %}
 
 {# One rule: a number or a yes/no choice; empty means "as on the level above". #}
@@ -156,8 +156,8 @@
                     {% endfor %}
                 </div>
                 <h2 class="co-h3">{{ _('Проверка заданий') }}</h2>
-                {{ check('auto_mode', course.auto_mode, _('Засчитывать задания без проверки')) }}
-                {{ check('ai_check', course.ai_check, _('Проверять письменные работы с помощью ИИ')) }}
+                {{ check('auto_mode', course.auto_mode and not (course.ai_check and ai_available), _('Засчитывать задания без проверки'), 'ai_check') }}
+                {{ check('ai_check', course.ai_check, _('Проверять письменные работы с помощью ИИ'), 'auto_mode') }}
                 {% if not ai_available %}<p class="co-small co-muted" style="margin:0">{{ _('ИИ не подключён: оценки ставит учитель.') }}</p>{% endif %}
                 {{ save_button() }}
             </form>

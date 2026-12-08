@@ -694,6 +694,11 @@ except IOError:
     pass
 
 
+# A deploy empties the cache: sessions kept only there would sign everybody out, so they are in the database too,
+# whatever local_settings.py says.
+if SESSION_ENGINE == 'django.contrib.sessions.backends.cache':
+    SESSION_ENGINE = 'django.contrib.sessions.backends.cached_db'
+
 # Letters go through the mail server from the administrator's page; until it is filled in, through the backend
 # configured above or in local_settings.py.
 OLYMP_FALLBACK_EMAIL_BACKEND = globals().get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')

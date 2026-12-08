@@ -11420,3 +11420,6 @@ msgstr "Too many co-authors."
 
 msgid "Следующая попытка через %d мин."
 msgstr "Next attempt in %d min."
+
+msgid "Комментарий ИИ"
+msgstr "AI comment"
