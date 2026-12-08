@@ -7,87 +7,252 @@
     <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
 {% endblock %}
 
+{% macro opening(action) %}
+    {% csrf_token %}<input type="hidden" name="section" value="{{ section }}"><input type="hidden" name="action" value="{{ action }}">
+{% endmacro %}
+
+{% macro save_button() %}
+    <div class="co-actions"><button class="co-btn co-btn-primary" type="submit">{{ _('Сохранить') }}</button></div>
+{% endmacro %}
+
+{% macro check(name, on, label) %}
+    <label class="co-check"><input type="checkbox" name="{{ name }}" value="1" {% if on %}checked{% endif %}> {{ label }}</label>
+{% endmacro %}
+
+{# One rule: a number or a yes/no choice; empty means "as on the level above". #}
+{% macro rule(key, name, value, empty, label) %}
+    {% if key in ('attempts', 'pause', 'pass_percent') %}
+        <input class="co-input co-rule" type="number" min="0" max="{{ {'attempts': 100, 'pause': 10080, 'pass_percent': 100}[key] }}" name="{{ name }}" value="{{ value }}" placeholder="{{ empty }}" aria-label="{{ label }}">
+    {% else %}
+        <select class="co-select co-rule" name="{{ name }}" aria-label="{{ label }}">
+            <option value="">{{ empty }}</option>
+            <option value="1" {% if value == 1 %}selected{% endif %}>{{ _('Да') }}</option>
+            <option value="0" {% if value == 0 %}selected{% endif %}>{{ _('Нет') }}</option>
+        </select>
+    {% endif %}
+{% endmacro %}
+
 {% block body %}
+{% set labels = {
+    'attempts': _('Число попыток'), 'pause': _('Перерыв между попытками, мин'), 'pass_percent': _('Проходной балл теста, из 100'),
+    'shuffle': _('Перемешивать вопросы'), 'show_answers': _('Показывать верные ответы'), 'late': _('Принимать работы после срока')} %}
 <div class="co">
     <a class="co-back" href="{{ url('course_edit', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
-    <h1 class="co-h1">{{ _('Оценки и приглашение') }}</h1>
-    <section class="co-panel co-form">
-        <h2 class="co-h2" style="margin:0">{{ _('Вход по приглашению') }}</h2>
-        {% if invite %}
-            <input class="co-input" readonly value="{{ invite }}" onclick="this.select()">
-            <p class="co-small co-muted" style="margin:0">{{ _('Класс можно указать прямо в ссылке: добавьте в конец') }} <code>?g=8А</code></p>
+    <h1 class="co-h1" style="margin-bottom:14px">{{ _('Настройки курса') }}</h1>
+    <div class="co-settings">
+        <nav class="co-snav" aria-label="{{ _('Настройки курса') }}">
+            {% for code, label, icon in sections %}
+                <a href="{{ url('course_system', course.key) }}?s={{ code }}" {% if code == section %}class="co-on" aria-current="page"{% endif %}><i class="fa {{ icon }}"></i> {{ label }}</a>
+            {% endfor %}
+        </nav>
+        <div class="co-sbody">
+        {% if section == 'general' %}
+            <form class="co-panel co-form" method="post" enctype="multipart/form-data">
+                {{ opening('save') }}
+                <div class="co-field"><label for="s-title">{{ _('Название курса') }}</label><input id="s-title" class="co-input" name="title" value="{{ course.title }}" maxlength="120" required></div>
+                <div class="co-field"><label for="s-instr">{{ _('Преподаватель (ФИО в сертификате)') }}</label><input id="s-instr" class="co-input" name="instructor_name" value="{{ instructor }}" maxlength="200" required></div>
+                <div class="co-grid2">
+                    <div class="co-field"><label for="s-subject">{{ _('Предмет') }}</label><input id="s-subject" class="co-input" name="subject" value="{{ course.subject }}" maxlength="60"></div>
+                    <div class="co-field"><label for="s-lang">{{ _('Язык курса') }}</label>
+                        <select id="s-lang" class="co-select" name="language">{% for code, name in languages %}<option value="{{ code }}" {% if course.language == code %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+                    <div class="co-field"><label for="s-status">{{ _('Публикация') }}</label>
+                        <select id="s-status" class="co-select" name="status">
+                            <option value="draft" {% if course.status == 'draft' %}selected{% endif %}>{{ _('Черновик') }}</option>
+                            <option value="published" {% if course.status == 'published' %}selected{% endif %}>{{ _('Опубликован') }}</option>
+                        </select></div>
+                    <div class="co-field"><label for="s-cover">{{ _('Обложка') }}</label><input id="s-cover" class="co-input" type="file" name="cover" accept="image/*">
+                        {% if course.cover %}<label class="co-check co-small"><input type="checkbox" name="remove_cover" value="1"> {{ _('Убрать обложку') }}</label>{% endif %}</div>
+                </div>
+                <div class="co-field"><label for="s-desc">{{ _('Описание курса') }} (Markdown)</label><textarea id="s-desc" class="co-area" name="description" rows="8" maxlength="10000">{{ course.description }}</textarea></div>
+                {{ save_button() }}
+            </form>
+            <section class="co-panel">
+                <h2 class="co-h2">{{ _('Копия и удаление') }}</h2>
+                <div class="co-actions" style="margin:0">
+                    <form class="co-inline" method="post" action="{{ url('course_copy', course.key) }}" data-confirm="{{ _('Создать копию курса?') }}">{% csrf_token %}<button class="co-btn" type="submit"><i class="fa fa-clone"></i> {{ _('Копировать курс') }}</button></form>
+                    {% if can_delete %}
+                        <form class="co-inline" method="post" action="{{ url('course_delete', course.key) }}" data-confirm="{{ _('Удалить курс? Он пропадёт с сайта.') }}">{% csrf_token %}<button class="co-btn co-btn-danger" type="submit"><i class="fa fa-trash"></i> {{ _('Удалить курс') }}</button></form>
+                    {% endif %}
+                </div>
+            </section>
+        {% elif section == 'access' %}
+            <form class="co-panel co-form" method="post">
+                {{ opening('save') }}
+                <div class="co-grid2">
+                    <div class="co-field"><label for="s-access">{{ _('Кто видит курс') }}</label>
+                        <select id="s-access" class="co-select" name="access">
+                            <option value="public" {% if course.access == 'public' %}selected{% endif %}>{{ _('Все, курс есть в каталоге') }}</option>
+                            <option value="link" {% if course.access == 'link' %}selected{% endif %}>{{ _('Все, у кого есть ссылка') }}</option>
+                            <option value="org" {% if course.access == 'org' %}selected{% endif %}>{{ _('Только участники организации') }}</option>
+                            <option value="invite" {% if course.access == 'invite' %}selected{% endif %}>{{ _('Только приглашённые') }}</option>
+                        </select></div>
+                    <div class="co-field"><label for="s-org">{{ _('Организация') }}</label>
+                        <select id="s-org" class="co-select" name="organization">
+                            <option value="">—</option>
+                            {% for org in organizations %}<option value="{{ org.id }}" {% if course.organization_id == org.id %}selected{% endif %}>{{ org.name }}</option>{% endfor %}
+                        </select></div>
+                </div>
+                {{ check('enroll_open', options.get('enroll_open') != false, _('Запись на курс открыта')) }}
+                <div class="co-grid2">
+                    <div class="co-field"><label for="s-from">{{ _('Начало записи') }}</label><input id="s-from" class="co-input" type="date" name="enroll_from" value="{{ options.get('enroll_from', '') }}"></div>
+                    <div class="co-field"><label for="s-until">{{ _('Конец записи') }}</label><input id="s-until" class="co-input" type="date" name="enroll_until" value="{{ options.get('enroll_until', '') }}"></div>
+                </div>
+                {{ save_button() }}
+            </form>
+            <section class="co-panel co-form">
+                <div class="co-field"><label for="s-link">{{ _('Ссылка на курс') }}</label><input id="s-link" class="co-input" readonly value="{{ link }}" onclick="this.select()"></div>
+                <div class="co-field"><label for="s-invite">{{ _('Ссылка-приглашение') }}</label>
+                    {% if invite %}<input id="s-invite" class="co-input" readonly value="{{ invite }}" onclick="this.select()">
+                        <span class="co-small co-muted">{{ _('Класс: добавьте в конец ссылки') }} <code>?g=8А</code></span>{% endif %}
+                </div>
+                <div class="co-row">
+                    <form class="co-inline" method="post">{{ opening('invite_on') }}<button class="co-btn" type="submit">{% if invite %}{{ _('Новая ссылка') }}{% else %}{{ _('Создать ссылку') }}{% endif %}</button></form>
+                    {% if invite %}<form class="co-inline" method="post">{{ opening('invite_off') }}<button class="co-btn" type="submit">{{ _('Выключить ссылку') }}</button></form>{% endif %}
+                </div>
+            </section>
+        {% elif section == 'study' %}
+            <form class="co-panel co-form" method="post">
+                {{ opening('save') }}
+                {{ check('sequential', course.sequential, _('Открывать уроки по порядку')) }}
+                {{ check('comments', options.get('comments') != false, _('Комментарии под уроками')) }}
+                {{ check('reviews_on', course.reviews_on, _('Отзывы о курсе')) }}
+                {{ save_button() }}
+            </form>
+        {% elif section == 'grading' %}
+            <form class="co-panel co-form" method="post">
+                {{ opening('save') }}
+                <div class="co-grid2">
+                    <div class="co-field"><label for="s-kind">{{ _('Тип курса') }}</label>
+                        <select id="s-kind" class="co-select" name="kind">{% for value, label in kinds %}<option value="{{ value }}" {% if course.kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                    <div class="co-field"><label for="s-periods">{{ _('Число четвертей или семестров') }}</label>
+                        <select id="s-periods" class="co-select" name="periods">{% for n in range(0, 5) %}<option value="{{ n }}" {% if cfg.periods == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+                    <div class="co-field"><label for="s-show">{{ _('Шкала оценок') }}</label>
+                        <select id="s-show" class="co-select" name="show">
+                            <option value="five" {% if cfg.show == 'five' %}selected{% endif %}>5 / 4 / 3 / 2</option>
+                            <option value="percent" {% if cfg.show == 'percent' %}selected{% endif %}>{{ _('100 баллов') }}</option>
+                            <option value="none" {% if cfg.show == 'none' %}selected{% endif %}>{{ _('Без оценок') }}</option>
+                        </select></div>
+                    <div class="co-field"><label for="s-method">{{ _('Как считается итог') }}</label>
+                        <select id="s-method" class="co-select" name="method">
+                            <option value="marks" {% if cfg.method == 'marks' %}selected{% endif %}>{{ _('Среднее из оценок') }}</option>
+                            <option value="percent" {% if cfg.method == 'percent' %}selected{% endif %}>{{ _('Среднее из баллов') }}</option>
+                        </select></div>
+                </div>
+                {{ check('hide', cfg.hide, _('Скрыть оценки от слушателей')) }}
+                <h2 class="co-h3">{{ _('Сколько баллов из 100 нужно для оценки') }}</h2>
+                <div class="co-grid2">
+                    {% for mark in ('5', '4', '3') %}
+                        <div class="co-field"><label for="s-t{{ mark }}">{{ _('Для оценки') }} «{{ mark }}»</label>
+                            <input id="s-t{{ mark }}" class="co-input" type="number" min="1" max="100" name="t{{ mark }}" value="{{ cfg.thresholds[mark] }}"></div>
+                    {% endfor %}
+                    <div class="co-field"><label for="s-round">{{ _('Округлять оценку вверх, начиная с') }}</label>
+                        <input id="s-round" class="co-input" type="number" min="0.1" max="0.9" step="0.05" name="round_from" value="{{ cfg.round_from }}"></div>
+                </div>
+                <h2 class="co-h3">{{ _('Вес видов работ в оценке') }}</h2>
+                <div class="co-grid2">
+                    {% for work, label, weight in works %}
+                        <div class="co-field"><label for="s-w-{{ work }}">{{ label }}</label>
+                            <input id="s-w-{{ work }}" class="co-input" type="number" min="0" max="10" step="0.5" name="w_{{ work }}" value="{{ weight }}"></div>
+                    {% endfor %}
+                </div>
+                <h2 class="co-h3">{{ _('Проверка заданий') }}</h2>
+                {{ check('auto_mode', course.auto_mode, _('Засчитывать задания без проверки')) }}
+                {{ check('ai_check', course.ai_check, _('Проверять письменные работы с помощью ИИ')) }}
+                {% if not ai_available %}<p class="co-small co-muted" style="margin:0">{{ _('ИИ не подключён: оценки ставит учитель.') }}</p>{% endif %}
+                {{ save_button() }}
+            </form>
+        {% elif section == 'attempts' %}
+            <form class="co-panel co-form" method="post">
+                {{ opening('save') }}
+                <h2 class="co-h2">{{ _('Для всего курса') }}</h2>
+                <div class="co-grid2">
+                    {% for key in ('attempts', 'pause', 'pass_percent', 'shuffle', 'show_answers', 'late') %}
+                        <div class="co-field"><span class="co-label">{{ labels[key] }}</span>
+                            {{ rule(key, key, values[key], {'attempts': _('без ограничений'), 'pause': _('без перерыва'), 'pass_percent': _('любой'), 'shuffle': _('Нет'), 'show_answers': _('Да'), 'late': _('Нет')}[key], labels[key]) }}</div>
+                    {% endfor %}
+                </div>
+                {{ save_button() }}
+            </form>
+            {% if rows %}
+            <section class="co-panel">
+                <h2 class="co-h2">{{ _('Отдельно для модулей и уроков') }}</h2>
+                <p class="co-small co-muted">{{ _('Пустое поле — как в курсе.') }}</p>
+                <form method="post">
+                    {{ opening('overrides') }}
+                    <div class="co-table-wrap">
+                        <table class="co-table co-rules">
+                            <thead><tr><th></th><th>{{ _('Попытки') }}</th><th>{{ _('Перерыв, мин') }}</th><th>{{ _('Проходной балл') }}</th><th>{{ _('Перемешивать') }}</th><th>{{ _('Ответы') }}</th><th>{{ _('После срока') }}</th></tr></thead>
+                            <tbody>
+                                {% for row in rows %}
+                                    <tr {% if row.module %}class="co-rules-module"{% endif %}>
+                                        <th scope="row">{% if row.module %}{{ row.title }}{% else %}<a href="{{ url('course_edit_lesson', course.key, row.lesson.id) }}">{{ row.title }}</a>{% if row.steps %} <span class="co-tag co-tag-warn" title="{{ _('Шаги со своими настройками') }}">{{ row.steps }}</span>{% endif %}{% endif %}</th>
+                                        {% for key, value in row.cells %}<td>{{ rule(key, row.prefix + key, value, '—', row.title + ': ' + labels[key]) }}</td>{% endfor %}
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {{ save_button() }}
+                </form>
+                <form method="post" data-confirm="{{ _('Сбросить настройки модулей, уроков и шагов?') }}">
+                    {{ opening('reset') }}
+                    <div class="co-actions"><button class="co-btn" type="submit"><i class="fa fa-undo"></i> {{ _('Сделать везде как в курсе') }}</button></div>
+                </form>
+            </section>
+            {% endif %}
+        {% elif section == 'certificate' %}
+            <form class="co-panel co-form" method="post">
+                {{ opening('save') }}
+                {{ check('certificate', course.certificate, _('Выдавать сертификат')) }}
+                <div class="co-grid2">
+                    <div class="co-field"><label for="s-need">{{ _('Минимум пройденных уроков, из 100') }}</label>
+                        <input id="s-need" class="co-input" type="number" min="1" max="100" name="need_lessons" value="{{ cfg.need_lessons }}"></div>
+                    <div class="co-field"><label for="s-pass">{{ _('Минимальный балл за курс, из 100') }}</label>
+                        <input id="s-pass" class="co-input" type="number" min="0" max="100" name="pass_percent" value="{{ course.pass_percent }}"></div>
+                    <div class="co-field"><label for="s-min">{{ _('Минимальная итоговая оценка') }}</label>
+                        <select id="s-min" class="co-select" name="min_mark">
+                            <option value="" {% if chosen.get('min_mark') is none %}selected{% endif %}>{{ _('По типу курса') }}</option>
+                            {% for m in (0, 3, 4, 5) %}<option value="{{ m }}" {% if chosen.get('min_mark') == m %}selected{% endif %}>{{ m or '—' }}</option>{% endfor %}
+                        </select></div>
+                    <div class="co-field"><label for="s-cert">{{ _('Результат в сертификате') }}</label>
+                        <select id="s-cert" class="co-select" name="cert">
+                            <option value="" {% if not chosen.get('cert') %}selected{% endif %}>{{ _('По типу курса') }}</option>
+                            <option value="mark" {% if chosen.get('cert') == 'mark' %}selected{% endif %}>{{ _('Оценка') }} (5 / 4 / 3)</option>
+                            <option value="percent" {% if chosen.get('cert') == 'percent' %}selected{% endif %}>{{ _('Балл из 100') }}</option>
+                            <option value="none" {% if chosen.get('cert') == 'none' %}selected{% endif %}>{{ _('Не указывать') }}</option>
+                        </select></div>
+                    <div class="co-field"><label for="s-part">{{ _('Сертификат за каждую четверть или семестр') }}</label>
+                        <select id="s-part" class="co-select" name="by_period">
+                            <option value="" {% if chosen.get('by_period') is none %}selected{% endif %}>{{ _('По типу курса') }}</option>
+                            <option value="yes" {% if chosen.get('by_period') == true %}selected{% endif %}>{{ _('Да') }}</option>
+                            <option value="no" {% if chosen.get('by_period') == false %}selected{% endif %}>{{ _('Нет') }}</option>
+                        </select></div>
+                </div>
+                {{ save_button() }}
+            </form>
+        {% elif section == 'team' %}
+            <section class="co-panel">
+                <h2 class="co-h2">{{ _('Кто может редактировать курс') }}</h2>
+                <ul class="co-team">
+                    <li><span>{{ link_user(author) }}{% if author_name %} <span class="co-muted">{{ author_name }}</span>{% endif %}</span><span class="co-tag">{{ _('Автор') }}</span></li>
+                    {% for profile, name in coauthors %}
+                        <li><span>{{ link_user(profile) }}{% if name %} <span class="co-muted">{{ name }}</span>{% endif %}</span>
+                            {% if can_manage %}<form class="co-inline" method="post" data-confirm="{{ _('Убрать соавтора?') }}">{{ opening('coauthor_remove') }}<input type="hidden" name="profile" value="{{ profile.id }}"><button class="co-btn co-btn-sm co-btn-danger" type="submit"><i class="fa fa-times"></i> {{ _('Убрать') }}</button></form>
+                            {% else %}<span class="co-tag">{{ _('Соавтор') }}</span>{% endif %}</li>
+                    {% endfor %}
+                </ul>
+                {% if can_manage %}
+                    <form class="co-row" method="post" style="margin-top:12px">{{ opening('coauthor_add') }}
+                        <input class="co-input" name="login" list="co-teachers" maxlength="150" autocomplete="off" required placeholder="{{ _('Логин преподавателя') }}" aria-label="{{ _('Логин преподавателя') }}" style="flex:1 1 220px">
+                        <datalist id="co-teachers">{% for login, name in teachers %}<option value="{{ login }}">{{ name }}</option>{% endfor %}</datalist>
+                        <button class="co-btn co-btn-primary" type="submit"><i class="fa fa-user-plus"></i> {{ _('Добавить соавтора') }}</button>
+                    </form>
+                {% endif %}
+                <p class="co-small co-muted" style="margin:10px 0 0">{{ _('Соавтор редактирует уроки и настройки, видит журнал и проверяет работы. Удалить курс может только автор.') }}</p>
+            </section>
         {% endif %}
-        <div class="co-row">
-            <form class="co-inline" method="post">{% csrf_token %}<input type="hidden" name="action" value="invite_on">
-                <button class="co-btn co-btn-primary" type="submit">{% if invite %}{{ _('Новая ссылка') }}{% else %}{{ _('Создать ссылку') }}{% endif %}</button></form>
-            {% if invite %}<form class="co-inline" method="post">{% csrf_token %}<input type="hidden" name="action" value="invite_off">
-                <button class="co-btn" type="submit">{{ _('Выключить ссылку') }}</button></form>{% endif %}
         </div>
-    </section>
-    <form class="co-panel co-form" method="post">
-        {% csrf_token %}<input type="hidden" name="action" value="save">
-        <div class="co-grid2">
-            <div class="co-field"><label for="s-kind">{{ _('Тип курса') }}</label>
-                <select id="s-kind" class="co-select" name="kind">{% for value, label in kinds %}<option value="{{ value }}" {% if course.kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-            <div class="co-field"><label for="s-periods">{{ _('Четвертей или семестров') }}</label>
-                <select id="s-periods" class="co-select" name="periods">{% for n in range(0, 5) %}<option value="{{ n }}" {% if cfg.periods == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
-            <div class="co-field"><label for="s-show">{{ _('Что показывать') }}</label>
-                <select id="s-show" class="co-select" name="show">
-                    <option value="five" {% if cfg.show == 'five' %}selected{% endif %}>5 / 4 / 3 / 2</option>
-                    <option value="percent" {% if cfg.show == 'percent' %}selected{% endif %}>{{ _('Баллы, 100-балльная шкала') }}</option>
-                    <option value="none" {% if cfg.show == 'none' %}selected{% endif %}>{{ _('Без оценок') }}</option>
-                </select></div>
-            <div class="co-field"><label for="s-method">{{ _('Как считать итог') }}</label>
-                <select id="s-method" class="co-select" name="method">
-                    <option value="marks" {% if cfg.method == 'marks' %}selected{% endif %}>{{ _('Средняя из оценок') }}</option>
-                    <option value="percent" {% if cfg.method == 'percent' %}selected{% endif %}>{{ _('Средний процент') }}</option>
-                </select></div>
-        </div>
-        <div class="co-grid2">
-            {% for mark in ('5', '4', '3') %}
-                <div class="co-field"><label for="s-t{{ mark }}">«{{ mark }}» — {{ _('от скольких процентов') }}</label>
-                    <input id="s-t{{ mark }}" class="co-input" type="number" min="1" max="100" name="t{{ mark }}" value="{{ cfg.thresholds[mark] }}"></div>
-            {% endfor %}
-            <div class="co-field"><label for="s-round">{{ _('Округлять вверх с дробной части') }}</label>
-                <input id="s-round" class="co-input" type="number" min="0.1" max="0.9" step="0.05" name="round_from" value="{{ cfg.round_from }}"></div>
-        </div>
-        <label class="co-check"><input type="checkbox" name="hide" value="1" {% if cfg.hide %}checked{% endif %}> {{ _('Не показывать оценки слушателям') }}</label>
-        <h2 class="co-h2" style="margin:0">{{ _('Вес видов работ') }}</h2>
-        <div class="co-grid2">
-            {% for work, label, weight in works %}
-                <div class="co-field"><label for="s-w-{{ work }}">{{ label }}</label>
-                    <input id="s-w-{{ work }}" class="co-input" type="number" min="0" max="10" step="0.5" name="w_{{ work }}" value="{{ weight }}"></div>
-            {% endfor %}
-        </div>
-        <h2 class="co-h2" style="margin:0">{{ _('Сертификат') }}</h2>
-        <label class="co-check"><input type="checkbox" name="certificate" value="1" {% if course.certificate %}checked{% endif %}> {{ _('Выдавать сертификат') }}</label>
-        <div class="co-grid2">
-            <div class="co-field"><label for="s-part">{{ _('Сертификат за отдельную четверть или семестр') }}</label>
-                <select id="s-part" class="co-select" name="by_period">
-                    <option value="" {% if chosen.get('by_period') is none %}selected{% endif %}>{{ _('По типу курса') }}</option>
-                    <option value="yes" {% if chosen.get('by_period') == true %}selected{% endif %}>{{ _('Да') }}</option>
-                    <option value="no" {% if chosen.get('by_period') == false %}selected{% endif %}>{{ _('Нет') }}</option>
-                </select></div>
-            <div class="co-field"><label for="s-cert">{{ _('Что писать в сертификате') }}</label>
-                <select id="s-cert" class="co-select" name="cert">
-                    <option value="" {% if not chosen.get('cert') %}selected{% endif %}>{{ _('По типу курса') }}</option>
-                    <option value="mark" {% if chosen.get('cert') == 'mark' %}selected{% endif %}>{{ _('Оценку') }} (5 / 4 / 3)</option>
-                    <option value="percent" {% if chosen.get('cert') == 'percent' %}selected{% endif %}>{{ _('Балл из 100') }}</option>
-                    <option value="none" {% if chosen.get('cert') == 'none' %}selected{% endif %}>{{ _('Без оценки') }}</option>
-                </select></div>
-            <div class="co-field"><label for="s-need">{{ _('Пройти уроков не меньше, процентов') }}</label>
-                <input id="s-need" class="co-input" type="number" min="1" max="100" name="need_lessons" value="{{ cfg.need_lessons }}"></div>
-            <div class="co-field"><label for="s-min">{{ _('Не выдавать при итоге ниже') }}</label>
-                <select id="s-min" class="co-select" name="min_mark">
-                    <option value="" {% if chosen.get('min_mark') is none %}selected{% endif %}>{{ _('По типу курса') }}</option>
-                    {% for m in (0, 3, 4, 5) %}<option value="{{ m }}" {% if chosen.get('min_mark') == m %}selected{% endif %}>{{ m or '—' }}</option>{% endfor %}
-                </select></div>
-        </div>
-        <label class="co-check"><input type="checkbox" name="auto_mode" value="1" {% if course.auto_mode %}checked{% endif %}> {{ _('Засчитывать задания сразу, без проверки') }}</label>
-        <label class="co-check"><input type="checkbox" name="ai_check" value="1" {% if course.ai_check %}checked{% endif %}> {{ _('Проверять письменные работы с помощью ИИ') }}</label>
-        {% if not ai_available %}<p class="co-small co-muted" style="margin:0">{{ _('ИИ не подключён: оценки ставит учитель.') }}</p>{% endif %}
-        <div class="co-actions"><button class="co-btn co-btn-primary" type="submit">{{ _('Сохранить') }}</button></div>
-    </form>
+    </div>
 </div>
 <script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
 {% endblock %}

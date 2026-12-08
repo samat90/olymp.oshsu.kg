@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from judge.models import CourseAttempt, CourseBlock, CourseEnrollment, CourseLesson, CourseProgress, CourseQuestion, \
     CourseWork, Submission
-from judge.utils import achievements
+from judge.utils import achievements, course_rules
 
 CERT_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
@@ -120,9 +120,11 @@ def lesson_is_open(lesson, now=None):
     return not lesson.is_draft and (lesson.open_at is None or lesson.open_at <= (now or timezone.now()))
 
 
-def lesson_is_closed(lesson, now=None):
-    """After the deadline tests and assignments stop accepting new work."""
-    return lesson.deadline is not None and lesson.deadline < (now or timezone.now())
+def lesson_is_closed(course, lesson, now=None):
+    """After the deadline tests and assignments stop accepting new work, unless late work is allowed."""
+    if lesson.deadline is None or lesson.deadline >= (now or timezone.now()):
+        return False
+    return not course_rules.of_lesson(course, lesson)['late']
 
 
 def enough_lessons(course, complete, counted):
@@ -163,7 +165,7 @@ def build_progress(enrollment, lessons=None, blocks=None, activity=None):
                 state.attempts = counts[block.id]
                 if attempt:
                     state.score = attempt.score
-                    state.done = attempt.percent >= int(block_setting(block, 'pass_percent', 0))
+                    state.done = attempt.percent >= course_rules.of_block(course, lesson, block)['pass_percent']
             elif block.type == CourseBlock.ASSIGNMENT:
                 work = works.get(block.id)
                 state.work = work

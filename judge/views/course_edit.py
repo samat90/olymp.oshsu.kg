@@ -16,9 +16,9 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseMaterial, CourseModule, \
-    CourseOption, CourseQuestion, CourseWork, Organization, Problem, Profile
+    CourseOption, CourseQuestion, CourseWork, Problem
 from judge.models.course import new_key, youtube_id
-from judge.utils import course_grader, course_logic as logic, gradebook
+from judge.utils import course_grader, course_logic as logic, course_rules, gradebook
 from judge.utils import quiz_images as images
 from judge.utils.excel import safe_cell
 from judge.views.course import can_teach, get_course, guard_write, message, section_closed
@@ -137,7 +137,9 @@ def new_course(request):
             instructor_name=instructor, kind=kind, auto_mode=not kind,
             language=language if language in dict(Course.LANGUAGES) else 'ru', key=new_key())
         # A subject with marks goes to its marking settings first.
-        return redirect('course_system' if kind else 'course_edit', key=course.key)
+        if kind:
+            return redirect(reverse('course_system', args=[course.key]) + '?s=grading')
+        return redirect('course_edit', key=course.key)
     return render(request, 'courses/new.html', {
         'title': _('Новый курс'), 'languages': Course.LANGUAGES, 'kinds': Course.KINDS,
         'instructor_default': logic.full_name(request.user) or request.user.get_username()})
@@ -155,13 +157,8 @@ def edit(request, key):
     for item in lessons:
         item.block_count = counts.get(item.id, 0)
         (index[item.module_id][1] if item.module_id in index else flat).append(item)
-    orgs = Organization.objects.all() if Course.is_admin(request.user) else request.profile.organizations.all()
-    coauthors = ', '.join(c.user.username for c in course.coauthors.select_related('user'))
     return render(request, 'courses/edit.html', {
         'title': course.title, 'course': course, 'flat': flat, 'modules': list(index.values()), 'groups': groups,
-        'organizations': orgs, 'coauthors': coauthors, 'languages': Course.LANGUAGES,
-        'instructor': logic.instructor_name(course),
-        'is_owner': course.is_owner(request.user) or Course.is_admin(request.user),
         'pending': CourseWork.objects.filter(block__lesson__course=course, status=CourseWork.PENDING).count(),
         'disabled': section_closed(), 'lesson_count': len(lessons),
         'learners': course.enrollments_count,
@@ -182,68 +179,22 @@ def edit_lesson(request, key, lesson_id):
         'modules': course.modules.all(), 'open_at': local(lesson.open_at), 'deadline': local(lesson.deadline),
         'qtypes': CourseQuestion.TYPES, 'disabled': section_closed(), 'works': CourseBlock.WORKS,
         'periods': gradebook.config(course)['periods'],
-        'cfgs': {b.id: {'attempts': logic.block_setting(b, 'attempts', 0),
-                        'pass_percent': logic.block_setting(b, 'pass_percent',
-                                                            100 if b.type == CourseBlock.PROBLEM else 0),
-                        'shuffle': logic.block_setting(b, 'shuffle', False),
-                        'show_answers': logic.block_setting(b, 'show_answers', True),
-                        'allow_text': logic.block_setting(b, 'allow_text', True),
-                        'allow_file': logic.block_setting(b, 'allow_file', True)} for b in blocks},
+        'cfgs': {b.id: step_form(course, lesson, b) for b in blocks},
         'error': request.GET.get('error', '')[:200],
     })
 
 
+def step_form(course, lesson, block):
+    """What the editor shows for a step: its own values (empty = inherited) and what is inherited."""
+    own = course_rules.own(block.data, course_rules.STEP_KEYS)
+    return {'own': {key: int(value) for key, value in own.items()},
+            'above': course_rules.of_lesson(course, lesson),
+            'pass_percent': logic.block_setting(block, 'pass_percent', 100 if block.type == CourseBlock.PROBLEM else 0),
+            'allow_text': logic.block_setting(block, 'allow_text', True),
+            'allow_file': logic.block_setting(block, 'allow_file', True)}
+
+
 # ---------------------------------------------------------------- actions (one POST endpoint, one handler each)
-
-def act_course_save(request, course):
-    post = request.POST
-    title = post.get('title', '').strip()[:120]
-    if not title:
-        raise EditError(_('Назовите курс.'))
-    course.title = title
-    # Required in the form; a request without it keeps the stored name (or the author's name), never an empty one.
-    course.instructor_name = ' '.join(post.get('instructor_name', '').split())[:200] or logic.instructor_name(course)
-    course.subject = post.get('subject', '').strip()[:60]
-    course.description = post.get('description', '').strip()[:10000]
-    if post.get('language') in dict(Course.LANGUAGES):
-        course.language = post['language']
-    access = post.get('access')
-    if access in dict(Course.ACCESS):
-        course.access = access
-    org = None
-    if course.access == Course.ORG:
-        pool = Organization.objects.all() if Course.is_admin(request.user) else request.profile.organizations.all()
-        org = pool.filter(id=number(post.get('organization'), 0, 10 ** 9, 0)).first()
-        if org is None and 'organization' not in post and course.organization_id:
-            org = course.organization  # a coauthor from elsewhere saves the course without moving it
-        if org is None:
-            raise EditError(_('Выберите организацию.'))
-    course.organization = org
-    course.sequential = checked(request, 'sequential')
-    course.certificate = checked(request, 'certificate')
-    course.reviews_on = checked(request, 'reviews_on')
-    was_auto = course.auto_mode
-    course.auto_mode = checked(request, 'auto_mode')
-    course.pass_percent = number(post.get('pass_percent'), 0, 100, 0)
-    status = post.get('status')
-    if status in (Course.DRAFT, Course.PUBLISHED):
-        course.status = status
-    if post.get('remove_cover') and course.cover:
-        images.delete_file(course.cover)
-        course.cover = ''
-    if request.FILES.get('cover'):
-        store_image(course, 'cover', request.FILES['cover'])
-    if (course.is_owner(request.user) or Course.is_admin(request.user)) and 'coauthors' in post:
-        names = [n.strip() for n in post['coauthors'].replace(';', ',').split(',') if n.strip()][:10]
-        profiles = list(Profile.objects.filter(user__username__in=names).exclude(id=course.author_id))
-        missing = set(n.lower() for n in names) - set(p.user.username.lower() for p in profiles)
-        if missing:
-            raise EditError(_('Нет пользователя: %s') % ', '.join(sorted(missing)))
-        course.coauthors.set(profiles)
-    course.save()
-    if course.auto_mode and not was_auto:
-        logic.autograde_pending(course)
-
 
 def act_module_add(request, course):
     title = request.POST.get('title', '').strip()[:120]
@@ -376,9 +327,7 @@ def act_block_save(request, course):
         if request.FILES.get('file'):
             store_file(block, 'file', request.FILES['file'])
     elif block.type == CourseBlock.TEST:
-        data.update(attempts=number(post.get('attempts'), 0, 100, 0),
-                    pass_percent=number(post.get('pass_percent'), 0, 100, 0),
-                    shuffle=checked(request, 'shuffle'), show_answers=checked(request, 'show_answers'))
+        data = course_rules.replaced(data, post, course_rules.STEP_KEYS)
     elif block.type == CourseBlock.ASSIGNMENT:
         block.points = number(post.get('points'), 1, 1000, 10)
         data.update(pass_percent=number(post.get('pass_percent'), 0, 100, 0), allow_text=checked(request, 'allow_text'),
@@ -485,7 +434,7 @@ def act_question_move(request, course):
 
 
 ACTIONS = {
-    'course_save': act_course_save, 'module_add': act_module_add, 'module_save': act_module_save,
+    'module_add': act_module_add, 'module_save': act_module_save,
     'module_delete': act_module_delete, 'module_move': act_module_move, 'lesson_add': act_lesson_add,
     'lesson_save': act_lesson_save, 'lesson_publish': act_lesson_publish, 'lesson_delete': act_lesson_delete,
     'lesson_move': act_lesson_move, 'block_add': act_block_add, 'block_save': act_block_save,
@@ -667,6 +616,8 @@ def copy_course(request, key):
         copy.title = (_('Копия: %s') % course.title)[:120]
         copy.enrollments_count, copy.is_hidden, copy.is_deleted = 0, False, False
         copy.invite_code = None
+        # The dates of last year's enrolment must not close the copy.
+        copy.options = {key: value for key, value in course.options.items() if not key.startswith('enroll_')}
         cover = clone_file(course.cover)
         copy.cover = ''
         if cover:

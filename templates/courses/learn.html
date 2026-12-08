@@ -109,7 +109,7 @@
                             {% for q in t.questions %}
                                 {% set review = t.last and t.show %}
                                 {# The key only once no attempt is left, the test is passed or closed: otherwise a learner could read it and resubmit. #}
-                                {% set reveal = review and (not t.can_try or closed or (item.state and item.state.done)) %}
+                                {% set reveal = review and (t.exhausted or closed or (item.state and item.state.done)) %}
                                 <div class="co-q{% if review %}{% if t.last.results[q.id] %} co-right{% else %} co-wrong{% endif %}{% endif %}" id="question-{{ q.id }}">
                                     <div class="co-q-text">{{ loop.index }}. {{ q.text|markdown('comment', MATH_ENGINE, strip_paragraphs=True) }}</div>
                                     {% if q.type == 'single' or q.type == 'multi' %}
@@ -131,6 +131,7 @@
                             <div class="co-actions">
                                 {% if preview %}<span class="co-muted">{{ _('В предпросмотре тест не отправляется.') }}</span>
                                 {% elif closed %}<span class="co-error">{{ _('Срок сдачи прошёл.') }}</span>
+                                {% elif t.can_try and t.wait %}<span class="co-muted"><i class="fa fa-clock-o"></i> {{ _('Следующая попытка через') }} {{ t.wait }} {{ _('мин') }}</span>
                                 {% elif t.can_try %}<button class="co-btn co-btn-primary" type="submit">{% if t.last %}{{ _('Пройти ещё раз') }}{% else %}{{ _('Проверить') }}{% endif %}</button>
                                 {% else %}<span class="co-muted">{{ _('Попытки закончились.') }}</span>{% endif %}
                             </div>
@@ -208,6 +209,7 @@
             </div>
 
             {% if materials %}{% include "courses/_materials.html" %}{% endif %}
+            {% if comments_on or team %}
             <section class="co-comments" id="comments">
                 <h2 class="co-h2">{{ _('Вопросы и комментарии') }}</h2>
                 {% for c in roots %}
@@ -232,6 +234,7 @@
                     </form>
                 {% endif %}
             </section>
+            {% endif %}
         </div>
     </div>
 </div>

@@ -204,6 +204,33 @@ a.co-lesson-row:hover { background: var(--co-soft); }
     .co-lesson-title { font-size: 22px; }
 }
 
+/* ---------- settings ---------- */
+.co-settings { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; align-items: start; }
+.co-snav { position: sticky; top: 64px; display: grid; gap: 2px; padding: 8px; border: 1px solid var(--ui-border); border-radius: 14px;
+    background: var(--ui-surface); }
+nav.co-snav { z-index: auto; height: auto; width: auto; }
+.co-snav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; color: var(--ui-text) !important;
+    font-weight: 600; white-space: nowrap; }
+.co-snav a i { width: 18px; text-align: center; color: var(--ui-muted); }
+.co-snav a:hover { background: var(--co-soft); }
+.co-snav a.co-on { background: var(--ui-primary, #1e3a5f); color: #fff !important; }
+.co-snav a.co-on i { color: #fff; }
+.co-sbody { min-width: 0; }
+.co-sbody .co-h2, .co-sbody .co-h3 { margin: 4px 0 0; }
+.co-sbody section.co-panel > .co-h2 { margin-bottom: 12px; }
+.co-rule { width: 100%; }
+.co-team { list-style: none; margin: 0; padding: 0; }
+.co-team li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0;
+    border-top: 1px solid var(--ui-border); }
+.co-rules th, .co-rules td { padding: 5px 6px; }
+.co-rules th[scope="row"] { min-width: 180px; max-width: 280px; background: var(--ui-surface); color: inherit; font-size: 14px; font-weight: 500; }
+.co-rules .co-rule { min-width: 76px; min-height: 34px; padding: 4px 6px; }
+.co-rules-module th[scope="row"], .co-rules-module td { background: var(--co-soft); font-weight: 800; }
+@media (max-width: 900px) {
+    .co-settings { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .co-snav { position: static; display: flex; overflow-x: auto; }
+}
+
 /* ---------------- journal and marks */
 .co-journal th, .co-journal td { padding: 6px 8px; text-align: center; white-space: nowrap; }
 .co-journal th[scope="row"] { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--ui-surface); color: inherit; font-size: 14px; font-weight: 600; }

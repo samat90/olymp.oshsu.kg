@@ -11192,3 +11192,231 @@ msgstr "No"
 
 msgid "не проходил"
 msgstr "not taken"
+
+msgid "Число попыток"
+msgstr "Number of attempts"
+
+msgid "Перерыв между попытками, мин"
+msgstr "Break between attempts, min"
+
+msgid "Проходной балл теста, из 100"
+msgstr "Test pass mark, out of 100"
+
+msgid "Показывать верные ответы"
+msgstr "Show correct answers"
+
+msgid "Принимать работы после срока"
+msgstr "Accept work after the deadline"
+
+msgid "Название курса"
+msgstr "Course title"
+
+msgid "Преподаватель (ФИО в сертификате)"
+msgstr "Instructor (name on the certificate)"
+
+msgid "Публикация"
+msgstr "Publication"
+
+msgid "Описание курса"
+msgstr "Course description"
+
+msgid "Все, курс есть в каталоге"
+msgstr "Everyone, listed in the catalog"
+
+msgid "Все, у кого есть ссылка"
+msgstr "Anyone with the link"
+
+msgid "Только участники организации"
+msgstr "Members of the organization only"
+
+msgid "Только приглашённые"
+msgstr "Invited people only"
+
+msgid "Запись на курс открыта"
+msgstr "Enrolment is open"
+
+msgid "Начало записи"
+msgstr "Enrolment starts"
+
+msgid "Конец записи"
+msgstr "Enrolment ends"
+
+msgid "Ссылка-приглашение"
+msgstr "Invitation link"
+
+msgid "Класс: добавьте в конец ссылки"
+msgstr "Class: add to the end of the link"
+
+msgid "Открывать уроки по порядку"
+msgstr "Open lessons one after another"
+
+msgid "Комментарии под уроками"
+msgstr "Comments under lessons"
+
+msgid "Отзывы о курсе"
+msgstr "Course reviews"
+
+msgid "Число четвертей или семестров"
+msgstr "Number of quarters or semesters"
+
+msgid "Шкала оценок"
+msgstr "Marking scale"
+
+msgid "100 баллов"
+msgstr "100 points"
+
+msgid "Как считается итог"
+msgstr "How the total is counted"
+
+msgid "Среднее из оценок"
+msgstr "Average of marks"
+
+msgid "Среднее из баллов"
+msgstr "Average of scores"
+
+msgid "Скрыть оценки от слушателей"
+msgstr "Hide marks from learners"
+
+msgid "Сколько баллов из 100 нужно для оценки"
+msgstr "Score out of 100 needed for a mark"
+
+msgid "Для оценки"
+msgstr "For mark"
+
+msgid "Округлять оценку вверх, начиная с"
+msgstr "Round the mark up from"
+
+msgid "Вес видов работ в оценке"
+msgstr "Weight of work kinds in the mark"
+
+msgid "Проверка заданий"
+msgstr "Checking assignments"
+
+msgid "Засчитывать задания без проверки"
+msgstr "Accept assignments without checking"
+
+msgid "Для всего курса"
+msgstr "For the whole course"
+
+msgid "без ограничений"
+msgstr "unlimited"
+
+msgid "без перерыва"
+msgstr "no break"
+
+msgid "любой"
+msgstr "any"
+
+msgid "Отдельно для модулей и уроков"
+msgstr "Separately for modules and lessons"
+
+msgid "Пустое поле — как в курсе."
+msgstr "An empty field means the same as in the course."
+
+msgid "Перерыв, мин"
+msgstr "Break, min"
+
+msgid "Проходной балл"
+msgstr "Pass mark"
+
+msgid "Перемешивать"
+msgstr "Shuffle"
+
+msgid "Ответы"
+msgstr "Answers"
+
+msgid "После срока"
+msgstr "After deadline"
+
+msgid "Шаги со своими настройками"
+msgstr "Steps with their own settings"
+
+msgid "Сбросить настройки модулей, уроков и шагов?"
+msgstr "Reset the settings of modules, lessons and steps?"
+
+msgid "Сделать везде как в курсе"
+msgstr "Same as the course everywhere"
+
+msgid "Минимум пройденных уроков, из 100"
+msgstr "Lessons to complete at least, out of 100"
+
+msgid "Минимальный балл за курс, из 100"
+msgstr "Minimum course score, out of 100"
+
+msgid "Минимальная итоговая оценка"
+msgstr "Minimum final mark"
+
+msgid "Результат в сертификате"
+msgstr "Result on the certificate"
+
+msgid "Не указывать"
+msgstr "Do not show"
+
+msgid "Сертификат за каждую четверть или семестр"
+msgstr "A certificate for each quarter or semester"
+
+msgid "Кто может редактировать курс"
+msgstr "Who can edit the course"
+
+msgid "Автор"
+msgstr "Author"
+
+msgid "Убрать соавтора?"
+msgstr "Remove the co-author?"
+
+msgid "Соавтор"
+msgstr "Co-author"
+
+msgid "Логин преподавателя"
+msgstr "Teacher login"
+
+msgid "Добавить соавтора"
+msgstr "Add co-author"
+
+msgid "Соавтор редактирует уроки и настройки, видит журнал и проверяет работы. Удалить курс может только автор."
+msgstr "A co-author edits lessons and settings, sees the journal and checks work. Only the author can delete the course."
+
+msgid "Как в уроке"
+msgstr "As in the lesson"
+
+msgid "Следующая попытка через"
+msgstr "Next attempt in"
+
+msgid "мин"
+msgstr "min"
+
+msgid "Запись на курс закрыта."
+msgstr "Enrolment is closed."
+
+msgid "Настройки оценок"
+msgstr "Marking settings"
+
+msgid "Посылать решения можно без ограничений."
+msgstr "You can submit as many times as you like."
+
+msgid "Откроется после ещё неудачных посылок:"
+msgstr "Opens after more failed submissions:"
+
+msgid "Основное"
+msgstr "Basics"
+
+msgid "Прохождение"
+msgstr "Learning"
+
+msgid "Оценки"
+msgstr "Marks"
+
+msgid "Тесты и сроки"
+msgstr "Tests and deadlines"
+
+msgid "Соавторы"
+msgstr "Co-authors"
+
+msgid "Это автор курса."
+msgstr "This is the author of the course."
+
+msgid "Слишком много соавторов."
+msgstr "Too many co-authors."
+
+msgid "Следующая попытка через %d мин."
+msgstr "Next attempt in %d min."

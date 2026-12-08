@@ -60,11 +60,11 @@ def clean_config(raw, kind):
         cfg['by_period'] = True
     elif raw.get('by_period') in (False, 'no'):
         cfg['by_period'] = False
-    cfg['by_period'] = cfg['by_period'] and cfg['periods'] > 0
     if cfg['show'] == 'none':
         cfg['cert'], cfg['min_mark'] = 'none', 0
     cfg['round_from'] = _number(raw.get('round_from'), 0.1, 0.9, cfg['round_from'])
     cfg['periods'] = int(_number(raw.get('periods'), 0, MAX_PERIODS, cfg['periods']))
+    cfg['by_period'] = cfg['by_period'] and cfg['periods'] > 0
     given = raw.get('thresholds') if isinstance(raw.get('thresholds'), dict) else {}
     steps = {key: int(_number(given.get(key), 1, 100, THRESHOLDS[key])) for key in THRESHOLDS}
     if steps['5'] > steps['4'] > steps['3']:
@@ -247,7 +247,9 @@ def build(progress, manual, cfg, now=None):
     for lesson in progress.lessons:
         # A deadline that passed before the learner joined is not missed work: they were not there.
         joined = progress.enrollment.joined
-        passed = lesson.deadline is not None and lesson.deadline < now and (joined is None or lesson.deadline > joined)
+        # Nor is it missed while late work is still accepted.
+        passed = logic.lesson_is_closed(progress.enrollment.course, lesson, now) and \
+            (joined is None or lesson.deadline > joined)
         entries = []
         for block in progress.blocks.get(lesson.id, ()):
             if block.graded:

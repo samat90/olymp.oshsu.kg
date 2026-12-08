@@ -279,7 +279,7 @@ def save_lesson(job, token, number, content):
         order = 1
         if content['questions']:
             block = CourseBlock.objects.create(lesson=lesson, type=CourseBlock.TEST, order=order, data={
-                'attempts': 0, 'pass_percent': 60, 'shuffle': True, 'show_answers': True})
+                'pass_percent': 60, 'shuffle': True})
             order += 1
             for position, (fields, options) in enumerate(content['questions']):
                 question = CourseQuestion.objects.create(block=block, order=position, points=1, **fields)

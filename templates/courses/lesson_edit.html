@@ -83,13 +83,18 @@
                     <div class="co-field"><label>{{ _('Описание') }}</label><textarea class="co-area" name="text" rows="2" maxlength="30000">{{ block.text }}</textarea></div>
                 {% elif block.type == 'test' %}
                     <div class="co-field"><label>{{ _('Вступление к тесту') }} (Markdown)</label><textarea class="co-area" name="text" rows="2" maxlength="30000">{{ block.text }}</textarea></div>
+                    {% set above = cfg.above %}
                     <div class="co-grid2">
-                        <div class="co-field"><label>{{ _('Попыток (0 — без ограничений)') }}</label><input class="co-input" type="number" min="0" max="100" name="attempts" value="{{ cfg.attempts }}"></div>
-                        <div class="co-field"><label>{{ _('Зачёт от (процентов; 0 — любой результат)') }}</label><input class="co-input" type="number" min="0" max="100" name="pass_percent" value="{{ cfg.pass_percent }}"></div>
-                    </div>
-                    <div class="co-row">
-                        <label class="co-check"><input type="checkbox" name="shuffle" value="1" {% if cfg.shuffle %}checked{% endif %}> {{ _('Перемешивать вопросы') }}</label>
-                        <label class="co-check"><input type="checkbox" name="show_answers" value="1" {% if cfg.show_answers %}checked{% endif %}> {{ _('Показывать верные ответы после попытки') }}</label>
+                        <div class="co-field"><label>{{ _('Число попыток') }}</label><input class="co-input" type="number" min="0" max="100" name="attempts" value="{{ cfg.own.get('attempts', '') }}" placeholder="{{ above.attempts or _('без ограничений') }}"></div>
+                        <div class="co-field"><label>{{ _('Перерыв между попытками, мин') }}</label><input class="co-input" type="number" min="0" max="10080" name="pause" value="{{ cfg.own.get('pause', '') }}" placeholder="{{ above.pause or _('без перерыва') }}"></div>
+                        <div class="co-field"><label>{{ _('Проходной балл теста, из 100') }}</label><input class="co-input" type="number" min="0" max="100" name="pass_percent" value="{{ cfg.own.get('pass_percent', '') }}" placeholder="{{ above.pass_percent or _('любой') }}"></div>
+                        {% for key, label in (('shuffle', _('Перемешивать вопросы')), ('show_answers', _('Показывать верные ответы'))) %}
+                            <div class="co-field"><label>{{ label }}</label><select class="co-select" name="{{ key }}">
+                                <option value="">{{ _('Как в уроке') }}: {% if above[key] %}{{ _('Да') }}{% else %}{{ _('Нет') }}{% endif %}</option>
+                                <option value="1" {% if cfg.own.get(key) == 1 %}selected{% endif %}>{{ _('Да') }}</option>
+                                <option value="0" {% if cfg.own.get(key) == 0 %}selected{% endif %}>{{ _('Нет') }}</option>
+                            </select></div>
+                        {% endfor %}
                     </div>
                 {% elif block.type == 'assignment' %}
                     <div class="co-field"><label>{{ _('Условие задания') }} (Markdown)</label><textarea class="co-area" name="text" rows="6" maxlength="30000">{{ block.text }}</textarea></div>

@@ -203,8 +203,9 @@ class Command(BaseCommand):
         elif kind == 'problem':
             fields['data'] = {'pass_percent': spec.get('pass_percent', 100)}
         elif kind == 'test':
-            fields['data'] = {'attempts': spec.get('attempts', 0), 'pass_percent': spec.get('pass_percent', 60),
-                              'shuffle': spec.get('shuffle', False), 'show_answers': True}
+            # Only what the content really sets: the rest follows the settings of the course.
+            fields['data'] = {'pass_percent': spec.get('pass_percent', 60)}
+            fields['data'].update({key: spec[key] for key in ('attempts', 'shuffle') if spec.get(key)})
         elif kind == 'assignment':
             fields['data'] = {'allow_text': True, 'allow_file': spec.get('file', True), 'pass_percent': 0}
         return fields

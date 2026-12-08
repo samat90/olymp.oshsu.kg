@@ -521,40 +521,53 @@ class EditorTests(CourseBase):
     def do(self, action, **post):
         return self.client.post(self.url, dict(post, action=action))
 
+    def settings(self, section, user=None, **post):
+        client = self.login(user) if user else self.client
+        return client.post(reverse('course_system', args=[self.course.key]),
+                           dict(post, action='save', section=section))
+
+    def coauthor(self, login, user=None):
+        client = self.login(user) if user else self.client
+        return client.post(reverse('course_system', args=[self.course.key]),
+                           {'action': 'coauthor_add', 'section': 'team', 'login': login})
+
     def test_settings_save(self):
-        response = self.do('course_save', title='Геометрия', subject='Математика', description='Текст',
-                           language='en', access='link', status='published', pass_percent='70', sequential='1',
-                           certificate='1', reviews_on='1')
-        self.assertRedirects(response, reverse('course_edit', args=[self.course.key]))
+        response = self.settings('general', title='Геометрия', subject='Математика', description='Текст',
+                                 language='en', status='published')
+        self.assertRedirects(response, reverse('course_system', args=[self.course.key]) + '?s=general')
+        self.settings('access', access='link', enroll_open='1')
+        self.settings('study', sequential='1', reviews_on='1', comments='1')
+        self.settings('certificate', certificate='1', pass_percent='70')
         self.course.refresh_from_db()
         self.assertEqual((self.course.title, self.course.language, self.course.access, self.course.status,
                           self.course.pass_percent, self.course.sequential),
                          ('Геометрия', 'en', 'link', Course.PUBLISHED, 70, True))
         self.assertFalse(self.course.is_hidden)
+        self.assertEqual(self.course.options, {})
 
     def test_settings_validation(self):
-        self.assertContains(self.do('course_save', title=' '), 'Назовите курс')
-        self.assertContains(self.do('course_save', title='x', access='org'), 'Выберите организацию')
-        self.assertContains(self.do('course_save', title='x', coauthors='nobody'), 'Нет пользователя')
+        self.assertContains(self.settings('general', title=' '), 'Назовите курс')
+        self.assertContains(self.settings('access', access='org'), 'Выберите организацию')
+        self.assertContains(self.coauthor('nobody'), 'Нет пользователя')
 
     def test_coauthors_and_org(self):
         org = create_organization(name='Кафедра')
         self.teacher.profile.organizations.add(org)
-        self.do('course_save', title='x', access='org', organization=org.id, coauthors='teach2')
+        self.settings('access', access='org', organization=org.id)
+        self.coauthor('Teach2')
         self.course.refresh_from_db()
         self.assertEqual(self.course.organization_id, org.id)
         self.assertEqual(list(self.course.coauthors.all()), [self.other_teacher.profile])
-        co = self.login(self.other_teacher).post(self.url, {'action': 'course_save', 'title': 'Новое имя',
-                                                            'coauthors': ''})
+        co = self.settings('general', user=self.other_teacher, title='Новое имя')
         self.assertEqual(co.status_code, 302)
+        self.assertEqual(self.coauthor('stud', user=self.other_teacher).status_code, 404)
         self.course.refresh_from_db()
         self.assertEqual(self.course.title, 'Новое имя')
         self.assertEqual(self.course.coauthors.count(), 1)
 
     def test_outsider_org_is_refused(self):
         org = create_organization(name='Чужая')
-        self.assertContains(self.do('course_save', title='x', access='org', organization=org.id),
-                            'Выберите организацию')
+        self.assertContains(self.settings('access', access='org', organization=org.id), 'Выберите организацию')
 
     def test_modules_lessons_order(self):
         self.do('module_add', title='Первый')
@@ -775,8 +788,8 @@ class AutoModeTests(CourseBase):
     def test_teacher_can_switch_to_manual_checking(self):
         self.assertTrue(self.course.auto_mode)
         client = self.login(self.teacher)
-        response = client.post(reverse('course_edit_do', args=[self.course.key]),
-                               {'action': 'course_save', 'title': 'Алгебра'})
+        response = client.post(reverse('course_system', args=[self.course.key]),
+                               {'action': 'save', 'section': 'grading'})
         self.assertEqual(response.status_code, 302)
         self.course.refresh_from_db()
         self.assertFalse(self.course.auto_mode)
@@ -985,7 +998,8 @@ class CertificateTests(CourseBase):
         client.post(reverse('course_new'), {'title': 'Новый', 'instructor_name': ' Сидоров  Алексей  '})
         course = Course.objects.get(title='Новый')
         self.assertEqual(course.instructor_name, 'Сидоров Алексей')
-        client.post(reverse('course_edit_do', args=[course.key]), {'action': 'course_save', 'title': 'Новый'})
+        client.post(reverse('course_system', args=[course.key]),
+                    {'action': 'save', 'section': 'general', 'title': 'Новый'})
         course.refresh_from_db()
         self.assertEqual(course.instructor_name, 'Сидоров Алексей')  # a request without the field keeps it
         client.post(reverse('course_new'), {'title': 'Второй'})

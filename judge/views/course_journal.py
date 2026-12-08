@@ -13,10 +13,10 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseMark, CourseWork
-from judge.utils import course_grader, course_logic as logic, gradebook
+from judge.utils import course_grader, course_logic as logic, course_rules, gradebook
 from judge.utils.excel import safe_cell
 from judge.views.course import get_course, get_enrollment, guard_write, message
-from judge.views.course_edit import checked, number, student_rows
+from judge.views.course_edit import number, student_rows
 
 JOURNAL_PAGE = 60
 INVITE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -50,71 +50,13 @@ def read_period(value, cfg):
     return number(value, 1, cfg['periods'], 1)
 
 
-# ---------------------------------------------------------------- the grading system and the invitation
+# ---------------------------------------------------------------- the invitation (settings: course_settings.py)
 
 def new_invite_code():
     while True:
         code = ''.join(secrets.choice(INVITE_ALPHABET) for _unused in range(10))
         if not Course.objects.filter(invite_code=code).exists():
             return code
-
-
-def save_system(request, course):
-    post = request.POST
-    was_auto = True
-    kind = post.get('kind', '')
-    if kind not in dict(Course.KINDS):
-        kind = course.kind
-    raw = {key: post.get(key) for key in ('show', 'method', 'periods', 'round_from', 'cert', 'min_mark', 'hide',
-                                          'need_lessons', 'by_period')}
-    raw['thresholds'] = {mark: post.get('t' + mark) for mark in gradebook.THRESHOLDS}
-    raw['weights'] = {work: post.get('w_' + work) for work in gradebook.WEIGHTS}
-    if kind != course.kind and kind and not course.kind:
-        # With marks, handing something in must not give a five by itself.
-        course.auto_mode = False
-        raw['periods'] = raw['periods'] if raw['periods'] not in (None, '', '0') else None
-    else:
-        course.auto_mode, was_auto = checked(request, 'auto_mode'), course.auto_mode
-    course.kind = kind
-    cfg = gradebook.clean_config(raw, kind)
-    # Left to the kind of course unless the teacher chose something.
-    for key in ('cert', 'min_mark', 'by_period'):
-        if raw[key] in (None, ''):
-            del cfg[key]
-    course.grading = cfg
-    course.certificate = checked(request, 'certificate')
-    course.ai_check = checked(request, 'ai_check')
-    course.save(update_fields=['kind', 'grading', 'ai_check', 'auto_mode', 'certificate', 'updated'])
-    if course.auto_mode and not was_auto:
-        logic.autograde_pending(course)
-
-
-@login_required
-def system(request, key):
-    course = get_course(request, key, edit=True)
-    if request.method == 'POST':
-        blocked = guard_write(request)
-        if blocked:
-            return blocked
-        action = request.POST.get('action')
-        if action == 'save':
-            save_system(request, course)
-        elif action == 'invite_on':
-            Course.objects.filter(id=course.id).update(invite_code=new_invite_code())
-        elif action == 'invite_off':
-            Course.objects.filter(id=course.id).update(invite_code=None)
-        else:
-            raise Http404()
-        return redirect('course_system', key=key)
-    cfg = gradebook.config(course)
-    invite = request.build_absolute_uri(reverse('course_join', args=[course.invite_code])) \
-        if course.invite_code else ''
-    return render(request, 'courses/system.html', {
-        'title': _('Оценки и приглашение'), 'course': course, 'cfg': cfg, 'kinds': Course.KINDS, 'invite': invite,
-        'chosen': course.grading if isinstance(course.grading, dict) else {},
-        'works': [(work, label, '%g' % cfg['weights'][work]) for work, label in CourseBlock.WORKS],
-        'ai_available': course_grader.is_available(),
-    })
 
 
 @login_required
@@ -128,6 +70,8 @@ def join(request, code):
         if blocked:
             return blocked
         group = ' '.join(request.POST.get('group', '').split())[:30]
+        if enrollment is None and not course_rules.enrollment_open(course):
+            return message(request, _('Запись на курс закрыта.'))
         with transaction.atomic():
             enrollment, created = CourseEnrollment.objects.get_or_create(course=course, profile=request.profile)
             if created:

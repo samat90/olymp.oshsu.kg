@@ -8158,3 +8158,9 @@ msgstr "Условие"
 
 msgid "Everything inside is deleted too. Items inside:"
 msgstr "Всё внутри тоже будет удалено. Элементов внутри:"
+
+msgid "settings"
+msgstr "настройки"
+
+msgid "test rules"
+msgstr "правила тестов"

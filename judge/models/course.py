@@ -96,6 +96,8 @@ class Course(models.Model):
     kind = models.CharField(verbose_name=_('course kind'), max_length=6, choices=KINDS, blank=True, default='')
     grading = models.JSONField(verbose_name=_('grading system'), default=dict, blank=True)
     ai_check = models.BooleanField(verbose_name=_('AI checks written work'), default=False)
+    # Enrolment, comments and the test rules of the whole course (judge/utils/course_rules.py).
+    options = models.JSONField(verbose_name=_('settings'), default=dict, blank=True)
     invite_code = models.CharField(verbose_name=_('invitation code'), max_length=12, unique=True, null=True,
                                    blank=True)
     enrollments_count = models.PositiveIntegerField(verbose_name=_('learners'), default=0)
@@ -161,6 +163,7 @@ class CourseModule(models.Model):
     course = models.ForeignKey(Course, verbose_name=_('course'), related_name='modules', on_delete=CASCADE)
     title = models.CharField(verbose_name=_('title'), max_length=120)
     order = models.PositiveSmallIntegerField(verbose_name=_('order'), default=0)
+    rules = models.JSONField(verbose_name=_('test rules'), default=dict, blank=True)
 
     class Meta:
         verbose_name = _('module')
@@ -183,6 +186,7 @@ class CourseLesson(models.Model):
     period = models.PositiveSmallIntegerField(verbose_name=_('quarter or semester'), default=0)
     open_at = models.DateTimeField(verbose_name=_('opens at'), null=True, blank=True)
     deadline = models.DateTimeField(verbose_name=_('deadline'), null=True, blank=True)
+    rules = models.JSONField(verbose_name=_('test rules'), default=dict, blank=True)
     created = models.DateTimeField(verbose_name=_('created'), auto_now_add=True)
 
     class Meta:

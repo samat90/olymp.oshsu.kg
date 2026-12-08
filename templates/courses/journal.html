@@ -15,7 +15,7 @@
         <span class="co-spacer"></span>
         <a class="co-btn" href="{{ url('course_grading', course.key) }}"><i class="fa fa-check-square-o"></i> {{ _('Проверка работ') }}{% if pending %} ({{ pending }}){% endif %}</a>
         <a class="co-btn" href="{{ url('course_journal_xlsx', course.key) }}{% if group %}?group={{ group|urlencode }}{% endif %}"><i class="fa fa-file-excel-o"></i> Excel</a>
-        <a class="co-btn" href="{{ url('course_system', course.key) }}"><i class="fa fa-sliders"></i> {{ _('Оценки и приглашение') }}</a>
+        <a class="co-btn" href="{{ url('course_system', course.key) }}?s=grading"><i class="fa fa-sliders"></i> {{ _('Настройки оценок') }}</a>
     </div>
     <div class="co-row" style="margin-bottom:12px">
         <div class="co-seg">
@@ -54,7 +54,7 @@
             </div>
         {% endif %}
     {% else %}
-        <div class="co-empty">{{ _('Слушателей пока нет.') }} <a href="{{ url('course_system', course.key) }}">{{ _('Пригласите класс по ссылке') }}</a></div>
+        <div class="co-empty">{{ _('Слушателей пока нет.') }} <a href="{{ url('course_system', course.key) }}?s=access">{{ _('Пригласите класс по ссылке') }}</a></div>
     {% endif %}
 </div>
 <script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>

@@ -17,7 +17,7 @@ from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
     CourseReview, CourseWork, MiscConfig
-from judge.utils import course_grader, course_logic as logic, gradebook
+from judge.utils import course_grader, course_logic as logic, course_rules, gradebook
 
 CATALOG_PAGE = 24
 WORK_MAX = 10 * 1024 * 1024
@@ -167,6 +167,7 @@ def course_detail(request, key):
         'materials': visible_materials(course) if enrollment or can_edit else [],
         'grades_hidden': gradebook.marks_hidden(course),
         'can_copy': can_edit, 'can_delete': course.can_delete(request.user),
+        'enrollment_open': course_rules.enrollment_open(course),
     })
 
 
@@ -179,6 +180,8 @@ def enroll(request, key):
         return blocked
     if course.status != Course.PUBLISHED:
         return message(request, _('Курс ещё не опубликован.'), reverse('course_detail', args=[key]))
+    if get_enrollment(request, course) is None and not course_rules.enrollment_open(course):
+        return message(request, _('Запись на курс закрыта.'), reverse('course_detail', args=[key]))
     with transaction.atomic():
         _enrollment, created = CourseEnrollment.objects.get_or_create(course=course, profile=request.profile)
         if created:
@@ -250,18 +253,21 @@ def learn(request, key):
     return redirect('course_lesson', key=key, lesson_id=target)
 
 
-def test_context(request, block, state, enrollment, last_attempt_id):
+def test_context(request, block, rules, state, enrollment, last_attempt_id):
     """Questions without answers for the form, plus the review of the last attempt."""
-    shuffle = bool(logic.block_setting(block, 'shuffle', False))
-    questions = logic.test_questions(block, shuffle)
-    limit = int(logic.block_setting(block, 'attempts', 0))
+    questions = logic.test_questions(block, rules['shuffle'])
+    limit = rules['attempts']
     info = {'questions': questions, 'limit': limit, 'used': state.attempts if state else 0, 'last': None,
-            'show': bool(logic.block_setting(block, 'show_answers', True)),
-            'pass_percent': int(logic.block_setting(block, 'pass_percent', 0))}
-    info['can_try'] = enrollment is not None and (limit == 0 or info['used'] < limit)
+            'show': rules['show_answers'], 'pass_percent': rules['pass_percent'], 'wait': 0}
+    # `exhausted` opens the answer key; a pause between attempts must not.
+    info['exhausted'] = bool(limit) and info['used'] >= limit
+    info['can_try'] = enrollment is not None and not info['exhausted']
     if enrollment is not None:
         attempts = CourseAttempt.objects.filter(enrollment=enrollment, block=block)
         attempt = attempts.filter(id=last_attempt_id).first() if last_attempt_id else attempts.first()
+        latest = attempts.first()
+        seconds = course_rules.wait_seconds(rules, latest.created if latest else None)
+        info['wait'] = (seconds + 59) // 60
         if attempt:
             results = {}
             for q in questions:
@@ -270,12 +276,13 @@ def test_context(request, block, state, enrollment, last_attempt_id):
     return info
 
 
-def lesson_blocks(request, lessons_blocks, progress, enrollment, last_attempt_id):
+def lesson_blocks(request, course, lesson, lessons_blocks, progress, enrollment, last_attempt_id):
     items = []
     for block in lessons_blocks:
         item = {'block': block, 'state': progress.states.get(block.id) if progress else None}
         if block.type == CourseBlock.TEST:
-            item['test'] = test_context(request, block, item['state'], enrollment, last_attempt_id)
+            rules = course_rules.of_block(course, lesson, block)
+            item['test'] = test_context(request, block, rules, item['state'], enrollment, last_attempt_id)
         elif block.type == CourseBlock.ASSIGNMENT:
             item['allow_text'] = bool(logic.block_setting(block, 'allow_text', True))
             item['allow_file'] = bool(logic.block_setting(block, 'allow_file', True))
@@ -326,7 +333,7 @@ def lesson(request, key, lesson_id):
     previous = lessons[index - 1] if index > 0 else None
     following = lessons[index + 1] if index + 1 < len(lessons) else None
     last_attempt = request.GET.get('attempt')
-    items = lesson_blocks(request, block_map.get(current.id, []), progress, enrollment,
+    items = lesson_blocks(request, course, current, block_map.get(current.id, []), progress, enrollment,
                           int(last_attempt) if last_attempt and last_attempt.isdigit() else None)
     comments = list(CourseComment.objects.filter(lesson=current).select_related('author__user'))
     roots = [c for c in comments if c.parent_id is None]
@@ -334,12 +341,13 @@ def lesson(request, key, lesson_id):
     for c in comments:
         if c.parent_id:
             replies.setdefault(c.parent_id, []).append(c)
-    is_closed = logic.lesson_is_closed(current)
+    is_closed = logic.lesson_is_closed(course, current)
     return render(request, 'courses/learn.html', {
         'title': current.title, 'course': course, 'lesson': current, 'groups': structure(course, lessons),
         'items': items, 'enrollment': enrollment, 'progress': progress_view, 'team': team,
         'preview': enrollment is None, 'previous': previous, 'following': following, 'roots': roots,
         'replies': replies, 'closed': is_closed, 'comment_error': None,
+        'comments_on': course_rules.comments_on(course),
         'marked': bool(progress and current.id in progress.progress and progress.progress[current.id].marked_at),
         'complete': progress_view.complete.get(current.id, False), 'draft': current.is_draft,
         'finished': enrollment is not None and enrollment.completed_at is not None,
@@ -395,15 +403,20 @@ def submit_test(request, key, lesson_id, block_id):
     progress = logic.build_progress(enrollment)
     if not progress.available.get(current.id):
         raise Http404()
-    if logic.lesson_is_closed(current):
+    if logic.lesson_is_closed(course, current):
         return message(request, _('Срок сдачи прошёл.'), back_to(key, lesson_id))
-    limit = int(logic.block_setting(block, 'attempts', 0))
+    rules = course_rules.of_block(course, current, block)
+    here = back_to(key, lesson_id, '#block-%d' % block.id)
     with transaction.atomic():
         # Locking the enrollment makes parallel requests wait: rows that do not exist yet cannot be locked.
         CourseEnrollment.objects.select_for_update().get(id=enrollment.id)
-        used = CourseAttempt.objects.filter(enrollment=enrollment, block=block).count()
-        if limit and used >= limit:
-            return message(request, _('Попытки закончились.'), back_to(key, lesson_id, '#block-%d' % block.id))
+        earlier = CourseAttempt.objects.filter(enrollment=enrollment, block=block)
+        if rules['attempts'] and earlier.count() >= rules['attempts']:
+            return message(request, _('Попытки закончились.'), here)
+        latest = earlier.first()
+        seconds = course_rules.wait_seconds(rules, latest.created if latest else None)
+        if seconds:
+            return message(request, _('Следующая попытка через %d мин.') % ((seconds + 59) // 60), here)
         questions = list(block.questions.all())
         answers = logic.read_answers(questions, request.POST)
         score, total, _results = logic.grade_test(block, answers)
@@ -438,7 +451,7 @@ def submit_work(request, key, lesson_id, block_id):
     if not progress.available.get(current.id):
         raise Http404()
     back = back_to(key, lesson_id, '#block-%d' % block.id)
-    if logic.lesson_is_closed(current):
+    if logic.lesson_is_closed(course, current):
         return message(request, _('Срок сдачи прошёл.'), back)
     last = CourseWork.objects.filter(enrollment=enrollment, block=block).first()
     if last is not None and last.status == CourseWork.GRADED:
@@ -483,6 +496,8 @@ def add_comment(request, key, lesson_id):
     if get_enrollment(request, course) is None and not team:
         raise Http404()
     if current.is_draft and not team:
+        raise Http404()
+    if not team and not course_rules.comments_on(course):
         raise Http404()
     if not team and not logic.build_progress(get_enrollment(request, course)).available.get(current.id):
         raise Http404()

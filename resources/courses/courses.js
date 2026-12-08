@@ -30,6 +30,9 @@
             e.stopPropagation();
         }
     }, true);
+    // On phones the settings sections scroll sideways: bring the open one into view.
+    var section = document.querySelector('.co-snav .co-on');
+    if (section) section.parentNode.scrollLeft = section.offsetLeft - section.parentNode.offsetLeft - 8;
     var tree = document.querySelector('.co-tree');
     if (tree && window.matchMedia('(max-width: 900px)').matches) tree.classList.add('co-collapsed');
     var current = document.querySelector('.co-tree .co-current');

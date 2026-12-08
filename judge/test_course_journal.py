@@ -25,7 +25,8 @@ class SchoolBase(CourseBase):
 
 class SystemTests(SchoolBase):
     def post(self, **data):
-        base = {'action': 'save', 'kind': 'school', 'show': 'five', 'method': 'marks', 'periods': '4',
+        base = {'action': 'save', 'section': 'grading', 'kind': 'school', 'show': 'five', 'method': 'marks',
+                'periods': '4',
                 'round_from': '0.6', 't5': '90', 't4': '75', 't3': '55', 'w_class': '1', 'w_practice': '2',
                 'w_home': '1', 'w_test': '1', 'w_check': '4'}
         base.update(data)
@@ -45,11 +46,11 @@ class SystemTests(SchoolBase):
         self.assertFalse(self.course.auto_mode)
 
     def test_learners_may_not_change_the_system(self):
-        response = self.login(self.student).post(self.url('course_system'), {'action': 'save'})
+        response = self.login(self.student).post(self.url('course_system'), {'action': 'save', 'section': 'grading'})
         self.assertEqual(response.status_code, 404)
 
     def test_the_page_says_when_ai_is_not_connected(self):
-        response = self.login(self.teacher).get(self.url('course_system'))
+        response = self.login(self.teacher).get(self.url('course_system') + '?s=grading')
         self.assertContains(response, 'ИИ не подключён')
 
 
@@ -80,7 +81,7 @@ class CertificateChoiceTests(SchoolBase):
         response = self.login(self.teacher).post(reverse('course_new'), {'title': 'Алгебра 9', 'kind': 'school'})
         course = Course.objects.get(title='Алгебра 9')
         self.assertEqual((course.kind, course.auto_mode), ('school', False))
-        self.assertEqual(response['Location'], reverse('course_system', args=[course.key]))
+        self.assertEqual(response['Location'], reverse('course_system', args=[course.key]) + '?s=grading')
 
 
 class GradingModeTests(SchoolBase):

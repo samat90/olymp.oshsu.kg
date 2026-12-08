@@ -1,0 +1,93 @@
+"""Rules of tests and deadlines, inherited course -> module -> lesson -> step, and who may enrol.
+
+A value that is not set on a level comes from the level above; nothing set anywhere means the default, and by
+default attempts are not limited. Course values live in Course.options, module and lesson values in their
+`rules`, step values in CourseBlock.data.
+"""
+import datetime
+
+from django.utils import timezone
+
+DEFAULTS = {'attempts': 0, 'pause': 0, 'pass_percent': 0, 'shuffle': False, 'show_answers': True, 'late': False}
+NUMBERS = {'attempts': (0, 100), 'pause': (0, 10080), 'pass_percent': (0, 100)}   # pause is in minutes
+KEYS = tuple(DEFAULTS)
+STEP_KEYS = tuple(key for key in KEYS if key != 'late')   # a step has no deadline of its own
+
+
+def parse(key, value):
+    """The value of a rule from a form or the database; None when it is not set or makes no sense."""
+    if key in NUMBERS:
+        low, high = NUMBERS[key]
+        try:
+            number = int(str(value).strip())
+        except ValueError:
+            return None
+        return number if low <= number <= high else None
+    if value in (True, '1'):
+        return True
+    if value in (False, '0'):
+        return False
+    return None
+
+
+def own(source, keys=KEYS):
+    """Only the rules set on this level."""
+    source = source if isinstance(source, dict) else {}
+    found = ((key, parse(key, source.get(key))) for key in keys if source.get(key) is not None)
+    return {key: value for key, value in found if value is not None}
+
+
+def replaced(source, values, keys=KEYS):
+    """A copy of `source` with the rules `keys` set to `values`; the ones missing there are inherited again."""
+    source = source if isinstance(source, dict) else {}
+    kept = {key: value for key, value in source.items() if key not in keys}
+    return {**kept, **own(values, keys)}
+
+
+def resolve(*levels):
+    """The rules in force: later (nearer) levels win."""
+    merged = dict(DEFAULTS)
+    for level in levels:
+        merged.update(own(level))
+    return merged
+
+
+def _levels(course, lesson):
+    return course.options, lesson.module.rules if lesson.module_id else None, lesson.rules
+
+
+def of_lesson(course, lesson):
+    return resolve(*_levels(course, lesson))
+
+
+def of_block(course, lesson, block):
+    return resolve(*_levels(course, lesson), own(block.data, STEP_KEYS))
+
+
+def wait_seconds(rules, last_attempt_at, now=None):
+    """How long until the next attempt is allowed; 0 when it is allowed now."""
+    if not rules['pause'] or last_attempt_at is None:
+        return 0
+    left = last_attempt_at + datetime.timedelta(minutes=rules['pause']) - (now or timezone.now())
+    return max(0, int(left.total_seconds()))
+
+
+def read_date(value):
+    try:
+        return datetime.date.fromisoformat(str(value))
+    except ValueError:
+        return None
+
+
+def enrollment_open(course, today=None):
+    """May somebody new join now? Those who joined earlier are not affected."""
+    options = course.options if isinstance(course.options, dict) else {}
+    if options.get('enroll_open') is False:
+        return False
+    today = today or timezone.localdate()
+    start, end = read_date(options.get('enroll_from')), read_date(options.get('enroll_until'))
+    return (start is None or start <= today) and (end is None or today <= end)
+
+
+def comments_on(course):
+    return (course.options if isinstance(course.options, dict) else {}).get('comments') is not False
