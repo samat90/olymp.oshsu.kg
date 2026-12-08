@@ -73,6 +73,15 @@ server {
         access_log off;
     }
 
+    # Files of lessons and works handed in by learners are given out only by the site, which checks who asks.
+    location ^~ /media/courses/files/ {
+        return 404;
+    }
+
+    location ^~ /media/courses/work/ {
+        return 404;
+    }
+
     location /media/ {
         alias /var/www/olymp.oshsu.kg/media/;
         expires 7d;
