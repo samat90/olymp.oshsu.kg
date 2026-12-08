@@ -34,16 +34,19 @@
             {% endif %}
             {% if cfg.show == 'five' %}
                 <div class="co-field"><label for="m-mark">{{ _('Оценка') }}</label>
-                    <select id="m-mark" class="co-select" name="mark">
+                    <select id="m-mark" class="co-select" name="mark" required>
+                        <option value="" selected disabled>—</option>
                         {% for m in (5, 4, 3, 2) %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
-                        <option value="">{{ _('Убрать оценку учителя') }}</option>
                     </select></div>
             {% else %}
-                <div class="co-field"><label for="m-percent">{{ _('Проценты (пусто — убрать)') }}</label>
-                    <input id="m-percent" class="co-input" type="number" min="0" max="100" name="percent"></div>
+                <div class="co-field"><label for="m-percent">{{ _('Проценты') }}</label>
+                    <input id="m-percent" class="co-input" type="number" min="0" max="100" name="percent" required></div>
             {% endif %}
             <div class="co-field"><label for="m-note">{{ _('Комментарий') }}</label><input id="m-note" class="co-input" name="note" maxlength="300"></div>
-            <button class="co-btn co-btn-primary" type="submit">{{ _('Сохранить') }}</button>
+            <div class="co-row">
+                <button class="co-btn co-btn-primary" type="submit">{{ _('Сохранить') }}</button>
+                {% if marks %}<button class="co-btn" type="submit" name="remove" value="1" formnovalidate>{{ _('Убрать оценку учителя') }}</button>{% endif %}
+            </div>
         </form>
         <form class="co-row" method="post">
             {% csrf_token %}

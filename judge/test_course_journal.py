@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseMark, CourseWork, MiscConfig
 from judge.test_courses import CourseBase, add_block, add_lesson, add_test, make_course
-from judge.utils import course_grader, quiz_ai
+from judge.utils import course_grader, gradebook, quiz_ai
 
 
 @override_settings(LANGUAGE_CODE='ru')
@@ -135,6 +135,58 @@ class GradingModeTests(SchoolBase):
         self.assertIsNone(self.enrollment.completed_at)
 
 
+class SafetyTests(SchoolBase):
+    def setUp(self):
+        super().setUp()
+        self.enrollment = self.enroll(self.course)
+
+    def test_leaving_does_not_wipe_the_teachers_marks(self):
+        CourseMark.objects.create(enrollment=self.enrollment, lesson=self.lesson, work='class', mark=2)
+        self.login(self.student).post(self.url('course_leave'))
+        self.assertTrue(CourseMark.objects.exists())
+
+    def test_lessons_without_a_quarter_still_count_and_show(self):
+        other = add_lesson(self.course, 'Без четверти')
+        CourseMark.objects.create(enrollment=self.enrollment, lesson=other, work='class', mark=2)
+        self.assertEqual(gradebook.for_enrollment(self.enrollment).year.mark, 2)
+        self.assertContains(self.login(self.teacher).get(self.url('course_journal') + '?p=1'), 'data-mark="2"')
+
+    def test_a_course_without_quarters_has_a_lesson_journal(self):
+        Course.objects.filter(id=self.course.id).update(grading={'periods': 0})
+        self.assertContains(self.login(self.teacher).get(self.url('course_journal')), 'Двоичная система')
+
+    def test_a_file_the_model_cannot_read_is_left_to_the_teacher(self):
+        MiscConfig.objects.create(key='ai_gemini_key', value='test-key')
+        work = CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='в файле',
+                                         file=SimpleUploadedFile('a.pdf', b'%PDF-1.4'), file_name='a.pdf')
+        self.addCleanup(work.file.delete, False)
+        with patch.object(quiz_ai, 'ask_gemini') as ask:
+            self.assertFalse(course_grader.check(work.id))
+        ask.assert_not_called()
+
+    def test_no_certificate_while_a_work_waits_and_it_keeps_its_marks(self):
+        self.test.is_required = False
+        self.test.save()
+        self.task.is_required = False
+        self.task.save()
+        work = CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='1101')
+        client = self.login(self.student)
+        client.get(self.url('course_lesson', self.lesson.id))
+        client.post(self.url('course_mark', self.lesson.id))
+        self.enrollment.refresh_from_db()
+        self.assertIsNone(self.enrollment.certificate_code)
+        self.login(self.teacher).post(self.url('course_grade', work.id), {'grade': '10', 'result': 'grade'})
+        self.enrollment.refresh_from_db()
+        self.assertEqual(self.enrollment.certificate_result['year'][0], 5)
+        # a deadline or a changed weight does not rewrite an issued certificate; the teacher's mark does
+        CourseWork.objects.update(grade=1)
+        self.assertEqual(gradebook.certificate_marks(self.enrollment)[0], '5')
+        self.login(self.teacher).post(self.url('course_journal_mark'),
+                                      {'e': self.enrollment.id, 'p': gradebook.YEAR, 'mark': '4'})
+        self.enrollment.refresh_from_db()
+        self.assertEqual(gradebook.certificate_marks(self.enrollment)[0], '4')
+
+
 class InviteTests(SchoolBase):
     def setUp(self):
         super().setUp()
@@ -191,6 +243,8 @@ class JournalTests(SchoolBase):
         self.set_mark(mark='5')
         self.assertEqual(CourseMark.objects.get().mark, 5)
         self.set_mark(mark='')
+        self.assertEqual(CourseMark.objects.get().mark, 5)
+        self.set_mark(remove='1')
         self.assertFalse(CourseMark.objects.exists())
 
     def test_quarter_and_year_marks(self):

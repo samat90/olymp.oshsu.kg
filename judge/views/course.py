@@ -163,6 +163,7 @@ def course_detail(request, key):
         'closed': section_closed(), 'can_review': enrollment is not None and course.reviews_on, 'now': timezone.now(),
         'authors': [course.author] + list(course.coauthors.select_related('user')),
         'grades': grade_summary(enrollment, progress) if enrollment else None,
+        'grades_hidden': gradebook.marks_hidden(course),
         'can_copy': can_edit, 'can_delete': course.can_delete(request.user),
     })
 
@@ -191,7 +192,8 @@ def unenroll(request, key):
     if blocked:
         return blocked
     enrollment = get_enrollment(request, course)
-    if enrollment is not None and (enrollment.attempts.exists() or enrollment.submissions.exists()):
+    if enrollment is not None and (enrollment.attempts.exists() or enrollment.submissions.exists() or
+                                   enrollment.marks.exists()):
         # Leaving would wipe test attempts and works (and reset attempt limits).
         return message(request, _('Нельзя отписаться: у вас есть сданные тесты или задания.'),
                        reverse('course_detail', args=[key]))
@@ -339,7 +341,7 @@ def lesson(request, key, lesson_id):
         'finished': enrollment is not None and enrollment.completed_at is not None,
         'certificate': enrollment.certificate_code if enrollment else None,
         'disabled': section_closed(), 'sees_marks': gradebook.learner_sees_marks(course),
-        'grades_hidden': bool((course.grading or {}).get('hide')) or (course.grading or {}).get('show') == 'none',
+        'grades_hidden': gradebook.marks_hidden(course),
     })
 
 

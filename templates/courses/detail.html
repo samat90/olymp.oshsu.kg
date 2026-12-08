@@ -39,7 +39,7 @@
             </p>
             {% if enrollment %}
                 <div class="co-bar" style="margin-bottom:6px"><i style="width:{{ progress.percent }}%"></i></div>
-                <p class="co-small co-muted" style="margin:0 0 10px">{{ _('Пройдено') }}: {{ progress.percent }}%{% if progress.score_percent is not none %} · {{ _('Балл') }}: {{ progress.score_percent }}%{% endif %}</p>
+                <p class="co-small co-muted" style="margin:0 0 10px">{{ _('Пройдено') }}: {{ progress.percent }}%{% if progress.score_percent is not none and not grades_hidden %} · {{ _('Балл') }}: {{ progress.score_percent }}%{% endif %}</p>
                 {% if grades %}
                     <p class="co-small" style="margin:0 0 10px">{% for roman, value in grades.periods %}{{ roman }}: <b>{{ value }}</b> · {% endfor %}{% if grades.year %}{{ _('Итог') }}: <b>{{ grades.year }}</b>{% endif %}</p>
                     <a class="co-btn" href="{{ url('course_grades', course.key) }}"><i class="fa fa-star-o"></i> {{ _('Мои оценки') }}</a>

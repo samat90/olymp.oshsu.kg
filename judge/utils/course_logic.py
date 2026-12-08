@@ -302,11 +302,14 @@ def holder_name(enrollment):
 def issue_certificate(enrollment, date=None):
     """Stores the number; the unique column makes a clash with a parallel issue retry with a later number."""
     enrollment.certificate_name = holder_name(enrollment)[:200]
+    from judge.utils import gradebook
+    enrollment.certificate_result = gradebook.result_snapshot(enrollment)
     for attempt in range(20):
         enrollment.certificate_code = new_certificate_code(date, attempt)
         try:
             with transaction.atomic():
-                enrollment.save(update_fields=['completed_at', 'certificate_code', 'certificate_name'])
+                enrollment.save(update_fields=['completed_at', 'certificate_code', 'certificate_name',
+                                               'certificate_result'])
             return
         except IntegrityError:
             continue
@@ -322,6 +325,9 @@ def refresh(enrollment, progress=None):
         from judge.utils import gradebook
         year = gradebook.for_enrollment(enrollment, progress).year
         progress.finished = year is None or year.mark >= gradebook.config(enrollment.course)['min_mark']
+        # Nor while a work still waits for its mark: the certificate would be printed without it.
+        progress.finished = progress.finished and not CourseWork.objects.filter(
+            enrollment=enrollment, status=CourseWork.PENDING).exists()
     for lesson in progress.lessons:
         mark = progress.progress.get(lesson.id)
         if mark is None:

@@ -61,6 +61,7 @@ def new_invite_code():
 
 def save_system(request, course):
     post = request.POST
+    was_auto = True
     kind = post.get('kind', '')
     if kind not in dict(Course.KINDS):
         kind = course.kind
@@ -73,7 +74,7 @@ def save_system(request, course):
         course.auto_mode = False
         raw['periods'] = raw['periods'] if raw['periods'] not in (None, '', '0') else None
     else:
-        course.auto_mode = checked(request, 'auto_mode')
+        course.auto_mode, was_auto = checked(request, 'auto_mode'), course.auto_mode
     course.kind = kind
     cfg = gradebook.clean_config(raw, kind)
     # Left to the kind of course unless the teacher chose something.
@@ -84,6 +85,8 @@ def save_system(request, course):
     course.certificate = checked(request, 'certificate')
     course.ai_check = checked(request, 'ai_check')
     course.save(update_fields=['kind', 'grading', 'ai_check', 'auto_mode', 'certificate', 'updated'])
+    if course.auto_mode and not was_auto:
+        logic.autograde_pending(course)
 
 
 @login_required
@@ -162,22 +165,32 @@ def journal_rows(course, enrollments, lessons, period, cfg):
     for row in rows:
         enrollment = row['enrollment']
         book = books[enrollment.id]
-        if period == 'year':
+        if by_quarters(period, cfg):
             cells = [cell(book.periods.get(p), cfg, e=enrollment.id, p=p) for p in range(1, cfg['periods'] + 1)]
-            total = cell(book.year, cfg, e=enrollment.id, p=gradebook.YEAR)
         else:
             cells = [cell(book.lessons.get(x.id), cfg, e=enrollment.id, l=x.id) for x in lessons]
+        if period == 'year':
+            total = cell(book.year, cfg, e=enrollment.id, p=gradebook.YEAR)
+        else:
             total = cell(book.periods.get(period), cfg, e=enrollment.id, p=period)
         result.append({'enrollment': enrollment, 'name': student_name(enrollment), 'cells': cells, 'total': total})
     return result
 
 
-def period_lessons(course, period):
-    return [x for x in logic.ordered_lessons(course) if period != 'year' and x.period == period]
+def by_quarters(period, cfg):
+    """The year view of a course with quarters shows quarters; every other view shows lessons."""
+    return period == 'year' and cfg['periods'] > 0
+
+
+def period_lessons(course, period, cfg):
+    lessons = logic.ordered_lessons(course)
+    if not cfg['periods']:
+        return lessons
+    return [x for x in lessons if gradebook.period_of(x, cfg) == period]
 
 
 def columns(course, lessons, period, cfg):
-    if period == 'year':
+    if by_quarters(period, cfg):
         return [(period_title(course, p), '') for p in range(1, cfg['periods'] + 1)]
     numbers = {x.id: n for n, x in enumerate(logic.ordered_lessons(course), 1)}
     return [(numbers[x.id], x.title) for x in lessons]
@@ -190,7 +203,7 @@ def journal(request, key):
     period = read_period(request.GET.get('p'), cfg)
     group = request.GET.get('group', '').strip()[:30]
     page = Paginator(journal_enrollments(course, group), JOURNAL_PAGE).get_page(request.GET.get('page'))
-    lessons = period_lessons(course, period)
+    lessons = period_lessons(course, period, cfg)
     groups = CourseEnrollment.objects.filter(course=course).exclude(group='') \
         .order_by('group').values_list('group', flat=True).distinct()
     return render(request, 'courses/journal.html', {
@@ -214,10 +227,10 @@ def journal_xlsx(request, key):
     book = Workbook()
     book.remove(book.active)
     for period in list(range(1, cfg['periods'] + 1)) + ['year']:
-        lessons = period_lessons(course, period)
+        lessons = period_lessons(course, period, cfg)
         name = _('Год') if period == 'year' else period_title(course, period)
         sheet = book.create_sheet(name[:30])
-        heads = [head if period == 'year' else '%s. %s' % (head, title)
+        heads = [head if by_quarters(period, cfg) else '%s. %s' % (head, title)
                  for head, title in columns(course, lessons, period, cfg)]
         sheet.append([_('Ученик'), _('Класс')] + [safe_cell(h) for h in heads] + [name])
         for row in journal_rows(course, enrollments, lessons, period, cfg):
@@ -259,13 +272,14 @@ def save_mark(request, enrollment, lesson, period, cfg):
     if lesson:
         where['work'] = work
     mark = percent = None
+    if 'remove' in request.POST:
+        CourseMark.objects.filter(**where).delete()
+        return
     if cfg['show'] == 'five':
         mark = number(request.POST.get('mark'), 2, 5, None)
     else:
         percent = number(request.POST.get('percent'), 0, 100, None)
-    if mark is None and percent is None:
-        CourseMark.objects.filter(**where).delete()
-    else:
+    if mark is not None or percent is not None:
         CourseMark.objects.update_or_create(**where, defaults={
             'mark': mark, 'percent': percent, 'given_by': request.profile,
             'note': request.POST.get('note', '').strip()[:300]})
@@ -278,7 +292,7 @@ def journal_mark(request, key):
     data = request.POST if request.method == 'POST' else request.GET
     enrollment, lesson, period = mark_target(course, data, cfg)
     back = reverse('course_journal', args=[key]) + '?p=%s' % (
-        lesson.period if lesson else 'year' if period == gradebook.YEAR else period)
+        gradebook.period_of(lesson, cfg) if lesson else 'year' if period == gradebook.YEAR else period)
     if request.method == 'POST':
         blocked = guard_write(request)
         if blocked:
@@ -289,6 +303,7 @@ def journal_mark(request, key):
         else:
             save_mark(request, enrollment, lesson, period, cfg)
             logic.refresh(enrollment)
+            gradebook.keep_certificate_marks(enrollment)
         return redirect(back)
     progress = logic.build_progress(enrollment)
     book = gradebook.for_enrollment(enrollment, progress)
@@ -368,7 +383,7 @@ def grades(request, key):
     for period in (range(1, cfg['periods'] + 1) if cfg['periods'] else [0]):
         lessons = [{'lesson': x, 'value': shown(book.lessons.get(x.id), cfg), 'result': book.lessons.get(x.id),
                     'notes': notes.get(x.id, [])}
-                   for x in progress.lessons if x.period == period or not cfg['periods']]
+                   for x in progress.lessons if gradebook.period_of(x, cfg) == period]
         total = book.periods.get(period)
         sections.append({'title': period_title(course, period) if period else _('Уроки'), 'lessons': lessons,
                          'total': shown(total, cfg), 'result': total})

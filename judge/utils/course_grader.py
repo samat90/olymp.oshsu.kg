@@ -147,6 +147,8 @@ def check(work_id):
         id=work_id, status=CourseWork.PENDING).first()
     if work is None or not is_available():
         return False
+    if work.file and not file_text(work).strip():
+        return False   # the answer may be in a file the model cannot read
     answer = answer_text(work)
     if not answer or not take_quota(work.enrollment.profile_id):
         return False

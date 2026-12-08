@@ -274,8 +274,8 @@ class Command(BaseCommand):
                         is_required=lesson.get('required', True), mark_required=lesson.get('mark', True))
                     lessons.append(item)
                     changed += 1
-                elif (item.title, item.period) != (lesson['title'], module.get('period', 0)):
-                    item.title, item.period = lesson['title'], module.get('period', 0)
+                elif (item.title, item.period) != (lesson['title'], module.get('period') or item.period):
+                    item.title, item.period = lesson['title'], module.get('period') or item.period
                     item.save(update_fields=['title', 'period'])
                     changed += 1
                 changed += self.refresh_blocks(item, lesson['blocks'], lang)

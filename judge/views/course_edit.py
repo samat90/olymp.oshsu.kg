@@ -646,6 +646,7 @@ def grade(request, key, work_id):
     work.checked_by_ai = False
     work.save()
     logic.refresh(work.enrollment)
+    gradebook.keep_certificate_marks(work.enrollment)
     back = request.POST.get('back')
     return redirect(back if is_local(back) else reverse('course_grading', args=[key]))
 

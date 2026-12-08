@@ -4,7 +4,7 @@ import re
 import secrets
 import uuid
 
-from django.core.validators import MaxValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import CASCADE, SET_NULL
 from django.utils.translation import gettext_lazy as _
@@ -291,6 +291,7 @@ class CourseEnrollment(models.Model):
     certificate_name = models.CharField(verbose_name=_('name on the certificate'), max_length=200, blank=True)
     certificate_code = models.CharField(verbose_name=_('certificate'), max_length=16, unique=True, null=True,
                                         blank=True)
+    certificate_result = models.JSONField(verbose_name=_('marks on the certificate'), null=True, blank=True)
     last_lesson = models.ForeignKey(CourseLesson, verbose_name=_('last lesson'), null=True, blank=True,
                                     on_delete=SET_NULL, related_name='+')
 
@@ -401,8 +402,10 @@ class CourseMark(models.Model):
                                on_delete=CASCADE)
     period = models.PositiveSmallIntegerField(verbose_name=_('quarter or semester'), default=0)
     work = models.CharField(verbose_name=_('kind of work'), max_length=8, choices=CourseBlock.WORKS, blank=True)
-    mark = models.PositiveSmallIntegerField(verbose_name=_('mark'), null=True, blank=True)
-    percent = models.FloatField(verbose_name=_('percent'), null=True, blank=True)
+    mark = models.PositiveSmallIntegerField(verbose_name=_('mark'), null=True, blank=True,
+                                            validators=[MinValueValidator(2), MaxValueValidator(5)])
+    percent = models.FloatField(verbose_name=_('percent'), null=True, blank=True,
+                                validators=[MinValueValidator(0), MaxValueValidator(100)])
     note = models.CharField(verbose_name=_('comment'), max_length=300, blank=True)
     given_by = models.ForeignKey(Profile, verbose_name=_('graded by'), null=True, blank=True, on_delete=SET_NULL,
                                  related_name='+')

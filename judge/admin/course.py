@@ -1,4 +1,6 @@
+from django import forms
 from django.contrib import admin, messages
+from django.db import models
 from django.db.models import Count
 from django.urls import reverse
 from django.utils.html import format_html
@@ -111,8 +113,13 @@ class QuestionInline(admin.StackedInline):
     show_change_link = True
 
 
+# Files of lessons and works are closed in /media/ (nginx), so the admin shows no "currently" link to them.
+PLAIN_FILE = {models.FileField: {'widget': forms.FileInput}}
+
+
 class BlockInline(admin.StackedInline):
     model = CourseBlock
+    formfield_overrides = PLAIN_FILE
     extra = 0
     fields = ('order', 'type', 'title', 'text', 'youtube_id', 'image', 'file', 'problem', 'points', 'is_required',
               'data')
@@ -145,6 +152,7 @@ class CourseQuestionAdmin(admin.ModelAdmin):
 
 
 class CourseBlockAdmin(admin.ModelAdmin):
+    formfield_overrides = PLAIN_FILE
     list_display = ('__str__', 'type', 'order')
     raw_id_fields = ('lesson', 'problem')
     inlines = [QuestionInline]
@@ -178,6 +186,8 @@ class CourseEnrollmentAdmin(admin.ModelAdmin):
 
 
 class CourseWorkAdmin(admin.ModelAdmin):
+    formfield_overrides = PLAIN_FILE
+    readonly_fields = ('download',)
     list_display = ('learner', 'block', 'status', 'grade', 'submitted')
     list_filter = ('status',)
     search_fields = ('enrollment__profile__user__username', 'block__lesson__course__title')
@@ -188,6 +198,13 @@ class CourseWorkAdmin(admin.ModelAdmin):
     @admin.display(description=_('user'))
     def learner(self, obj):
         return obj.enrollment.profile.user.username
+
+    @admin.display(description=_('file'))
+    def download(self, obj):
+        if not obj.pk or not obj.file:
+            return '-'
+        url = reverse('course_work_file', args=[obj.block.lesson.course.key, obj.pk])
+        return format_html('<a href="{}">{}</a>', url, obj.file_name or obj.file.name)
 
 
 class CourseCommentAdmin(admin.ModelAdmin):

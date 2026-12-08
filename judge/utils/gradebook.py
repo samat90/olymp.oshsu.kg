@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 from django.utils import timezone
 
-from judge.models import Course, CourseBlock, CourseMark, CourseWork
+from judge.models import Course, CourseBlock, CourseEnrollment, CourseMark, CourseWork
 from judge.utils import course_logic as logic
 
 YEAR = 9  # CourseMark.period of the year mark
@@ -72,6 +72,11 @@ def config(course):
     return clean_config(course.grading, course.kind)
 
 
+def marks_hidden(course):
+    cfg = config(course)
+    return cfg['hide'] or cfg['show'] == 'none'
+
+
 def learner_sees_marks(course):
     cfg = config(course)
     return bool(course.kind) and cfg['show'] != 'none' and not cfg['hide']
@@ -91,8 +96,16 @@ def round_mark(value, cfg):
 
 def typical_percent(mark, cfg):
     """The percent standing for a mark put by hand: the middle of its range."""
+    mark = min(5, max(2, mark))
     steps = [0, cfg['thresholds']['3'], cfg['thresholds']['4'], cfg['thresholds']['5'], 100]
     return (steps[mark - 2] + steps[mark - 1]) / 2 if mark > 2 else steps[1] / 2
+
+
+def period_of(lesson, cfg):
+    """The quarter a lesson counts in: one without a quarter (or beyond the last) belongs to the nearest."""
+    if not cfg['periods']:
+        return 0
+    return min(max(lesson.period, 1), cfg['periods'])
 
 
 @dataclass(frozen=True)
@@ -235,11 +248,12 @@ def build(progress, manual, cfg, now=None):
         if '' in own:   # the teacher's mark for the whole lesson
             result = hand_result(own[''], cfg)
             entries = [Entry('class', float(result.percent), result.mark)]
-        points.setdefault(lesson.period, []).append(
+        period = period_of(lesson, cfg)
+        points.setdefault(period, []).append(
             points_of(progress.blocks.get(lesson.id, ()), entries, own, result, cfg))
         if result is None:
             continue
-        marked.add(lesson.period)
+        marked.add(period)
         book.entries[lesson.id] = entries
         book.lessons[lesson.id] = result
         weight = max((cfg['weights'].get(item.work, 1) for item in entries), default=1)
@@ -247,7 +261,7 @@ def build(progress, manual, cfg, now=None):
             # The teacher replaced the whole lesson: it keeps the weight of the lesson's own works.
             weight = max([cfg['weights'].get(b.work_kind, 1) for b in progress.blocks.get(lesson.id, ()) if b.graded],
                          default=1)
-        in_period.setdefault(lesson.period, []).append((result, weight))
+        in_period.setdefault(period, []).append((result, weight))
     periods = cfg['periods']
     on_points = cfg['show'] == 'percent'
     for period in range(1, periods + 1):
@@ -286,16 +300,30 @@ def for_enrollment(enrollment, progress=None):
     return build(progress, list(CourseMark.objects.filter(enrollment=enrollment)), config(enrollment.course))
 
 
+def result_snapshot(enrollment, progress=None):
+    """The marks as stored with a certificate: {'year': [mark, percent] or None, 'periods': {'1': [...]}}."""
+    book = for_enrollment(enrollment, progress)
+    return {'year': [book.year.mark, book.year.percent] if book.year else None,
+            'periods': {str(period): [r.mark, r.percent] for period, r in sorted(book.periods.items())}}
+
+
+def keep_certificate_marks(enrollment):
+    """After the teacher changes a mark: an issued certificate follows. Nothing else rewrites it."""
+    CourseEnrollment.objects.filter(id=enrollment.id, certificate_code__isnull=False) \
+        .update(certificate_result=result_snapshot(enrollment))
+
+
 def certificate_marks(enrollment):
     """(final value, {period: value}) to print on the certificate, as the course settings say; None for nothing."""
     cfg = config(enrollment.course)
     if cfg['cert'] == 'none':
         return None
-    book = for_enrollment(enrollment)
-    if book.year is None:
+    stored = enrollment.certificate_result or result_snapshot(enrollment)
+    if not stored.get('year'):
         return None
 
-    def value(result):
-        return str(result.mark) if cfg['cert'] == 'mark' else '%d/100' % result.percent
+    def value(pair):
+        return str(pair[0]) if cfg['cert'] == 'mark' else '%d/100' % pair[1]
 
-    return value(book.year), {period: value(result) for period, result in sorted(book.periods.items())}
+    periods = {int(period): value(pair) for period, pair in stored.get('periods', {}).items()}
+    return value(stored['year']), dict(sorted(periods.items()))
