@@ -5,7 +5,7 @@ from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from judge.models import Quiz, QuizQuestion as Q
+from judge.models import MiscConfig, Quiz, QuizQuestion as Q
 from judge.models.tests.util import create_user
 from judge.utils import quiz_ai
 from judge.views import quiz_editor
@@ -129,13 +129,28 @@ class QuizAIViewTest(TestCase):
 
     def test_topic_required_and_daily_limit(self):
         self.assertEqual(self.start(topic=' ').status_code, 400)
-        # Three quizzes a day by default.
-        self.assertEqual(self.generate_times(4), [200, 200, 200, 429])
+        # One quiz a day by default.
+        self.assertEqual(self.generate_times(2), [200, 429])
 
     def test_superusers_have_the_limit_too(self):
         self.user.is_superuser = True
         self.user.save()
-        self.assertEqual(self.generate_times(4), [200, 200, 200, 429])
+        self.assertEqual(self.generate_times(2), [200, 429])
+
+    def test_the_limit_survives_an_emptied_cache(self):
+        self.assertEqual(self.generate_times(1), [200])
+        cache.clear()                      # every deploy does this
+        self.assertEqual(self.generate_times(1), [429])
+
+    def test_a_failed_generation_does_not_use_up_the_day(self):
+        with patch.object(quiz_ai, 'ask_gemini', side_effect=quiz_ai.AIError('down')), \
+                patch.object(quiz_editor.threading, 'Thread', SyncThread):
+            self.assertEqual(self.start().status_code, 200)
+        self.assertEqual(self.generate_times(2), [200, 429])
+
+    def test_the_admin_may_raise_the_limit(self):
+        MiscConfig.objects.create(key='ai_user_limit', value='2')
+        self.assertEqual(self.generate_times(3), [200, 200, 429])
 
     def test_unlimited_users(self):
         self.user.username = 'samat1'
@@ -143,7 +158,7 @@ class QuizAIViewTest(TestCase):
         self.assertEqual(self.generate_times(4), [200] * 4)
         with self.settings(QUIZ_AI_UNLIMITED_USERS='teacher1, teacher2'):
             # samat1 is not on this list: its generations above were not counted, now the usual limit applies.
-            self.assertEqual(self.generate_times(4), [200, 200, 200, 429])
+            self.assertEqual(self.generate_times(2), [200, 429])
             self.user.username = 'Teacher2'
             self.user.save()
             self.assertEqual(self.generate_times(1), [200])

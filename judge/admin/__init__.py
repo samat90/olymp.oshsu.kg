@@ -17,6 +17,7 @@ from judge.admin.records import CardStateAdmin, CommentVoteAdmin, ContestCheatEv
     HomeworkAdmin, LanguageLimitAdmin, OrtAttemptAdmin, OrtDayAnswerAdmin, OrtSectionAdmin, PlayerAdmin, \
     ProblemClarificationAdmin, ProblemCodeAliasAdmin, QuestionAdmin, RatingAdmin, RuntimeVersionAdmin, \
     StudyStatsAdmin, TeacherProblemAdmin
+from judge.admin.records import AIUsageAdmin
 from judge.admin.runtime import JudgeAdmin, LanguageAdmin
 from judge.admin.study import DailyActivityAdmin, DailyProblemAdmin, DeckAdmin, OrtPassageAdmin, \
     OrtQuestionAdmin, StudyGroupAdmin, UserAchievementAdmin
@@ -32,7 +33,7 @@ from judge.models import BlogPost, Class, Comment, CommentLock, Contest, Contest
     Submission, Ticket, TypingResult, WorkspaceFile
 from judge.models import DailyActivity, DailyProblem, Deck, OrtPassage, OrtQuestion, StudyGroup, UserAchievement
 from judge.models import TeacherRequest
-from judge.models import CourseMaterial
+from judge.models import AIUsage, CourseMaterial
 from judge.models import CardState, CommentVote, ContestCheatEvent, ContestMoss, CourseAIJob, CourseAttempt, \
     CourseMark, CourseProgress, DeckResult, HintView, Homework, LanguageLimit, OrtAttempt, OrtDayAnswer, OrtSection, \
     ProblemClarification, ProblemCodeAlias, QuizPlayer, QuizQuestion, Rating, RuntimeVersion, StudyStats, TeacherProblem
@@ -74,6 +75,7 @@ admin.site.register(CourseEnrollment, CourseEnrollmentAdmin)
 admin.site.register(CourseWork, CourseWorkAdmin)
 admin.site.register(CourseComment, CourseCommentAdmin)
 admin.site.register(CourseMaterial, CourseMaterialAdmin)
+admin.site.register(AIUsage, AIUsageAdmin)
 admin.site.register(CourseReview, CourseReviewAdmin)
 admin.site.register(DailyProblem, DailyProblemAdmin)
 admin.site.register(DailyActivity, DailyActivityAdmin)

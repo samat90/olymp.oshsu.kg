@@ -17,12 +17,12 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseAIJob
-from judge.utils import course_ai, course_logic, quiz_ai, study
+from judge.utils import ai_quota, course_ai, course_logic, quiz_ai, study
 from judge.views.course import can_teach, guard_write, message
-from judge.views.quiz_editor import ai_limit, ai_unlimited
 
-USER_LIMIT = 3      # course drafts a teacher may start in a day (misc config ai_course_user_limit)
-SITE_LIMIT = 20     # and the whole site (ai_course_site_limit): one course is up to 17 requests to the model
+# The whole site may start this many drafts a day (ai_course_site_limit): one course is up to 17 requests to
+# the model. The limit of one user is shared with the quiz generator (judge.utils.ai_quota).
+SITE_LIMIT = 20
 MAX_RUNNING = 3     # drafts being written at the same time
 
 
@@ -49,9 +49,7 @@ def limit_error(request):
         return _('Сейчас создаётся несколько курсов. Попробуйте через несколько минут.')
     start, _end = study.day_bounds(study.today())
     today = CourseAIJob.objects.filter(created__gte=start)
-    if today.count() >= ai_limit('COURSE_AI_SITE_LIMIT', 'ai_course_site_limit', SITE_LIMIT) or \
-            (not ai_unlimited(request.user) and today.filter(profile=request.profile).count() >=
-             ai_limit('COURSE_AI_USER_LIMIT', 'ai_course_user_limit', USER_LIMIT)):
+    if today.count() >= ai_quota.number('COURSE_AI_SITE_LIMIT', 'ai_course_site_limit', SITE_LIMIT):
         return _('Лимит на сегодня исчерпан, попробуйте завтра.')
     return None
 
@@ -96,6 +94,8 @@ def start_page(request):
             else:
                 try:
                     error = limit_error(request)
+                    if error is None and not ai_quota.take(request.user, request.profile):
+                        error = _('Лимит на сегодня исчерпан, попробуйте завтра.')
                     if error is None:
                         token = course_ai.new_token()
                         job = CourseAIJob.objects.create(profile=request.profile, params=values, token=token)
@@ -150,6 +150,11 @@ def resume(request, job_id):
     if reply:
         return reply
     others = running_jobs().exclude(id=job.id)
+    # A draft that produced nothing was given back to the day's allowance: starting it again counts.
+    if job.course is None and course_ai.can_resume(job) and job.profile_id == request.profile.id and \
+            not ai_quota.take(request.user, request.profile):
+        return message(request, _('Лимит на сегодня исчерпан, попробуйте завтра.'),
+                       reverse('course_ai_job', args=[job.id]))
     if course_ai.can_resume(job) and quiz_ai.is_configured() and others.count() < MAX_RUNNING and \
             not others.filter(profile=job.profile).exists():
         token = course_ai.new_token()

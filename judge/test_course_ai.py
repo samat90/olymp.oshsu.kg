@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from judge.models import Course, CourseAIJob, CourseBlock, CourseQuestion, MiscConfig
 from judge.models.tests.util import create_user
-from judge.utils import course_ai, quiz_ai
+from judge.utils import ai_quota, course_ai, quiz_ai
 from judge.views import course_ai as views
 
 OUTLINE = {'title': 'Дроби', 'description': 'Курс о дробях. [Ссылка](http://bad.example/x)', 'subject': 'Математика',
@@ -119,11 +119,25 @@ class CourseAITests(TestCase):
         self.assertEqual(model.prompts, [])
 
     def test_limits_a_day(self):
-        for _number in range(3):
-            self.create()
+        self.create()
         response, model = self.create()
         self.assertContains(response, 'Лимит на сегодня')
-        self.assertEqual((CourseAIJob.objects.count(), model.prompts), (3, []))
+        self.assertEqual((CourseAIJob.objects.count(), model.prompts), (1, []))
+
+    def test_a_quiz_and_a_course_share_the_allowance(self):
+        self.assertTrue(ai_quota.take(self.teacher, self.teacher.profile))   # as the quiz generator does
+        self.assertContains(self.create()[0], 'Лимит на сегодня')
+        self.assertFalse(CourseAIJob.objects.exists())
+
+    def test_a_draft_that_produced_nothing_is_given_back(self):
+        def down(*args, **kwargs):
+            raise quiz_ai.AIError('down')
+
+        with patch.object(quiz_ai, 'ask', down):
+            self.client_of(self.teacher).post(reverse('course_ai_new'), FORM)
+        self.assertEqual(CourseAIJob.objects.get().status, CourseAIJob.FAILED)
+        self.create()
+        self.assertEqual(CourseAIJob.objects.count(), 2)
 
     def test_one_draft_at_a_time_and_section_switches(self):
         job = CourseAIJob.objects.create(profile=self.teacher.profile, params={'topic': 'x'}, token='t')

@@ -7,7 +7,7 @@ from judge.models.contest import Contest, ContestCheatEvent, ContestMoss, Contes
     ContestSubmission, ContestTag, Rating
 from judge.models.course import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
     CourseMark, CourseMaterial, CourseModule, CourseOption, CourseProgress, CourseQuestion, CourseReview, CourseWork
-from judge.models.course_ai import CourseAIJob
+from judge.models.course_ai import AIUsage, CourseAIJob
 from judge.models.hints import HintView, ProblemHint
 from judge.models.interface import BlogPost, MiscConfig, NavigationBar, validate_regex
 from judge.models.ort import OrtAttempt, OrtDayAnswer, OrtPassage, OrtQuestion, OrtSection

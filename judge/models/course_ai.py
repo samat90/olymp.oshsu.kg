@@ -34,3 +34,16 @@ class CourseAIJob(models.Model):
 
     def __str__(self):
         return str(self.params.get('topic', ''))[:80]
+
+
+class AIUsage(models.Model):
+    """AI generations a user started on one day (quizzes and course drafts together)."""
+    profile = models.ForeignKey(Profile, verbose_name=_('user'), related_name='ai_usage', on_delete=CASCADE)
+    day = models.DateField(verbose_name=_('day'))
+    count = models.PositiveSmallIntegerField(verbose_name=_('generations'), default=0)
+
+    class Meta:
+        verbose_name = _('AI usage')
+        verbose_name_plural = _('AI usage')
+        ordering = ['-day', 'profile_id']
+        constraints = [models.UniqueConstraint(fields=['profile', 'day'], name='ai_usage_unique')]

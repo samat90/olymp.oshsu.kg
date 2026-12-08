@@ -321,3 +321,10 @@ class TeacherProblemAdmin(RecordAdmin):
     list_select_related = ('problem', 'owner__user')
     search_fields = ('problem__code', 'problem__name', 'owner__user__username')
     raw_id_fields = ('problem', 'owner')
+
+
+class AIUsageAdmin(RecordAdmin):
+    list_display = (username('profile'), 'day', 'count')
+    list_select_related = ('profile__user',)
+    search_fields = ('profile__user__username',)
+    raw_id_fields = ('profile',)

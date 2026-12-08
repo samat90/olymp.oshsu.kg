@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from judge.models import Course, CourseAIJob, CourseBlock, CourseLesson, CourseModule, CourseOption, CourseQuestion
 from judge.models.course import new_key
-from judge.utils import course_logic, quiz_ai
+from judge.utils import ai_quota, course_logic, quiz_ai
 
 logger = logging.getLogger('judge.course_ai')
 
@@ -344,3 +344,5 @@ def run(job_id, token, instructor):
     except Exception:
         logger.exception('course AI job %d failed', job_id)
         CourseAIJob.objects.filter(id=job_id, token=token).update(status=result_status(job.plan))
+    if job.course is None:   # not even the plan: nothing was made, the day is not used up
+        ai_quota.give_back(job.profile_id)

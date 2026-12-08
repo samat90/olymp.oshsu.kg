@@ -22,7 +22,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
 from judge.models import Quiz, QuizOption, QuizQuestion
-from judge.utils import quiz_ai, quiz_images as images, youtube
+from judge.utils import ai_quota, quiz_ai, quiz_images as images, youtube
 from judge.utils.quiz_images import ImageError
 from judge.utils.quiz_import import LANGUAGES, MAX_QUESTIONS, QuestionError, clean_question, problems, read_rows, \
     template_bytes
@@ -495,35 +495,18 @@ AI_ERRORS = {
 }
 
 
-def ai_limit(name, misc_key, default):
-    try:
-        return int(quiz_ai.config(name, misc_key, str(default)))
-    except ValueError:
-        return default
-
-
-def ai_unlimited(user):
-    """Only the usernames in `ai_unlimited_users` (comma-separated) have no daily limit, superusers included."""
-    names = quiz_ai.config('QUIZ_AI_UNLIMITED_USERS', 'ai_unlimited_users', 'samat1')
-    return user.username.lower() in {name.strip().lower() for name in names.split(',') if name.strip()}
-
-
 def ai_take_quota(request):
     """Count one generation for the user and the site today; False when a daily limit is reached."""
-    day = timezone.localdate().isoformat()
-    keys = [('qz:ai:site:' + day, ai_limit('QUIZ_AI_SITE_LIMIT', 'ai_site_limit', 200))]
-    if not ai_unlimited(request.user):
-        keys.append(('qz:ai:user:%d:%s' % (request.profile.id, day),
-                     ai_limit('QUIZ_AI_USER_LIMIT', 'ai_user_limit', 3)))
-    for key, limit in keys:
-        cache.add(key, 0, 2 * 86400)
-        if cache.get(key, 0) >= limit:
-            return False
-    for key, _limit in keys:
-        try:
-            cache.incr(key)
-        except ValueError:
-            cache.set(key, 1, 2 * 86400)
+    key = 'qz:ai:site:' + timezone.localdate().isoformat()
+    cache.add(key, 0, 2 * 86400)
+    if cache.get(key, 0) >= ai_quota.number('QUIZ_AI_SITE_LIMIT', 'ai_site_limit', 200):
+        return False
+    if not ai_quota.take(request.user, request.profile):
+        return False
+    try:
+        cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, 2 * 86400)
     return True
 
 
@@ -548,9 +531,11 @@ def run_ai_job(job, profile_id, params):
         quiz = save_ai_quiz(profile_id, quiz_ai.generate(**params))
         cache.set(key, {'profile': profile_id, 'status': 'done', 'key': quiz.key}, 3600)
     except quiz_ai.AIError:
+        ai_quota.give_back(profile_id)
         cache.set(key, {'profile': profile_id, 'status': 'error', 'error': 'failed'}, 3600)
     except Exception:
         logger.exception('quiz AI job failed')
+        ai_quota.give_back(profile_id)
         cache.set(key, {'profile': profile_id, 'status': 'error', 'error': 'failed'}, 3600)
     finally:
         cache.delete('qz:ai:busy:%d' % profile_id)
