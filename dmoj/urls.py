@@ -14,15 +14,14 @@ from judge.sitemap import sitemaps
 from judge.views import TitledTemplateView, api, blog, comment, contests, language, license, mailgun, organization, \
     preview, problem, problem_manage, ranked_submission, register, stats, status, submission, tasks, ticket, \
     two_factor, user, widgets, workspace
-from judge.views import about, anticheat, contest_tools, course as course_views, course_edit as course_editor, \
-    guide, legal, quiz as quiz_views, quiz_editor, typing as typing_views
+from judge.views import about, admin_files, anticheat, contest_tools, course as course_views, \
+    course_edit as course_editor, guide, legal, quiz as quiz_views, quiz_editor, typing as typing_views
 from judge.views import achievements as achievement_views, cards as card_views, daily as daily_views, \
     ort as ort_views
 from judge.views import classroom as class_views, course_ai as course_ai_views, course_journal, hints as hint_views
 from judge.views import ort_bank as ort_bank_views, question_insert as question_insert_views
 from judge.views import teacher_problems as teacher_views, teacher_request as teacher_request_views
 from judge.views.default_avatar import default_avatar
-from judge.views.admin_files import user_files
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
 from judge.views.integrations import integrations
@@ -116,7 +115,18 @@ urlpatterns = [
     path(f'{settings.ADMIN_URL_PREFIX}/generate-users/', GenerateUsersView.as_view(), name='admin_generate_users'),
     path(f'{settings.ADMIN_URL_PREFIX}/import-problem/', import_problem, name='admin_import_problem'),
     path(f'{settings.ADMIN_URL_PREFIX}/integrations/', integrations, name='admin_integrations'),
-    path(f'{settings.ADMIN_URL_PREFIX}/user-files/', user_files, name='admin_user_files'),
+    path(f'{settings.ADMIN_URL_PREFIX}/user-files/', include([
+        path('', admin_files.user_files, name='admin_user_files'),
+        path('list/', admin_files.file_list, name='admin_user_files_list'),
+        path('item/<int:file_id>/', admin_files.file_item, name='admin_user_files_item'),
+        path('item/<int:file_id>/save/', admin_files.file_save, name='admin_user_files_save'),
+        path('item/<int:file_id>/rename/', admin_files.file_rename, name='admin_user_files_rename'),
+        path('item/<int:file_id>/move/', admin_files.file_move, name='admin_user_files_move'),
+        path('folders/', admin_files.folder_list, name='admin_user_files_folders'),
+        path('create/', admin_files.file_create, name='admin_user_files_create'),
+        path('delete/', admin_files.file_delete, name='admin_user_files_delete'),
+        path('download/', admin_files.file_download, name='admin_user_files_download'),
+    ])),
     path(f'{settings.ADMIN_URL_PREFIX}/deploy-status/', deploy_status, name='admin_deploy_status'),
     path(f'{settings.ADMIN_URL_PREFIX}/attendance/', online_dashboard, name='online_dashboard'),
     path(f'{settings.ADMIN_URL_PREFIX}/attendance/data.json', online_dashboard_data, name='online_dashboard_data'),
