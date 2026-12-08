@@ -7,6 +7,8 @@ import uuid
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import CASCADE, SET_NULL
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
 from judge.models.profile import Profile
@@ -420,3 +422,48 @@ class CourseMark(models.Model):
             models.UniqueConstraint(fields=['enrollment', 'period'], name='course_mark_period_unique',
                                     condition=models.Q(lesson__isnull=True)),
         ]
+
+
+def material_path(instance, filename):
+    return _upload('%s/materials' % instance.course.key, filename)
+
+
+class CourseMaterial(models.Model):
+    """Extra material of a teacher: for the whole course, one module or one lesson."""
+    FILE = 'file'
+    LINK = 'link'
+    VIDEO = 'video'
+    NOTE = 'note'
+    KINDS = ((FILE, _('Файл')), (LINK, _('Ссылка')), (VIDEO, _('Видео')), (NOTE, _('Заметка')))
+
+    course = models.ForeignKey(Course, verbose_name=_('course'), related_name='materials', on_delete=CASCADE)
+    module = models.ForeignKey(CourseModule, verbose_name=_('module'), null=True, blank=True,
+                               related_name='materials', on_delete=CASCADE)
+    lesson = models.ForeignKey(CourseLesson, verbose_name=_('lesson'), null=True, blank=True,
+                               related_name='materials', on_delete=CASCADE)
+    kind = models.CharField(verbose_name=_('type'), max_length=5, choices=KINDS, default=FILE)
+    title = models.CharField(verbose_name=_('title'), max_length=200)
+    description = models.TextField(verbose_name=_('description'), blank=True, max_length=2000)
+    url = models.URLField(verbose_name=_('link'), max_length=500, blank=True)
+    file = models.FileField(verbose_name=_('file'), upload_to=material_path, blank=True, max_length=200)
+    file_name = models.CharField(verbose_name=_('file name'), max_length=120, blank=True)
+    order = models.PositiveSmallIntegerField(verbose_name=_('order'), default=0)
+    created = models.DateTimeField(verbose_name=_('created'), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('course material')
+        verbose_name_plural = _('course materials')
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def youtube(self):
+        return youtube_id(self.url) if self.kind == self.VIDEO else ''
+
+
+@receiver(post_delete, sender=CourseMaterial, dispatch_uid='course_material_file_delete')
+def material_file_delete(sender, instance, **kwargs):
+    if instance.file:
+        instance.file.delete(save=False)

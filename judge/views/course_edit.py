@@ -15,8 +15,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseModule, CourseOption, \
-    CourseQuestion, CourseWork, Organization, Problem, Profile
+from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseMaterial, CourseModule, \
+    CourseOption, CourseQuestion, CourseWork, Organization, Problem, Profile
 from judge.models.course import new_key, youtube_id
 from judge.utils import course_grader, course_logic as logic, gradebook
 from judge.utils import quiz_images as images
@@ -678,11 +678,14 @@ def copy_course(request, key):
             module.pk, module.id, module.course = None, None, copy
             module.save()
             modules[old] = module
+        lessons = {}
         for lesson in CourseLesson.objects.filter(course=course):
             blocks = list(lesson.blocks.prefetch_related('questions__options'))
+            old_id = lesson.id
             lesson.pk, lesson.id, lesson.course = None, None, copy
             lesson.module = modules.get(lesson.module_id)
             lesson.save()
+            lessons[old_id] = lesson
             for block in blocks:
                 questions = list(block.questions.all())
                 image, attached = clone_file(block.image), clone_file(block.file)
@@ -700,6 +703,15 @@ def copy_course(request, key):
                     for option in options:
                         option.pk, option.id, option.question = None, None, question
                     CourseOption.objects.bulk_create(options)
+        for material in CourseMaterial.objects.filter(course=course):
+            attached = clone_file(material.file)
+            material.pk, material.id, material.course = None, None, copy
+            material.module = modules.get(material.module_id)
+            material.lesson = lessons.get(material.lesson_id)
+            material.file = ''
+            if attached:
+                material.file.save(attached.name, attached, save=False)
+            material.save()
     return redirect('course_edit', key=copy.key)
 
 

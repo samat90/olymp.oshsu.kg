@@ -54,6 +54,7 @@
         <a class="co-btn" href="{{ url('course_detail', course.key) }}"><i class="fa fa-eye"></i> {{ _('Страница курса') }}</a>
         <a class="co-btn" href="{{ url('course_students', course.key) }}"><i class="fa fa-users"></i> {{ _('Слушатели') }} ({{ learners }})</a>
         <a class="co-btn" href="{{ url('course_journal', course.key) }}"><i class="fa fa-table"></i> {{ _('Журнал') }}</a>
+        <a class="co-btn" href="{{ url('course_materials', course.key) }}"><i class="fa fa-paperclip"></i> {{ _('Материалы') }}</a>
         <a class="co-btn" href="{{ url('course_system', course.key) }}"><i class="fa fa-sliders"></i> {{ _('Оценки и приглашение') }}</a>
         <a class="co-btn" href="{{ url('course_grading', course.key) }}"><i class="fa fa-check-square-o"></i> {{ _('Проверка работ') }}{% if pending %} ({{ pending }}){% endif %}</a>
     </div>

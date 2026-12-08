@@ -207,6 +207,7 @@
                 {% else %}<a class="co-btn" href="{{ url('course_detail', course.key) }}">{{ _('К курсу') }}</a>{% endif %}
             </div>
 
+            {% if materials %}{% include "courses/_materials.html" %}{% endif %}
             <section class="co-comments" id="comments">
                 <h2 class="co-h2">{{ _('Вопросы и комментарии') }}</h2>
                 {% for c in roots %}

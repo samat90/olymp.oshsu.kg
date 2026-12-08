@@ -215,3 +215,5 @@ a.co-lesson-row:hover { background: var(--co-soft); }
 .co-marks li { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 0; border-top: 1px solid var(--ui-border); }
 .co-marks li a { flex: 1; min-width: 200px; }
 .co-marks li span { width: 100%; }
+.co-material { padding: 8px 0; border-top: 1px solid var(--ui-border); }
+.co-material .co-video iframe { width: 100%; max-width: 560px; aspect-ratio: 16 / 9; border: 0; margin-top: 6px; }

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block body %}
+<div class="co">
+    <a class="co-back" href="{{ url('course_edit', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
+    <h1 class="co-h1">{{ _('Материалы') }}</h1>
+    <form class="co-panel co-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}<input type="hidden" name="action" value="add">
+        <div class="co-grid2">
+            <div class="co-field"><label for="m-where">{{ _('Куда') }}</label>
+                <select id="m-where" class="co-select" name="where">
+                    <option value="course">{{ _('Весь курс') }}</option>
+                    {% for m in modules %}<option value="module:{{ m.id }}">{{ _('Модуль') }}: {{ m.title }}</option>{% endfor %}
+                    {% for l in lessons %}<option value="lesson:{{ l.id }}">{{ loop.index }}. {{ l.title }}</option>{% endfor %}
+                </select></div>
+            <div class="co-field"><label for="m-kind">{{ _('Что') }}</label>
+                <select id="m-kind" class="co-select" name="kind">{% for value, label in kinds %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+        </div>
+        <div class="co-field"><label for="m-title">{{ _('Название') }}</label><input id="m-title" class="co-input" name="title" maxlength="200"></div>
+        <div class="co-field"><label for="m-desc">{{ _('Описание') }}</label><textarea id="m-desc" class="co-area" name="description" rows="2" maxlength="2000"></textarea></div>
+        <div class="co-grid2">
+            <div class="co-field"><label for="m-file">{{ _('Файл') }} (до 25 МБ)</label><input id="m-file" class="co-input" type="file" name="file" accept="{{ accept }}"></div>
+            <div class="co-field"><label for="m-url">{{ _('Ссылка') }}</label><input id="m-url" class="co-input" type="url" name="url" maxlength="500" placeholder="https://"></div>
+        </div>
+        <div class="co-actions"><button class="co-btn co-btn-primary" type="submit">{{ _('Добавить') }}</button></div>
+    </form>
+    {% for item in items %}
+        <section class="co-panel">
+            <div class="co-row">
+                <b>{{ item.title }}</b>
+                <span class="co-tag">{{ item.get_kind_display() }}</span>
+                <span class="co-small co-muted">{% if item.lesson %}{{ item.lesson.title }}{% elif item.module %}{{ item.module.title }}{% else %}{{ _('Весь курс') }}{% endif %}</span>
+                <span class="co-spacer"></span>
+                {% if item.file %}<a class="co-btn co-btn-sm" href="{{ url('course_material_file', course.key, item.id) }}"><i class="fa fa-download"></i></a>{% endif %}
+                {% if item.url %}<a class="co-btn co-btn-sm" href="{{ item.url }}" target="_blank" rel="noopener noreferrer"><i class="fa fa-external-link"></i></a>{% endif %}
+                <form class="co-inline" method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ item.id }}">
+                    <button class="co-btn co-btn-sm co-iconbtn" name="action" value="up" type="submit" title="{{ _('Выше') }}"><i class="fa fa-arrow-up"></i></button>
+                    <button class="co-btn co-btn-sm co-iconbtn" name="action" value="down" type="submit" title="{{ _('Ниже') }}"><i class="fa fa-arrow-down"></i></button>
+                </form>
+                <form class="co-inline" method="post" data-confirm="{{ _('Удалить материал?') }}">{% csrf_token %}<input type="hidden" name="id" value="{{ item.id }}"><input type="hidden" name="action" value="delete">
+                    <button class="co-btn co-btn-sm co-iconbtn co-btn-danger" type="submit" title="{{ _('Удалить') }}"><i class="fa fa-trash"></i></button>
+                </form>
+            </div>
+            <details>
+                <summary class="co-small">{{ _('Править') }}</summary>
+                <form class="co-form" method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ item.id }}"><input type="hidden" name="action" value="save">
+                    <input class="co-input" name="title" value="{{ item.title }}" maxlength="200" aria-label="{{ _('Название') }}">
+                    <textarea class="co-area" name="description" rows="2" maxlength="2000" aria-label="{{ _('Описание') }}">{{ item.description }}</textarea>
+                    <div class="co-actions" style="margin:0"><button class="co-btn co-btn-sm" type="submit">{{ _('Сохранить') }}</button></div>
+                </form>
+            </details>
+        </section>
+    {% else %}
+        <div class="co-empty">{{ _('Материалов пока нет.') }}</div>
+    {% endfor %}
+</div>
+<script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}

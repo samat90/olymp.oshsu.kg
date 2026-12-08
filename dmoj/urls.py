@@ -18,7 +18,8 @@ from judge.views import about, admin_files, anticheat, contest_tools, course as 
     course_edit as course_editor, guide, legal, quiz as quiz_views, quiz_editor, typing as typing_views
 from judge.views import achievements as achievement_views, cards as card_views, daily as daily_views, \
     ort as ort_views
-from judge.views import classroom as class_views, course_ai as course_ai_views, course_journal, hints as hint_views
+from judge.views import classroom as class_views, course_ai as course_ai_views, course_journal, course_materials, \
+    hints as hint_views
 from judge.views import ort_bank as ort_bank_views, question_insert as question_insert_views
 from judge.views import teacher_problems as teacher_views, teacher_request as teacher_request_views
 from judge.views.default_avatar import default_avatar
@@ -229,6 +230,8 @@ urlpatterns = [
         path('join/<str:code>/', course_journal.join, name='course_join'),
         path('<str:key>/', course_views.course_detail, name='course_detail'),
         path('<str:key>/system/', course_journal.system, name='course_system'),
+        path('<str:key>/materials/', course_materials.materials, name='course_materials'),
+        path('<str:key>/material/<int:material_id>/', course_materials.material_file, name='course_material_file'),
         path('<str:key>/journal/', course_journal.journal, name='course_journal'),
         path('<str:key>/journal.xlsx', course_journal.journal_xlsx, name='course_journal_xlsx'),
         path('<str:key>/journal/mark/', course_journal.journal_mark, name='course_journal_mark'),

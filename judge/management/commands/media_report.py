@@ -10,7 +10,7 @@ import os
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from judge.models import Course, CourseBlock, CourseWork, Profile, Quiz
+from judge.models import Course, CourseBlock, CourseMaterial, CourseWork, Profile, Quiz
 from judge.models.quiz import Option, Question
 
 # Folder -> the (model, field) pairs that may name a file in it.
@@ -21,11 +21,14 @@ OWNERS = {
     'courses/images': ((CourseBlock, 'image'),),
     'courses/files': ((CourseBlock, 'file'),),
     'courses/work': ((CourseWork, 'file'),),
+    'courses/materials': ((CourseMaterial, 'file'),),
 }
 
 
 def folder_of(name):
     parts = name.split('/')
+    if len(parts) > 3 and parts[0] == 'courses' and parts[2] == 'materials':
+        return 'courses/materials'
     if len(parts) > 2 and parts[0] == 'courses':
         return '/'.join(parts[:2])
     return parts[0] if len(parts) > 1 else '.'

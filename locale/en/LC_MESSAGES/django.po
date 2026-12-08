@@ -11147,3 +11147,36 @@ msgstr "Size"
 
 msgid "Изменено"
 msgstr "Changed"
+
+msgid "Заметка"
+msgstr "Note"
+
+msgid "Материалы"
+msgstr "Materials"
+
+msgid "Материалы: %s"
+msgstr "Materials: %s"
+
+msgid "Слишком много материалов."
+msgstr "Too many materials."
+
+msgid "Укажите ссылку, начинающуюся с http:// или https://"
+msgstr "Give a link starting with http:// or https://"
+
+msgid "Назовите материал."
+msgstr "Name the material."
+
+msgid "Куда"
+msgstr "Where"
+
+msgid "Весь курс"
+msgstr "Whole course"
+
+msgid "Что"
+msgstr "What"
+
+msgid "Удалить материал?"
+msgstr "Delete the material?"
+
+msgid "Материалов пока нет."
+msgstr "No materials yet."

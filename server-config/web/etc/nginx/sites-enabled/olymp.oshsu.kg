@@ -82,6 +82,10 @@ server {
         return 404;
     }
 
+    location ~ ^/media/courses/[^/]+/materials/ {
+        return 404;
+    }
+
     location /media/ {
         alias /var/www/olymp.oshsu.kg/media/;
         expires 7d;

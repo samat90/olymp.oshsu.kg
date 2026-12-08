@@ -6,7 +6,7 @@ from django.contrib.flatpages.models import FlatPage
 from judge.admin.comments import CommentAdmin
 from judge.admin.contest import ContestAdmin, ContestParticipationAdmin, ContestTagAdmin
 from judge.admin.course import CourseAdmin, CourseBlockAdmin, CourseCommentAdmin, CourseEnrollmentAdmin, \
-    CourseLessonAdmin, CourseQuestionAdmin, CourseReviewAdmin, CourseWorkAdmin
+    CourseLessonAdmin, CourseMaterialAdmin, CourseQuestionAdmin, CourseReviewAdmin, CourseWorkAdmin
 from judge.admin.interface import BlogPostAdmin, FlatPageAdmin, LicenseAdmin, LogEntryAdmin, NavigationBarAdmin
 from judge.admin.organization import ClassAdmin, OrganizationAdmin, OrganizationRequestAdmin
 from judge.admin.problem import ProblemAdmin, ProblemPointsVoteAdmin
@@ -32,6 +32,7 @@ from judge.models import BlogPost, Class, Comment, CommentLock, Contest, Contest
     Submission, Ticket, TypingResult, WorkspaceFile
 from judge.models import DailyActivity, DailyProblem, Deck, OrtPassage, OrtQuestion, StudyGroup, UserAchievement
 from judge.models import TeacherRequest
+from judge.models import CourseMaterial
 from judge.models import CardState, CommentVote, ContestCheatEvent, ContestMoss, CourseAIJob, CourseAttempt, \
     CourseMark, CourseProgress, DeckResult, HintView, Homework, LanguageLimit, OrtAttempt, OrtDayAnswer, OrtSection, \
     ProblemClarification, ProblemCodeAlias, QuizPlayer, QuizQuestion, Rating, RuntimeVersion, StudyStats, TeacherProblem
@@ -72,6 +73,7 @@ admin.site.register(CourseQuestion, CourseQuestionAdmin)
 admin.site.register(CourseEnrollment, CourseEnrollmentAdmin)
 admin.site.register(CourseWork, CourseWorkAdmin)
 admin.site.register(CourseComment, CourseCommentAdmin)
+admin.site.register(CourseMaterial, CourseMaterialAdmin)
 admin.site.register(CourseReview, CourseReviewAdmin)
 admin.site.register(DailyProblem, DailyProblemAdmin)
 admin.site.register(DailyActivity, DailyActivityAdmin)

@@ -147,6 +147,7 @@ def structure(course, lessons):
 
 def course_detail(request, key):
     from judge.views.course_journal import grade_summary
+    from judge.views.course_materials import visible_materials
     course = get_course(request, key)
     can_edit = course.can_edit(request.user)
     lessons = logic.ordered_lessons(course, drafts=can_edit)
@@ -163,6 +164,7 @@ def course_detail(request, key):
         'closed': section_closed(), 'can_review': enrollment is not None and course.reviews_on, 'now': timezone.now(),
         'authors': [course.author] + list(course.coauthors.select_related('user')),
         'grades': grade_summary(enrollment, progress) if enrollment else None,
+        'materials': visible_materials(course) if enrollment or can_edit else [],
         'grades_hidden': gradebook.marks_hidden(course),
         'can_copy': can_edit, 'can_delete': course.can_delete(request.user),
     })
@@ -285,6 +287,7 @@ def lesson_blocks(request, lessons_blocks, progress, enrollment, last_attempt_id
 
 
 def lesson(request, key, lesson_id):
+    from judge.views.course_materials import visible_materials
     course = get_course(request, key)
     team = course.can_edit(request.user)
     enrollment = get_enrollment(request, course)
@@ -340,7 +343,8 @@ def lesson(request, key, lesson_id):
         'complete': progress_view.complete.get(current.id, False), 'draft': current.is_draft,
         'finished': enrollment is not None and enrollment.completed_at is not None,
         'certificate': enrollment.certificate_code if enrollment else None,
-        'disabled': section_closed(), 'sees_marks': gradebook.learner_sees_marks(course),
+        'materials': visible_materials(course, current), 'disabled': section_closed(),
+        'sees_marks': gradebook.learner_sees_marks(course),
         'grades_hidden': gradebook.marks_hidden(course),
     })
 

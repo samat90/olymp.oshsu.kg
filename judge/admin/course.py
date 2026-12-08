@@ -207,6 +207,15 @@ class CourseWorkAdmin(admin.ModelAdmin):
         return format_html('<a href="{}">{}</a>', url, obj.file_name or obj.file.name)
 
 
+class CourseMaterialAdmin(admin.ModelAdmin):
+    formfield_overrides = PLAIN_FILE
+    list_display = ('title', 'kind', 'course', 'lesson', 'created')
+    list_filter = ('kind',)
+    search_fields = ('title', 'course__title')
+    list_select_related = ('course', 'lesson')
+    raw_id_fields = ('course', 'module', 'lesson')
+
+
 class CourseCommentAdmin(admin.ModelAdmin):
     list_display = ('author', 'lesson', 'short', 'created')
     search_fields = ('text', 'author__user__username')

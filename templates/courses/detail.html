@@ -67,6 +67,7 @@
         </aside>
     </div>
 
+    {% if materials %}{% include "courses/_materials.html" %}{% endif %}
     <h2 class="co-h2">{{ _('Программа') }}</h2>
     {% if groups %}
         <div class="co-panel">
