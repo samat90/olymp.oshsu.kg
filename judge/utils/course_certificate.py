@@ -4,11 +4,10 @@ from functools import lru_cache
 from io import BytesIO
 
 from django.conf import settings
-from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
 from judge.utils import gradebook
-from judge.utils.course_logic import holder_name, instructor_name, short_name
+from judge.utils.course_logic import certificate_date, holder_name, instructor_name, short_name
 
 W, H = 2480, 1754  # A4 landscape at 300 dpi
 PAPER = (251, 248, 240)
@@ -24,7 +23,9 @@ TEXTS = {
         'head': 'СЕРТИФИКАТ', 'sub': 'о прохождении онлайн-курса', 'certify': 'Настоящим подтверждается, что',
         'completed': 'успешно освоил(а) программу курса', 'date': 'Дата выдачи', 'number': 'Регистрационный номер',
         'teacher': 'Преподаватель курса', 'verify': 'Проверка подлинности', 'grade': 'Итоговая оценка',
-        'quarters': 'по четвертям', 'semesters': 'по семестрам',
+        'quarters': 'по четвертям', 'semesters': 'по семестрам', 'quarter': ('четверти', 'четвертей'),
+        'semester': ('семестра', 'семестров'),
+        'part': 'успешно освоил(а) программу %s курса', 'marks': 'Оценки',
     },
     'ky': {
         'org': 'ОШ МАМЛЕКЕТТИК УНИВЕРСИТЕТИ', 'platform': 'OshSU Olymp олимпиадалык программалоо платформасы',
@@ -32,6 +33,9 @@ TEXTS = {
         'completed': 'төмөнкү курстун программасын ийгиликтүү өздөштүрдү', 'date': 'Берилген күнү',
         'number': 'Каттоо номери', 'teacher': 'Курстун окутуучусу', 'verify': 'Аныктыгын текшерүү',
         'grade': 'Жыйынтык баа', 'quarters': 'чейректер боюнча', 'semesters': 'семестрлер боюнча',
+        'quarter': ('чейрек', 'чейрек'), 'semester': ('семестр', 'семестр'),
+        'part': 'курстун программасын (%s) ийгиликтүү өздөштүрдү',
+        'marks': 'Баалар',
     },
     'en': {
         'org': 'OSH STATE UNIVERSITY', 'platform': 'OshSU Olymp Competitive Programming Platform',
@@ -39,6 +43,8 @@ TEXTS = {
         'completed': 'has successfully completed the course', 'date': 'Date of issue',
         'number': 'Registration number', 'teacher': 'Course instructor', 'verify': 'Verify authenticity',
         'grade': 'Final grade', 'quarters': 'by quarter', 'semesters': 'by semester',
+        'quarter': ('quarter', 'quarters'),
+        'semester': ('semester', 'semesters'), 'part': 'has successfully completed %s of the course', 'marks': 'Marks',
     },
 }
 MONTHS = {
@@ -138,18 +144,31 @@ def format_date(date, lang):
     return date.strftime('%B %d, %Y').replace(' 0', ' ')
 
 
+ROMAN = ('', 'I', 'II', 'III', 'IV')
+
+
 def grade_line(enrollment, text):
-    """'Итоговая оценка: 5 (по четвертям: 5, 4, 5, 5)', or '' when the course prints no marks."""
+    """'Итоговая оценка: 5 (по четвертям: 5, 4, 5, 5)', for some quarters 'Оценки: II — 5, III — 4', or ''."""
     marks = gradebook.certificate_marks(enrollment)
     if marks is None:
         return ''
     final, periods = marks
+    if final is None:
+        return '%s: %s' % (text['marks'], ', '.join('%s — %s' % (ROMAN[p], v) for p, v in periods.items()))
     course = enrollment.course
     line = '%s: %s' % (text['grade'], final)
     if periods:
         parts = text['semesters' if course.kind == course.UNIVERSITY else 'quarters']
         line += ' (%s: %s)' % (parts, ', '.join(periods.values()))
     return line
+
+
+def completed_line(enrollment, text):
+    parts = gradebook.certificate_parts(enrollment)
+    if not parts:
+        return text['completed']
+    word = text['semester' if enrollment.course.kind == enrollment.course.UNIVERSITY else 'quarter']
+    return text['part'] % ('%s %s' % (', '.join(ROMAN[p] for p in parts), word[len(parts) > 1]))
 
 
 def render_certificate(enrollment, verify_url):
@@ -179,7 +198,8 @@ def render_certificate(enrollment, verify_url):
     name = holder_name(enrollment)
     center(draw, 856, name, fit(draw, name, 'bold', 140, W - 500), BURGUNDY)
     draw.line((W / 2 - 520, 1020, W / 2 + 520, 1020), fill=GOLD, width=3)
-    center(draw, 1048, text['completed'], font('regular', 48), INK)
+    done = completed_line(enrollment, text)
+    center(draw, 1048, done, fit(draw, done, 'regular', 48, W - 400), INK)
     title = '«%s»' % course.title
     title_font = font('bold', 96)
     lines = wrap(draw, title, title_font, W - 500)
@@ -195,7 +215,7 @@ def render_certificate(enrollment, verify_url):
     if marks:
         center(draw, max(y + 8, 1362), marks, fit(draw, marks, 'bold', 46, 1500), INK)
 
-    date = timezone.localtime(enrollment.completed_at).date()
+    date = certificate_date(enrollment)
     label, value = font('italic', 34), font('bold', 46)
     for x, key, shown in ((190, 'date', format_date(date, lang)), (640, 'number', enrollment.certificate_code)):
         draw.text((x, 1478), text[key], font=label, fill=MUTED, anchor='lt')

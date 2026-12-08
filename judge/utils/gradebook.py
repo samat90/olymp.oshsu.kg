@@ -31,6 +31,7 @@ CERTIFICATE = ('mark', 'percent', 'none')   # what the certificate says about th
 def defaults(kind):
     return {'show': 'five', 'method': 'marks', 'round_from': 0.5, 'periods': PERIODS.get(kind, 0),
             'cert': 'mark' if kind else 'none', 'min_mark': 3 if kind else 0, 'hide': False, 'need_lessons': 100,
+            'by_period': bool(kind),    # a certificate for each quarter passed, not only for the whole course
             'thresholds': dict(THRESHOLDS), 'weights': dict(WEIGHTS)}
 
 
@@ -55,6 +56,11 @@ def clean_config(raw, kind):
     cfg['min_mark'] = int(_number(raw.get('min_mark'), 0, 5, cfg['min_mark']))
     cfg['hide'] = raw.get('hide') in (True, '1', 'on')
     cfg['need_lessons'] = int(_number(raw.get('need_lessons'), 1, 100, 100))
+    if raw.get('by_period') in (True, 'yes'):
+        cfg['by_period'] = True
+    elif raw.get('by_period') in (False, 'no'):
+        cfg['by_period'] = False
+    cfg['by_period'] = cfg['by_period'] and cfg['periods'] > 0
     if cfg['show'] == 'none':
         cfg['cert'], cfg['min_mark'] = 'none', 0
     cfg['round_from'] = _number(raw.get('round_from'), 0.1, 0.9, cfg['round_from'])
@@ -222,6 +228,11 @@ class Book:
     year: Result = None
 
 
+def taught_periods(lessons, cfg):
+    """The quarters that have lessons."""
+    return sorted({period_of(lesson, cfg) for lesson in lessons} - {0})
+
+
 def build(progress, manual, cfg, now=None):
     """The marks from a learner's progress and the teacher's own marks (CourseMark rows)."""
     now = now or timezone.now()
@@ -234,7 +245,9 @@ def build(progress, manual, cfg, now=None):
     book = Book()
     in_period, points, marked = {}, {}, set()
     for lesson in progress.lessons:
-        passed = lesson.deadline is not None and lesson.deadline < now
+        # A deadline that passed before the learner joined is not missed work: they were not there.
+        joined = progress.enrollment.joined
+        passed = lesson.deadline is not None and lesson.deadline < now and (joined is None or lesson.deadline > joined)
         entries = []
         for block in progress.blocks.get(lesson.id, ()):
             if block.graded:
@@ -276,7 +289,10 @@ def build(progress, manual, cfg, now=None):
     if YEAR in totals:
         book.year = hand_result(totals[YEAR], cfg)
     elif on_points:
+        # Points show the progress through the whole course, so they are there from the start.
         book.year = gathered([pair for pairs in points.values() for pair in pairs], cfg) if marked else None
+    elif cfg['by_period'] and set(taught_periods(progress.lessons, cfg)) - set(book.periods):
+        book.year = None   # a quarter was not taken (yet): no year mark, and nothing counts as zero for it
     elif periods and book.periods:
         results = list(book.periods.values())
         book.year = _result(sum(r.mark for r in results) / len(results),
@@ -300,6 +316,33 @@ def for_enrollment(enrollment, progress=None):
     return build(progress, list(CourseMark.objects.filter(enrollment=enrollment)), config(enrollment.course))
 
 
+def passed_periods(enrollment, progress, book=None):
+    """The quarters a learner has passed: enough of their lessons done, nothing waiting for a check and the mark
+    not below the threshold. A quarter mark given by the teacher counts by itself (studied elsewhere)."""
+    cfg = config(enrollment.course)
+    if not cfg['periods']:
+        return []
+    book = book or for_enrollment(enrollment, progress)
+    done = []
+    for period in taught_periods(progress.lessons, cfg):
+        result = book.periods.get(period)
+        if result is not None and result.mark < cfg['min_mark']:
+            continue
+        if result is not None and result.by_hand:
+            done.append(period)
+            continue
+        lessons = [x for x in progress.counted if period_of(x, cfg) == period]
+        if not lessons:
+            continue
+        waiting = any(state.work is not None and state.work.status == CourseWork.PENDING
+                      for x in lessons for b in progress.blocks.get(x.id, ()) if b.graded
+                      for state in [progress.states[b.id]])
+        complete = sum(1 for x in lessons if progress.complete[x.id])
+        if not waiting and 100 * complete >= cfg['need_lessons'] * len(lessons):
+            done.append(period)
+    return done
+
+
 def result_snapshot(enrollment, progress=None):
     """The marks as stored with a certificate: {'year': [mark, percent] or None, 'periods': {'1': [...]}}."""
     book = for_enrollment(enrollment, progress)
@@ -309,21 +352,39 @@ def result_snapshot(enrollment, progress=None):
 
 def keep_certificate_marks(enrollment):
     """After the teacher changes a mark: an issued certificate follows. Nothing else rewrites it."""
-    CourseEnrollment.objects.filter(id=enrollment.id, certificate_code__isnull=False) \
-        .update(certificate_result=result_snapshot(enrollment))
+    row = CourseEnrollment.objects.filter(id=enrollment.id, certificate_code__isnull=False).first()
+    if row is None:
+        return
+    snapshot = result_snapshot(enrollment)
+    stored = row.certificate_result or {}
+    for key in ('done', 'date'):
+        if key in stored:
+            snapshot[key] = stored[key]
+    CourseEnrollment.objects.filter(id=row.id).update(certificate_result=snapshot)
+
+
+def certificate_parts(enrollment):
+    """The quarters named on a certificate that does not cover the whole course; [] for a full certificate."""
+    if enrollment.completed_at is not None:
+        return []
+    return list((enrollment.certificate_result or {}).get('done', []))
 
 
 def certificate_marks(enrollment):
-    """(final value, {period: value}) to print on the certificate, as the course settings say; None for nothing."""
+    """(final value or None, {period: value}) to print on the certificate, as the course settings say; None for
+    nothing. A certificate for some quarters names only those and no final mark."""
     cfg = config(enrollment.course)
     if cfg['cert'] == 'none':
         return None
     stored = enrollment.certificate_result or result_snapshot(enrollment)
-    if not stored.get('year'):
-        return None
+    parts = certificate_parts(enrollment)
+    year = None if parts else stored.get('year')
 
     def value(pair):
         return str(pair[0]) if cfg['cert'] == 'mark' else '%d/100' % pair[1]
 
-    periods = {int(period): value(pair) for period, pair in stored.get('periods', {}).items()}
-    return value(stored['year']), dict(sorted(periods.items()))
+    periods = {int(period): value(pair) for period, pair in stored.get('periods', {}).items()
+               if not parts or int(period) in parts}
+    if not periods and not year:
+        return None
+    return value(year) if year else None, dict(sorted(periods.items()))

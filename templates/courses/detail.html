@@ -46,7 +46,7 @@
                 {% endif %}
                 {% if lesson_total %}<a class="co-btn co-btn-primary co-btn-lg" href="{{ url('course_learn', course.key) }}">{% if enrollment.completed_at %}{{ _('Открыть курс') }}{% elif progress.percent %}{{ _('Продолжить') }}{% else %}{{ _('Начать') }}{% endif %}</a>{% endif %}
                 {% if enrollment.certificate_code %}<a class="co-btn" href="{{ url('course_certificate', enrollment.certificate_code) }}"><i class="fa fa-certificate"></i> {{ _('Сертификат') }}</a>{% endif %}
-                {% if not enrollment.completed_at %}
+                {% if not enrollment.completed_at and not enrollment.certificate_code %}
                     <form method="post" action="{{ url('course_leave', course.key) }}" data-confirm="{{ _('Отписаться от курса? Прогресс будет удалён.') }}">{% csrf_token %}<button class="co-btn co-btn-sm" type="submit">{{ _('Отписаться') }}</button></form>
                 {% endif %}
             {% elif course.status == 'published' and not course.is_hidden %}

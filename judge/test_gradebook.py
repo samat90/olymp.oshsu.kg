@@ -92,7 +92,7 @@ class GradebookTests(CourseBase):
         self.assertEqual(book.lessons[self.first.id].mark, 5)
         self.assertEqual(book.periods[1].mark, 5)
         self.assertNotIn(2, book.periods)
-        self.assertEqual(book.year.mark, 5)
+        self.assertIsNone(book.year)          # the second quarter has not been taken yet
 
     def test_year_is_the_average_of_quarters(self):
         self.solve_test()
@@ -135,6 +135,7 @@ class GradebookTests(CourseBase):
         self.assertNotIn(self.second.id, self.book().lessons)
 
     def test_missed_required_work_counts_as_two_after_the_deadline(self):
+        self.enrollment.joined = timezone.now() - timedelta(days=30)
         self.second.deadline = timezone.now() - timedelta(days=1)
         self.second.save()
         self.assertEqual(self.book().lessons[self.second.id].mark, 2)

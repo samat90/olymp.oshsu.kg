@@ -62,6 +62,12 @@
         <h2 class="co-h2" style="margin:0">{{ _('Сертификат') }}</h2>
         <label class="co-check"><input type="checkbox" name="certificate" value="1" {% if course.certificate %}checked{% endif %}> {{ _('Выдавать сертификат') }}</label>
         <div class="co-grid2">
+            <div class="co-field"><label for="s-part">{{ _('Сертификат за отдельную четверть или семестр') }}</label>
+                <select id="s-part" class="co-select" name="by_period">
+                    <option value="" {% if chosen.get('by_period') is none %}selected{% endif %}>{{ _('По типу курса') }}</option>
+                    <option value="yes" {% if chosen.get('by_period') == true %}selected{% endif %}>{{ _('Да') }}</option>
+                    <option value="no" {% if chosen.get('by_period') == false %}selected{% endif %}>{{ _('Нет') }}</option>
+                </select></div>
             <div class="co-field"><label for="s-cert">{{ _('Что писать в сертификате') }}</label>
                 <select id="s-cert" class="co-select" name="cert">
                     <option value="" {% if not chosen.get('cert') %}selected{% endif %}>{{ _('По типу курса') }}</option>

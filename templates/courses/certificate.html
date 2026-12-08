@@ -29,10 +29,12 @@
         <div class="co-cert-name">{{ name or '—' }}</div>
         <p class="co-muted">{{ _('успешно прошёл(а) курс') }}</p>
         <h2 style="margin:6px 0 16px">«{{ course.title }}»</h2>
-        {% if grades and grades.year %}
-            <p><b>{{ _('Итоговая оценка') }}: {{ grades.year }}</b>{% if grades.periods %}<br><span class="co-muted co-small">{% for roman, value in grades.periods %}{{ roman }} {{ grades.period_name }}: {{ value }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}</p>
+        {% if parts %}<p class="co-muted">{{ _('Пройдено') }}: <b>{{ parts }}</b></p>{% endif %}
+        {% if grades %}
+            <p>{% if grades.year %}<b>{{ _('Итоговая оценка') }}: {{ grades.year }}</b><br>{% endif %}
+                <span {% if grades.year %}class="co-muted co-small"{% endif %}>{% for roman, value in grades.periods %}{{ roman }} {{ grades.period_name }}: {{ value }}{% if not loop.last %} · {% endif %}{% endfor %}</span></p>
         {% endif %}
-        <p class="co-muted">{{ _('Дата') }}: {{ enrollment.completed_at|date('d.m.Y') }} · {{ _('Номер') }}: <b>{{ code }}</b><br>
+        <p class="co-muted">{{ _('Дата') }}: {{ issued.strftime('%d.%m.%Y') }} · {{ _('Номер') }}: <b>{{ code }}</b><br>
             {{ _('Преподаватель') }}: {{ instructor }}</p>
         <img src="{{ url('course_certificate_qr', code) }}" alt="QR">
         <div class="co-actions" style="justify-content:center">

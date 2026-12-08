@@ -66,7 +66,7 @@ def save_system(request, course):
     if kind not in dict(Course.KINDS):
         kind = course.kind
     raw = {key: post.get(key) for key in ('show', 'method', 'periods', 'round_from', 'cert', 'min_mark', 'hide',
-                                          'need_lessons')}
+                                          'need_lessons', 'by_period')}
     raw['thresholds'] = {mark: post.get('t' + mark) for mark in gradebook.THRESHOLDS}
     raw['weights'] = {work: post.get('w_' + work) for work in gradebook.WEIGHTS}
     if kind != course.kind and kind and not course.kind:
@@ -78,7 +78,7 @@ def save_system(request, course):
     course.kind = kind
     cfg = gradebook.clean_config(raw, kind)
     # Left to the kind of course unless the teacher chose something.
-    for key in ('cert', 'min_mark'):
+    for key in ('cert', 'min_mark', 'by_period'):
         if raw[key] in (None, ''):
             del cfg[key]
     course.grading = cfg
@@ -157,6 +157,11 @@ def cell(result, cfg, **link):
             'query': '&'.join('%s=%s' % pair for pair in link.items())}
 
 
+def skipped(book, periods):
+    """Quarters with no result although a later one has: the learner did not take them."""
+    return {p for p in range(1, periods + 1) if p not in book.periods and any(q > p for q in book.periods)}
+
+
 def journal_rows(course, enrollments, lessons, period, cfg):
     """Table rows for one quarter (a column per lesson) or for the year (a column per quarter)."""
     rows = student_rows(course, enrollments, logic.ordered_lessons(course))
@@ -166,7 +171,11 @@ def journal_rows(course, enrollments, lessons, period, cfg):
         enrollment = row['enrollment']
         book = books[enrollment.id]
         if by_quarters(period, cfg):
+            missed = skipped(book, cfg['periods'])
             cells = [cell(book.periods.get(p), cfg, e=enrollment.id, p=p) for p in range(1, cfg['periods'] + 1)]
+            for p, item in enumerate(cells, 1):
+                if p in missed:
+                    item['value'] = _('не проходил')
         else:
             cells = [cell(book.lessons.get(x.id), cfg, e=enrollment.id, l=x.id) for x in lessons]
         if period == 'year':
@@ -345,6 +354,14 @@ def ai_check(request, key, work_id):
 
 # ---------------------------------------------------------------- the learner's marks
 
+def parts_title(enrollment):
+    """'I, III четверть' for a certificate covering only some quarters, '' for a full one."""
+    parts = gradebook.certificate_parts(enrollment)
+    if not parts:
+        return ''
+    return '%s: %s' % (period_name(enrollment.course), ', '.join(ROMAN[p] for p in parts))
+
+
 def certificate_summary(enrollment):
     marks = gradebook.certificate_marks(enrollment)
     if marks is None:
@@ -386,7 +403,8 @@ def grades(request, key):
                    for x in progress.lessons if gradebook.period_of(x, cfg) == period]
         total = book.periods.get(period)
         sections.append({'title': period_title(course, period) if period else _('Уроки'), 'lessons': lessons,
-                         'total': shown(total, cfg), 'result': total})
+                         'total': _('не проходил') if period in skipped(book, cfg['periods']) else shown(total, cfg),
+                         'result': total})
     return render(request, 'courses/grades.html', {
         'title': _('Мои оценки'), 'course': course, 'sections': sections, 'year': shown(book.year, cfg),
         'year_result': book.year,

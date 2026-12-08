@@ -199,7 +199,8 @@ def unenroll(request, key):
         # Leaving would wipe test attempts and works (and reset attempt limits).
         return message(request, _('Нельзя отписаться: у вас есть сданные тесты или задания.'),
                        reverse('course_detail', args=[key]))
-    deleted = CourseEnrollment.objects.filter(course=course, profile=request.profile, completed_at=None).delete()[0]
+    deleted = CourseEnrollment.objects.filter(course=course, profile=request.profile, completed_at=None,
+                                              certificate_code=None).delete()[0]
     if deleted:
         Course.objects.filter(id=course.id, enrollments_count__gt=0) \
             .update(enrollments_count=F('enrollments_count') - 1)
@@ -559,7 +560,8 @@ def certificate_enrollment(request, code):
     the owner of the certificate (a shared university address must not lock students out of their own certificate)."""
     key = 'cert-miss:%s' % (request.META.get('HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR') or '?')
     found = CourseEnrollment.objects.select_related('course__author__user', 'profile__user').filter(
-        certificate_code=code.upper(), course__is_deleted=False, completed_at__isnull=False).first()
+        Q(completed_at__isnull=False) | Q(certificate_result__isnull=False),
+        certificate_code=code.upper(), course__is_deleted=False).first()
     blocked = cache.get(key, 0) >= CERT_MISS_LIMIT
     if found is None:
         if not blocked:
@@ -575,7 +577,7 @@ def certificate_enrollment(request, code):
 
 
 def certificate_page(request, code):
-    from judge.views.course_journal import certificate_summary
+    from judge.views.course_journal import certificate_summary, parts_title
     enrollment = certificate_enrollment(request, code)
     is_owner = request.user.is_authenticated and request.profile.id == enrollment.profile_id
     name = logic.holder_name(enrollment)
@@ -583,7 +585,8 @@ def certificate_page(request, code):
     surname, first, patronymic = logic.split_name(enrollment.profile.user)
     return render(request, 'courses/certificate.html', {
         'title': _('Сертификат'), 'enrollment': enrollment, 'course': enrollment.course,
-        'grades': certificate_summary(enrollment),
+        'grades': certificate_summary(enrollment), 'issued': logic.certificate_date(enrollment),
+        'parts': parts_title(enrollment),
         'instructor': logic.short_name(logic.instructor_name(enrollment.course)),
         'code': enrollment.certificate_code, 'is_owner': is_owner, 'name': name,
         'ask_name': is_owner and not locked and (not name or request.GET.get('edit') == '1'), 'locked': locked,

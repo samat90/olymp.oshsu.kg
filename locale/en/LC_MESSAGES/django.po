@@ -11180,3 +11180,15 @@ msgstr "Delete the material?"
 
 msgid "Материалов пока нет."
 msgstr "No materials yet."
+
+msgid "Сертификат за отдельную четверть или семестр"
+msgstr "Certificate for a single quarter or semester"
+
+msgid "Да"
+msgstr "Yes"
+
+msgid "Нет"
+msgstr "No"
+
+msgid "не проходил"
+msgstr "not taken"

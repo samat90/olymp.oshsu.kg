@@ -1,4 +1,5 @@
 """Course rules in one place: what is open, what counts as done, test grading, the course score, certificates."""
+import datetime
 import hmac
 import re
 from collections import defaultdict
@@ -299,6 +300,14 @@ def holder_name(enrollment):
     return enrollment.certificate_name or full_name(enrollment.profile.user)
 
 
+def certificate_date(enrollment):
+    """The day the certificate was issued, or last gained a quarter."""
+    if enrollment.completed_at is not None:
+        return timezone.localtime(enrollment.completed_at).date()
+    stored = (enrollment.certificate_result or {}).get('date')
+    return datetime.date.fromisoformat(stored) if stored else timezone.localdate()
+
+
 def issue_certificate(enrollment, date=None):
     """Stores the number; the unique column makes a clash with a parallel issue retry with a later number."""
     enrollment.certificate_name = holder_name(enrollment)[:200]
@@ -337,6 +346,16 @@ def refresh(enrollment, progress=None):
             CourseProgress.objects.filter(id=mark.id).update(completed_at=now)
         elif not done_now and mark.completed_at is not None:
             CourseProgress.objects.filter(id=mark.id).update(completed_at=None)
+    done = []
+    if enrollment.completed_at is None and enrollment.course.kind:
+        from judge.utils import gradebook
+        cfg = gradebook.config(enrollment.course)
+        if cfg['by_period']:
+            done = gradebook.passed_periods(enrollment, progress)
+            # Every quarter passed (some perhaps by the teacher's mark) finishes the course as well.
+            if done and done == gradebook.taught_periods(progress.lessons, cfg):
+                year = gradebook.for_enrollment(enrollment, progress).year
+                progress.finished = year is None or year.mark >= cfg['min_mark']
     if progress.finished and enrollment.completed_at is None:
         enrollment.completed_at = now
         achievements.forget(enrollment.profile_id)
@@ -344,7 +363,29 @@ def refresh(enrollment, progress=None):
             issue_certificate(enrollment, timezone.localtime(now).date())
         else:
             enrollment.save(update_fields=['completed_at', 'certificate_code'])
+            if enrollment.certificate_code and enrollment.certificate_result is not None:
+                update_quarters(enrollment, progress, now, full=True)
+    elif done and enrollment.completed_at is None and enrollment.course.certificate:
+        if not enrollment.certificate_code:
+            issue_certificate(enrollment, timezone.localtime(now).date())
+        update_quarters(enrollment, progress, now, done=done)
     return progress
+
+
+def update_quarters(enrollment, progress, now, done=(), full=False):
+    """Adds newly passed quarters to an issued certificate. Marks already printed stay as they were."""
+    from judge.utils import gradebook
+    stored = dict(enrollment.certificate_result or {})
+    had = set(stored.get('done', []))
+    if not full and had >= set(done):
+        return
+    fresh = gradebook.result_snapshot(enrollment, progress)
+    periods = dict(fresh['periods'])
+    periods.update({k: v for k, v in stored.get('periods', {}).items() if int(k) in had})
+    stored.update(periods=periods, year=fresh['year'] if full else None, done=sorted(had | set(done)),
+                  date=timezone.localtime(now).date().isoformat())
+    enrollment.certificate_result = stored
+    CourseEnrollment.objects.filter(id=enrollment.id).update(certificate_result=stored)
 
 
 def touch_lesson(enrollment, lesson, mark=False):
