@@ -8155,3 +8155,6 @@ msgstr "кто проверил"
 
 msgid "Statement"
 msgstr "Условие"
+
+msgid "Everything inside is deleted too. Items inside:"
+msgstr "Всё внутри тоже будет удалено. Элементов внутри:"

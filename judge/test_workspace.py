@@ -72,6 +72,43 @@ class WorkspaceTest(TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertTrue(WorkspaceFile.objects.filter(id=file.id).exists())
 
+    def test_no_endpoint_reaches_another_users_file(self):
+        folder = WorkspaceFile.objects.create(owner=self.other.profile, name='theirs', is_folder=True)
+        file = WorkspaceFile.objects.create(owner=self.other.profile, parent=folder, name='secret.py', content='x')
+        _, mine = self.post('workspace_api_create', {'name': 'mine.py'})
+        mine_id = mine['file']['id']
+        for name, data in (('workspace_api_save', {'content': 'hacked'}), ('workspace_api_rename', {'name': 'h.py'}),
+                           ('workspace_api_move', {'parent': None}), ('workspace_api_share', {'on': True}),
+                           ('workspace_api_delete', {})):
+            for target in (file, folder):
+                response = self.client.post(reverse(name, args=(target.id,)), json.dumps(data),
+                                            content_type='application/json')
+                self.assertEqual(response.status_code, 404, (name, target.name))
+        # Their folder cannot receive my files either.
+        for url, data in ((reverse('workspace_api_create'), {'name': 'in.py', 'parent': folder.id}),
+                          (reverse('workspace_api_move', args=(mine_id,)), {'parent': folder.id})):
+            response = self.client.post(url, json.dumps(data), content_type='application/json')
+            self.assertEqual(response.status_code, 404, url)
+        self.assertEqual(self.client.get(reverse('workspace_api_download') + '?folder=%d' % folder.id).status_code, 404)
+
+        listing = self.client.get(reverse('workspace_api_list')).json()
+        self.assertEqual([f['name'] for f in listing['files']], ['mine.py'])
+        archive = self.client.get(reverse('workspace_api_download')).content
+        self.assertNotIn(b'secret.py', archive)
+        file.refresh_from_db()
+        folder.refresh_from_db()
+        self.assertEqual((file.name, file.content, file.parent_id, file.share_key), ('secret.py', 'x', folder.id, None))
+        self.assertEqual((folder.name, folder.parent_id), ('theirs', None))
+        self.assertEqual(folder.children.count(), 1)
+
+    def test_signed_out_visitor_reaches_no_file(self):
+        file = WorkspaceFile.objects.create(owner=self.user.profile, name='own.py', content='x')
+        self.client.logout()
+        for name in ('workspace_api_get', 'workspace_api_save', 'workspace_api_rename', 'workspace_api_delete'):
+            response = self.client.post(reverse(name, args=(file.id,)), '{}', content_type='application/json')
+            self.assertEqual(response.status_code, 302, name)
+        self.assertTrue(WorkspaceFile.objects.filter(id=file.id, content='x').exists())
+
     def test_share_and_fork(self):
         _, file = self.post('workspace_api_create', {'name': 'share.py', 'content': 'print(42)'})
         _, shared = self.post('workspace_api_share', {'on': True}, file['file']['id'])

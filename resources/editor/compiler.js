@@ -223,8 +223,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 row.draggable = true;
                 row.setAttribute('role', 'treeitem');
                 row.innerHTML = '<i class="fa ' + icon(f) + '"></i><span class="ws-name"></span>' +
-                    '<button type="button" class="ws-del"><i class="fa fa-trash-o"></i></button>';
+                    '<button type="button" class="ws-act ws-more"><i class="fa fa-ellipsis-h"></i></button>' +
+                    '<button type="button" class="ws-act ws-del"><i class="fa fa-trash-o"></i></button>';
                 row.querySelector('.ws-name').textContent = f.name;
+                // Touch screens have no right click or reliable double click: the actions get a button.
+                row.querySelector('.ws-more').title = S.more;
                 row.querySelector('.ws-del').title = S.delete;
                 tree.appendChild(row);
                 if (f.folder && expanded[f.id]) walk(f.id, depth + 1);
@@ -239,6 +242,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!row || row.querySelector('input')) return;
         var f = files[row.dataset.id];
         if (e.target.closest('.ws-del')) { e.stopPropagation(); remove(f); return; }
+        var more = e.target.closest('.ws-more');
+        if (more) {
+            e.stopPropagation();
+            var box = more.getBoundingClientRect();
+            showMenu(box.left, box.bottom + 2, f);
+            return;
+        }
         if (f.folder) {
             // Clicking an open folder that is already highlighted folds it.
             if (selected === f.id || !expanded[f.id]) expanded[f.id] = !expanded[f.id];
@@ -251,6 +261,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     tree.addEventListener('dblclick', function (e) {
         var row = e.target.closest('.ws-item');
+        if (e.target.closest('.ws-act')) return;
         if (row) startRename(files[row.dataset.id]);
     });
     tree.addEventListener('contextmenu', function (e) {
@@ -456,8 +467,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function countInside(id) {
+        return children(id).reduce(function (n, c) { return n + 1 + countInside(c.id); }, 0);
+    }
+
     function remove(file, done) {
-        if (!confirm(fill(S.deleteConfirm, file.name))) return;
+        // A folder takes its contents with it: say how much that is before asking.
+        var inside = file.folder ? countInside(file.id) : 0;
+        var question = fill(S.deleteConfirm, file.name) + (inside ? '\n' + S.deleteInside + ' ' + inside : '');
+        if (!confirm(question)) return;
         request(api + file.id + '/delete/', {}).then(function () {
             var gone = {};
             (function mark(id) {
