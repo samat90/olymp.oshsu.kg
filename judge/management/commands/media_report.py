@@ -10,8 +10,8 @@ import os
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from judge.models import Course, CourseBlock, CourseWork, Profile, Question, Quiz
-from judge.models.quiz import Option
+from judge.models import Course, CourseBlock, CourseWork, Profile, Quiz
+from judge.models.quiz import Option, Question
 
 # Folder -> the (model, field) pairs that may name a file in it.
 OWNERS = {
