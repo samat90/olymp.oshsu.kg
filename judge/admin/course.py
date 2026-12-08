@@ -4,12 +4,18 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
-from judge.models import Course, CourseBlock, CourseLesson, CourseModule, CourseOption, CourseQuestion
+from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseModule, CourseOption, CourseQuestion
 from judge.utils import quiz_images  # noqa: F401  (removes picture files together with their rows)
 
 DISABLE_NOTE = ('Чтобы временно закрыть запись, сдачу работ и правки (например, на время олимпиады), добавьте в '
                 '«Misc configs» ключ courses_disabled со значением — текстом для пользователей. '
                 'Удалите ключ, чтобы снова разрешить.')
+
+
+def recount_learners(course_ids):
+    for course_id in set(course_ids):
+        Course.objects.filter(id=course_id).update(
+            enrollments_count=CourseEnrollment.objects.filter(course_id=course_id).count())
 
 
 class ModuleInline(admin.TabularInline):
@@ -121,9 +127,6 @@ class CourseLessonAdmin(admin.ModelAdmin):
     raw_id_fields = ('course', 'module')
     inlines = [BlockInline]
 
-    def has_add_permission(self, request):
-        return False
-
 
 class OptionInline(admin.TabularInline):
     model = CourseOption
@@ -157,6 +160,21 @@ class CourseEnrollmentAdmin(admin.ModelAdmin):
     list_select_related = ('profile__user', 'course')
     raw_id_fields = ('profile', 'course', 'last_lesson')
     date_hierarchy = 'joined'
+
+    # The number of learners shown in the catalogue is stored on the course.
+    def save_model(self, request, obj, form, change):
+        before = [form.initial['course']] if change and 'course' in form.changed_data else []
+        super().save_model(request, obj, form, change)
+        recount_learners(before + [obj.course_id])
+
+    def delete_model(self, request, obj):
+        super().delete_model(request, obj)
+        recount_learners([obj.course_id])
+
+    def delete_queryset(self, request, queryset):
+        courses = list(queryset.values_list('course_id', flat=True))
+        super().delete_queryset(request, queryset)
+        recount_learners(courses)
 
 
 class CourseWorkAdmin(admin.ModelAdmin):

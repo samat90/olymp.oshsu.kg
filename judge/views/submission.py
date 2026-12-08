@@ -33,7 +33,9 @@ from judge.utils.views import DiggPaginatorMixin, TitleMixin, generic_message
 
 def submission_related(queryset):
     return queryset.select_related('user__user', 'problem', 'language') \
-        .only('id', 'user__user__username', 'user__display_rank', 'user__is_teacher', 'user__rating', 'problem__name',
+        .only('id', 'user__user__username', 'user__display_rank', 'user__is_teacher', 'user__is_developer',
+              'user__rating',
+              'problem__name',
               'problem__code', 'problem__is_public', 'problem__points', 'problem__time_limit',
               'language__short_name', 'language__key', 'date', 'is_archived', 'time', 'memory', 'points', 'result',
               'status', 'case_points', 'case_total', 'current_testcase', 'contest_object',

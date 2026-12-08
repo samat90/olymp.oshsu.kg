@@ -188,6 +188,8 @@ class Profile(models.Model):
     # What a teacher may do (keys of TEACHER_RIGHTS). None means everything: teachers made before the
     # rights existed keep all of them.
     teacher_rights = models.JSONField(verbose_name=_('Права преподавателя'), null=True, blank=True)
+    is_developer = models.BooleanField(verbose_name=_('Разработчик'), default=False,
+                                       help_text=_('Значок разработчика сайта рядом с именем.'))
     rating = models.IntegerField(null=True, default=None)
     user_script = models.TextField(verbose_name=_('user script'), default='', blank=True, max_length=65536,
                                    help_text=_('User-defined JavaScript for site customization.'))

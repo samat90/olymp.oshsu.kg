@@ -85,7 +85,8 @@ class WebAuthnInline(admin.TabularInline):
 
 
 class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
-    fields = ('user', 'full_name', 'is_teacher', 'rights', 'display_rank', 'about', 'organizations', 'timezone',
+    fields = ('user', 'full_name', 'is_teacher', 'rights', 'is_developer', 'display_rank', 'about', 'organizations',
+              'timezone',
               'language',
               'birth_date', 'city', 'country', 'institution', 'grade', 'faculty', 'phone', 'whatsapp', 'telegram',
               'instagram', 'vk', 'github', 'codeforces', 'website', 'visibility', 'ace_theme',
@@ -96,7 +97,7 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
                     'date_joined', 'last_access', 'ip', 'show_public')
     ordering = ('user__username',)
     search_fields = ('user__username', 'ip', 'user__email')
-    list_filter = ('is_teacher', 'language', TimezoneFilter)
+    list_filter = ('is_teacher', 'is_developer', 'language', TimezoneFilter)
     actions_on_top = True
     actions_on_bottom = True
     form = ProfileForm
@@ -122,13 +123,13 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
         super().save_model(request, obj, form, change)
 
     def get_fields(self, request, obj=None):
+        fields = list(self.fields)
+        if not request.user.is_superuser:
+            fields.remove('is_developer')  # only the superuser names the developer of the site
         if request.user.has_perm('judge.totp'):
-            fields = list(self.fields)
             fields.insert(fields.index('is_totp_enabled') + 1, 'totp_key')
             fields.insert(fields.index('totp_key') + 1, 'scratch_codes')
-            return tuple(fields)
-        else:
-            return self.fields
+        return tuple(fields)
 
     def get_readonly_fields(self, request, obj=None):
         fields = self.readonly_fields

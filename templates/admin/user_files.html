@@ -1,23 +1,9 @@
 {% extends "admin/base_site.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block extrastyle %}
     {{ block.super }}
-    <style>
-        .uf-stats { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
-        .uf-stat { padding: 10px 16px; border: 1px solid var(--border-color, #ccc); border-radius: 8px; }
-        .uf-stat b { display: block; font-size: 20px; }
-        .uf-search { margin-bottom: 12px; display: flex; gap: 8px; }
-        .uf-search input[type=text] { padding: 8px 10px; min-width: 220px; }
-        .uf-table { width: 100%; max-width: 62em; }
-        .uf-more { margin-top: 12px; }
-        .uf-wrap { overflow-x: auto; }
-        @media (max-width: 600px) {
-            #content-main .uf-table th, #content-main .uf-table td { padding: 6px 5px !important; font-size: 13px; }
-            .uf-table .uf-wide { display: none; }
-            .uf-search input[type=text] { min-width: 0; flex: 1; }
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'admin/user-files.css' %}?v=1">
 {% endblock %}
 
 {% block breadcrumbs %}
@@ -25,36 +11,73 @@
 {% endblock %}
 
 {% block content %}
-<div id="content-main">
-    <div class="uf-stats">
-        <div class="uf-stat"><b>{{ total_users }}</b>{% trans "пользователей с файлами" %}</div>
-        <div class="uf-stat"><b>{{ totals.files }}</b>{% trans "файлов" %}</div>
-        <div class="uf-stat"><b>{{ totals.folders }}</b>{% trans "папок" %}</div>
-        <div class="uf-stat"><b>{{ total_size }}</b>{% trans "общий размер" %}</div>
+<div id="content-main" class="ufx"
+     data-list="{% url 'admin_user_files_list' %}" data-item="{% url 'admin_user_files_item' 0 %}"
+     data-folders="{% url 'admin_user_files_folders' %}" data-create="{% url 'admin_user_files_create' %}"
+     data-delete="{% url 'admin_user_files_delete' %}" data-download="{% url 'admin_user_files_download' %}"
+     data-share="{% url 'workspace_shared' 'KEY' %}">
+    {% csrf_token %}
+    <p class="ufx-stats" id="ufx-stats"></p>
+
+    <div class="ufx-tools">
+        <input type="search" id="ufx-q" placeholder="{% trans 'Поиск по имени' %}" aria-label="{% trans 'Поиск по имени' %}">
+        <input type="search" id="ufx-user" list="ufx-owners" value="{{ chosen_user }}" autocomplete="off"
+               placeholder="{% trans 'Пользователь' %}" aria-label="{% trans 'Пользователь' %}">
+        <datalist id="ufx-owners">
+            {% for name in owners %}<option value="{{ name }}"></option>{% endfor %}
+        </datalist>
+        <select id="ufx-type" aria-label="{% trans 'Тип' %}">
+            <option value="">{% trans "Все типы" %}</option>
+            <option value="folder">{% trans "Папки" %}</option>
+            {% for key in types %}<option value="{{ key }}">{{ key }}</option>{% endfor %}
+            <option value="none">{% trans "Без языка" %}</option>
+        </select>
+        <select id="ufx-sort" aria-label="{% trans 'Сортировка' %}">
+            <option value="modified:desc">{% trans "Сначала новые" %}</option>
+            <option value="modified:asc">{% trans "Сначала старые" %}</option>
+            <option value="name:asc">{% trans "Имя: А–Я" %}</option>
+            <option value="name:desc">{% trans "Имя: Я–А" %}</option>
+            <option value="size:desc">{% trans "Сначала большие" %}</option>
+            <option value="size:asc">{% trans "Сначала маленькие" %}</option>
+            <option value="user:asc">{% trans "Пользователь: А–Я" %}</option>
+            <option value="user:desc">{% trans "Пользователь: Я–А" %}</option>
+        </select>
+        {% if config.perms.add %}
+            <button type="button" class="ufx-btn" id="ufx-new-file">+ {% trans "Файл" %}</button>
+            <button type="button" class="ufx-btn" id="ufx-new-folder">+ {% trans "Папка" %}</button>
+        {% endif %}
+        <button type="button" class="ufx-btn" id="ufx-zip-user" hidden>⬇ {% trans "Всё (zip)" %}</button>
     </div>
-    <form class="uf-search" method="get">
-        <input type="text" name="q" value="{{ query }}" placeholder="{% trans 'Имя пользователя' %}">
-        <input type="submit" value="{% trans 'Найти' %}">
-    </form>
-    <div class="uf-wrap">
-    <table class="uf-table">
-        <thead><tr><th>{% trans "Пользователь" %}</th><th>{% trans "Файлы" %}</th><th class="uf-wide">{% trans "Папки" %}</th>
-            <th>{% trans "Размер" %}</th><th>{% trans "Изменено" %}</th></tr></thead>
-        <tbody>
-        {% for owner in rows %}
-            <tr>
-                <td><a href="?user={{ owner.user.username|urlencode }}">{{ owner.user.username }}</a></td>
-                <td>{{ owner.files }}</td><td class="uf-wide">{{ owner.folders }}</td><td>{{ owner.human }}</td>
-                <td>{{ owner.last|date:"d.m.y H:i" }}</td>
-            </tr>
-        {% empty %}
-            <tr><td colspan="5">{% trans "Ничего не найдено" %}</td></tr>
-        {% endfor %}
-        </tbody>
+
+    <nav class="ufx-path" id="ufx-path"></nav>
+
+    <div class="ufx-selection" id="ufx-selection" hidden>
+        <b id="ufx-count"></b>
+        <button type="button" class="ufx-btn" id="ufx-bulk-download">{% trans "Скачать" %}</button>
+        {% if config.perms.delete %}
+            <button type="button" class="ufx-btn ufx-danger" id="ufx-bulk-delete">{% trans "Удалить" %}</button>
+        {% endif %}
+        <button type="button" class="ufx-btn" id="ufx-clear">{% trans "Снять выбор" %}</button>
+    </div>
+
+    <table class="ufx-table">
+        <thead>
+        <tr>
+            <th class="ufx-check"><input type="checkbox" id="ufx-all" aria-label="{% trans 'Выбрать все' %}"></th>
+            <th><button type="button" data-sort="name">{% trans "Имя" %}</button></th>
+            <th class="ufx-wide"><button type="button" data-sort="user">{% trans "Пользователь" %}</button></th>
+            <th class="ufx-num"><button type="button" data-sort="size">{% trans "Размер" %}</button></th>
+            <th class="ufx-wide"><button type="button" data-sort="modified">{% trans "Изменено" %}</button></th>
+        </tr>
+        </thead>
+        <tbody id="ufx-rows"></tbody>
     </table>
-    </div>
-    {% if more %}
-        <p class="uf-more"><a class="button" href="?q={{ query|urlencode }}&limit={{ more }}">{% trans "Показать ещё" %}</a></p>
-    {% endif %}
+    <p class="ufx-note" id="ufx-note" role="status"></p>
+    <div id="ufx-sentinel"></div>
+
+    <dialog class="ufx-drawer" id="ufx-view"></dialog>
+    <dialog class="ufx-dialog" id="ufx-ask"></dialog>
 </div>
+{{ config|json_script:"ufx-config" }}
+<script src="{% static 'admin/user-files.js' %}?v=1"></script>
 {% endblock %}

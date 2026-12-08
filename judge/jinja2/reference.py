@@ -7,7 +7,7 @@ from django.contrib.auth.models import AbstractUser
 from django.urls import reverse
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_noop
 from lxml.html import Element
 
 from judge import lxml_tree
@@ -141,6 +141,17 @@ def item_title(item):
     return '<Unknown>'
 
 
+# Profile flag, icon, class and title of the marks shown after a name.
+USER_MARKS = (
+    ('is_developer', 'fa-code', 'developer-mark', gettext_noop('Разработчик сайта')),
+    ('is_teacher', 'fa-graduation-cap', 'teacher-mark', gettext_noop('Преподаватель')),
+)
+
+
+def _user_mark(icon, css, title):
+    return '<i class="fa {0} {1}" title="{2}" aria-label="{2}" role="img"></i>'.format(icon, css, escape(title))
+
+
 @registry.function
 def link_user(user):
     if isinstance(user, Profile):
@@ -151,11 +162,11 @@ def link_user(user):
         user, profile = user.user, user
     else:
         raise ValueError('Expected profile or user, got %s' % (type(user),))
-    badge = ('<i class="fa fa-graduation-cap teacher-mark" title="{0}" aria-label="{0}" role="img"></i>'
-             .format(escape(gettext('Преподаватель'))) if getattr(profile, 'is_teacher', False) else '')
+    badges = ''.join(_user_mark(icon, css, gettext(title)) for flag, icon, css, title in USER_MARKS
+                     if getattr(profile, flag, False))
     return mark_safe(f'<span class="{profile.css_class}">'
                      f'<a href="{escape(reverse("user_page", args=[user.username]))}">'
-                     f'{escape(profile.display_name)}</a>{badge}</span>')
+                     f'{escape(profile.display_name)}</a>{badges}</span>')
 
 
 @registry.function

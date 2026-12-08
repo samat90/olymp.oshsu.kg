@@ -14,6 +14,7 @@
         <aside class="user-sidebar up-side">
             <img src="{{ gravatar(user, 135) }}" class="user-gravatar up-avatar" alt="">
             {% if user.is_teacher %}<span class="teacher-label up-teacher"><i class="fa fa-graduation-cap" aria-hidden="true"></i> {{ _('Преподаватель') }}</span>{% endif %}
+            {% if user.is_developer %}<span class="developer-label up-teacher" title="{{ _('Разработчик сайта') }}"><i class="fa fa-code" aria-hidden="true"></i> {{ _('Разработчик') }}</span>{% endif %}
             <dl class="up-stats">
                 <div><dt>{{ _('Решено задач') }}</dt><dd>{{ user.problem_count }}</dd></div>
                 <div>

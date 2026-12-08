@@ -10988,3 +10988,162 @@ msgstr "Points, 100-point scale"
 
 msgid "Балл из 100"
 msgstr "Score out of 100"
+
+msgid "Разработчик"
+msgstr "Developer"
+
+msgid "Разработчик сайта"
+msgstr "Site developer"
+
+msgid "Значок разработчика сайта рядом с именем."
+msgstr "The site developer mark next to the name."
+
+msgid "Файлы пользователей"
+msgstr "Users' files"
+
+msgid "Выберите пользователя."
+msgstr "Choose a user."
+
+msgid "Недопустимое имя."
+msgstr "This name is not allowed."
+
+msgid "Слишком глубокая вложенность папок."
+msgstr "Folders are nested too deep."
+
+msgid "У пользователя слишком много файлов."
+msgstr "The user has too many files."
+
+msgid "Файл слишком большой."
+msgstr "The file is too large."
+
+msgid "Здесь уже есть файл с таким именем."
+msgstr "A file with this name already exists here."
+
+msgid "Этот файл нельзя изменить здесь."
+msgstr "This file cannot be changed here."
+
+msgid "Папку нельзя переместить внутрь неё самой."
+msgstr "A folder cannot be moved into itself."
+
+msgid "Ничего не выбрано."
+msgstr "Nothing is selected."
+
+msgid "Ничего не найдено"
+msgstr "Nothing found"
+
+msgid "Загрузка…"
+msgstr "Loading…"
+
+msgid "Все файлы"
+msgstr "All files"
+
+msgid "файлов"
+msgstr "files"
+
+msgid "папок"
+msgstr "folders"
+
+msgid "пользователей"
+msgstr "users"
+
+msgid "Папка"
+msgstr "Folder"
+
+msgid "Найдено"
+msgstr "Found"
+
+msgid "Выбрано"
+msgstr "Selected"
+
+msgid "Переименовать"
+msgstr "Rename"
+
+msgid "Переместить"
+msgstr "Move"
+
+msgid "Новый файл"
+msgstr "New file"
+
+msgid "Новая папка"
+msgstr "New folder"
+
+msgid "Куда переместить"
+msgstr "Move to"
+
+msgid "В корень"
+msgstr "To the top level"
+
+msgid "Удалить без возможности восстановления?"
+msgstr "Delete with no way to restore?"
+
+msgid "Файл проекта: скачайте, чтобы открыть."
+msgstr "A project file: download it to open."
+
+msgid "Показано только начало."
+msgstr "Only the beginning is shown."
+
+msgid "Ввод"
+msgstr "Input"
+
+msgid "Элементов внутри"
+msgstr "Items inside"
+
+msgid "Публичная ссылка"
+msgstr "Public link"
+
+msgid "Не получилось. Обновите страницу."
+msgstr "It did not work. Reload the page."
+
+msgid "Изменения не сохранены. Закрыть?"
+msgstr "The changes are not saved. Close?"
+
+msgid "Поиск по имени"
+msgstr "Search by name"
+
+msgid "Все типы"
+msgstr "All types"
+
+msgid "Папки"
+msgstr "Folders"
+
+msgid "Без языка"
+msgstr "No language"
+
+msgid "Сначала новые"
+msgstr "Newest first"
+
+msgid "Сначала старые"
+msgstr "Oldest first"
+
+msgid "Имя: А–Я"
+msgstr "Name: A–Z"
+
+msgid "Имя: Я–А"
+msgstr "Name: Z–A"
+
+msgid "Сначала большие"
+msgstr "Largest first"
+
+msgid "Сначала маленькие"
+msgstr "Smallest first"
+
+msgid "Пользователь: А–Я"
+msgstr "User: A–Z"
+
+msgid "Пользователь: Я–А"
+msgstr "User: Z–A"
+
+msgid "Всё (zip)"
+msgstr "All (zip)"
+
+msgid "Снять выбор"
+msgstr "Clear selection"
+
+msgid "Выбрать все"
+msgstr "Select all"
+
+msgid "Размер"
+msgstr "Size"
+
+msgid "Изменено"
+msgstr "Changed"

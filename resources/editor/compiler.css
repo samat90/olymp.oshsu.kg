@@ -176,13 +176,14 @@ button.gdb-tab-close:hover { background: var(--oe-bg-hover); color: var(--oe-tex
 .ws-menu { z-index: 1000; }
 
 .gdb-nav .ws-name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-.gdb-nav .ws-del {
+.gdb-nav .ws-act {
     flex: none; width: 24px; height: 22px; padding: 0; border: 0; border-radius: 3px; background: none; box-shadow: none;
     color: var(--gdb-nav-muted) !important; cursor: pointer; visibility: hidden;
 }
-.gdb-nav .ws-item:hover .ws-del, .gdb-nav .ws-item.ws-current .ws-del { visibility: visible; }
+.gdb-nav .ws-item:hover .ws-act, .gdb-nav .ws-item.ws-current .ws-act { visibility: visible; }
+.gdb-nav .ws-more:hover { background: rgba(255, 255, 255, .1); }
+.gdb-nav .ws-act .fa { color: inherit; }
 .gdb-nav .ws-del:hover { color: #ff8a80 !important; background: rgba(255, 255, 255, .1); }
-.gdb-nav .ws-del .fa { color: inherit; }
 
 /* Projects dialog */
 .pj-list { max-height: 50vh; overflow: auto; margin: 4px 0 8px; }
@@ -239,7 +240,7 @@ button.gdb-tab-close:hover { background: var(--oe-bg-hover); color: var(--oe-tex
     .gdb-backdrop { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .4); }
     .gdb-links a, .gdb-links button { padding: 12px 18px; }
     .gdb-nav .ws-item { padding: 9px 12px; }
-    .gdb-nav .ws-del { visibility: visible; }
+    .gdb-nav .ws-act { visibility: visible; }
     .gdb-lang button { padding: 8px 0; }
 
     .gdb-main { flex: 1; position: relative; z-index: 0; }
