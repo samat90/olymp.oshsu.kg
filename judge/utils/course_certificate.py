@@ -7,6 +7,7 @@ from django.conf import settings
 from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
+from judge.utils import gradebook
 from judge.utils.course_logic import holder_name, instructor_name, short_name
 
 W, H = 2480, 1754  # A4 landscape at 300 dpi
@@ -22,19 +23,22 @@ TEXTS = {
         'org': 'ОШСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ', 'platform': 'Платформа олимпиадного программирования OshSU Olymp',
         'head': 'СЕРТИФИКАТ', 'sub': 'о прохождении онлайн-курса', 'certify': 'Настоящим подтверждается, что',
         'completed': 'успешно освоил(а) программу курса', 'date': 'Дата выдачи', 'number': 'Регистрационный номер',
-        'teacher': 'Преподаватель курса', 'verify': 'Проверка подлинности',
+        'teacher': 'Преподаватель курса', 'verify': 'Проверка подлинности', 'grade': 'Итоговая оценка',
+        'quarters': 'по четвертям', 'semesters': 'по семестрам',
     },
     'ky': {
         'org': 'ОШ МАМЛЕКЕТТИК УНИВЕРСИТЕТИ', 'platform': 'OshSU Olymp олимпиадалык программалоо платформасы',
         'head': 'СЕРТИФИКАТ', 'sub': 'онлайн-курсту аяктаганы жөнүндө', 'certify': 'Ушуну менен тастыкталат:',
         'completed': 'төмөнкү курстун программасын ийгиликтүү өздөштүрдү', 'date': 'Берилген күнү',
         'number': 'Каттоо номери', 'teacher': 'Курстун окутуучусу', 'verify': 'Аныктыгын текшерүү',
+        'grade': 'Жыйынтык баа', 'quarters': 'чейректер боюнча', 'semesters': 'семестрлер боюнча',
     },
     'en': {
         'org': 'OSH STATE UNIVERSITY', 'platform': 'OshSU Olymp Competitive Programming Platform',
         'head': 'CERTIFICATE', 'sub': 'of online course completion', 'certify': 'This is to certify that',
         'completed': 'has successfully completed the course', 'date': 'Date of issue',
         'number': 'Registration number', 'teacher': 'Course instructor', 'verify': 'Verify authenticity',
+        'grade': 'Final grade', 'quarters': 'by quarter', 'semesters': 'by semester',
     },
 }
 MONTHS = {
@@ -134,6 +138,26 @@ def format_date(date, lang):
     return date.strftime('%B %d, %Y').replace(' 0', ' ')
 
 
+def grade_line(enrollment, text):
+    """'Итоговая оценка: 5 (по четвертям: 5, 4, 5, 5)' for a subject with marks, '' otherwise."""
+    course = enrollment.course
+    if not course.kind:
+        return ''
+    cfg = gradebook.config(course)
+    book = gradebook.for_enrollment(enrollment)
+    if book.year is None:
+        return ''
+
+    def value(result):
+        return str(result.mark) if cfg['show'] == 'five' else '%d%%' % result.percent
+
+    line = '%s: %s' % (text['grade'], value(book.year))
+    if book.periods:
+        parts = text['semesters' if course.kind == course.UNIVERSITY else 'quarters']
+        line += ' (%s: %s)' % (parts, ', '.join(value(book.periods[p]) for p in sorted(book.periods)))
+    return line
+
+
 def render_certificate(enrollment, verify_url):
     """The certificate of a finished enrollment as PDF bytes."""
     import qrcode
@@ -172,6 +196,10 @@ def render_certificate(enrollment, verify_url):
     for line in lines:
         center(draw, y, line, title_font, DARK)
         y += 108 if len(lines) < 3 else 96
+
+    marks = grade_line(enrollment, text)
+    if marks:
+        center(draw, max(y + 8, 1362), marks, fit(draw, marks, 'bold', 46, 1500), INK)
 
     date = timezone.localtime(enrollment.completed_at).date()
     label, value = font('italic', 34), font('bold', 46)

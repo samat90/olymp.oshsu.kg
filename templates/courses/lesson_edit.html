@@ -34,6 +34,8 @@
                 <select id="l-module" class="co-select" name="module"><option value="">{{ _('Без модуля') }}</option>
                     {% for m in modules %}<option value="{{ m.id }}" {% if lesson.module_id == m.id %}selected{% endif %}>{{ m.title }}</option>{% endfor %}
                 </select></div>
+            {% if periods %}<div class="co-field"><label for="l-period">{{ _('Четверть или семестр') }}</label>
+                <select id="l-period" class="co-select" name="period">{% for n in range(0, periods + 1) %}<option value="{{ n }}" {% if lesson.period == n %}selected{% endif %}>{{ n or '—' }}</option>{% endfor %}</select></div>{% endif %}
             <div class="co-field"><label for="l-open">{{ _('Открыть в') }}</label><input id="l-open" class="co-input" type="datetime-local" name="open_at" value="{{ open_at }}"></div>
             <div class="co-field"><label for="l-dead">{{ _('Срок сдачи тестов и заданий') }}</label><input id="l-dead" class="co-input" type="datetime-local" name="deadline" value="{{ deadline }}"></div>
         </div>
@@ -63,6 +65,8 @@
             <form class="co-form" method="post" enctype="multipart/form-data" action="{{ post_url }}">
                 {{ hidden('block_save', 'block', block.id) }}
                 <div class="co-field"><label>{{ _('Заголовок') }}</label><input class="co-input" name="title" value="{{ block.title }}" maxlength="200"></div>
+                {% if periods and block.type in ('test', 'assignment', 'problem') %}<div class="co-field"><label>{{ _('Вид работы') }}</label>
+                    <select class="co-select" name="work">{% for value, label in works %}<option value="{{ value }}" {% if block.work_kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>{% endif %}
                 {% if block.type == 'text' %}
                     <div class="co-field"><label>{{ _('Текст') }} (Markdown, $формулы$, ```код```)</label><textarea class="co-area" name="text" rows="9" maxlength="30000">{{ block.text }}</textarea></div>
                 {% elif block.type == 'video' %}

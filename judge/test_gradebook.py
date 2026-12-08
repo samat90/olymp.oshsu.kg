@@ -1,0 +1,138 @@
+from datetime import timedelta
+
+from django.test import SimpleTestCase, override_settings
+from django.utils import timezone
+
+from judge.models import Course, CourseBlock, CourseMark, CourseWork
+from judge.test_courses import CourseBase, add_block, add_lesson, add_test, make_course, right_answers
+from judge.utils import gradebook
+
+
+def entry(work, percent, cfg=None):
+    return gradebook.entry(work, percent, cfg or gradebook.defaults(Course.SCHOOL))
+
+
+class MarkRuleTests(SimpleTestCase):
+    def setUp(self):
+        self.cfg = gradebook.defaults(Course.SCHOOL)
+
+    def test_thresholds_turn_percent_into_a_mark(self):
+        for percent, mark in ((100, 5), (85, 5), (84.9, 4), (70, 4), (69, 3), (50, 3), (49, 2), (0, 2)):
+            self.assertEqual(gradebook.mark_of(percent, self.cfg), mark, percent)
+
+    def test_rounding_goes_up_from_the_configured_fraction(self):
+        self.assertEqual(gradebook.round_mark(4.5, self.cfg), 5)
+        self.assertEqual(gradebook.round_mark(4.49, self.cfg), 4)
+        strict = dict(self.cfg, round_from=0.6)
+        self.assertEqual(gradebook.round_mark(4.5, strict), 4)
+        self.assertEqual(gradebook.round_mark(4.6, strict), 5)
+
+    def test_average_uses_the_weights(self):
+        # check (weight 3) gives 3, homework (weight 1) gives 5: (3*3 + 5) / 4 = 3.5 -> 4
+        result = gradebook.average([entry('check', 55), entry('home', 90)], self.cfg)
+        self.assertEqual(result.average, 3.5)
+        self.assertEqual(result.mark, 4)
+
+    def test_percent_method_averages_percents_first(self):
+        cfg = dict(self.cfg, method='percent')
+        result = gradebook.average([entry('home', 84, cfg), entry('class', 88, cfg)], cfg)
+        self.assertEqual(result.percent, 86)
+        self.assertEqual(result.mark, 5)
+
+    def test_zero_weight_and_empty_lists_give_nothing(self):
+        cfg = dict(self.cfg, weights=dict(self.cfg['weights'], home=0))
+        self.assertIsNone(gradebook.average([entry('home', 90, cfg)], cfg))
+        self.assertIsNone(gradebook.average([], cfg))
+
+    def test_a_mark_given_by_hand_keeps_its_value(self):
+        for mark in (5, 4, 3, 2):
+            item = gradebook.manual_entry('class', mark, None, self.cfg)
+            self.assertEqual(item.mark, mark)
+            self.assertEqual(gradebook.mark_of(item.percent, self.cfg), mark)
+
+    def test_broken_settings_fall_back_to_defaults(self):
+        course = Course(kind=Course.SCHOOL, grading={'thresholds': {'5': 40, '4': 90, '3': 10}, 'round_from': 'x',
+                                                     'weights': {'home': -4}, 'periods': 99, 'method': '?'})
+        cfg = gradebook.config(course)
+        self.assertEqual(cfg, gradebook.defaults(Course.SCHOOL))
+
+    def test_periods_depend_on_the_kind(self):
+        self.assertEqual(gradebook.config(Course(kind=Course.SCHOOL))['periods'], 4)
+        self.assertEqual(gradebook.config(Course(kind=Course.UNIVERSITY))['periods'], 2)
+        self.assertEqual(gradebook.config(Course(kind=''))['periods'], 0)
+
+
+@override_settings(LANGUAGE_CODE='ru')
+class GradebookTests(CourseBase):
+    def setUp(self):
+        super().setUp()
+        self.course = make_course(self.teacher, kind=Course.SCHOOL)
+        self.first = add_lesson(self.course, 'Системы счисления', period=1)
+        self.test = add_test(self.first)
+        self.second = add_lesson(self.course, 'Контрольная', period=2)
+        self.task = add_block(self.second, CourseBlock.ASSIGNMENT, points=10, work='check', is_required=True)
+        self.enrollment = self.enroll(self.course)
+
+    def book(self):
+        return gradebook.for_enrollment(self.enrollment)
+
+    def solve_test(self):
+        client = self.login(self.student)
+        client.post('/courses/%s/learn/%d/test/%d/' % (self.course.key, self.first.id, self.test.id),
+                    right_answers(self.test))
+
+    def test_nothing_done_means_no_marks(self):
+        book = self.book()
+        self.assertEqual(book.lessons, {})
+        self.assertIsNone(book.year)
+
+    def test_a_test_gives_the_lesson_and_quarter_mark(self):
+        self.solve_test()
+        book = self.book()
+        self.assertEqual(book.lessons[self.first.id].mark, 5)
+        self.assertEqual(book.periods[1].mark, 5)
+        self.assertNotIn(2, book.periods)
+        self.assertEqual(book.year.mark, 5)
+
+    def test_year_is_the_average_of_quarters(self):
+        self.solve_test()
+        CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='-', status=CourseWork.GRADED,
+                                  grade=6)
+        book = self.book()
+        self.assertEqual(book.periods[2].mark, 3)
+        self.assertEqual(book.year.mark, 4)
+
+    def test_pending_work_is_not_counted(self):
+        CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='-')
+        self.assertNotIn(self.second.id, self.book().lessons)
+
+    def test_missed_required_work_counts_as_two_after_the_deadline(self):
+        self.second.deadline = timezone.now() - timedelta(days=1)
+        self.second.save()
+        self.assertEqual(self.book().lessons[self.second.id].mark, 2)
+
+    def test_the_teacher_mark_replaces_the_work_of_the_same_kind(self):
+        self.solve_test()
+        CourseMark.objects.create(enrollment=self.enrollment, lesson=self.first, work='test', mark=3)
+        self.assertEqual(self.book().lessons[self.first.id].mark, 3)
+
+    def test_the_teacher_may_replace_the_quarter_and_the_year(self):
+        self.solve_test()
+        CourseMark.objects.create(enrollment=self.enrollment, period=1, mark=4)
+        CourseMark.objects.create(enrollment=self.enrollment, period=gradebook.YEAR, mark=3)
+        book = self.book()
+        self.assertEqual(book.periods[1].mark, 4)
+        self.assertEqual(book.year.mark, 3)
+
+    def test_a_year_two_does_not_finish_a_school_course(self):
+        self.task.is_required = False
+        self.task.save()
+        self.test.is_required = False
+        self.test.save()
+        CourseMark.objects.create(enrollment=self.enrollment, period=gradebook.YEAR, mark=2)
+        client = self.login(self.student)
+        for lesson in (self.first, self.second):
+            client.get('/courses/%s/learn/%d/' % (self.course.key, lesson.id))
+            client.post('/courses/%s/learn/%d/mark/' % (self.course.key, lesson.id))
+        self.enrollment.refresh_from_db()
+        self.assertIsNone(self.enrollment.completed_at)

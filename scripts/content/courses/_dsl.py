@@ -45,5 +45,31 @@ def pair(title, theory, pitfalls, questions, videos=(), practice='', problems=()
              'blocks': practice_blocks}]
 
 
-def module(title, lessons):
-    return {'title': title, 'lessons': lessons}
+def module(title, lessons, period=0):
+    return {'title': title, 'lessons': lessons, 'period': period}
+
+
+def task(work, title, text, points=10):
+    """A written or practical task: `work` is class, practice, home or check."""
+    return {'type': 'assignment', 'work': work, 'title': title, 'text': text, 'points': points}
+
+
+def school(title, kind, know, can, theory, classwork, practice, homework, questions, problems=(), hw_problems=(),
+           mistakes=''):
+    """One school lesson (one hour). `kind`, `know`, `can` and the homework go to the calendar plan."""
+    work = 'check' if kind == 'контрольная работа' else 'test'
+    blocks = [{'type': 'text', 'text': theory}]
+    if mistakes:
+        blocks.append({'type': 'text', 'title': 'Типичные ошибки', 'text': mistakes})
+    if classwork:
+        blocks.append(task('check' if work == 'check' else 'class', 'Классная работа', classwork))
+    if practice:
+        blocks.append(task('check' if work == 'check' else 'practice', 'Практическая работа', practice))
+    blocks += [{'type': 'problem', 'code': code, 'text': hint, 'work': 'practice'} for code, hint in problems]
+    if homework:
+        blocks.append(task('home', 'Домашнее задание', homework))
+    blocks += [{'type': 'problem', 'code': code, 'text': hint, 'work': 'home'} for code, hint in hw_problems]
+    blocks.append({'type': 'test', 'work': work, 'questions': questions,
+                   'title': 'Контрольный тест' if work == 'check' else 'Проверь себя'})
+    return {'title': title, 'blocks': blocks,
+            'plan': {'type': kind, 'know': know, 'can': can, 'homework': homework}}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block body %}
+<div class="co">
+    <a class="co-back" href="{{ url('course_detail', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
+    <div class="co-row" style="margin-bottom:12px">
+        <h1 class="co-h1">{{ _('Мои оценки') }}</h1>
+        {% if year %}<span class="co-tag co-tag-ok" data-mark="{{ year_result.mark }}">{{ _('Итог') }}: {{ year }}</span>{% endif %}
+    </div>
+    {% for s in sections %}
+        <section class="co-panel">
+            <div class="co-row"><h2 class="co-h2" style="margin:0">{{ s.title }}</h2><span class="co-spacer"></span>
+                {% if s.total %}<b>{{ s.total }}</b>{% endif %}</div>
+            <ul class="co-marks">
+                {% for row in s.lessons %}
+                    <li><a href="{{ url('course_lesson', course.key, row.lesson.id) }}">{{ row.lesson.title }}</a>
+                        <b {% if row.result %}data-mark="{{ row.result.mark }}"{% endif %}>{{ row.value or '·' }}</b>
+                        {% for note in row.notes %}<span class="co-small co-muted">{{ note }}</span>{% endfor %}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endfor %}
+</div>
+<script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}

@@ -309,6 +309,11 @@ def refresh(enrollment, progress=None):
     """Stores finished lessons and the course result (and the certificate number) after any change."""
     progress = progress or build_progress(enrollment)
     now = timezone.now()
+    if progress.finished and enrollment.completed_at is None and enrollment.course.kind:
+        # A subject with marks is not finished while the final mark is 2.
+        from judge.utils import gradebook
+        year = gradebook.for_enrollment(enrollment, progress).year
+        progress.finished = year is None or year.mark > 2
     for lesson in progress.lessons:
         mark = progress.progress.get(lesson.id)
         if mark is None:

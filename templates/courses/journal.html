@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block body %}
+<div class="co">
+    <a class="co-back" href="{{ url('course_edit', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
+    <div class="co-row" style="margin-bottom:12px">
+        <h1 class="co-h1">{{ _('Журнал') }}</h1>
+        <span class="co-spacer"></span>
+        <a class="co-btn" href="{{ url('course_grading', course.key) }}"><i class="fa fa-check-square-o"></i> {{ _('Проверка работ') }}{% if pending %} ({{ pending }}){% endif %}</a>
+        <a class="co-btn" href="{{ url('course_journal_xlsx', course.key) }}{% if group %}?group={{ group|urlencode }}{% endif %}"><i class="fa fa-file-excel-o"></i> Excel</a>
+        <a class="co-btn" href="{{ url('course_system', course.key) }}"><i class="fa fa-sliders"></i> {{ _('Оценки и приглашение') }}</a>
+    </div>
+    <div class="co-row" style="margin-bottom:12px">
+        <div class="co-seg">
+            {% for p, name in periods %}<a class="{% if period == p %}co-on{% endif %}" href="?p={{ p }}{% if group %}&group={{ group|urlencode }}{% endif %}">{{ name }}</a>{% endfor %}
+            <a class="{% if period == 'year' %}co-on{% endif %}" href="?p=year{% if group %}&group={{ group|urlencode }}{% endif %}">{{ _('Год') }}</a>
+        </div>
+        {% if groups %}
+            <div class="co-seg">
+                <a class="{% if not group %}co-on{% endif %}" href="?p={{ period }}">{{ _('Все') }}</a>
+                {% for g in groups %}<a class="{% if group == g %}co-on{% endif %}" href="?p={{ period }}&group={{ g|urlencode }}">{{ g }}</a>{% endfor %}
+            </div>
+        {% endif %}
+    </div>
+    {% if rows %}
+        <div class="co-table-wrap">
+            <table class="co-table co-journal">
+                <thead><tr>
+                    <th>{{ _('Ученик') }}</th>
+                    {% for head, hint in columns %}<th title="{{ hint }}">{{ head }}</th>{% endfor %}
+                    <th>{{ total_name }}</th>
+                </tr></thead>
+                <tbody id="co-rows">
+                    {% for row in rows %}
+                        <tr>
+                            <th scope="row">{{ row.name }}{% if row.enrollment.group and not group %} <span class="co-muted co-small">{{ row.enrollment.group }}</span>{% endif %}</th>
+                            {% for c in row.cells %}<td><a href="{{ url('course_journal_mark', course.key) }}?{{ c.query }}" {% if c.result %}data-mark="{{ c.result.mark }}"{% endif %} aria-label="{{ _('Поставить оценку') }}">{{ c.value }}{% if c.result and c.result.by_hand %}*{% endif %}</a></td>{% endfor %}
+                            <td class="co-total"><a href="{{ url('course_journal_mark', course.key) }}?{{ row.total.query }}" {% if row.total.result %}data-mark="{{ row.total.result.mark }}"{% endif %}>{{ row.total.value or '—' }}</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page.has_next() %}
+            <div class="co-more" data-infinite="#co-rows">
+                <a class="co-btn" rel="next" href="?p={{ period }}{% if group %}&group={{ group|urlencode }}{% endif %}&page={{ page.next_page_number() }}">{{ _('Показать ещё') }}</a>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="co-empty">{{ _('Слушателей пока нет.') }} <a href="{{ url('course_system', course.key) }}">{{ _('Пригласите класс по ссылке') }}</a></div>
+    {% endif %}
+</div>
+<script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}

@@ -57,7 +57,12 @@ class Course(models.Model):
     PUBLIC = 'public'
     LINK = 'link'
     ORG = 'org'
-    ACCESS = ((PUBLIC, _('Открытый')), (LINK, _('По ссылке')), (ORG, _('Для организации')))
+    INVITE = 'invite'
+    ACCESS = ((PUBLIC, _('Открытый')), (LINK, _('По ссылке')), (ORG, _('Для организации')),
+              (INVITE, _('Только по приглашению')))
+    SCHOOL = 'school'
+    UNIVERSITY = 'uni'
+    KINDS = (('', _('Обычный курс')), (SCHOOL, _('Школьный предмет')), (UNIVERSITY, _('Дисциплина вуза')))
     DRAFT = 'draft'
     PUBLISHED = 'published'
     STATUS = ((DRAFT, _('Черновик')), (PUBLISHED, _('Опубликован')))
@@ -86,6 +91,11 @@ class Course(models.Model):
     certificate = models.BooleanField(verbose_name=_('certificate'), default=True)
     reviews_on = models.BooleanField(verbose_name=_('reviews'), default=True)
     auto_mode = models.BooleanField(verbose_name=_('automatic mode'), default=True)
+    kind = models.CharField(verbose_name=_('course kind'), max_length=6, choices=KINDS, blank=True, default='')
+    grading = models.JSONField(verbose_name=_('grading system'), default=dict, blank=True)
+    ai_check = models.BooleanField(verbose_name=_('AI checks written work'), default=False)
+    invite_code = models.CharField(verbose_name=_('invitation code'), max_length=12, unique=True, null=True,
+                                   blank=True)
     enrollments_count = models.PositiveIntegerField(verbose_name=_('learners'), default=0)
     created = models.DateTimeField(verbose_name=_('created'), auto_now_add=True)
     updated = models.DateTimeField(verbose_name=_('updated'), auto_now=True, db_index=True)
@@ -128,6 +138,12 @@ class Course(models.Model):
             return True
         if self.is_hidden or self.status != self.PUBLISHED:
             return False
+        # Whoever has joined (by invitation, for example) keeps seeing the course.
+        joined = self.access in (self.ORG, self.INVITE) and user.is_authenticated
+        if joined and self.enrollments.filter(profile_id=user.profile.id).exists():
+            return True
+        if self.access == self.INVITE:
+            return False
         if self.access == self.ORG:
             return user.is_authenticated and self.organization_id is not None and \
                 user.profile.organizations.filter(id=self.organization_id).exists()
@@ -162,6 +178,7 @@ class CourseLesson(models.Model):
     is_draft = models.BooleanField(verbose_name=_('draft'), default=False)
     is_required = models.BooleanField(verbose_name=_('required'), default=True)
     mark_required = models.BooleanField(verbose_name=_('needs the "Learned" mark'), default=True)
+    period = models.PositiveSmallIntegerField(verbose_name=_('quarter or semester'), default=0)
     open_at = models.DateTimeField(verbose_name=_('opens at'), null=True, blank=True)
     deadline = models.DateTimeField(verbose_name=_('deadline'), null=True, blank=True)
     created = models.DateTimeField(verbose_name=_('created'), auto_now_add=True)
@@ -188,6 +205,8 @@ class CourseBlock(models.Model):
         (TEST, _('Тест')), (ASSIGNMENT, _('Задание')), (PROBLEM, _('Задача сайта')),
     )
     GRADED = (TEST, ASSIGNMENT, PROBLEM)
+    WORKS = (('class', _('Классная работа')), ('practice', _('Практическая работа')),
+             ('home', _('Домашняя работа')), ('test', _('Тест')), ('check', _('Контрольная работа')))
 
     lesson = models.ForeignKey(CourseLesson, verbose_name=_('lesson'), related_name='blocks', on_delete=CASCADE)
     order = models.PositiveSmallIntegerField(verbose_name=_('order'), default=0)
@@ -201,6 +220,7 @@ class CourseBlock(models.Model):
                                 related_name='+')
     points = models.PositiveSmallIntegerField(verbose_name=_('points'), default=10)
     is_required = models.BooleanField(verbose_name=_('required'), default=True)
+    work = models.CharField(verbose_name=_('kind of work'), max_length=8, choices=WORKS, blank=True)
     data = models.JSONField(verbose_name=_('parameters'), default=dict, blank=True)
 
     class Meta:
@@ -214,6 +234,11 @@ class CourseBlock(models.Model):
     @property
     def graded(self):
         return self.type in self.GRADED
+
+    @property
+    def work_kind(self):
+        """The chosen kind of work, or the usual one for this type of block."""
+        return self.work or ('test' if self.type == self.TEST else 'practice')
 
 
 class CourseQuestion(models.Model):
@@ -261,6 +286,7 @@ class CourseEnrollment(models.Model):
     profile = models.ForeignKey(Profile, verbose_name=_('user'), related_name='course_enrollments', on_delete=CASCADE)
     joined = models.DateTimeField(verbose_name=_('joined'), auto_now_add=True)
     completed_at = models.DateTimeField(verbose_name=_('completed'), null=True, blank=True)
+    group = models.CharField(verbose_name=_('class or group'), max_length=30, blank=True)
     # Fixed when the certificate gets its name: later changes of the profile do not rename it.
     certificate_name = models.CharField(verbose_name=_('name on the certificate'), max_length=200, blank=True)
     certificate_code = models.CharField(verbose_name=_('certificate'), max_length=16, unique=True, null=True,
@@ -330,6 +356,7 @@ class CourseWork(models.Model):
     graded_by = models.ForeignKey(Profile, verbose_name=_('graded by'), null=True, blank=True, on_delete=SET_NULL,
                                   related_name='+')
     graded_at = models.DateTimeField(verbose_name=_('graded at'), null=True, blank=True)
+    checked_by_ai = models.BooleanField(verbose_name=_('checked by AI'), default=False)
 
     class Meta:
         verbose_name = _('assignment submission')
@@ -363,3 +390,30 @@ class CourseReview(models.Model):
         verbose_name_plural = _('course reviews')
         ordering = ['-created']
         constraints = [models.UniqueConstraint(fields=['course', 'profile'], name='course_review_unique')]
+
+
+class CourseMark(models.Model):
+    """A mark the teacher puts by hand: for a lesson (a kind of work in it, or the whole lesson), a quarter or
+    the year (lesson empty)."""
+    enrollment = models.ForeignKey(CourseEnrollment, verbose_name=_('enrollment'), related_name='marks',
+                                   on_delete=CASCADE)
+    lesson = models.ForeignKey(CourseLesson, verbose_name=_('lesson'), null=True, blank=True, related_name='marks',
+                               on_delete=CASCADE)
+    period = models.PositiveSmallIntegerField(verbose_name=_('quarter or semester'), default=0)
+    work = models.CharField(verbose_name=_('kind of work'), max_length=8, choices=CourseBlock.WORKS, blank=True)
+    mark = models.PositiveSmallIntegerField(verbose_name=_('mark'), null=True, blank=True)
+    percent = models.FloatField(verbose_name=_('percent'), null=True, blank=True)
+    note = models.CharField(verbose_name=_('comment'), max_length=300, blank=True)
+    given_by = models.ForeignKey(Profile, verbose_name=_('graded by'), null=True, blank=True, on_delete=SET_NULL,
+                                 related_name='+')
+    updated = models.DateTimeField(verbose_name=_('updated'), auto_now=True)
+
+    class Meta:
+        verbose_name = _('journal mark')
+        verbose_name_plural = _('journal marks')
+        constraints = [
+            models.UniqueConstraint(fields=['enrollment', 'lesson', 'work'], name='course_mark_lesson_unique',
+                                    condition=models.Q(lesson__isnull=False)),
+            models.UniqueConstraint(fields=['enrollment', 'period'], name='course_mark_period_unique',
+                                    condition=models.Q(lesson__isnull=True)),
+        ]

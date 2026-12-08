@@ -18,7 +18,7 @@ from judge.views import about, anticheat, contest_tools, course as course_views,
     guide, legal, quiz as quiz_views, quiz_editor, typing as typing_views
 from judge.views import achievements as achievement_views, cards as card_views, daily as daily_views, \
     ort as ort_views
-from judge.views import classroom as class_views, course_ai as course_ai_views, hints as hint_views
+from judge.views import classroom as class_views, course_ai as course_ai_views, course_journal, hints as hint_views
 from judge.views import ort_bank as ort_bank_views, question_insert as question_insert_views
 from judge.views import teacher_problems as teacher_views, teacher_request as teacher_request_views
 from judge.views.default_avatar import default_avatar
@@ -216,7 +216,14 @@ urlpatterns = [
         path('certificate/<str:code>/name/', course_views.certificate_name, name='course_certificate_name'),
         path('certificate/<str:code>/qr.svg', course_views.certificate_qr, name='course_certificate_qr'),
         path('certificate/<str:code>/file.pdf', course_views.certificate_pdf, name='course_certificate_pdf'),
+        path('join/<str:code>/', course_journal.join, name='course_join'),
         path('<str:key>/', course_views.course_detail, name='course_detail'),
+        path('<str:key>/system/', course_journal.system, name='course_system'),
+        path('<str:key>/journal/', course_journal.journal, name='course_journal'),
+        path('<str:key>/journal.xlsx', course_journal.journal_xlsx, name='course_journal_xlsx'),
+        path('<str:key>/journal/mark/', course_journal.journal_mark, name='course_journal_mark'),
+        path('<str:key>/grades/', course_journal.grades, name='course_grades'),
+        path('<str:key>/grading/<int:work_id>/ai/', course_journal.ai_check, name='course_ai_check'),
         path('<str:key>/enroll/', course_views.enroll, name='course_enroll'),
         path('<str:key>/leave/', course_views.unenroll, name='course_leave'),
         path('<str:key>/rate/', course_views.rate, name='course_rate'),

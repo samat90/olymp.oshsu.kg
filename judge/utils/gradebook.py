@@ -1,0 +1,212 @@
+"""Marks of a course with a grading system: lesson, quarter (or semester) and year results.
+
+Every graded work gives a percent and a mark (5, 4, 3, 2 by the thresholds). A lesson and a quarter are the
+weighted average of their works, the year is the average of the quarters. The teacher's own mark (CourseMark)
+replaces the calculated one.
+"""
+import math
+from dataclasses import dataclass, field
+
+from django.utils import timezone
+
+from judge.models import Course, CourseBlock, CourseMark, CourseWork
+from judge.utils import course_logic as logic
+
+YEAR = 9  # CourseMark.period of the year mark
+MARKS = (5, 4, 3, 2)
+WEIGHTS = {'class': 1, 'practice': 2, 'home': 1, 'test': 1, 'check': 3}
+THRESHOLDS = {'5': 85, '4': 70, '3': 50}
+PERIODS = {Course.SCHOOL: 4, Course.UNIVERSITY: 2}
+MAX_PERIODS = 4
+MAX_WEIGHT = 10
+SHOW = ('five', 'percent')
+METHODS = ('marks', 'percent')
+
+
+def defaults(kind):
+    return {'show': 'five', 'method': 'marks', 'round_from': 0.5, 'periods': PERIODS.get(kind, 0),
+            'thresholds': dict(THRESHOLDS), 'weights': dict(WEIGHTS)}
+
+
+def _number(value, low, high, default):
+    try:
+        value = float(str(value).replace(',', '.'))
+    except (TypeError, ValueError):
+        return default
+    return value if low <= value <= high else default
+
+
+def clean_config(raw, kind):
+    """Settings from the database or a form; every broken value is replaced by the default."""
+    cfg = defaults(kind)
+    raw = raw if isinstance(raw, dict) else {}
+    if raw.get('show') in SHOW:
+        cfg['show'] = raw['show']
+    if raw.get('method') in METHODS:
+        cfg['method'] = raw['method']
+    cfg['round_from'] = _number(raw.get('round_from'), 0.1, 0.9, cfg['round_from'])
+    cfg['periods'] = int(_number(raw.get('periods'), 0, MAX_PERIODS, cfg['periods']))
+    given = raw.get('thresholds') if isinstance(raw.get('thresholds'), dict) else {}
+    steps = {key: int(_number(given.get(key), 1, 100, THRESHOLDS[key])) for key in THRESHOLDS}
+    if steps['5'] > steps['4'] > steps['3']:
+        cfg['thresholds'] = steps
+    weights = raw.get('weights') if isinstance(raw.get('weights'), dict) else {}
+    cfg['weights'] = {key: _number(weights.get(key), 0, MAX_WEIGHT, value) for key, value in WEIGHTS.items()}
+    return cfg
+
+
+def config(course):
+    return clean_config(course.grading, course.kind)
+
+
+def mark_of(percent, cfg):
+    for mark in MARKS[:-1]:
+        if percent >= cfg['thresholds'][str(mark)] - 1e-9:
+            return mark
+    return 2
+
+
+def round_mark(value, cfg):
+    whole = math.floor(value + 1e-9)
+    return int(min(5, max(2, whole + (value - whole >= cfg['round_from'] - 1e-9))))
+
+
+def typical_percent(mark, cfg):
+    """The percent standing for a mark put by hand: the middle of its range."""
+    steps = [0, cfg['thresholds']['3'], cfg['thresholds']['4'], cfg['thresholds']['5'], 100]
+    return (steps[mark - 2] + steps[mark - 1]) / 2 if mark > 2 else steps[1] / 2
+
+
+@dataclass(frozen=True)
+class Entry:
+    work: str
+    percent: float
+    mark: int
+
+
+@dataclass(frozen=True)
+class Result:
+    average: float   # weighted average of the marks, two decimals
+    percent: int
+    mark: int
+    by_hand: bool = False
+
+
+def entry(work, percent, cfg):
+    percent = min(100.0, max(0.0, float(percent)))
+    return Entry(work, percent, mark_of(percent, cfg))
+
+
+def manual_entry(work, mark, percent, cfg):
+    if mark:
+        return Entry(work, typical_percent(mark, cfg), mark)
+    return entry(work, percent or 0, cfg)
+
+
+def _result(average, percent, cfg, by_hand=False):
+    mark = round_mark(average, cfg) if cfg['method'] == 'marks' else mark_of(percent, cfg)
+    return Result(round(average, 2), int(percent + 0.5), mark, by_hand)
+
+
+def average(entries, cfg):
+    """The weighted result of works; None when there is nothing with a weight."""
+    pairs = [(cfg['weights'].get(item.work, 1), item) for item in entries]
+    total = sum(weight for weight, _item in pairs)
+    if not total:
+        return None
+    return _result(sum(w * item.mark for w, item in pairs) / total,
+                   sum(w * item.percent for w, item in pairs) / total, cfg)
+
+
+def hand_result(mark, cfg):
+    item = manual_entry('', mark.mark, mark.percent, cfg)
+    return Result(float(item.mark), int(item.percent + 0.5), item.mark, True)
+
+
+def block_entry(block, state, deadline_passed, cfg):
+    """What one graded block says about the learner; None when there is no result yet."""
+    done = False
+    if block.type == CourseBlock.TEST:
+        done = state.attempts > 0
+    elif block.type == CourseBlock.ASSIGNMENT:
+        if state.work is not None and state.work.status != CourseWork.RETURNED:
+            if state.work.status != CourseWork.GRADED:
+                return None   # waiting for the check
+            done = True
+    else:
+        done = state.score > 0
+    if done:
+        return entry(block.work_kind, 100 * state.score / state.maximum, cfg) if state.maximum else None
+    if deadline_passed and block.is_required:
+        return entry(block.work_kind, 0, cfg)
+    return None
+
+
+@dataclass
+class Book:
+    """The marks of one learner."""
+    entries: dict = field(default_factory=dict)   # {lesson id: [Entry]}
+    lessons: dict = field(default_factory=dict)   # {lesson id: Result}
+    periods: dict = field(default_factory=dict)   # {period: Result}
+    year: Result = None
+
+
+def build(progress, manual, cfg, now=None):
+    """The marks from a learner's progress and the teacher's own marks (CourseMark rows)."""
+    now = now or timezone.now()
+    by_lesson, totals = {}, {}
+    for mark in manual:
+        if mark.lesson_id:
+            by_lesson.setdefault(mark.lesson_id, {})[mark.work] = mark
+        else:
+            totals[mark.period] = mark
+    book = Book()
+    in_period = {}
+    for lesson in progress.lessons:
+        passed = lesson.deadline is not None and lesson.deadline < now
+        entries = []
+        for block in progress.blocks.get(lesson.id, ()):
+            if block.graded:
+                item = block_entry(block, progress.states[block.id], passed, cfg)
+                if item:
+                    entries.append(item)
+        own = by_lesson.get(lesson.id, {})
+        entries = [item for item in entries if item.work not in own]
+        entries += [manual_entry(work, m.mark, m.percent, cfg) for work, m in own.items() if work]
+        result = average(entries, cfg)
+        if '' in own:   # the teacher's mark for the whole lesson
+            result = hand_result(own[''], cfg)
+            entries = [Entry('class', float(result.percent), result.mark)]
+        if result is None:
+            continue
+        book.entries[lesson.id] = entries
+        book.lessons[lesson.id] = result
+        in_period.setdefault(lesson.period, []).extend(entries)
+    periods = cfg['periods']
+    for period in range(1, periods + 1):
+        result = hand_result(totals[period], cfg) if period in totals else average(in_period.get(period, []), cfg)
+        if result:
+            book.periods[period] = result
+    if YEAR in totals:
+        book.year = hand_result(totals[YEAR], cfg)
+    elif periods and book.periods:
+        results = list(book.periods.values())
+        book.year = _result(sum(r.mark for r in results) / len(results),
+                            sum(r.percent for r in results) / len(results), cfg)
+    elif not periods:
+        book.year = average([item for items in book.entries.values() for item in items], cfg)
+    return book
+
+
+def for_rows(course, rows):
+    """{enrollment id: Book} for rows of {'enrollment', 'progress'}; one query for the teacher's marks."""
+    cfg = config(course)
+    manual = {}
+    for mark in CourseMark.objects.filter(enrollment_id__in=[row['enrollment'].id for row in rows]):
+        manual.setdefault(mark.enrollment_id, []).append(mark)
+    return {row['enrollment'].id: build(row['progress'], manual.get(row['enrollment'].id, []), cfg) for row in rows}
+
+
+def for_enrollment(enrollment, progress=None):
+    progress = progress or logic.build_progress(enrollment)
+    return build(progress, list(CourseMark.objects.filter(enrollment=enrollment)), config(enrollment.course))

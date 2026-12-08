@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block body %}
+<div class="co">
+    <section class="co-panel co-form" style="max-width:520px;margin:20px auto">
+        <h1 class="co-h1">{{ course.title }}</h1>
+        {% if enrollment %}
+            <a class="co-btn co-btn-primary" href="{{ url('course_learn', course.key) }}">{{ _('Продолжить') }}</a>
+        {% else %}
+            <form class="co-form" method="post">
+                {% csrf_token %}
+                <div class="co-field"><label for="j-group">{{ _('Класс или группа') }}</label>
+                    <input id="j-group" class="co-input" name="group" maxlength="30" value="{{ group }}"></div>
+                {% if not name %}<p class="co-small co-muted" style="margin:0"><a href="{{ url('user_edit_profile') }}">{{ _('Укажите фамилию и имя в профиле, чтобы учитель узнал вас в журнале.') }}</a></p>{% endif %}
+                <button class="co-btn co-btn-primary co-btn-lg" type="submit">{{ _('Присоединиться') }}</button>
+            </form>
+        {% endif %}
+    </section>
+</div>
+<script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}

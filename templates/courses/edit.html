@@ -53,6 +53,8 @@
         <span class="co-spacer"></span>
         <a class="co-btn" href="{{ url('course_detail', course.key) }}"><i class="fa fa-eye"></i> {{ _('Страница курса') }}</a>
         <a class="co-btn" href="{{ url('course_students', course.key) }}"><i class="fa fa-users"></i> {{ _('Слушатели') }} ({{ learners }})</a>
+        <a class="co-btn" href="{{ url('course_journal', course.key) }}"><i class="fa fa-table"></i> {{ _('Журнал') }}</a>
+        <a class="co-btn" href="{{ url('course_system', course.key) }}"><i class="fa fa-sliders"></i> {{ _('Оценки и приглашение') }}</a>
         <a class="co-btn" href="{{ url('course_grading', course.key) }}"><i class="fa fa-check-square-o"></i> {{ _('Проверка работ') }}{% if pending %} ({{ pending }}){% endif %}</a>
     </div>
 
@@ -108,6 +110,7 @@
                     <option value="public" {% if course.access == 'public' %}selected{% endif %}>{{ _('Все (в каталоге)') }}</option>
                     <option value="link" {% if course.access == 'link' %}selected{% endif %}>{{ _('Только по ссылке') }}</option>
                     <option value="org" {% if course.access == 'org' %}selected{% endif %}>{{ _('Только моя организация') }}</option>
+                    <option value="invite" {% if course.access == 'invite' %}selected{% endif %}>{{ _('Только по приглашению') }}</option>
                 </select></div>
             <div class="co-field"><label for="s-org">{{ _('Организация') }}</label>
                 <select id="s-org" class="co-select" name="organization">

@@ -40,6 +40,10 @@
             {% if enrollment %}
                 <div class="co-bar" style="margin-bottom:6px"><i style="width:{{ progress.percent }}%"></i></div>
                 <p class="co-small co-muted" style="margin:0 0 10px">{{ _('Пройдено') }}: {{ progress.percent }}%{% if progress.score_percent is not none %} · {{ _('Балл') }}: {{ progress.score_percent }}%{% endif %}</p>
+                {% if grades %}
+                    <p class="co-small" style="margin:0 0 10px">{% for roman, value in grades.periods %}{{ roman }}: <b>{{ value }}</b> · {% endfor %}{% if grades.year %}{{ _('Итог') }}: <b>{{ grades.year }}</b>{% endif %}</p>
+                    <a class="co-btn" href="{{ url('course_grades', course.key) }}"><i class="fa fa-star-o"></i> {{ _('Мои оценки') }}</a>
+                {% endif %}
                 {% if lesson_total %}<a class="co-btn co-btn-primary co-btn-lg" href="{{ url('course_learn', course.key) }}">{% if enrollment.completed_at %}{{ _('Открыть курс') }}{% elif progress.percent %}{{ _('Продолжить') }}{% else %}{{ _('Начать') }}{% endif %}</a>{% endif %}
                 {% if enrollment.certificate_code %}<a class="co-btn" href="{{ url('course_certificate', enrollment.certificate_code) }}"><i class="fa fa-certificate"></i> {{ _('Сертификат') }}</a>{% endif %}
                 {% if not enrollment.completed_at %}
@@ -57,6 +61,7 @@
                 {% if first %}<a class="co-btn" href="{{ url('course_lesson', course.key, first.id) }}"><i class="fa fa-eye"></i> {{ _('Посмотреть как слушатель') }}</a>{% endif %}
                 <a class="co-btn" href="{{ url('course_edit', course.key) }}"><i class="fa fa-pencil"></i> {{ _('Править курс') }}</a>
                 <a class="co-btn" href="{{ url('course_students', course.key) }}"><i class="fa fa-users"></i> {{ _('Слушатели') }}</a>
+                <a class="co-btn" href="{{ url('course_journal', course.key) }}"><i class="fa fa-table"></i> {{ _('Журнал') }}</a>
                 <form method="post" action="{{ url('course_copy', course.key) }}" data-confirm="{{ _('Создать копию курса?') }}">{% csrf_token %}<button class="co-btn" type="submit"><i class="fa fa-clone"></i> {{ _('Копировать') }}</button></form>
             {% endif %}
         </aside>

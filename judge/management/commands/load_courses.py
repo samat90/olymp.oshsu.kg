@@ -9,12 +9,15 @@ blocks added by teachers, are never touched or removed. Runs after every deploy 
 A course folder holds course.py (META: key, title, subject, language, lang, version, description, ...) and files
 m*.py, each defining MODULE = {'title': ..., 'lessons': [{'title', 'required', 'blocks': [...]}]}.
 The shared helpers in ../_dsl.py are available in all of them. Block specs are dicts with a 'type': text, video,
-test, assignment, problem, file, image.
+test, assignment, problem, file (a 'path' under scripts/content/, copied to media), image. A module may name its
+'period' (quarter), a graded block its 'work' (kind of work); META may set 'kind', 'grading', 'auto_mode'.
 """
 import os
 import re
 
 from django.conf import settings
+from django.core.files import File
+from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
@@ -24,6 +27,7 @@ from judge.models.course import youtube_id
 from judge.utils.course_logic import full_name
 
 DEFAULT_DIR = os.path.join(settings.BASE_DIR, 'scripts', 'content', 'courses')
+FILES_DIR = os.path.join(settings.BASE_DIR, 'scripts', 'content')   # sources of file blocks: textbooks/...
 MODULE_FILE = re.compile(r'm[0-9]+\.py')
 
 
@@ -86,9 +90,21 @@ def validate(meta, modules):
                 where = 'module %d lesson %d block %d' % (mi, li, bi)
                 if block['type'] == 'video' and not youtube_id(block['video']):
                     raise CourseContentError('%s: bad video link' % where)
+                if block['type'] == 'file' and not os.path.isfile(os.path.join(FILES_DIR, block['path'])):
+                    raise CourseContentError('%s: no file %s' % (where, block['path']))
+                if block.get('work') and block['work'] not in dict(CourseBlock.WORKS):
+                    raise CourseContentError('%s: unknown kind of work %s' % (where, block['work']))
                 if block['type'] == 'test':
                     for qi, q in enumerate(block['questions'], 1):
                         check_question(q, '%s question %d' % (where, qi))
+
+
+def stored_file(path):
+    """The media name of a file shipped with the content; copied there once."""
+    if not default_storage.exists(path):
+        with open(os.path.join(FILES_DIR, path), 'rb') as handle:
+            default_storage.save(path, File(handle))
+    return path
 
 
 def version_key(key):
@@ -152,20 +168,22 @@ class Command(BaseCommand):
             subject=meta.get('subject', ''),
             language=meta.get('language', 'ru'), description=meta.get('description', ''), access=Course.PUBLIC,
             status=Course.PUBLISHED, sequential=meta.get('sequential', False),
-            pass_percent=meta.get('pass_percent', 0), certificate=True, reviews_on=True, auto_mode=True)
+            pass_percent=meta.get('pass_percent', 0), certificate=True, reviews_on=True,
+            auto_mode=meta.get('auto_mode', True), kind=meta.get('kind', ''), grading=meta.get('grading', {}),
+            ai_check=meta.get('ai_check', False))
         lang = meta.get('lang', 'python')
         for mi, module in enumerate(modules):
             row = CourseModule.objects.create(course=course, title=module['title'], order=mi)
             for li, lesson in enumerate(module['lessons']):
                 item = CourseLesson.objects.create(
-                    course=course, module=row, order=li, title=lesson['title'],
+                    course=course, module=row, order=li, title=lesson['title'], period=module.get('period', 0),
                     is_required=lesson.get('required', True), mark_required=lesson.get('mark', True))
                 for bi, block in enumerate(lesson['blocks']):
                     self.add_block(item, bi, block, lang)
 
     def block_fields(self, spec, lang):
         kind = spec['type']
-        fields = {'title': spec.get('title', ''), 'text': spec.get('text', ''),
+        fields = {'title': spec.get('title', ''), 'text': spec.get('text', ''), 'work': spec.get('work', ''),
                   'points': spec.get('points', 10), 'data': spec.get('data', {})}
         if kind == 'video':
             fields['youtube_id'] = youtube_id(spec['video'])
@@ -190,6 +208,8 @@ class Command(BaseCommand):
                 return
             block.problem = problem
             block.title = block.title or problem.name
+        if kind == 'file':
+            block.file.name = stored_file(spec['path'])
         block.save()
         if kind == 'test':
             for qi, q in enumerate(spec['questions']):
@@ -237,13 +257,13 @@ class Command(BaseCommand):
                 item = lessons[li] if li < len(lessons) else None
                 if item is None:
                     item = CourseLesson.objects.create(
-                        course=course, module=row, order=li, title=lesson['title'],
+                        course=course, module=row, order=li, title=lesson['title'], period=module.get('period', 0),
                         is_required=lesson.get('required', True), mark_required=lesson.get('mark', True))
                     lessons.append(item)
                     changed += 1
-                elif item.title != lesson['title']:
-                    item.title = lesson['title']
-                    item.save(update_fields=['title'])
+                elif (item.title, item.period) != (lesson['title'], module.get('period', 0)):
+                    item.title, item.period = lesson['title'], module.get('period', 0)
+                    item.save(update_fields=['title', 'period'])
                     changed += 1
                 changed += self.refresh_blocks(item, lesson['blocks'], lang)
         return changed
@@ -261,6 +281,8 @@ class Command(BaseCommand):
                 continue  # a teacher put another kind of block here: leave it
             fields = self.block_fields(spec, lang)
             keep = {'text': fields['text'], 'title': fields['title']}
+            if fields['work']:
+                keep['work'] = fields['work']
             if block.type == 'video':
                 keep['youtube_id'] = fields['youtube_id']
             if block.type == 'problem':

@@ -14,6 +14,7 @@
         <div class="co-bar" style="margin-bottom:6px"><i style="width:{{ progress.percent }}%"></i></div>
         <div class="co-small co-muted" style="margin-bottom:8px">{{ progress.percent }}%{% if progress.score_percent is not none %} · {{ _('Балл') }} {{ progress.score_percent }}%{% endif %}</div>
     {% endif %}
+    {% if enrollment and course.kind %}<a class="co-btn co-btn-sm" style="margin-bottom:8px" href="{{ url('course_grades', course.key) }}"><i class="fa fa-star-o"></i> {{ _('Мои оценки') }}</a>{% endif %}
     <button type="button" class="co-btn co-btn-sm co-tree-toggle" data-co-tree><i class="fa fa-bars"></i> {{ _('Программа') }}</button>
     <div class="co-tree-list">
         {% for module, lessons in groups %}

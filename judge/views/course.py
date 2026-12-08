@@ -17,7 +17,7 @@ from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
     CourseReview, CourseWork, MiscConfig
-from judge.utils import course_logic as logic
+from judge.utils import course_grader, course_logic as logic
 
 CATALOG_PAGE = 24
 WORK_MAX = 10 * 1024 * 1024
@@ -146,6 +146,7 @@ def structure(course, lessons):
 
 
 def course_detail(request, key):
+    from judge.views.course_journal import grade_summary
     course = get_course(request, key)
     can_edit = course.can_edit(request.user)
     lessons = logic.ordered_lessons(course, drafts=can_edit)
@@ -161,6 +162,7 @@ def course_detail(request, key):
         'reviews': reviews[:20], 'summary': summary, 'my_review': mine, 'first': first,
         'closed': section_closed(), 'can_review': enrollment is not None and course.reviews_on, 'now': timezone.now(),
         'authors': [course.author] + list(course.coauthors.select_related('user')),
+        'grades': grade_summary(enrollment, progress) if enrollment else None,
         'can_copy': can_edit, 'can_delete': course.can_delete(request.user),
     })
 
@@ -456,6 +458,8 @@ def submit_work(request, key, lesson_id, block_id):
     if course.auto_mode:
         logic.autograde(work, block)
         logic.refresh(enrollment)
+    elif course.ai_check and course_grader.is_available():
+        transaction.on_commit(lambda: course_grader.launch(work.id))
     return redirect(back)
 
 
@@ -564,6 +568,7 @@ def certificate_enrollment(request, code):
 
 
 def certificate_page(request, code):
+    from judge.views.course_journal import grade_summary
     enrollment = certificate_enrollment(request, code)
     is_owner = request.user.is_authenticated and request.profile.id == enrollment.profile_id
     name = logic.holder_name(enrollment)
@@ -571,6 +576,7 @@ def certificate_page(request, code):
     surname, first, patronymic = logic.split_name(enrollment.profile.user)
     return render(request, 'courses/certificate.html', {
         'title': _('Сертификат'), 'enrollment': enrollment, 'course': enrollment.course,
+        'grades': grade_summary(enrollment),
         'instructor': logic.short_name(logic.instructor_name(enrollment.course)),
         'code': enrollment.certificate_code, 'is_owner': is_owner, 'name': name,
         'ask_name': is_owner and not locked and (not name or request.GET.get('edit') == '1'), 'locked': locked,

@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseModule, CourseOption, \
     CourseQuestion, CourseWork, Organization, Problem, Profile
 from judge.models.course import new_key, youtube_id
-from judge.utils import course_logic as logic
+from judge.utils import course_grader, course_logic as logic, gradebook
 from judge.utils import quiz_images as images
 from judge.utils.excel import safe_cell
 from judge.views.course import can_teach, get_course, guard_write, message, section_closed
@@ -177,7 +177,8 @@ def edit_lesson(request, key, lesson_id):
     return render(request, 'courses/lesson_edit.html', {
         'title': lesson.title, 'course': course, 'lesson': lesson, 'blocks': blocks, 'types': CourseBlock.TYPES,
         'modules': course.modules.all(), 'open_at': local(lesson.open_at), 'deadline': local(lesson.deadline),
-        'qtypes': CourseQuestion.TYPES, 'disabled': section_closed(),
+        'qtypes': CourseQuestion.TYPES, 'disabled': section_closed(), 'works': CourseBlock.WORKS,
+        'periods': gradebook.config(course)['periods'],
         'cfgs': {b.id: {'attempts': logic.block_setting(b, 'attempts', 0),
                         'pass_percent': logic.block_setting(b, 'pass_percent',
                                                             100 if b.type == CourseBlock.PROBLEM else 0),
@@ -204,7 +205,7 @@ def act_course_save(request, course):
     if post.get('language') in dict(Course.LANGUAGES):
         course.language = post['language']
     access = post.get('access')
-    if access in (Course.PUBLIC, Course.LINK, Course.ORG):
+    if access in dict(Course.ACCESS):
         course.access = access
     org = None
     if course.access == Course.ORG:
@@ -299,6 +300,7 @@ def act_lesson_save(request, course):
         lesson.module = module
         lesson.order = new_order(CourseLesson.objects.filter(course=course, module=module))
     lesson.is_draft = checked(request, 'is_draft')
+    lesson.period = number(post.get('period'), 0, 4, lesson.period)
     lesson.is_required = checked(request, 'is_required')
     lesson.mark_required = checked(request, 'mark_required')
     lesson.open_at = read_datetime(request, 'open_at')
@@ -353,6 +355,8 @@ def act_block_save(request, course):
     block.title = post.get('title', '').strip()[:200]
     block.text = post.get('text', '').strip()[:30000]
     block.is_required = checked(request, 'is_required')
+    if post.get('work') in dict(CourseBlock.WORKS):
+        block.work = post['work']
     data = dict(block.data or {})
     if block.type == CourseBlock.VIDEO:
         raw = post.get('video', '').strip()
@@ -609,7 +613,7 @@ def grading(request, key):
     page = Paginator(works, GRADE_PAGE).get_page(request.GET.get('page'))
     return render(request, 'courses/grading.html', {
         'title': _('Проверка работ: %s') % course.title, 'course': course, 'page': page, 'show': show or 'new',
-        'disabled': section_closed(),
+        'disabled': section_closed(), 'ai_available': course_grader.is_available(),
     })
 
 
@@ -636,6 +640,7 @@ def grade(request, key, work_id):
             return message(request, _('Укажите оценку числом.'), reverse('course_grading', args=[key]))
         work.status, work.grade = CourseWork.GRADED, max(0.0, min(value, maximum))
     work.graded_by, work.graded_at = request.profile, timezone.now()
+    work.checked_by_ai = False
     work.save()
     logic.refresh(work.enrollment)
     back = request.POST.get('back')
@@ -657,6 +662,7 @@ def copy_course(request, key):
         copy.key, copy.author, copy.status = new_key(), request.profile, Course.DRAFT
         copy.title = (_('Копия: %s') % course.title)[:120]
         copy.enrollments_count, copy.is_hidden, copy.is_deleted = 0, False, False
+        copy.invite_code = None
         cover = clone_file(course.cover)
         copy.cover = ''
         if cover:
