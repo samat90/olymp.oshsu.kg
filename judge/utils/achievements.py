@@ -11,9 +11,9 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Max, Q
 from django.utils.translation import gettext_lazy as _
 
-from judge.models import CardState, ContestParticipation, CourseEnrollment, DailyActivity, OrtAttempt, QuizPlayer, \
-    StudyStats, TypingResult, UserAchievement
-from judge.utils import daily, study
+from judge.models import CardState, ContestParticipation, CourseEnrollment, DailyActivity, OrtAttempt, PyLandProgress, \
+    QuizPlayer, StudyStats, TypingResult, UserAchievement
+from judge.utils import daily, pyland, study
 
 Achievement = namedtuple('Achievement', 'key title text icon metric threshold xp group')
 
@@ -48,11 +48,20 @@ ACHIEVEMENTS = (
                 'typing'),
     Achievement('typing250', _('Мастер печати'), _('250 знаков в минуту в тренажёре'), 'fa-keyboard-o', 'cpm', 250, 150,
                 'typing'),
+    Achievement('pyland1', _('Первый шаг в ПитонЛенде'), _('Пройти уровень в ПитонЛенде'), 'fa-paw', 'pl_levels', 1,
+                10, 'games'),
+    Achievement('pylandworld', _('Мир пройден'), _('Пройти все уровни одного мира ПитонЛенда'), 'fa-flag-checkered',
+                'pl_worlds', 1, 50, 'games'),
+    Achievement('pyland30', _('Полпути в ПитонЛенде'), _('Пройти 30 уровней ПитонЛенда'), 'fa-compass', 'pl_levels',
+                30, 80, 'games'),
+    Achievement('pylandall', _('Укротитель питона'), _('Пройти все 60 уровней ПитонЛенда'), 'fa-magic', 'pl_levels',
+                60, 200, 'games'),
 )
 BY_KEY = {a.key: a for a in ACHIEVEMENTS}
 
 # Experience for each unit of a metric, besides the experience of the achievements themselves.
-XP_PER = {'solved': 10, 'daily_days': 5, 'courses': 100, 'contests': 20, 'quiz_wins': 30, 'cards': 1, 'ort_mocks': 30}
+XP_PER = {'solved': 10, 'daily_days': 5, 'courses': 100, 'contests': 20, 'quiz_wins': 30, 'cards': 1, 'ort_mocks': 30,
+          'pl_levels': 2}
 
 # Cards are cheap to click through, so they stop giving experience after this many.
 XP_CAPS = {'cards': 500}
@@ -90,6 +99,13 @@ def _real_mocks(profile):
     return len(days)
 
 
+def _pyland(profile):
+    """Levels passed in PyLand and the worlds passed completely."""
+    done = set(PyLandProgress.objects.filter(profile=profile).values_list('level', flat=True)) & set(pyland.BY_ID)
+    worlds = sum(1 for world in pyland.WORLDS if all(item['id'] in done for item in pyland.levels_of(world['number'])))
+    return {'pl_levels': len(done), 'pl_worlds': worlds}
+
+
 def metrics(profile):
     dates = list(DailyActivity.objects.filter(profile=profile).values_list('date', flat=True))
     streak = daily.streak_of(dates, study.today())
@@ -104,6 +120,7 @@ def metrics(profile):
         'contests': _contests(profile), 'quiz_wins': _quiz_wins(profile), 'cpm': cpm or 0, 'ort_mocks': ort_mocks,
         # Cards of one's own do not count.
         'cards': CardState.objects.filter(profile=profile, correct__gt=0).exclude(card__deck__author=profile).count(),
+        **_pyland(profile),
     }
 
 

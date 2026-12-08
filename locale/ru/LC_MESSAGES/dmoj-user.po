@@ -89,3 +89,6 @@ msgstr "Подготовка к ОРТ"
 
 msgid "My classes"
 msgstr "Мои классы"
+
+msgid "Games"
+msgstr "Игры"

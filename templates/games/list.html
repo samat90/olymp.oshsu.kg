@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="pg">
+    <a class="pg-back" href="{{ url('pyland') }}">← {{ _('ПитонЛенд') }}</a>
+    <h1 class="pg-h1">{{ title }}</h1>
+    <div class="pg-actions">
+        <a class="pl-btn pl-btn-primary" href="{{ url('pyland_workshop') }}">+ {{ _('Новый проект') }}</a>
+        {% if mine %}
+            <a class="pl-btn" href="{{ url('pyland_gallery') }}">{{ _('Галерея') }}</a>
+        {% elif request.user.is_authenticated %}
+            <a class="pl-btn" href="{{ url('pyland_my') }}">{{ _('Мои проекты') }}</a>
+        {% endif %}
+    </div>
+    {% if page_obj.object_list %}
+        <div class="pg-grid">
+            {% for project in page_obj.object_list %}
+                <a class="pg-card{% if project.is_hidden %} hidden-project{% endif %}" href="{{ url('pyland_project', project.key) }}">
+                    <span class="pg-thumb" data-hero="{{ project.hero }}" data-background="{{ project.background }}" aria-hidden="true"></span>
+                    <b>{{ project.title }}</b>
+                    <small class="pg-muted">{{ project.author.display_name }} · {{ project.updated|date('d.m.Y') }}</small>
+                    {% if project.is_hidden %}<small class="pg-warn">{{ _('Скрыт') }}</small>
+                    {% elif mine and project.is_public %}<small class="pg-muted">{{ _('В галерее') }}</small>{% endif %}
+                </a>
+            {% endfor %}
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+            <div class="pg-actions">
+                {% if page_obj.has_previous() %}<a class="pl-btn" href="?page={{ page_obj.previous_page_number() }}">←</a>{% endif %}
+                <span class="pg-muted">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next() %}<a class="pl-btn" href="?page={{ page_obj.next_page_number() }}">→</a>{% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <p class="pg-note">{{ _('Пока пусто.') }}</p>
+    {% endif %}
+</div>
+<script src="{{ static('games/pyland/art.js') }}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ static('games/pyland/cards.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}

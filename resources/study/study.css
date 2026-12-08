@@ -115,6 +115,7 @@
 .st-badge-typing .st-badge-icon { --tone: #7a4fd0; }
 .st-badge-cards .st-badge-icon { --tone: #2f855a; }
 .st-badge-ort .st-badge-icon { --tone: #a8323f; }
+.st-badge-games .st-badge-icon { --tone: #2f8f5b; }
 .st-badge-locked { background: transparent; box-shadow: none; }
 .st-badge-locked .st-badge-icon { background: var(--ui-surface-2); color: var(--ui-muted); }
 

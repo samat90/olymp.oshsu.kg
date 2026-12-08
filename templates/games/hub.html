@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="pg">
+    <h1 class="pg-h1">{{ _('Игры') }}</h1>
+    <div class="pg-hero">
+        <div class="pg-hero-art" id="pg-art" aria-hidden="true"></div>
+        <div class="pg-hero-text">
+            <h2>{{ _('ПитонЛенд') }}</h2>
+            <p>{{ _('Управляй героями настоящим Python: от блоков до своего кода.') }}</p>
+            <p class="pg-muted">{{ _('Уровни:') }} <b id="pg-done">{{ totals.done }}</b> / {{ totals.levels }} ·
+                <span class="pg-star">★</span> <b id="pg-stars">{{ totals.stars }}</b> / {{ totals.max_stars }}</p>
+            <div class="pg-actions">
+                <a class="pl-btn pl-btn-primary" href="{{ url('pyland_level', continue_id) }}">{{ _('Играть') }}</a>
+                <a class="pl-btn" href="{{ url('pyland') }}">{{ _('Карта миров') }}</a>
+                <a class="pl-btn" href="{{ url('pyland_workshop') }}">{{ _('Мастерская') }}</a>
+                <a class="pl-btn" href="{{ url('pyland_gallery') }}">{{ _('Галерея') }}</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{{ static('games/pyland/art.js') }}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ static('games/pyland/cards.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}

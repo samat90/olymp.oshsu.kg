@@ -7,6 +7,7 @@ from judge.admin.comments import CommentAdmin
 from judge.admin.contest import ContestAdmin, ContestParticipationAdmin, ContestTagAdmin
 from judge.admin.course import CourseAdmin, CourseBlockAdmin, CourseCommentAdmin, CourseEnrollmentAdmin, \
     CourseLessonAdmin, CourseMaterialAdmin, CourseQuestionAdmin, CourseReviewAdmin, CourseWorkAdmin
+from judge.admin.games import PyLandProgressAdmin, PyLandProjectAdmin
 from judge.admin.interface import BlogPostAdmin, FlatPageAdmin, LicenseAdmin, LogEntryAdmin, NavigationBarAdmin
 from judge.admin.organization import ClassAdmin, OrganizationAdmin, OrganizationRequestAdmin
 from judge.admin.problem import ProblemAdmin, ProblemPointsVoteAdmin
@@ -34,6 +35,7 @@ from judge.models import BlogPost, Class, Comment, CommentLock, Contest, Contest
 from judge.models import DailyActivity, DailyProblem, Deck, OrtPassage, OrtQuestion, StudyGroup, UserAchievement
 from judge.models import TeacherRequest
 from judge.models import AIUsage, CourseMaterial
+from judge.models import PyLandProgress, PyLandProject
 from judge.models import CardState, CommentVote, ContestCheatEvent, ContestMoss, CourseAIJob, CourseAttempt, \
     CourseMark, CourseProgress, DeckResult, HintView, Homework, LanguageLimit, OrtAttempt, OrtDayAnswer, OrtSection, \
     ProblemClarification, ProblemCodeAlias, QuizPlayer, QuizQuestion, Rating, RuntimeVersion, StudyStats, TeacherProblem
@@ -93,7 +95,8 @@ for _model, _model_admin in (
         (CourseProgress, CourseProgressAdmin), (CourseAttempt, CourseAttemptAdmin), (CourseAIJob, CourseAIJobAdmin),
         (HintView, HintViewAdmin), (CardState, CardStateAdmin), (DeckResult, DeckResultAdmin),
         (OrtSection, OrtSectionAdmin), (OrtAttempt, OrtAttemptAdmin), (OrtDayAnswer, OrtDayAnswerAdmin),
-        (Homework, HomeworkAdmin), (StudyStats, StudyStatsAdmin), (TeacherProblem, TeacherProblemAdmin)):
+        (Homework, HomeworkAdmin), (StudyStats, StudyStatsAdmin), (TeacherProblem, TeacherProblemAdmin),
+        (PyLandProgress, PyLandProgressAdmin), (PyLandProject, PyLandProjectAdmin)):
     admin.site.register(_model, _model_admin)
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
@@ -106,7 +109,7 @@ COURSE_MODELS = {'Course', 'CourseLesson', 'CourseBlock', 'CourseQuestion', 'Cou
                  'CourseAIJob'}
 STUDY_MODELS = {'DailyProblem', 'DailyActivity', 'UserAchievement', 'Deck', 'OrtQuestion', 'OrtPassage', 'StudyGroup',
                 'CardState', 'DeckResult', 'OrtSection', 'OrtAttempt', 'OrtDayAnswer', 'Homework', 'StudyStats',
-                'HintView', 'TeacherProblem'}
+                'HintView', 'TeacherProblem', 'PyLandProgress', 'PyLandProject'}
 _judge_app_list = admin.site.get_app_list
 
 

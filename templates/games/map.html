@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="pg">
+    <a class="pg-back" href="{{ url('games') }}">← {{ _('Игры') }}</a>
+    <h1 class="pg-h1">{{ _('ПитонЛенд') }}</h1>
+    <div class="pg-actions">
+        <a class="pl-btn pl-btn-primary" href="{{ url('pyland_level', continue_id) }}">{{ _('Играть') }}</a>
+        <a class="pl-btn" href="{{ url('pyland_workshop') }}">{{ _('Мастерская') }}</a>
+        <a class="pl-btn" href="{{ url('pyland_gallery') }}">{{ _('Галерея') }}</a>
+        {% if request.user.is_authenticated %}
+            <a class="pl-btn" href="{{ url('pyland_my') }}">{{ _('Мои проекты') }}</a>
+        {% endif %}
+        <span class="pg-muted">{{ _('Уровни:') }} <b id="pg-done">{{ totals.done }}</b> / {{ totals.levels }} ·
+            <span class="pg-star">★</span> <b id="pg-stars">{{ totals.stars }}</b> / {{ totals.max_stars }}</span>
+    </div>
+    {% if not request.user.is_authenticated %}
+        <p class="pg-note"><a href="{{ url('auth_login') }}?next={{ request.path|urlencode }}">{{ _('Войдите') }}</a>,
+            {{ _('чтобы прогресс сохранялся в аккаунте.') }}</p>
+    {% endif %}
+    {% for world in worlds %}
+        <section class="pg-world" style="--tone: {{ world.color }}">
+            <header>
+                <span class="pg-world-icon"><i class="fa {{ world.icon }}" aria-hidden="true"></i></span>
+                <div>
+                    <h2>{{ world.number }}. {{ world.title }}</h2>
+                    <span class="pg-muted">{{ world.about }}</span>
+                </div>
+                <span class="pg-count"><b data-world="{{ world.number }}">{{ world.done }}</b> / {{ world.levels|length }}</span>
+            </header>
+            <ol class="pg-levels">
+                {% for item in world.levels %}
+                    <li><a href="{{ url('pyland_level', item.id) }}" title="{{ item.title }}" data-level="{{ item.id }}"
+                           class="pg-level{% if item.stars %} done{% endif %}">
+                        <b>{{ item.number }}</b>
+                        <span class="pg-level-title">{{ item.title }}</span>
+                        <span class="pg-level-stars">{{ '★' * item.stars }}{{ '☆' * (3 - item.stars) }}</span>
+                    </a></li>
+                {% endfor %}
+            </ol>
+            {% if world.number == 6 %}
+                <p class="pg-note">{{ _('Дальше:') }}
+                    <a href="{{ url('problem_list') }}">{{ _('задачи сайта') }}</a> ·
+                    <a href="{{ url('course_catalog') }}">{{ _('курсы') }}</a></p>
+            {% endif %}
+        </section>
+    {% endfor %}
+</div>
+{% if not request.user.is_authenticated %}
+    <script src="{{ static('games/pyland/cards.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endif %}
+{% endblock %}

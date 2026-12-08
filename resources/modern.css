@@ -60,9 +60,26 @@ nav ul li a, nav ul li button { font-weight: 500; letter-spacing: .01em; }
 @media (min-width: 800px) and (max-width: 1500px) {
     html[lang="ky"] #nav-list > li > a { padding: 9px 6px !important; font-size: 13px; }
 }
-/* Just above the hamburger breakpoint the logo keeps only the badge. */
-@media (min-width: 1151px) and (max-width: 1300px) {
+/* With "Games" there are ten items: above the hamburger breakpoint the menu gives up the greeting,
+   then the logo text, then spacing, so that no item runs under the buttons on the right. */
+@media (min-width: 1151px) and (max-width: 1700px) {
+    #user-links > ul > li > a > span > span { display: none; }
+}
+@media (min-width: 1151px) and (max-width: 1600px) {
+    #nav-list > li > a { padding: 9px 7px !important; font-size: 14px; }
+    html[lang="ky"] #nav-list > li > a { padding: 9px 5px !important; font-size: 13px; }
+}
+@media (min-width: 1151px) and (max-width: 1500px) {
     #nav-list .brand-wordmark { display: none; }
+}
+@media (min-width: 1151px) and (max-width: 1300px) {
+    #nav-list > li > a { padding: 9px 5px !important; font-size: 13px; }
+    html[lang="ky"] #nav-list > li > a { padding: 9px 3px !important; font-size: 12.5px; }
+    #nav-list .nav-divider { display: none; }
+}
+@media (min-width: 1151px) and (max-width: 1200px) {
+    #nav-list > li > a { padding: 9px 4px !important; }
+    html[lang="ky"] #nav-list > li > a { padding: 9px 3px !important; font-size: 12px; }
 }
 #nav-list > li.home-nav-element > a { margin: 0 !important; padding: 0 !important; height: 44px; }
 #nav-shadow { display: none; }

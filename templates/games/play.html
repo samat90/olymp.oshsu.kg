@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block body_class %}pl-page{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="pl">
+    <header class="pl-top">
+        <a class="pg-back" href="{{ url('pyland') }}">← {{ _('Карта') }}</a>
+        {% if level %}
+            <h1>{{ level.id }}. {{ level_title }}</h1>
+            <span class="pl-world">{{ world_title }}</span>
+            <span class="pl-stars" id="pl-stars" aria-label="{{ _('Звёзды') }}">☆☆☆</span>
+            <p class="pl-goal">{{ goal }}</p>
+            <div class="pl-top-actions">
+                <button type="button" class="pl-btn" id="pl-hint">💡 {{ _('Подсказка') }}</button>
+                <button type="button" class="pl-btn" id="pl-clear">{{ _('Сначала') }}</button>
+            </div>
+            <ol class="pl-hints" id="pl-hints" hidden></ol>
+        {% else %}
+            {% if info.mine %}
+                <input class="pl-title" id="pl-title" maxlength="60" value="{{ info.title }}"
+                       placeholder="{{ _('Название проекта') }}" aria-label="{{ _('Название проекта') }}">
+            {% else %}
+                <h1>{{ info.title }}</h1>
+                <span class="pl-world">{{ link_user(project.author) }}</span>
+            {% endif %}
+            <div class="pl-top-actions">
+                <select id="pl-hero" aria-label="{{ _('Герой') }}">
+                    <option value="cat">🐱 {{ _('Кот') }}</option>
+                    <option value="camel">🐫 {{ _('Верблюд') }}</option>
+                    <option value="car">🚗 {{ _('Машинка') }}</option>
+                    <option value="robot">🤖 {{ _('Робот') }}</option>
+                </select>
+                <select id="pl-background" aria-label="{{ _('Фон') }}">
+                    <option value="meadow">{{ _('Луг') }}</option>
+                    <option value="desert">{{ _('Пустыня') }}</option>
+                    <option value="mountains">{{ _('Горы') }}</option>
+                    <option value="space">{{ _('Космос') }}</option>
+                    <option value="sea">{{ _('Море') }}</option>
+                    <option value="night">{{ _('Ночь') }}</option>
+                </select>
+                {% if can_save %}
+                    {% if info.mine %}
+                        <label class="pl-check"><input type="checkbox" id="pl-public"{% if info.public %} checked{% endif %}>
+                            {{ _('Показать в галерее') }}</label>
+                    {% else %}
+                        <input type="hidden" id="pl-public">
+                        <input type="hidden" id="pl-title" value="{{ info.title }}">
+                    {% endif %}
+                    <button type="button" class="pl-btn pl-btn-primary" id="pl-save">
+                        {% if info.mine %}{{ _('Сохранить') }}{% else %}{{ _('Копировать себе') }}{% endif %}</button>
+                {% elif not request.user.is_authenticated %}
+                    <a class="pl-btn" href="{{ url('auth_login') }}?next={{ request.path|urlencode }}">{{ _('Войти, чтобы сохранить') }}</a>
+                {% endif %}
+                <button type="button" class="pl-btn" id="pl-share" hidden>🔗 {{ _('Ссылка') }}</button>
+                {% if moderator %}
+                    <button type="button" class="pl-btn" id="pl-moderate">
+                        {% if info.hidden %}{{ _('Показать всем') }}{% else %}{{ _('Скрыть') }}{% endif %}</button>
+                {% endif %}
+                {% if project and info.mine %}
+                    <button type="button" class="pl-btn pl-btn-danger" id="pl-delete">{{ _('Удалить') }}</button>
+                {% endif %}
+            </div>
+            <input class="pl-link" id="pl-link" readonly hidden aria-label="{{ _('Ссылка на проект') }}">
+            {% if info.hidden %}<p class="pg-note">{{ _('Проект скрыт модератором.') }}</p>{% endif %}
+        {% endif %}
+    </header>
+
+    <div class="pl-main">
+        <section class="pl-editor" id="pl-editor"></section>
+        <section class="pl-stage" id="pl-stage">
+            <div class="pl-scene" id="pl-scene"></div>
+            <div class="pl-controls">
+                <button type="button" class="pl-btn pl-btn-run" id="pl-run">▶ {{ _('Запуск') }}</button>
+                <button type="button" class="pl-btn pl-btn-stop" id="pl-stop" hidden>■ {{ _('Стоп') }}</button>
+                <button type="button" class="pl-btn" id="pl-step">{{ _('Шаг') }}</button>
+                <button type="button" class="pl-btn" id="pl-reset" title="{{ _('Вернуть на старт') }}" aria-label="{{ _('Вернуть на старт') }}">↺</button>
+                <span class="pl-spacer"></span>
+                <select id="pl-speed" aria-label="{{ _('Скорость') }}">
+                    <option value="0">🐢</option>
+                    <option value="1" selected>🐈</option>
+                    <option value="2">🚀</option>
+                </select>
+                <button type="button" class="pl-btn" id="pl-mute" aria-label="{{ _('Звук') }}">🔊</button>
+            </div>
+            <div class="pl-message" id="pl-message" role="status" hidden></div>
+            <pre class="pl-output" id="pl-output" aria-label="{{ _('Вывод') }}" hidden></pre>
+        </section>
+    </div>
+</div>
+
+{% set strings = {
+    'blocks': _('Блоки'), 'code': _('Код'), 'up': _('Выше'), 'down': _('Ниже'), 'out': _('Вынести из блока'),
+    'in': _('Внутрь блока'), 'remove': _('Убрать'), 'empty': _('Нажимай на блоки сверху.'),
+    'line': _('Строка'), 'win': _('Получилось!'), 'shorter': _('Можно короче.'), 'next': _('Дальше →'),
+    'map': _('К карте'), 'show': _('Показать'),
+    'otherMap': _('Здесь сработало, а при других данных нет.'),
+    'require': _('Нужно использовать:'), 'forbid': _('Здесь нельзя использовать:'), 'tryAgain': _('Пока не то.'),
+    'why': {
+        'flag': _('Герой не дошёл до флага.'), 'coins': _('Не все монеты собраны.'),
+        'output': _('Вывод отличается от нужного.'), 'say': _('Герой сказал не то.'),
+        'trail': _('Рисунок отличается: сравни с пунктиром.'), 'colors': _('Не тот цвет.'),
+        'notes': _('Мелодия другая.'), 'stamps': _('Штампы не на своих местах.')
+    },
+    'notSaved': _('Не удалось сохранить.'), 'saved': _('Сохранено.'), 'copied': _('Ссылка скопирована.'),
+    'confirmClear': _('Стереть программу и начать уровень сначала?'),
+    'confirmDelete': _('Удалить проект?'),
+    'starter': 'цвет("оранжевый")\nfor i in range(4):\n    идти(2)\n    направо()\nсказать("Салам!")\n'
+} %}
+<script>
+    window.PYLAND_PAGE = {{ data|tojson }};
+    window.PYLAND_PAGE.csrf = '{{ csrf_token }}';
+    window.PYLAND_PAGE.strings = {{ strings|tojson }};
+</script>
+{% for name in ('interp', 'world', 'blocks', 'palette', 'art', 'sound', 'scene', 'editor', 'workshop', 'play') %}
+    <script src="{{ static('games/pyland/' ~ name ~ '.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endfor %}
+{% endblock %}

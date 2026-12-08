@@ -11426,3 +11426,294 @@ msgstr "AI comment"
 
 msgid "Без деления"
 msgstr "No split"
+
+msgid "Игры"
+msgstr "Games"
+
+msgid "ПитонЛенд"
+msgstr "PyLand"
+
+msgid "Во время олимпиады проекты недоступны."
+msgstr "Projects are closed during a contest."
+
+msgid "Мастерская"
+msgstr "Workshop"
+
+msgid "Галерея проектов"
+msgstr "Project gallery"
+
+msgid "Мои проекты"
+msgstr "My projects"
+
+msgid "Слишком часто. Подождите пару секунд."
+msgstr "Too often. Wait a couple of seconds."
+
+msgid "Слишком много проектов. Удалите ненужные."
+msgstr "Too many projects. Delete the ones you do not need."
+
+msgid "Сегодня создано слишком много проектов. Попробуйте завтра."
+msgstr "Too many projects were created today. Try tomorrow."
+
+msgid "Программа слишком длинная."
+msgstr "The program is too long."
+
+msgid "Без названия"
+msgstr "Untitled"
+
+msgid "Проект не найден"
+msgstr "Project not found"
+
+msgid "Нет доступа"
+msgstr "No access"
+
+msgid "Управляй героями настоящим Python: от блоков до своего кода."
+msgstr "Command the heroes with real Python: from blocks to your own code."
+
+msgid "Уровни:"
+msgstr "Levels:"
+
+msgid "Карта миров"
+msgstr "World map"
+
+msgid "Галерея"
+msgstr "Gallery"
+
+msgid "чтобы прогресс сохранялся в аккаунте."
+msgstr "to keep your progress in your account."
+
+msgid "Дальше:"
+msgstr "Next:"
+
+msgid "задачи сайта"
+msgstr "site problems"
+
+msgid "курсы"
+msgstr "courses"
+
+msgid "Карта"
+msgstr "Map"
+
+msgid "Звёзды"
+msgstr "Stars"
+
+msgid "Сначала"
+msgstr "Start over"
+
+msgid "Название проекта"
+msgstr "Project title"
+
+msgid "Герой"
+msgstr "Hero"
+
+msgid "Кот"
+msgstr "Cat"
+
+msgid "Верблюд"
+msgstr "Camel"
+
+msgid "Машинка"
+msgstr "Car"
+
+msgid "Робот"
+msgstr "Robot"
+
+msgid "Фон"
+msgstr "Background"
+
+msgid "Луг"
+msgstr "Meadow"
+
+msgid "Пустыня"
+msgstr "Desert"
+
+msgid "Горы"
+msgstr "Mountains"
+
+msgid "Космос"
+msgstr "Space"
+
+msgid "Море"
+msgstr "Sea"
+
+msgid "Показать в галерее"
+msgstr "Show in the gallery"
+
+msgid "Копировать себе"
+msgstr "Copy to mine"
+
+msgid "Войти, чтобы сохранить"
+msgstr "Sign in to save"
+
+msgid "Показать всем"
+msgstr "Show to everyone"
+
+msgid "Ссылка на проект"
+msgstr "Project link"
+
+msgid "Проект скрыт модератором."
+msgstr "The project is hidden by a moderator."
+
+msgid "Запуск"
+msgstr "Run"
+
+msgid "Стоп"
+msgstr "Stop"
+
+msgid "Вернуть на старт"
+msgstr "Back to start"
+
+msgid "Скорость"
+msgstr "Speed"
+
+msgid "Вывод"
+msgstr "Output"
+
+msgid "Блоки"
+msgstr "Blocks"
+
+msgid "Вынести из блока"
+msgstr "Out of the block"
+
+msgid "Внутрь блока"
+msgstr "Into the block"
+
+msgid "Нажимай на блоки сверху."
+msgstr "Tap the blocks above."
+
+msgid "Получилось!"
+msgstr "Well done!"
+
+msgid "Можно короче."
+msgstr "It can be shorter."
+
+msgid "Дальше →"
+msgstr "Next →"
+
+msgid "К карте"
+msgstr "To the map"
+
+msgid "Здесь сработало, а при других данных нет."
+msgstr "It works here, but not with other data."
+
+msgid "Нужно использовать:"
+msgstr "You need to use:"
+
+msgid "Здесь нельзя использовать:"
+msgstr "Not allowed here:"
+
+msgid "Пока не то."
+msgstr "Not yet."
+
+msgid "Герой не дошёл до флага."
+msgstr "The hero has not reached the flag."
+
+msgid "Не все монеты собраны."
+msgstr "Not all coins are collected."
+
+msgid "Вывод отличается от нужного."
+msgstr "The output differs."
+
+msgid "Герой сказал не то."
+msgstr "The hero said something else."
+
+msgid "Рисунок отличается: сравни с пунктиром."
+msgstr "The drawing differs: compare with the dotted line."
+
+msgid "Не тот цвет."
+msgstr "Wrong colour."
+
+msgid "Мелодия другая."
+msgstr "The melody differs."
+
+msgid "Штампы не на своих местах."
+msgstr "The stamps are in the wrong places."
+
+msgid "Не удалось сохранить."
+msgstr "Could not save."
+
+msgid "Ссылка скопирована."
+msgstr "Link copied."
+
+msgid "Стереть программу и начать уровень сначала?"
+msgstr "Erase the program and start the level over?"
+
+msgid "Удалить проект?"
+msgstr "Delete the project?"
+
+msgid "Новый проект"
+msgstr "New project"
+
+msgid "Скрыт"
+msgstr "Hidden"
+
+msgid "В галерее"
+msgstr "In the gallery"
+
+msgid "Пока пусто."
+msgstr "Nothing here yet."
+
+msgid "Первый шаг в ПитонЛенде"
+msgstr "First step in PyLand"
+
+msgid "Пройти уровень в ПитонЛенде"
+msgstr "Pass a level in PyLand"
+
+msgid "Мир пройден"
+msgstr "World completed"
+
+msgid "Пройти все уровни одного мира ПитонЛенда"
+msgstr "Pass all levels of one PyLand world"
+
+msgid "Полпути в ПитонЛенде"
+msgstr "Halfway through PyLand"
+
+msgid "Пройти 30 уровней ПитонЛенда"
+msgstr "Pass 30 PyLand levels"
+
+msgid "Укротитель питона"
+msgstr "Python tamer"
+
+msgid "Пройти все 60 уровней ПитонЛенда"
+msgstr "Pass all 60 PyLand levels"
+
+msgid "уровень"
+msgstr "level"
+
+msgid "звёзды"
+msgstr "stars"
+
+msgid "решение"
+msgstr "solution"
+
+msgid "пройденный уровень ПитонЛенда"
+msgstr "passed PyLand level"
+
+msgid "ПитонЛенд: пройденные уровни"
+msgstr "PyLand: passed levels"
+
+msgid "ключ ссылки"
+msgstr "link key"
+
+msgid "название"
+msgstr "title"
+
+msgid "программа"
+msgstr "program"
+
+msgid "герой"
+msgstr "hero"
+
+msgid "фон"
+msgstr "background"
+
+msgid "в галерее"
+msgstr "in the gallery"
+
+msgid "скрыт модератором"
+msgstr "hidden by a moderator"
+
+msgid "проект ПитонЛенда"
+msgstr "PyLand project"
+
+msgid "ПитонЛенд: проекты"
+msgstr "PyLand: projects"

@@ -20,7 +20,7 @@ from judge.views import achievements as achievement_views, cards as card_views, 
     ort as ort_views
 from judge.views import classroom as class_views, course_ai as course_ai_views, course_journal, course_materials, \
     course_settings, hints as hint_views
-from judge.views import ort_bank as ort_bank_views, question_insert as question_insert_views
+from judge.views import games as game_views, ort_bank as ort_bank_views, question_insert as question_insert_views
 from judge.views import teacher_problems as teacher_views, teacher_request as teacher_request_views
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
@@ -212,6 +212,20 @@ urlpatterns = [
         path('<int:group_id>/homework/<int:homework_id>/delete/', class_views.delete_homework,
              name='class_homework_delete'),
     ])),
+    path('games/', include([
+        path('', game_views.hub, name='games'),
+        path('pyland/', game_views.pyland_map, name='pyland'),
+        path('pyland/workshop/', game_views.workshop, name='pyland_workshop'),
+        path('pyland/gallery/', game_views.gallery, name='pyland_gallery'),
+        path('pyland/my/', game_views.my_projects, name='pyland_my'),
+        path('pyland/api/progress/', game_views.save_progress, name='pyland_progress'),
+        path('pyland/api/save/', game_views.save_project, name='pyland_save'),
+        path('pyland/p/<str:key>/', game_views.project, name='pyland_project'),
+        path('pyland/p/<str:key>/delete/', game_views.delete_project, name='pyland_delete'),
+        path('pyland/p/<str:key>/moderate/', game_views.moderate_project, name='pyland_moderate'),
+        path('pyland/<str:level_id>/', game_views.level, name='pyland_level'),
+    ])),
+
     path('achievements/', achievement_views.achievements_page, name='achievements'),
     path('achievements/seen/', achievement_views.seen, name='achievements_seen'),
 

@@ -89,3 +89,6 @@ msgstr "ЖРТга даярдануу"
 
 msgid "My classes"
 msgstr "Менин класстарым"
+
+msgid "Games"
+msgstr "Оюндар"
