@@ -161,7 +161,7 @@ def edit(request, key):
         'title': course.title, 'course': course, 'flat': flat, 'modules': list(index.values()), 'groups': groups,
         'pending': logic.pending_works().filter(block__lesson__course=course).count(),
         'disabled': section_closed(), 'lesson_count': len(lessons),
-        'learners': course.enrollments_count,
+        'learners': course.enrollments_count, 'can_delete': course.can_delete(request.user),
     })
 
 

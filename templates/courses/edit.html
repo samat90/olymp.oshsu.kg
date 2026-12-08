@@ -57,6 +57,9 @@
         <a class="co-btn" href="{{ url('course_materials', course.key) }}"><i class="fa fa-paperclip"></i> {{ _('Материалы') }}</a>
         <a class="co-btn co-btn-primary" href="{{ url('course_system', course.key) }}"><i class="fa fa-cog"></i> {{ _('Настройки курса') }}</a>
         <a class="co-btn" href="{{ url('course_grading', course.key) }}"><i class="fa fa-check-square-o"></i> {{ _('Проверка работ') }}{% if pending %} ({{ pending }}){% endif %}</a>
+        {% if can_delete %}
+            <form class="co-inline" method="post" action="{{ url('course_delete', course.key) }}" data-confirm="{{ _('Удалить курс? Он пропадёт с сайта.') }}">{% csrf_token %}<button class="co-btn co-btn-danger" type="submit"><i class="fa fa-trash"></i> {{ _('Удалить курс') }}</button></form>
+        {% endif %}
     </div>
 
     <div class="co-panel">

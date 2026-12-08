@@ -726,6 +726,14 @@ class EditorTests(CourseBase):
         self.assertEqual(self.login(self.other_teacher).post(reverse('course_copy', args=[self.course.key]))
                          .status_code, 404)
 
+    def test_the_course_pages_offer_deleting_to_the_owner_only(self):
+        self.course.coauthors.add(self.other_teacher.profile)
+        action = 'action="%s"' % reverse('course_delete', args=[self.course.key])
+        for name in ('course_edit', 'course_detail'):
+            url = reverse(name, args=[self.course.key])
+            self.assertContains(self.login(self.teacher).get(url), action)
+            self.assertNotContains(self.login(self.other_teacher).get(url), action)
+
     def test_delete_is_soft_and_owner_only(self):
         self.course.coauthors.add(self.other_teacher.profile)
         self.assertEqual(self.login(self.other_teacher).post(reverse('course_delete', args=[self.course.key]))
