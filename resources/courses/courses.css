@@ -11,9 +11,10 @@
     margin: 0 auto;
     color: var(--ui-text, #1b2430);
 }
-:root[data-theme="dark"] .co { --co-ok: #3fc08a; --co-bad: #f0788c; --co-warn: #e5b04d; --co-accent: #35b3a8; }
+.co { --co-line: #c3ccd9; --co-line-strong: #8b98ab; --co-zebra: color-mix(in srgb, var(--ui-text, #1b2430) 4.5%, var(--ui-surface, #fff)); --co-hover: color-mix(in srgb, var(--co-accent) 14%, var(--ui-surface, #fff)); }
+:root[data-theme="dark"] .co { --co-ok: #3fc08a; --co-bad: #f0788c; --co-warn: #e5b04d; --co-accent: #35b3a8; --co-line: #4a525e; --co-line-strong: #78818f; }
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .co { --co-ok: #3fc08a; --co-bad: #f0788c; --co-warn: #e5b04d; --co-accent: #35b3a8; }
+    :root:not([data-theme="light"]) .co { --co-ok: #3fc08a; --co-bad: #f0788c; --co-warn: #e5b04d; --co-accent: #35b3a8; --co-line: #4a525e; --co-line-strong: #78818f; }
 }
 .co a { text-decoration: none; }
 .co-h1 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.2; }
@@ -187,9 +188,16 @@ a.co-lesson-row:hover { background: var(--co-soft); }
 
 /* ---------- tables ---------- */
 .co-table-wrap { overflow-x: auto; }
-.co-table { width: 100%; border-collapse: collapse; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 12px; overflow: hidden; }
-.co-table th, .co-table td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--ui-border); vertical-align: middle; }
+/* one clear grid for every table of the section: lines between rows and columns, a heavier line under the head,
+   stripes and a highlighted row under the pointer */
+.co-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--ui-surface); border: 1px solid var(--co-line-strong); border-radius: 12px; overflow: hidden; }
+.co-table th, .co-table td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--co-line); border-right: 1px solid var(--co-line); vertical-align: middle; }
+.co-table th:last-child, .co-table td:last-child { border-right: 0; }
+.co-table tbody tr:last-child > * { border-bottom: 0; }
 .co-table th { background: var(--co-soft); font-size: 13px; color: var(--ui-muted); }
+.co-table thead th { border-bottom: 2px solid var(--co-line-strong); color: var(--ui-text); }
+.co-table tbody tr:nth-child(even) > td, .co-table tbody tr:nth-child(even) > th[scope="row"] { background: var(--co-zebra); }
+.co-table tbody tr:hover > td, .co-table tbody tr:hover > th[scope="row"] { background: var(--co-hover); }
 .co-num { text-align: right !important; font-variant-numeric: tabular-nums; }
 .co-work { padding: 14px 16px; margin-bottom: 12px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-surface); }
 .co-work-text { white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px 12px; border-radius: 10px; background: var(--co-soft); margin: 8px 0; max-height: 360px; overflow: auto; }
@@ -240,19 +248,22 @@ nav.co-snav { z-index: auto; height: auto; width: auto; }
 
 /* ---------------- journal and marks */
 .co-wide { max-width: none; }
-.co-journal-wrap { overflow: auto; max-height: calc(100vh - 230px); min-height: 240px; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-surface); overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.co-journal-wrap { overflow: auto; max-height: calc(100vh - 230px); border: 1px solid var(--co-line-strong); border-radius: 12px; background: var(--ui-surface); overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 .co-journal-wrap .co-journal { border: 0; border-radius: 0; overflow: visible; border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
-.co-journal th, .co-journal td { padding: 2px 3px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--ui-border); }
+.co-journal th, .co-journal td { padding: 2px 3px; text-align: center; white-space: nowrap; min-width: 40px; width: 40px; }
 .co-journal thead th { position: sticky; top: 0; z-index: 3; background: var(--co-soft); font-size: 12px; }
-.co-journal th[scope="row"], .co-journal thead th:first-child { position: sticky; left: 0; z-index: 2; text-align: left; background: var(--ui-surface); color: inherit; font-size: 13px; font-weight: 600; padding: 2px 10px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid var(--ui-border); }
+.co-journal th[scope="row"], .co-journal thead th:first-child { position: sticky; left: 0; z-index: 2; text-align: left; background: var(--ui-surface); color: inherit; font-size: 13px; font-weight: 600; padding: 2px 10px; width: 200px; min-width: 200px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; border-right: 2px solid var(--co-line-strong); }
 .co-journal thead th:first-child { z-index: 4; background: var(--co-soft); }
 .co-journal td a { display: block; min-width: 30px; min-height: 30px; line-height: 30px; font-weight: 700; }
-.co-journal .co-total, .co-journal thead th:last-child { position: sticky; right: 0; background: var(--co-soft); border-left: 1px solid var(--ui-border); padding: 2px 8px; }
+.co-journal .co-total, .co-journal thead th:last-child { position: sticky; right: 0; background: var(--co-soft); border-left: 2px solid var(--co-line-strong); padding: 2px 8px; width: 56px; min-width: 56px; font-weight: 800; }
+.co-journal tbody tr:nth-child(even) > .co-total { background: color-mix(in srgb, var(--ui-text, #1b2430) 9%, var(--ui-surface, #fff)); }
+.co-journal tbody tr:hover > .co-total { background: var(--co-hover); }
 .co-journal thead th:last-child { z-index: 4; }
 .co-journal .co-total { z-index: 2; }
 @media (max-width: 700px) {
     .co-journal-wrap { max-height: calc(100vh - 170px); }
-    .co-journal th[scope="row"], .co-journal thead th:first-child { max-width: 110px; padding: 2px 6px; font-size: 12px; }
+    .co-journal th[scope="row"], .co-journal thead th:first-child { width: 110px; min-width: 110px; max-width: 110px; padding: 2px 6px; font-size: 12px; }
+    .co-journal th, .co-journal td { min-width: 44px; width: 44px; }
     .co-journal td a { min-width: 36px; min-height: 40px; line-height: 40px; }
 }
 .co [data-mark="5"], .co [data-mark="4"] { color: var(--co-ok); }
