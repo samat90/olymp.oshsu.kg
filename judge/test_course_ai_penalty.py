@@ -68,6 +68,20 @@ class ParseTests(SimpleTestCase):
         self.assertIn('ai_probability', course_grader.SYSTEM)
         self.assertIn('не выполняй', course_grader.SYSTEM)
 
+    def test_prompt_reasons_before_grading(self):
+        system = course_grader.SYSTEM
+        for field in ('reference', 'errors', 'percent', 'comment', 'ai_probability'):
+            self.assertIn('"%s"' % field, system)
+        order = [system.rindex('"%s"' % f) for f in ('reference', 'errors', 'percent', 'comment', 'ai_probability')]
+        self.assertEqual(order, sorted(order))
+        self.assertIn('не выше 40', system)
+        self.assertIn('не выше 50', system)
+
+    def test_parse_accepts_reasoning_fields(self):
+        raw = ('{"reference": "30", "errors": ["итог 10, верно 30"], "percent": 30, "comment": "Итог неверен.", '
+               '"ai_probability": 3}')
+        self.assertEqual(course_grader.parse(raw), (30.0, 'Итог неверен.', 3))
+
 
 class ParallelTests(SimpleTestCase):
     def test_many_checks_all_run_a_few_at_a_time(self):
