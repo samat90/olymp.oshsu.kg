@@ -172,7 +172,7 @@ def build_progress(enrollment, lessons=None, blocks=None, activity=None):
                 if work and work.status == CourseWork.GRADED:
                     state.score = min(work.grade or 0, state.maximum)
                     need = int(block_setting(block, 'pass_percent', 0))
-                    state.done = state.maximum == 0 or 100 * state.score >= need * state.maximum
+                    state.done = state.maximum == 0 or 100 * state.score >= need * state.maximum - 1e-6
             else:
                 ratio = activity.ratios.get((enrollment.profile_id, block.problem_id), 0.0)
                 state.score = round(ratio * state.maximum, 2)

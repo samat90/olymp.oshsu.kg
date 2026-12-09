@@ -95,7 +95,11 @@ class Course(models.Model):
     auto_mode = models.BooleanField(verbose_name=_('automatic mode'), default=True)
     kind = models.CharField(verbose_name=_('course kind'), max_length=6, choices=KINDS, blank=True, default='')
     grading = models.JSONField(verbose_name=_('grading system'), default=dict, blank=True)
-    ai_check = models.BooleanField(verbose_name=_('AI checks written work'), default=False)
+    ai_check = models.BooleanField(verbose_name=_('AI checks written work'), default=True)
+    ai_penalty = models.PositiveSmallIntegerField(verbose_name=_('penalty for an AI-like answer, %'), default=20,
+                                                  validators=[MaxValueValidator(100)])
+    ai_threshold = models.PositiveSmallIntegerField(verbose_name=_('AI suspicion threshold, %'), default=60,
+                                                    validators=[MaxValueValidator(100)])
     # Enrolment, comments and the test rules of the whole course (judge/utils/course_rules.py).
     options = models.JSONField(verbose_name=_('settings'), default=dict, blank=True)
     invite_code = models.CharField(verbose_name=_('invitation code'), max_length=12, unique=True, null=True,
@@ -364,6 +368,9 @@ class CourseWork(models.Model):
                                   related_name='+')
     graded_at = models.DateTimeField(verbose_name=_('graded at'), null=True, blank=True)
     checked_by_ai = models.BooleanField(verbose_name=_('checked by AI'), default=False)
+    ai_probability = models.PositiveSmallIntegerField(verbose_name=_('looks AI-written, %'), null=True, blank=True)
+    # Set while the grade is reduced for an AI-like answer: the grade the work had before.
+    ai_original_grade = models.FloatField(verbose_name=_('grade before the AI penalty'), null=True, blank=True)
 
     class Meta:
         verbose_name = _('assignment submission')

@@ -31,6 +31,7 @@
                         {% elif work.status == 'returned' %}<span class="co-tag co-tag-bad">{{ _('На доработку') }}</span>
                         {% else %}<span class="co-tag co-tag-warn">{{ _('Ждёт проверки') }}</span>{% endif %}
                         {% if work.checked_by_ai %}<span class="co-tag">{{ _('Проверено ИИ') }}</span>{% endif %}
+                        {% include "courses/_ai_flag.html" %}
                         <span class="co-small co-muted">{{ work.submitted|date('d.m.Y H:i') }}</span>
                     </div>
                     {% if work.text %}<div class="co-work-text">{{ work.text }}</div>{% endif %}
@@ -50,6 +51,7 @@
                         <div class="co-actions" style="margin:0">
                             <button class="co-btn co-btn-primary" name="result" value="grade" type="submit">{{ _('Оценить') }}</button>
                             <button class="co-btn" name="result" value="return" type="submit">{{ _('Вернуть на доработку') }}</button>
+                            {% if work.ai_original_grade is not none %}<button class="co-btn" name="result" value="restore" type="submit"><i class="fa fa-undo"></i> {{ _('Снять штраф') }}</button>{% endif %}
                         </div>
                     </form>
                 </div>

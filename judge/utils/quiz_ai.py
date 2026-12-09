@@ -13,6 +13,7 @@ import time
 
 import requests
 from django.conf import settings
+from django.db import connection
 
 from judge.models.interface import MiscConfig
 from judge.models.quiz import Question
@@ -133,8 +134,11 @@ def user_prompt(topic, details, count, language, level, done):
 # ---------------------------------------------------------------- the providers
 
 def post(url, headers, body):
+    proxy = proxies()
+    if not connection.in_atomic_block:
+        connection.close()   # a provider may take a minute: many requests must not hold the database connections
     try:
-        response = requests.post(url, headers=headers, json=body, timeout=TIMEOUT, proxies=proxies())
+        response = requests.post(url, headers=headers, json=body, timeout=TIMEOUT, proxies=proxy)
     except requests.RequestException as e:
         raise AIError('network: %s' % e.__class__.__name__)
     if response.status_code == 429:

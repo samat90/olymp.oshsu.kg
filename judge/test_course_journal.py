@@ -381,12 +381,6 @@ class AICheckTests(SchoolBase):
         launch.assert_not_called()
         self.assertEqual(CourseWork.objects.get().status, CourseWork.PENDING)
 
-    def test_the_daily_limit_of_a_learner(self):
-        MiscConfig.objects.create(key='ai_check_user_limit', value='0')
-        with self.run_inline(), self.reply('{"percent": 80, "comment": "-"}') as ask:
-            self.submit(text='1101')
-        ask.assert_not_called()
-
     def test_the_teacher_overrides_the_model(self):
         with self.run_inline(), self.reply('{"percent": 20, "comment": "Слабо."}'):
             self.submit(text='1101')

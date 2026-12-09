@@ -152,6 +152,7 @@
                                     {% else %}<span class="co-tag co-tag-warn">{{ _('Ждёт проверки') }}</span>{% endif %}
                                     <span class="co-small co-muted">{{ work.submitted|date('d.m.Y H:i') }}</span>
                                 </div>
+                                {% if work.ai_original_grade is not none and not grades_hidden %}<div class="co-error">{{ _('Оценка снижена: ответ похож на сгенерированный ИИ') }}</div>{% endif %}
                                 {% if work.text %}<div class="co-work-text">{{ work.text }}</div>{% endif %}
                                 {% if work.file %}<a class="co-btn co-btn-sm" href="{{ url('course_work_file', course.key, work.id) }}"><i class="fa fa-paperclip"></i> {{ work.file_name or _('Файл') }}</a>{% endif %}
                                 {% if work.comment %}<div class="co-explain"><b>{{ _('Комментарий ИИ') if work.checked_by_ai else _('Комментарий преподавателя') }}:</b> {{ work.comment }}</div>{% endif %}

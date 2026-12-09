@@ -195,6 +195,11 @@ class CourseWorkAdmin(admin.ModelAdmin):
     raw_id_fields = ('enrollment', 'block', 'graded_by')
     date_hierarchy = 'submitted'
 
+    def save_model(self, request, obj, form, change):
+        if 'grade' in form.changed_data:
+            obj.ai_original_grade = None   # a grade set by hand is not a reduced one any more
+        super().save_model(request, obj, form, change)
+
     @admin.display(description=_('user'))
     def learner(self, obj):
         return obj.enrollment.profile.user.username

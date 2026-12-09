@@ -183,7 +183,7 @@ class Command(BaseCommand):
             status=Course.PUBLISHED, sequential=meta.get('sequential', False),
             pass_percent=meta.get('pass_percent', 0), certificate=True, reviews_on=True,
             auto_mode=meta.get('auto_mode', True), kind=meta.get('kind', ''), grading=meta.get('grading', {}),
-            ai_check=meta.get('ai_check', False))
+            ai_check=meta.get('ai_check', True))
         lang = meta.get('lang', 'python')
         for mi, module in enumerate(modules):
             row = CourseModule.objects.create(course=course, title=module['title'], order=mi)

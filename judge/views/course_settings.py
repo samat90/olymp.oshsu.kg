@@ -122,12 +122,14 @@ def save_grading(request, course):
     else:
         course.auto_mode = checked(request, 'auto_mode')
     course.ai_check = checked(request, 'ai_check')
+    course.ai_penalty = number(post.get('ai_penalty'), 0, 100, course.ai_penalty)
+    course.ai_threshold = number(post.get('ai_threshold'), 1, 100, course.ai_threshold)
     # Counting work unchecked and having it checked exclude each other: a connected AI wins.
     if course.ai_check and course_grader.is_available():
         course.auto_mode = False
     course.grading = merge_grading(course, kind, changes)
     course.kind = kind
-    course.save(update_fields=['kind', 'grading', 'ai_check', 'auto_mode', 'updated'])
+    course.save(update_fields=['kind', 'grading', 'ai_check', 'ai_penalty', 'ai_threshold', 'auto_mode', 'updated'])
     if course.auto_mode and not was_auto:
         logic.autograde_pending(course)
 

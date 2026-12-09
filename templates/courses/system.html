@@ -159,6 +159,12 @@
                 {{ check('auto_mode', course.auto_mode and not (course.ai_check and ai_available), _('Засчитывать задания без проверки'), 'ai_check') }}
                 {{ check('ai_check', course.ai_check, _('Проверять письменные работы с помощью ИИ'), 'auto_mode') }}
                 {% if not ai_available %}<p class="co-small co-muted" style="margin:0">{{ _('ИИ не подключён: оценки ставит учитель.') }}</p>{% endif %}
+                <div class="co-grid2">
+                    <div class="co-field"><label for="s-ai-penalty">{{ _('Штраф за ответ, похожий на ИИ, в процентах (0 — выключен)') }}</label>
+                        <input id="s-ai-penalty" class="co-input" type="number" min="0" max="100" name="ai_penalty" value="{{ course.ai_penalty }}"></div>
+                    <div class="co-field"><label for="s-ai-threshold">{{ _('Порог «похоже на ИИ», в процентах') }}</label>
+                        <input id="s-ai-threshold" class="co-input" type="number" min="1" max="100" name="ai_threshold" value="{{ course.ai_threshold }}"></div>
+                </div>
                 {{ save_button() }}
             </form>
         {% elif section == 'attempts' %}

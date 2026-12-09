@@ -11717,3 +11717,21 @@ msgstr "PyLand project"
 
 msgid "ПитонЛенд: проекты"
 msgstr "PyLand: projects"
+
+msgid "Штраф за ответ, похожий на ИИ, в процентах (0 — выключен)"
+msgstr "Penalty for an AI-like answer, percent (0 — off)"
+
+msgid "Порог «похоже на ИИ», в процентах"
+msgstr "“Looks AI-written” threshold, percent"
+
+msgid "Похоже на ИИ"
+msgstr "Looks AI-written"
+
+msgid "Оценка снижена: было"
+msgstr "Grade reduced, was"
+
+msgid "Снять штраф"
+msgstr "Lift the penalty"
+
+msgid "Оценка снижена: ответ похож на сгенерированный ИИ"
+msgstr "Grade reduced: the answer looks AI-generated"

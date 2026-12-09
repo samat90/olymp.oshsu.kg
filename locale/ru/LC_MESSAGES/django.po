@@ -8164,3 +8164,15 @@ msgstr "настройки"
 
 msgid "test rules"
 msgstr "правила тестов"
+
+msgid "penalty for an AI-like answer, %"
+msgstr "штраф за ответ, похожий на ИИ, %"
+
+msgid "AI suspicion threshold, %"
+msgstr "порог подозрения на ИИ, %"
+
+msgid "looks AI-written, %"
+msgstr "похоже на ИИ, %"
+
+msgid "grade before the AI penalty"
+msgstr "оценка до штрафа за ИИ"

@@ -15,7 +15,8 @@
         <div class="co-muted">{{ title }}{% if result %} · <b>{{ result }}</b>{% endif %}</div>
         {% for label, value in entries %}<div class="co-small">{{ label }}: <b>{{ value }}</b></div>{% endfor %}
         {% for work in works %}
-            <div class="co-small">{{ work.block.title or _('Задание') }}: {{ work.get_status_display() }}{% if work.file %} · <a href="{{ url('course_work_file', course.key, work.id) }}">{{ work.file_name }}</a>{% endif %}</div>
+            <div class="co-small">{{ work.block.title or _('Задание') }}: {{ work.get_status_display() }}{% if work.file %} · <a href="{{ url('course_work_file', course.key, work.id) }}">{{ work.file_name }}</a>{% endif %}
+                {% include "courses/_ai_flag.html" %}</div>
             {% if work.text %}<div class="co-work-text">{{ work.text }}</div>{% endif %}
         {% endfor %}
         {% for mark in marks %}<div class="co-small co-muted">{{ _('Оценка учителя') }}{% if mark.work %} ({{ labels[mark.work] }}){% endif %}: <b>{{ mark.mark or mark.percent }}</b> {{ mark.note }}</div>{% endfor %}
