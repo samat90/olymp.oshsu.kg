@@ -24,17 +24,17 @@ class ReducedGradeTests(SimpleTestCase):
         return course_grader.reduced_grade(grade, maximum, penalty, pass_percent, cfg)
 
     def test_marks_five_four_three_two(self):
-        # thresholds: 5 from 85 %, 4 from 70 %, 3 from 50 %
-        for grade, expected in ((10, 8.0), (9, 7.2), (7.5, 6.0), (6, 5.0), (5, 5.0), (4, 3.2), (0, 0.0)):
+        # thresholds: 5 from 90 %, 4 from 75 %, 3 from 60 %
+        for grade, expected in ((10, 8.0), (9, 7.2), (7.5, 6.0), (6, 6.0), (5, 4.0), (4, 3.2), (0, 0.0)):
             self.assertEqual(self.reduced(grade), expected, grade)
 
     def test_a_mark_drops_at_least_one_step(self):
-        self.assertEqual(self.reduced(10, penalty=5), 8.4)        # 95 % would still be a five
-        self.assertEqual(self.reduced(8, penalty=5), 6.9)         # 76 % would still be a four
+        self.assertEqual(self.reduced(10, penalty=5), 8.9)        # 95 % would still be a five
+        self.assertEqual(self.reduced(8, penalty=5), 7.4)         # 76 % would still be a four
         self.assertEqual(self.reduced(1, penalty=5, maximum=1), 0.8)
 
     def test_a_passing_mark_never_becomes_two(self):
-        self.assertEqual(self.reduced(10, penalty=100), 5.0)
+        self.assertEqual(self.reduced(10, penalty=100), 6.0)
 
     def test_points_are_multiplied(self):
         self.assertEqual(self.reduced(10, marks=False), 8.0)

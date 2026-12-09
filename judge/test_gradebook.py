@@ -17,7 +17,7 @@ class MarkRuleTests(SimpleTestCase):
         self.cfg = gradebook.defaults(Course.SCHOOL)
 
     def test_thresholds_turn_percent_into_a_mark(self):
-        for percent, mark in ((100, 5), (85, 5), (84.9, 4), (70, 4), (69, 3), (50, 3), (49, 2), (0, 2)):
+        for percent, mark in ((100, 5), (90, 5), (89.5, 4), (75, 4), (74, 3), (60, 3), (59, 2), (0, 2)):
             self.assertEqual(gradebook.mark_of(percent, self.cfg), mark, percent)
 
     def test_rounding_goes_up_from_the_configured_fraction(self):
@@ -29,23 +29,23 @@ class MarkRuleTests(SimpleTestCase):
 
     def test_average_uses_the_weights(self):
         # check (weight 3) gives 3, homework (weight 1) gives 5: (3*3 + 5) / 4 = 3.5 -> 4
-        result = gradebook.average([entry('check', 55), entry('home', 90)], self.cfg)
+        result = gradebook.average([entry('check', 65), entry('home', 95)], self.cfg)
         self.assertEqual(result.average, 3.5)
         self.assertEqual(result.mark, 4)
 
     def test_the_colour_of_a_hundred_point_cell_follows_its_percent(self):
-        # a cell printed as 66 % must not be a four because the works' marks 3 and 5 average 3.5
-        works = [entry('check', 55), entry('home', 100)]
+        # a cell printed as 74 % must not be a four because the works' marks 3 and 5 average 3.5
+        works = [entry('check', 65), entry('home', 100)]
         five = gradebook.average(works, self.cfg)
         points = gradebook.average(works, dict(self.cfg, show='percent'))
-        self.assertEqual((five.percent, five.mark), (66, 4))
-        self.assertEqual((points.percent, points.mark), (66, 3))
+        self.assertEqual((five.percent, five.mark), (74, 4))
+        self.assertEqual((points.percent, points.mark), (74, 3))
         self.assertEqual(points.mark, gradebook.mark_of(points.percent, self.cfg))
 
     def test_percent_method_averages_percents_first(self):
         cfg = dict(self.cfg, method='percent')
-        result = gradebook.average([entry('home', 84, cfg), entry('class', 88, cfg)], cfg)
-        self.assertEqual(result.percent, 86)
+        result = gradebook.average([entry('home', 89, cfg), entry('class', 91, cfg)], cfg)
+        self.assertEqual(result.percent, 90)
         self.assertEqual(result.mark, 5)
 
     def test_zero_weight_and_empty_lists_give_nothing(self):
@@ -146,6 +146,38 @@ class GradebookTests(CourseBase):
         self.solve_test()
         # the lesson has more graded works than the learner has done: the year follows the done ones
         self.assertEqual(self.book().year.percent, self.book().lessons[self.first.id].percent)
+
+    def grade_work(self, grade):
+        CourseWork.objects.filter(enrollment=self.enrollment, block=self.task).delete()
+        CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='-', status=CourseWork.GRADED,
+                                  grade=grade)
+
+    def switch(self, **grading):
+        Course.objects.filter(id=self.course.id).update(grading=grading)
+        self.course.refresh_from_db()
+        self.enrollment.course = self.course
+
+    def test_the_default_thresholds_are_90_75_60(self):
+        for grade, mark in ((9, 5), (8.9, 4), (7.5, 4), (7.4, 3), (6, 3), (5.9, 2), (10, 5), (0, 2)):
+            self.grade_work(grade)
+            self.assertEqual(self.book().lessons[self.second.id].mark, mark, grade)
+
+    def test_switching_the_scale_recounts_from_the_stored_percent(self):
+        self.grade_work(7.4)
+        stored = CourseWork.objects.get(block=self.task).grade
+        self.switch(show='percent')
+        self.assertEqual(self.book().lessons[self.second.id].percent, 74)
+        self.assertEqual(self.book().lessons[self.second.id].mark, 3)
+        self.switch(show='five', thresholds={'5': 95, '4': 70, '3': 50})
+        self.assertEqual(self.book().lessons[self.second.id].mark, 4)       # 74 % is a four by the new thresholds
+        self.switch(show='five')
+        self.assertEqual(self.book().lessons[self.second.id].mark, 3)       # and a three by the defaults again
+        self.assertEqual(CourseWork.objects.get(block=self.task).grade, stored)   # the stored grade is never touched
+
+    def test_a_course_with_saved_thresholds_keeps_them(self):
+        self.grade_work(8)
+        self.switch(show='five', thresholds={'5': 80, '4': 65, '3': 40})
+        self.assertEqual(self.book().lessons[self.second.id].mark, 5)
 
     def test_pending_work_is_not_counted(self):
         CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='-')

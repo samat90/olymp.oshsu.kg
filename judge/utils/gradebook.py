@@ -19,7 +19,7 @@ from judge.utils import course_logic as logic
 YEAR = 9  # CourseMark.period of the year mark
 MARKS = (5, 4, 3, 2)
 WEIGHTS = {'class': 1, 'practice': 2, 'home': 1, 'test': 1, 'check': 3}
-THRESHOLDS = {'5': 85, '4': 70, '3': 50}
+THRESHOLDS = {'5': 90, '4': 75, '3': 60}
 PERIODS = {Course.SCHOOL: 4, Course.UNIVERSITY: 2}
 MAX_PERIODS = 4
 MAX_WEIGHT = 10
