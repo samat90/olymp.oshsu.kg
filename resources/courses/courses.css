@@ -126,6 +126,8 @@ a.co-lesson-row:hover { background: var(--co-soft); }
 
 /* ---------- lesson player ---------- */
 .co-player { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+/* the tree is a <nav>: the site's own nav rule gives it z-index 500, the same as the top menu, and it climbed over the menu */
+nav.co-tree { z-index: 10; }
 .co-tree { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; padding: 14px; border: 1px solid var(--ui-border);
     border-radius: 14px; background: var(--ui-surface); }
 .co-tree-title { font-weight: 800; margin-bottom: 8px; display: block; color: var(--ui-text) !important; }
