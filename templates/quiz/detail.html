@@ -70,7 +70,7 @@
                     <div class="qz-modes">
                         {% for value, name in modes if value != 'solo' %}
                             <label class="qz-mode">
-                                <input type="radio" name="mode" value="{{ value }}"{% if loop.first %} checked{% endif %}>
+                                <input type="radio" name="mode" value="{{ value }}"{% if value == 'auto' %} checked{% endif %}>
                                 <span><b>{{ name }}</b><small>{{ mode_help[value] }}</small></span>
                             </label>
                         {% endfor %}
