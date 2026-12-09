@@ -1,5 +1,0 @@
-{# For the teacher: `work` looks AI-written, and what its grade was before the penalty. #}
-{% if work.ai_probability is not none and (work.ai_original_grade is not none or work.ai_probability >= course.ai_threshold) %}
-    <span class="co-tag co-tag-warn"><i class="fa fa-magic"></i> {{ _('Похоже на ИИ') }}, {{ work.ai_probability }}%</span>
-{% endif %}
-{% if work.ai_original_grade is not none %}<span class="co-tag co-tag-bad">{{ _('Оценка снижена: было') }} {{ work.ai_original_grade|round(1) }}</span>{% endif %}

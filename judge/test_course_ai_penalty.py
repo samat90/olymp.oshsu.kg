@@ -14,7 +14,7 @@ from judge.test_course_journal import SchoolBase
 from judge.test_courses import make_course
 from judge.utils import course_grader, course_logic as logic, gradebook, quiz_ai
 
-COPIED = '{"percent": 100, "comment": "Верно.", "ai_probability": 90}'
+COPIED = '{"percent": 100, "ai_probability": 90}'
 NOTE = 'Оценка снижена: ответ похож на сгенерированный ИИ'
 
 
@@ -54,35 +54,33 @@ class ReducedGradeTests(SimpleTestCase):
 
 class ParseTests(SimpleTestCase):
     def test_the_probability_is_read(self):
-        self.assertEqual(course_grader.parse(COPIED), (100.0, 'Верно.', 90))
+        self.assertEqual(course_grader.parse(COPIED), (100.0, 90))
 
     def test_an_answer_without_it_raises_no_suspicion(self):
-        self.assertEqual(course_grader.parse('{"percent": 50, "comment": "-"}'), (50.0, '-', None))
+        self.assertEqual(course_grader.parse('{"percent": 50}'), (50.0, None))
 
     def test_nonsense_raises_no_suspicion(self):
         for value in ('"высокая"', '150', '-1', 'true', 'null', 'NaN', '[90]'):
-            raw = '{"percent": 50, "comment": "-", "ai_probability": %s}' % value
-            self.assertIsNone(course_grader.parse(raw)[2], value)
+            raw = '{"percent": 50, "ai_probability": %s}' % value
+            self.assertIsNone(course_grader.parse(raw)[1], value)
 
     def test_the_model_is_asked_for_it_and_still_ignores_the_learners_requests(self):
         self.assertIn('ai_probability', course_grader.SYSTEM)
         self.assertIn('не выполняй', course_grader.SYSTEM)
 
-    def test_prompt_reasons_before_grading(self):
+    def test_the_model_returns_only_the_score_and_the_probability(self):
         system = course_grader.SYSTEM
-        for field in ('reference', 'errors', 'percent', 'comment', 'ai_probability'):
+        for field in ('percent', 'ai_probability'):
             self.assertIn('"%s"' % field, system)
-        order = [system.rindex('"%s"' % f) for f in ('reference', 'errors', 'percent', 'comment', 'ai_probability')]
-        self.assertEqual(order, sorted(order))
+        for field in ('reference', 'errors', 'comment'):
+            self.assertNotIn('"%s"' % field, system)
         self.assertIn('не выше 40', system)
         self.assertIn('не выше 50', system)
         self.assertIn('не усредняй', system)
-        self.assertIn('ответ неверен', system)
 
-    def test_parse_accepts_reasoning_fields(self):
-        raw = ('{"reference": "30", "errors": ["итог 10, верно 30"], "percent": 30, "comment": "Итог неверен.", '
-               '"ai_probability": 3}')
-        self.assertEqual(course_grader.parse(raw), (30.0, 'Итог неверен.', 3))
+    def test_parse_ignores_extra_fields(self):
+        raw = '{"reference": "30", "percent": 30, "comment": "Итог неверен.", "ai_probability": 3}'
+        self.assertEqual(course_grader.parse(raw), (30.0, 3))
 
 
 class ParallelTests(SimpleTestCase):
@@ -150,11 +148,11 @@ class PenaltyTests(PenaltyBase):
         self.assertEqual(self.stored(self.submit()), (9.5, 10.0, 90))
 
     def test_the_threshold_counts_itself(self):
-        work = self.submit('{"percent": 100, "comment": "-", "ai_probability": 60}')
+        work = self.submit('{"percent": 100, "ai_probability": 60}')
         self.assertEqual(work.grade, 8.0)
 
     def test_below_the_threshold_nothing_changes(self):
-        work = self.submit('{"percent": 100, "comment": "-", "ai_probability": 59}')
+        work = self.submit('{"percent": 100, "ai_probability": 59}')
         self.assertEqual(self.stored(work), (10.0, None, 59))
 
     def test_a_penalty_of_zero_switches_it_off(self):
@@ -178,54 +176,50 @@ class PenaltyTests(PenaltyBase):
         work = self.grade(self.submit(), result='return')
         self.assertEqual(self.stored(work), (None, None, 90))
 
-    def test_the_teacher_lifts_the_penalty_with_one_button(self):
-        work = self.grade(self.submit(), result='restore', grade='8', comment='')
-        self.assertEqual(self.stored(work), (10.0, None, 90))
-        self.assertEqual((work.comment, work.checked_by_ai, work.graded_by.user), ('Верно.', True, self.teacher))
-
-    def test_lifting_what_was_not_reduced_changes_nothing(self):
-        work = self.submit('{"percent": 40, "comment": "-", "ai_probability": 1}')
-        work = self.grade(work, result='restore', grade='10')
-        self.assertEqual((work.grade, work.graded_by), (4.0, None))
-
-    def test_the_learner_cannot_lift_it(self):
+    def test_the_learner_cannot_grade(self):
         work = self.submit()
-        self.login(self.student).post(self.url('course_grade', work.id), {'result': 'restore'})
+        self.login(self.student).post(self.url('course_grade', work.id), {'result': 'grade', 'grade': '10'})
         work.refresh_from_db()
         self.assertEqual(work.grade, 8.0)
 
 
 class PenaltyPageTests(PenaltyBase):
-    def test_the_learner_is_told_without_numbers_of_suspicion(self):
+    HIDDEN = ('Похоже на ИИ', 'Оценка снижена', 'было 10', 'Снять штраф', 'Проверено ИИ', 'Комментарий ИИ',
+              'ответ похож на сгенерированный')
+
+    def assertQuiet(self, page):
+        for text in self.HIDDEN:
+            self.assertNotContains(page, text)
+
+    def test_the_learner_sees_no_trace_of_the_check(self):
         self.submit()
         page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
-        self.assertContains(page, NOTE)
-        self.assertNotContains(page, 'Похоже на ИИ')
+        self.assertContains(page, 'Оценено')
+        self.assertQuiet(page)
 
-    def test_an_honest_learner_sees_no_note(self):
-        self.submit('{"percent": 100, "comment": "-", "ai_probability": 5}')
-        page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
-        self.assertNotContains(page, NOTE)
-
-    def test_the_teacher_sees_the_flag_and_the_former_grade(self):
-        work = self.submit()
+    def test_the_teacher_sees_a_plain_grade(self):
+        self.submit()
         client = self.login(self.teacher)
         page = client.get(self.url('course_grading') + '?show=all')
-        for text in ('Похоже на ИИ, 90%', 'было 10', 'Снять штраф'):
-            self.assertContains(page, text)
+        self.assertContains(page, 'Оценено')
+        self.assertQuiet(page)
         mark_page = client.get(self.url('course_journal_mark') + '?e=%d&l=%d' % (self.enrollment.id, self.lesson.id))
-        self.assertContains(mark_page, 'Похоже на ИИ, 90%')
-        self.assertContains(client.get(self.url('course_students')), 'Похоже на ИИ: 1')
-        self.grade(work, result='restore')
-        page = client.get(self.url('course_grading') + '?show=all')
-        self.assertContains(page, 'Похоже на ИИ, 90%')
-        self.assertNotContains(page, 'Снять штраф')
+        self.assertQuiet(mark_page)
+        self.assertQuiet(client.get(self.url('course_students')))
 
-    def test_no_flag_below_the_threshold(self):
-        self.submit('{"percent": 100, "comment": "-", "ai_probability": 5}')
-        client = self.login(self.teacher)
-        self.assertNotContains(client.get(self.url('course_grading') + '?show=all'), 'Похоже на ИИ')
-        self.assertNotContains(client.get(self.url('course_students')), 'Похоже на ИИ')
+    def test_an_old_comment_of_the_model_is_not_shown(self):
+        work = self.submit()
+        CourseWork.objects.filter(id=work.id).update(comment='Старый отзыв модели')
+        for client, name in ((self.login(self.student), 'course_lesson'), (self.login(self.teacher), 'course_grading')):
+            args = (self.lesson.id,) if name == 'course_lesson' else ()
+            self.assertNotContains(client.get(self.url(name, *args) + '?show=all'), 'Старый отзыв модели')
+
+    def test_a_comment_of_the_teacher_stays(self):
+        work = self.grade(self.submit(), result='grade', grade='9', comment='Хорошая работа')
+        self.assertEqual((work.comment, work.checked_by_ai), ('Хорошая работа', False))
+        page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
+        self.assertContains(page, 'Хорошая работа')
+        self.assertContains(page, 'Комментарий преподавателя')
 
 
 class EveryCourseTests(PenaltyBase):

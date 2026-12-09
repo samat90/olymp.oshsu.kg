@@ -497,16 +497,11 @@ def students(request, key):
     page = Paginator(enrollments, STUDENT_PAGE).get_page(request.GET.get('page'))
     lessons = logic.ordered_lessons(course)
     rows = student_rows(course, page.object_list, lessons)
-    suspicious = dict(logic.latest_works()
-                      .filter(enrollment__in=[row['enrollment'] for row in rows],
-                              ai_probability__gte=course.ai_threshold)
-                      .values_list('enrollment_id').annotate(Count('id')).order_by())
     return render(request, 'courses/students.html', {
         'title': _('Слушатели: %s') % course.title, 'course': course, 'page': page, 'rows': rows, 'query': query,
         'lessons': lessons, 'sort': sort or 'new', 'total': course.enrollments_count,
         'finished': CourseEnrollment.objects.filter(course=course, completed_at__isnull=False).count(),
         'pending': logic.pending_works().filter(block__lesson__course=course).count(),
-        'suspicious': suspicious,
     })
 
 
@@ -546,7 +541,8 @@ def students_xlsx(request, key):
         works.append([safe_cell(work.enrollment.profile.user.username), safe_cell(work.block.lesson.title),
                       safe_cell(work.block.title or ''),
                       timezone.localtime(work.submitted).strftime('%d.%m.%Y %H:%M'), work.get_status_display(),
-                      work.grade if work.grade is not None else '', safe_cell(work.comment[:500])])
+                      work.grade if work.grade is not None else '',
+                      '' if work.checked_by_ai else safe_cell(work.comment[:500])])
     for cell in works[1]:
         cell.font = Font(bold=True)
     buf = BytesIO()
@@ -586,23 +582,16 @@ def grade(request, key, work_id):
         return message(request, _('Слушатель уже прислал новую версию.'), reverse('course_grading', args=[key]))
     back = request.POST.get('back')
     done = redirect(back if is_local(back) else reverse('course_grading', args=[key]))
-    result = request.POST.get('result')
-    if result == 'restore':
-        # Lift the AI penalty: the former grade comes back, the model's comment stays.
-        if work.ai_original_grade is None:
-            return done
-        work.grade = min(work.ai_original_grade, logic.block_max(work.block))
+    if request.POST.get('result') == 'return':
+        work.status, work.grade = CourseWork.RETURNED, None
     else:
-        if result == 'return':
-            work.status, work.grade = CourseWork.RETURNED, None
-        else:
-            try:
-                value = float(request.POST.get('grade', '').replace(',', '.'))
-            except ValueError:
-                return message(request, _('Укажите оценку числом.'), reverse('course_grading', args=[key]))
-            work.status, work.grade = CourseWork.GRADED, max(0.0, min(value, logic.block_max(work.block)))
-        work.comment = request.POST.get('comment', '').strip()[:5000]
-        work.checked_by_ai = False
+        try:
+            value = float(request.POST.get('grade', '').replace(',', '.'))
+        except ValueError:
+            return message(request, _('Укажите оценку числом.'), reverse('course_grading', args=[key]))
+        work.status, work.grade = CourseWork.GRADED, max(0.0, min(value, logic.block_max(work.block)))
+    work.comment = request.POST.get('comment', '').strip()[:5000]
+    work.checked_by_ai = False
     work.ai_original_grade = None
     work.graded_by, work.graded_at = request.profile, timezone.now()
     work.save()

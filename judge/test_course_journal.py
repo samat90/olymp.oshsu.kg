@@ -346,10 +346,10 @@ class AICheckTests(SchoolBase):
             self.submit(text='1101')
         work = CourseWork.objects.get()
         self.assertEqual((work.status, work.grade, work.checked_by_ai), (CourseWork.GRADED, 8.0, True))
-        self.assertEqual(work.comment, 'Почти верно.')
+        self.assertEqual(work.comment, '')
         page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
-        self.assertContains(page, 'Комментарий ИИ')
-        self.assertNotContains(page, 'Комментарий преподавателя')
+        self.assertNotContains(page, 'Почти верно.')
+        self.assertNotContains(page, 'Комментарий')
 
     def test_ai_checks_a_course_that_also_counts_unchecked(self):
         Course.objects.filter(id=self.course.id).update(auto_mode=True)

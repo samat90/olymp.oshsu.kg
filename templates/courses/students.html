@@ -33,8 +33,7 @@
                 <tbody id="co-rows">
                     {% for row in rows %}
                         <tr>
-                            <td>{{ link_user(row.enrollment.profile) }}
-                                {% if suspicious.get(row.enrollment.id) %}<a class="co-tag co-tag-warn" href="{{ url('course_grading', course.key) }}?show=all">{{ _('Похоже на ИИ') }}: {{ suspicious[row.enrollment.id] }}</a>{% endif %}</td>
+                            <td>{{ link_user(row.enrollment.profile) }}</td>
                             <td class="co-nowrap">{{ row.enrollment.joined|date('d.m.Y') }}</td>
                             <td class="co-num">{{ row.progress.percent }}%</td>
                             <td class="co-num">{% if row.progress.score_percent is not none %}{{ row.progress.score_percent }}%{% else %}—{% endif %}</td>
