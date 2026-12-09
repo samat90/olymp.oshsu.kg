@@ -1,3 +1,15 @@
+{# Own simplified flags as inline SVG: emoji flags show as the letters KG, US, RU on Windows. -#}
+{%- macro lang_flag(code) -%}
+{%- if code == 'ru' -%}
+<svg class="lang-flag" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true" focusable="false" style="flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(128,128,128,.55)"><rect width="24" height="16" fill="#fff"/><rect y="5.33" width="24" height="5.34" fill="#0039a6"/><rect y="10.67" width="24" height="5.33" fill="#d52b1e"/></svg>
+{%- elif code == 'en' -%}
+<svg class="lang-flag" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true" focusable="false" style="flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(128,128,128,.55)"><rect width="24" height="16" fill="#fff"/><g fill="#b22234"><rect width="24" height="1.23"/><rect y="2.46" width="24" height="1.23"/><rect y="4.92" width="24" height="1.23"/><rect y="7.38" width="24" height="1.23"/><rect y="9.85" width="24" height="1.23"/><rect y="12.31" width="24" height="1.23"/><rect y="14.77" width="24" height="1.23"/></g><rect width="10" height="8.6" fill="#3c3b6e"/><g fill="#fff"><circle cx="2" cy="1.8" r=".55"/><circle cx="4.5" cy="1.8" r=".55"/><circle cx="7" cy="1.8" r=".55"/><circle cx="3.2" cy="4.3" r=".55"/><circle cx="5.7" cy="4.3" r=".55"/><circle cx="8.2" cy="4.3" r=".55"/><circle cx="2" cy="6.8" r=".55"/><circle cx="4.5" cy="6.8" r=".55"/><circle cx="7" cy="6.8" r=".55"/></g></svg>
+{%- elif code == 'ky' -%}
+<svg class="lang-flag" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true" focusable="false" style="flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(128,128,128,.55)"><rect width="24" height="16" fill="#e8112d"/><circle cx="12" cy="8" r="4.9" fill="none" stroke="#ffef00" stroke-width="1.5" stroke-dasharray=".7 .5"/><circle cx="12" cy="8" r="3.9" fill="#ffef00"/><circle cx="12" cy="8" r="2.7" fill="#e8112d"/><g stroke="#ffef00" stroke-width=".5" fill="none"><ellipse cx="12" cy="8" rx="2.7" ry="1.1"/><ellipse cx="12" cy="8" rx="1.1" ry="2.7"/></g></svg>
+{%- else -%}
+<span style="font-weight:600">{{ code|upper }}</span>
+{%- endif -%}
+{%- endmacro -%}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
@@ -257,10 +269,7 @@
 
         <div id="nav-lang" class="lang-switch">
             <button type="button" class="lang-switch-toggle" aria-haspopup="true" aria-expanded="false" aria-label="{{ _('Change language') }}">
-                <svg class="lang-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                    <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
-                    <path d="M2 10h16M10 2c2.5 2.8 2.5 13.2 0 16M10 2c-2.5 2.8-2.5 13.2 0 16" stroke="currentColor" stroke-width="1.2" fill="none"/>
-                </svg>
+                {{ lang_flag(LANGUAGE_CODE) }}
                 <span class="lang-code">{{ LANGUAGE_CODE|upper }}</span>
                 <svg class="lang-caret" viewBox="0 0 10 6" fill="none" aria-hidden="true">
                     <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -271,7 +280,7 @@
                 <input name="next" type="hidden" value="{{ request.get_full_path() }}">
                 {% for language in language_info_list(LANGUAGES) %}
                     <button type="submit" name="language" value="{{ language.code }}" class="lang-option {% if language.code == LANGUAGE_CODE %}active{% endif %}" role="menuitem">
-                        <span class="lang-option-code">{{ language.code|upper }}</span>
+                        <span class="lang-option-code">{{ lang_flag(language.code) }}</span>
                         <span class="lang-option-name">{{ language.name_local }}</span>
                     </button>
                 {% endfor %}
