@@ -270,6 +270,8 @@ nav.co-snav { z-index: auto; height: auto; width: auto; }
 }
 .co [data-mark="5"], .co [data-mark="4"] { color: var(--co-ok); }
 .co [data-mark="2"] { color: var(--co-bad); }
+.co [data-mark="3"] { color: var(--co-warn); }
+.co-journal td a { color: var(--ui-text); }
 .co-marks { list-style: none; margin: 10px 0 0; padding: 0; }
 .co-marks li { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 0; border-top: 1px solid var(--ui-border); }
 .co-marks li a { flex: 1; min-width: 200px; }
