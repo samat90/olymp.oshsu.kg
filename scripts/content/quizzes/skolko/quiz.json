@@ -1,0 +1,675 @@
+{
+ "key": "skolko",
+ "title": "Сколько? Угадай число",
+ "subject": "Разное",
+ "theme": "lake",
+ "description": "25 вопросов о числах, где интуиция подводит: от высоты гор и костей в теле до количества квадратов на шахматной доске.",
+ "cover": null,
+ "questions": [
+  {
+   "type": "single",
+   "text": "Разминка без очков: сколько костей у взрослого человека?",
+   "time_limit": 20,
+   "weight": 0,
+   "explanation": "У младенца костей около 300, потом часть срастается.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Около 300",
+     "is_correct": false
+    },
+    {
+     "text": "150",
+     "is_correct": false
+    },
+    {
+     "text": "250",
+     "is_correct": false
+    },
+    {
+     "text": "206",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько времени идёт свет от Солнца до Земли?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Мгновенно",
+     "is_correct": false
+    },
+    {
+     "text": "Около 8 минут",
+     "is_correct": true
+    },
+    {
+     "text": "Около 8 секунд",
+     "is_correct": false
+    },
+    {
+     "text": "Около 8 часов",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "slider",
+   "text": "Какова высота Эвереста в метрах?",
+   "time_limit": 25,
+   "weight": 1,
+   "explanation": "8849 м по данным 2020 года.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 7000,
+    "max": 10000,
+    "step": 50,
+    "answer": 8850,
+    "unit": "м",
+    "tolerance": 100
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "slider",
+   "text": "Какова высота пика Ибн Сины (бывшего пика Ленина) в метрах?",
+   "time_limit": 25,
+   "weight": 1,
+   "explanation": "7134 м, на границе Кыргызстана и Таджикистана.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 5000,
+    "max": 8000,
+    "step": 10,
+    "answer": 7130,
+    "unit": "м",
+    "tolerance": 100
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "slider",
+   "text": "Какова максимальная глубина Иссык-Куля в метрах?",
+   "time_limit": 25,
+   "weight": 1,
+   "explanation": "668 метров.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 100,
+    "max": 1000,
+    "step": 10,
+    "answer": 670,
+    "unit": "м",
+    "tolerance": 50
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько ударов в минуту делает сердце взрослого в покое?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "120–160",
+     "is_correct": false
+    },
+    {
+     "text": "60–100",
+     "is_correct": true
+    },
+    {
+     "text": "200–250",
+     "is_correct": false
+    },
+    {
+     "text": "20–40",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "slider",
+   "text": "Сколько людей живёт на Земле (в миллиардах)?",
+   "time_limit": 25,
+   "weight": 1,
+   "explanation": "Сейчас около 8,2 миллиарда.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 5,
+    "max": 12,
+    "step": 1,
+    "answer": 8,
+    "unit": "млрд",
+    "tolerance": 1
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько человек живёт в Кыргызстане?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Около 7 миллионов",
+     "is_correct": true
+    },
+    {
+     "text": "Около 3 миллионов",
+     "is_correct": false
+    },
+    {
+     "text": "Около 5 миллионов",
+     "is_correct": false
+    },
+    {
+     "text": "Около 10 миллионов",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какова длина всех участков Великой Китайской стены по данным обследования?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Обследование 2012 года дало 21 196 км вместе со рвами и природными преградами.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Около 2000 км",
+     "is_correct": false
+    },
+    {
+     "text": "Около 6000 км",
+     "is_correct": false
+    },
+    {
+     "text": "Около 21 000 км",
+     "is_correct": true
+    },
+    {
+     "text": "Около 40 000 км",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько зубов у взрослого человека, если все на месте (с зубами мудрости)?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Без зубов мудрости — 28.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "36",
+     "is_correct": false
+    },
+    {
+     "text": "40",
+     "is_correct": false
+    },
+    {
+     "text": "32",
+     "is_correct": true
+    },
+    {
+     "text": "28",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько секунд в сутках?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "14 400",
+     "is_correct": false
+    },
+    {
+     "text": "3600",
+     "is_correct": false
+    },
+    {
+     "text": "86 400",
+     "is_correct": true
+    },
+    {
+     "text": "100 000",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько областей в Кыргызстане?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Пять",
+     "is_correct": false
+    },
+    {
+     "text": "Семь (плюс два города республиканского значения)",
+     "is_correct": true
+    },
+    {
+     "text": "Три",
+     "is_correct": false
+    },
+    {
+     "text": "Девять",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько клавиш у стандартного фортепиано?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "88",
+     "is_correct": true
+    },
+    {
+     "text": "100",
+     "is_correct": false
+    },
+    {
+     "text": "66",
+     "is_correct": false
+    },
+    {
+     "text": "76",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько всего квадратов (любого размера) на шахматной доске?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "1² + 2² + … + 8² = 204.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "196",
+     "is_correct": false
+    },
+    {
+     "text": "204",
+     "is_correct": true
+    },
+    {
+     "text": "128",
+     "is_correct": false
+    },
+    {
+     "text": "64",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько простых чисел от 1 до 20?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "2, 3, 5, 7, 11, 13, 17, 19.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "8",
+     "is_correct": true
+    },
+    {
+     "text": "7",
+     "is_correct": false
+    },
+    {
+     "text": "10",
+     "is_correct": false
+    },
+    {
+     "text": "9",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько нулей в числе «миллиард»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "9",
+     "is_correct": true
+    },
+    {
+     "text": "12",
+     "is_correct": false
+    },
+    {
+     "text": "10",
+     "is_correct": false
+    },
+    {
+     "text": "6",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько сердец у осьминога?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Два жаберных и одно основное.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "2",
+     "is_correct": false
+    },
+    {
+     "text": "8",
+     "is_correct": false
+    },
+    {
+     "text": "3",
+     "is_correct": true
+    },
+    {
+     "text": "1",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько часов в сутки спит кошка?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Около 4",
+     "is_correct": false
+    },
+    {
+     "text": "Около 8",
+     "is_correct": false
+    },
+    {
+     "text": "Около 13–16",
+     "is_correct": true
+    },
+    {
+     "text": "Около 20",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько раз в минуту моргает человек?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Около 60",
+     "is_correct": false
+    },
+    {
+     "text": "Около 100",
+     "is_correct": false
+    },
+    {
+     "text": "Около 2",
+     "is_correct": false
+    },
+    {
+     "text": "Около 15–20",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько процентов тела взрослого человека составляет вода?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Около 20",
+     "is_correct": false
+    },
+    {
+     "text": "Около 60",
+     "is_correct": true
+    },
+    {
+     "text": "Около 30",
+     "is_correct": false
+    },
+    {
+     "text": "Около 90",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "slider",
+   "text": "Какова скорость звука в воздухе (м/с)?",
+   "time_limit": 25,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 100,
+    "max": 1000,
+    "step": 10,
+    "answer": 340,
+    "unit": "м/с",
+    "tolerance": 30
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "slider",
+   "text": "Какова площадь Кыргызстана (в тысячах км²)?",
+   "time_limit": 25,
+   "weight": 1,
+   "explanation": "Около 199,9 тысячи км².",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 50,
+    "max": 500,
+    "step": 10,
+    "answer": 200,
+    "unit": "тыс. км²",
+    "tolerance": 20
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько лет, по официальной версии, городу Ош?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "В 2000 году Ош отметил 3000-летие.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Около 2000",
+     "is_correct": false
+    },
+    {
+     "text": "Около 1000",
+     "is_correct": false
+    },
+    {
+     "text": "Около 500",
+     "is_correct": false
+    },
+    {
+     "text": "Около 3000",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько предметов в «чёртовой дюжине»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "13",
+     "is_correct": true
+    },
+    {
+     "text": "12",
+     "is_correct": false
+    },
+    {
+     "text": "11",
+     "is_correct": false
+    },
+    {
+     "text": "14",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Финал на двойные очки! Сколько нулей в числе «гугол» (10 в степени 100)?",
+   "time_limit": 20,
+   "weight": 2,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "10",
+     "is_correct": false
+    },
+    {
+     "text": "1000",
+     "is_correct": false
+    },
+    {
+     "text": "99",
+     "is_correct": false
+    },
+    {
+     "text": "100",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  }
+ ]
+}

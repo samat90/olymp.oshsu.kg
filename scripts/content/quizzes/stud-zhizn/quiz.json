@@ -1,0 +1,701 @@
+{
+ "key": "stud-zhizn",
+ "title": "Студенческая жизнь и сессия",
+ "subject": "Разное",
+ "theme": "felt",
+ "description": "25 вопросов про пары, сессию, зачётки и «хвосты»: жаргон, наука о запоминании и задачи с подвохом. Для тех, кто сидит на лекции и хочет улыбнуться.",
+ "cover": null,
+ "questions": [
+  {
+   "type": "single",
+   "text": "Разминка без очков: сколько минут длится рабочий интервал в технике «Помодоро»?",
+   "time_limit": 20,
+   "weight": 0,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "60",
+     "is_correct": false
+    },
+    {
+     "text": "45",
+     "is_correct": false
+    },
+    {
+     "text": "10",
+     "is_correct": false
+    },
+    {
+     "text": "25",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Нургуль выучила 20 билетов из 30. Какова вероятность, что ей попадётся знакомый билет?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "20 из 30 = 2/3, то есть около 67 %.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Половина",
+     "is_correct": false
+    },
+    {
+     "text": "Две трети",
+     "is_correct": true
+    },
+    {
+     "text": "Одна треть",
+     "is_correct": false
+    },
+    {
+     "text": "Двадцать процентов",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что на студенческом языке значит «автомат»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Экзамен в форме теста",
+     "is_correct": false
+    },
+    {
+     "text": "Оценка в зачётку без сдачи экзамена",
+     "is_correct": true
+    },
+    {
+     "text": "Пересдача без преподавателя",
+     "is_correct": false
+    },
+    {
+     "text": "Бесплатный кофе в буфете",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что такое «хвост»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Очередь в буфет",
+     "is_correct": false
+    },
+    {
+     "text": "Подпись преподавателя",
+     "is_correct": false
+    },
+    {
+     "text": "Дополнительная пара",
+     "is_correct": false
+    },
+    {
+     "text": "Академическая задолженность по предмету",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько примерно информации человек забывает за сутки, если не повторять (кривая Эбингауза)?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Больше половины",
+     "is_correct": true
+    },
+    {
+     "text": "Ничего не забывает",
+     "is_correct": false
+    },
+    {
+     "text": "Около 10 %",
+     "is_correct": false
+    },
+    {
+     "text": "Ровно одну треть",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что полезнее всего накануне экзамена?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Во сне мозг закрепляет выученное, поэтому бессонная ночь обычно вредит.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Выпить три энергетика",
+     "is_correct": false
+    },
+    {
+     "text": "Не спать и читать всю ночь",
+     "is_correct": false
+    },
+    {
+     "text": "Выспаться",
+     "is_correct": true
+    },
+    {
+     "text": "Читать конспект вслух",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Откуда слово «студент»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "От греческого «ночной ученик»",
+     "is_correct": false
+    },
+    {
+     "text": "От слова «студень»",
+     "is_correct": false
+    },
+    {
+     "text": "От латинского «усердно занимающийся»",
+     "is_correct": true
+    },
+    {
+     "text": "От немецкого «стул»",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько часов работы примерно соответствует одному кредиту по системе ECTS?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Около 25–30",
+     "is_correct": true
+    },
+    {
+     "text": "Около 100",
+     "is_correct": false
+    },
+    {
+     "text": "Около 5",
+     "is_correct": false
+    },
+    {
+     "text": "Один час лекции",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "О чём поётся в студенческом гимне «Gaudeamus igitur»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Давайте веселиться, пока мы молоды",
+     "is_correct": true
+    },
+    {
+     "text": "Как сдать сессию",
+     "is_correct": false
+    },
+    {
+     "text": "Про дипломную работу",
+     "is_correct": false
+    },
+    {
+     "text": "Про любовь к конспектам",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какого числа отмечают Международный день студентов?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "25 января — Татьянин день, праздник студентов в России. Международный день студентов — 17 ноября.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "1 сентября",
+     "is_correct": false
+    },
+    {
+     "text": "17 ноября",
+     "is_correct": true
+    },
+    {
+     "text": "25 января",
+     "is_correct": false
+    },
+    {
+     "text": "8 марта",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Эрмек получил оценку выше, чем Айдана, но ниже, чем Бектур. Нургуль получила ниже Эрмека. Кто занял второе место?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Нургуль",
+     "is_correct": false
+    },
+    {
+     "text": "Айдана",
+     "is_correct": false
+    },
+    {
+     "text": "Эрмек",
+     "is_correct": true
+    },
+    {
+     "text": "Бектур",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько минут длится академический час?",
+   "time_limit": 20,
+   "weight": 2,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "40",
+     "is_correct": false
+    },
+    {
+     "text": "45",
+     "is_correct": true
+    },
+    {
+     "text": "50",
+     "is_correct": false
+    },
+    {
+     "text": "60",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Айгерим пришла на лекцию к 8:00. Лекция — две академических часа без перерыва. Во сколько она закончится?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "В 9:45",
+     "is_correct": false
+    },
+    {
+     "text": "В 9:00",
+     "is_correct": false
+    },
+    {
+     "text": "В 10:00",
+     "is_correct": false
+    },
+    {
+     "text": "В 9:30",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "multi",
+   "text": "Какие слова — студенческий жаргон? Отметьте все.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Шпора",
+     "is_correct": true
+    },
+    {
+     "text": "Автомат",
+     "is_correct": true
+    },
+    {
+     "text": "Кворум",
+     "is_correct": false
+    },
+    {
+     "text": "Эфемерида",
+     "is_correct": false
+    },
+    {
+     "text": "Хвост",
+     "is_correct": true
+    },
+    {
+     "text": "Курсач",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "order",
+   "text": "Расставьте по порядку: от поступления к диплому.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Абитуриент",
+     "is_correct": false
+    },
+    {
+     "text": "Первокурсник",
+     "is_correct": false
+    },
+    {
+     "text": "Дипломник",
+     "is_correct": false
+    },
+    {
+     "text": "Выпускник",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "word",
+   "text": "Соберите слово: тайный листок для экзамена.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "word": "ШПАРГАЛКА"
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "text",
+   "text": "Как называется самостоятельная письменная работа за семестр, в разговоре просто «…ач»? Одно слово.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "answers": [
+     "курсовая",
+     "курсач",
+     "Курсовая",
+     "Курсач"
+    ],
+    "tolerance": 0
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "slider",
+   "text": "Сколько часов сна в сутки рекомендуется взрослому человеку?",
+   "time_limit": 25,
+   "weight": 1,
+   "explanation": "Нормой считают 7–9 часов.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 4,
+    "max": 12,
+    "step": 1,
+    "answer": 8,
+    "unit": "ч",
+    "tolerance": 1
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Как лучше учить материал?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Попытка вспомнить сама укрепляет память лучше, чем простое перечитывание.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Перечитывать несколько раз подряд",
+     "is_correct": false
+    },
+    {
+     "text": "Выделять всё маркером",
+     "is_correct": false
+    },
+    {
+     "text": "Слушать лекцию на двойной скорости",
+     "is_correct": false
+    },
+    {
+     "text": "Пытаться вспомнить его без конспекта",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "truefalse",
+   "text": "Многозадачность (сериал плюс курсовая) ускоряет работу.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "Мозг переключается, а не делает всё сразу, поэтому ошибок больше, а скорость ниже.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Верно",
+     "is_correct": false
+    },
+    {
+     "text": "Неверно",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Через сколько часов в организме остаётся половина выпитого кофеина?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Через 30 минут",
+     "is_correct": false
+    },
+    {
+     "text": "Через 12",
+     "is_correct": false
+    },
+    {
+     "text": "Примерно через 5",
+     "is_correct": true
+    },
+    {
+     "text": "Через 24",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "У Асылбека оценки 4, 5 и 3. Какая нужна на четвёртом экзамене, чтобы средняя была ровно 4?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "4 + 5 + 3 + 4 = 16, а 16 / 4 = 4.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "2",
+     "is_correct": false
+    },
+    {
+     "text": "4",
+     "is_correct": true
+    },
+    {
+     "text": "5",
+     "is_correct": false
+    },
+    {
+     "text": "3",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сегодня среда. Доклад нужно сдать через 100 дней. В какой день недели?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "100 = 14 недель + 2 дня, значит среда + 2 = пятница.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "В пятницу",
+     "is_correct": true
+    },
+    {
+     "text": "В среду",
+     "is_correct": false
+    },
+    {
+     "text": "В субботу",
+     "is_correct": false
+    },
+    {
+     "text": "В четверг",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Из скольких академических часов состоит одна пара?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Из четырёх",
+     "is_correct": false
+    },
+    {
+     "text": "Из трёх",
+     "is_correct": false
+    },
+    {
+     "text": "Из двух",
+     "is_correct": true
+    },
+    {
+     "text": "Из одного",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Финал на двойные очки! Дедлайн в пятницу в 23:59. Чингиз сдал работу в субботу в 00:01. На сколько он опоздал?",
+   "time_limit": 20,
+   "weight": 2,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "На 2 минуты",
+     "is_correct": true
+    },
+    {
+     "text": "На 1 минуту",
+     "is_correct": false
+    },
+    {
+     "text": "Не опоздал",
+     "is_correct": false
+    },
+    {
+     "text": "На 62 минуты",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  }
+ ]
+}

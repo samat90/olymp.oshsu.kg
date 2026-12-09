@@ -1,0 +1,710 @@
+{
+ "key": "emodzi",
+ "title": "Эмодзи-ребусы",
+ "subject": "Разное",
+ "theme": "night",
+ "description": "25 ребусов из смайликов: угадайте фильм, мультфильм, сказку, пословицу или героя по набору эмодзи. Быстро, шумно и без подсказок.",
+ "cover": null,
+ "questions": [
+  {
+   "type": "single",
+   "text": "Разминка без очков: какой мультфильм зашифрован? 🦁👑🌍",
+   "time_limit": 20,
+   "weight": 0,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Тарзан",
+     "is_correct": false
+    },
+    {
+     "text": "Книга джунглей",
+     "is_correct": false
+    },
+    {
+     "text": "Мадагаскар",
+     "is_correct": false
+    },
+    {
+     "text": "Король Лев",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какой мультфильм зашифрован? 🧊❄️👸",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Холодное сердце",
+     "is_correct": true
+    },
+    {
+     "text": "Моана",
+     "is_correct": false
+    },
+    {
+     "text": "Рапунцель",
+     "is_correct": false
+    },
+    {
+     "text": "Белоснежка",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какой герой зашифрован? 🕷️🧑🏙️",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Железный человек",
+     "is_correct": false
+    },
+    {
+     "text": "Человек-паук",
+     "is_correct": true
+    },
+    {
+     "text": "Халк",
+     "is_correct": false
+    },
+    {
+     "text": "Бэтмен",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какой фильм зашифрован? 🚢🧊💔🎶",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Пираты Карибского моря",
+     "is_correct": false
+    },
+    {
+     "text": "Титаник",
+     "is_correct": true
+    },
+    {
+     "text": "Корабль-призрак",
+     "is_correct": false
+    },
+    {
+     "text": "Водный мир",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какой фильм зашифрован? 🧙‍♂️💍🌋",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Властелин колец",
+     "is_correct": true
+    },
+    {
+     "text": "Хроники Нарнии",
+     "is_correct": false
+    },
+    {
+     "text": "Гарри Поттер",
+     "is_correct": false
+    },
+    {
+     "text": "Звёздные войны",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какой мультфильм зашифрован? 🐟🔎👨‍👦",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Тачки",
+     "is_correct": false
+    },
+    {
+     "text": "Мадагаскар",
+     "is_correct": false
+    },
+    {
+     "text": "В поисках Немо",
+     "is_correct": true
+    },
+    {
+     "text": "Лило и Стич",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какая игра кыргызских чабандесов зашифрована? 🐐🏇🏆",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Кок-бору: всадники борются за тушу козла и забрасывают её в «казан».",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Ордо",
+     "is_correct": false
+    },
+    {
+     "text": "Кок-бору (улак тартыш)",
+     "is_correct": true
+    },
+    {
+     "text": "Аркан тартыш",
+     "is_correct": false
+    },
+    {
+     "text": "Кыз куумай",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какая компания зашифрована? 🍎📱💻",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Apple",
+     "is_correct": true
+    },
+    {
+     "text": "Xiaomi",
+     "is_correct": false
+    },
+    {
+     "text": "Nokia",
+     "is_correct": false
+    },
+    {
+     "text": "Samsung",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какая страна зашифрована? 🗼🥖🧀",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Бельгия",
+     "is_correct": false
+    },
+    {
+     "text": "Швейцария",
+     "is_correct": false
+    },
+    {
+     "text": "Италия",
+     "is_correct": false
+    },
+    {
+     "text": "Франция",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какая сказка зашифрована? 🐺👵🧺🔴",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Колобок",
+     "is_correct": false
+    },
+    {
+     "text": "Волк и семеро козлят",
+     "is_correct": false
+    },
+    {
+     "text": "Три поросёнка",
+     "is_correct": false
+    },
+    {
+     "text": "Красная Шапочка",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какая басня зашифрована? 🐢🐇🏁",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Басня приписывается Эзопу.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Стрекоза и муравей",
+     "is_correct": false
+    },
+    {
+     "text": "Лиса и виноград",
+     "is_correct": false
+    },
+    {
+     "text": "Черепаха и заяц",
+     "is_correct": true
+    },
+    {
+     "text": "Ворона и лисица",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "multi",
+   "text": "Какие эмодзи связаны с шахматами или лошадью? Отметьте все.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "♞ — шахматный конь, 🎠 — карусельная лошадка.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "🐎",
+     "is_correct": true
+    },
+    {
+     "text": "🏇",
+     "is_correct": true
+    },
+    {
+     "text": "🐪",
+     "is_correct": false
+    },
+    {
+     "text": "🎠",
+     "is_correct": true
+    },
+    {
+     "text": "♞",
+     "is_correct": true
+    },
+    {
+     "text": "🦌",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "order",
+   "text": "Расставьте по порядку сюжет «Золушки»: 🎃 → 💃 → 🕛 → 👠",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Тыква превращается в карету",
+     "is_correct": false
+    },
+    {
+     "text": "Бал во дворце",
+     "is_correct": false
+    },
+    {
+     "text": "Бьют часы полночь",
+     "is_correct": false
+    },
+    {
+     "text": "Принц примеряет туфельку",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "word",
+   "text": "Соберите слово: ☀️🌻",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "word": "ПОДСОЛНУХ"
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "text",
+   "text": "Какой праздник зашифрован? 🎂🕯️🎈🎁 Напишите словами.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "answers": [
+     "день рождения",
+     "День рождения",
+     "День Рождения"
+    ],
+    "tolerance": 0
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что зашифровано? 💻🐞",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Слово bug (жук) пошло от настоящей моли, застрявшей в реле компьютера Mark II в 1947 году.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Баг (ошибка в программе)",
+     "is_correct": true
+    },
+    {
+     "text": "Хакер",
+     "is_correct": false
+    },
+    {
+     "text": "Лаг",
+     "is_correct": false
+    },
+    {
+     "text": "Вирус",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какой мультфильм зашифрован? 🤖🧡🌱",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Железный гигант",
+     "is_correct": false
+    },
+    {
+     "text": "Робот Вольт",
+     "is_correct": false
+    },
+    {
+     "text": "ВАЛЛ-И",
+     "is_correct": true
+    },
+    {
+     "text": "Большой герой 6",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какой фильм зашифрован? 🦈🌊🎬",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Водный мир",
+     "is_correct": false
+    },
+    {
+     "text": "Подводная лодка",
+     "is_correct": false
+    },
+    {
+     "text": "Челюсти",
+     "is_correct": true
+    },
+    {
+     "text": "Остров сокровищ",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какая пословица зашифрована? 🐦✋ > 🐦🐦🌳",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Лучше синица в руках, чем журавль в небе",
+     "is_correct": true
+    },
+    {
+     "text": "Семь раз отмерь, один отрежь",
+     "is_correct": false
+    },
+    {
+     "text": "Тише едешь — дальше будешь",
+     "is_correct": false
+    },
+    {
+     "text": "Не рой другому яму",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "truefalse",
+   "text": "Эмодзи придумали в Японии.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "Первый набор эмодзи создал Сигэтака Курита для японской компании NTT DoCoMo в 1999 году.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Верно",
+     "is_correct": true
+    },
+    {
+     "text": "Неверно",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что в переводе с японского означает слово «эмодзи»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Слово 絵文字 состоит из «э» (картинка) и «моджи» (знак, буква). К английскому emotion оно отношения не имеет.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Эмоция",
+     "is_correct": false
+    },
+    {
+     "text": "Улыбка",
+     "is_correct": false
+    },
+    {
+     "text": "Смайл",
+     "is_correct": false
+    },
+    {
+     "text": "Картинка + знак",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какого учёного зашифровали? 🔔🐶🍖",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Условные рефлексы у собак.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Менделеев",
+     "is_correct": false
+    },
+    {
+     "text": "Циолковский",
+     "is_correct": false
+    },
+    {
+     "text": "Павлов",
+     "is_correct": true
+    },
+    {
+     "text": "Дарвин",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какого стрелка зашифровали? 🍎🤴🏹",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "По легенде, Телль сбил яблоко с головы собственного сына.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Гулливер",
+     "is_correct": false
+    },
+    {
+     "text": "Вильгельм Телль",
+     "is_correct": true
+    },
+    {
+     "text": "Робин Гуд",
+     "is_correct": false
+    },
+    {
+     "text": "Чингачгук",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто зашифрован? 🌙🧑‍🚀🇺🇸👣",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Олдрин ступил на Луну вторым.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Базз Олдрин",
+     "is_correct": false
+    },
+    {
+     "text": "Нил Армстронг",
+     "is_correct": true
+    },
+    {
+     "text": "Юрий Гагарин",
+     "is_correct": false
+    },
+    {
+     "text": "Алексей Леонов",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Финал на двойные очки! Какая собака первой облетела Землю? 🚀🐕🛰️",
+   "time_limit": 20,
+   "weight": 2,
+   "explanation": "Лайка — 1957 год, «Спутник-2». Белка и Стрелка полетели позже, в 1960-м, и вернулись живыми.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Белка",
+     "is_correct": false
+    },
+    {
+     "text": "Чернушка",
+     "is_correct": false
+    },
+    {
+     "text": "Стрелка",
+     "is_correct": false
+    },
+    {
+     "text": "Лайка",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  }
+ ]
+}
