@@ -20,7 +20,7 @@
     <div class="co-row" style="margin-bottom:12px">
         <div class="co-seg">
             {% for p, name in periods %}<a class="{% if period == p %}co-on{% endif %}" href="?p={{ p }}{% if group %}&group={{ group|urlencode }}{% endif %}">{{ name }}</a>{% endfor %}
-            <a class="{% if period == 'year' %}co-on{% endif %}" href="?p=year{% if group %}&group={{ group|urlencode }}{% endif %}">{{ _('Год') }}</a>
+            <a class="{% if period == 'year' %}co-on{% endif %}" href="?p=year{% if group %}&group={{ group|urlencode }}{% endif %}">{{ year_name }}</a>
         </div>
         {% if groups %}
             <div class="co-seg">

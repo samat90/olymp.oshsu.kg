@@ -31,6 +31,11 @@ def period_title(course, period):
     return '%s %s' % (ROMAN[period], period_name(course))
 
 
+def year_name(cfg):
+    """A course without quarters has a total, not a year."""
+    return _('Год') if cfg['periods'] else _('Итог')
+
+
 def student_name(enrollment):
     return logic.full_name(enrollment.profile.user) or enrollment.profile.user.username
 
@@ -164,7 +169,7 @@ def journal(request, key):
         'groups': groups, 'periods': [(p, period_title(course, p)) for p in range(1, cfg['periods'] + 1)],
         'columns': columns(course, lessons, period, cfg),
         'rows': journal_rows(course, page.object_list, lessons, period, cfg),
-        'total_name': _('Год') if period == 'year' else period_title(course, period),
+        'year_name': year_name(cfg), 'total_name': year_name(cfg) if period == 'year' else period_title(course, period),
         'pending': logic.pending_works().filter(block__lesson__course=course).count(),
     })
 
@@ -181,7 +186,7 @@ def journal_xlsx(request, key):
     book.remove(book.active)
     for period in list(range(1, cfg['periods'] + 1)) + ['year']:
         lessons = period_lessons(course, period, cfg)
-        name = _('Год') if period == 'year' else period_title(course, period)
+        name = year_name(cfg) if period == 'year' else period_title(course, period)
         sheet = book.create_sheet(name[:30])
         heads = [head if by_quarters(period, cfg) else '%s. %s' % (head, title)
                  for head, title in columns(course, lessons, period, cfg)]
@@ -270,7 +275,7 @@ def journal_mark(request, key):
         works = CourseWork.objects.filter(enrollment=enrollment, block__lesson=lesson).select_related('block')[:5]
     else:
         result = book.year if period == gradebook.YEAR else book.periods.get(period)
-        title = _('Год') if period == gradebook.YEAR else period_title(course, period)
+        title = year_name(cfg) if period == gradebook.YEAR else period_title(course, period)
         entries, works = [], []
         marks = CourseMark.objects.filter(enrollment=enrollment, lesson=None, period=period)
     return render(request, 'courses/journal_mark.html', {

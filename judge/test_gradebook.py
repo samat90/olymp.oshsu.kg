@@ -33,6 +33,15 @@ class MarkRuleTests(SimpleTestCase):
         self.assertEqual(result.average, 3.5)
         self.assertEqual(result.mark, 4)
 
+    def test_the_colour_of_a_hundred_point_cell_follows_its_percent(self):
+        # a cell printed as 66 % must not be a four because the works' marks 3 and 5 average 3.5
+        works = [entry('check', 55), entry('home', 100)]
+        five = gradebook.average(works, self.cfg)
+        points = gradebook.average(works, dict(self.cfg, show='percent'))
+        self.assertEqual((five.percent, five.mark), (66, 4))
+        self.assertEqual((points.percent, points.mark), (66, 3))
+        self.assertEqual(points.mark, gradebook.mark_of(points.percent, self.cfg))
+
     def test_percent_method_averages_percents_first(self):
         cfg = dict(self.cfg, method='percent')
         result = gradebook.average([entry('home', 84, cfg), entry('class', 88, cfg)], cfg)
@@ -110,14 +119,14 @@ class GradebookTests(CourseBase):
         # two lessons, marks 5 and 3: 4, however many works each lesson had
         self.assertEqual(self.book().periods[1].average, 4.0)
 
-    def test_points_of_the_hundred_scale_grow_with_the_course(self):
+    def test_points_of_the_hundred_scale_count_only_works_with_a_result(self):
         self.course.grading = {'show': 'percent'}
         self.course.save()
         self.enrollment.course = self.course
         self.assertIsNone(self.book().year)
-        self.solve_test()                                  # test weighs 1, the control work (3) is not done yet
+        self.solve_test()                                  # the control work is not done yet: not a zero
         book = self.book()
-        self.assertEqual(book.year.percent, 25)
+        self.assertEqual(book.year.percent, 100)
         self.assertEqual(book.periods[1].percent, 100)
         CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='-', status=CourseWork.GRADED,
                                   grade=10)
@@ -128,7 +137,15 @@ class GradebookTests(CourseBase):
         self.course.save()
         self.enrollment.course = self.course
         CourseMark.objects.create(enrollment=self.enrollment, lesson=self.second, work='check', percent=60)
-        self.assertEqual(self.book().year.percent, 45)     # 60 of the control work's 3 shares of 4
+        self.assertEqual(self.book().year.percent, 60)     # the lessons without a result do not count
+
+    def test_a_work_not_done_in_a_marked_lesson_is_not_a_zero(self):
+        self.course.grading = {'show': 'percent'}
+        self.course.save()
+        self.enrollment.course = self.course
+        self.solve_test()
+        # the lesson has more graded works than the learner has done: the year follows the done ones
+        self.assertEqual(self.book().year.percent, self.book().lessons[self.first.id].percent)
 
     def test_pending_work_is_not_counted(self):
         CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='-')

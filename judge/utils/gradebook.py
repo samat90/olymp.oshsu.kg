@@ -5,8 +5,8 @@ average of its works; a quarter is the average of its lesson marks, as in a pape
 much as its heaviest work (a control work counts for more); the year is the average of the quarters. The
 teacher's own mark (CourseMark) replaces the calculated one.
 
-On the 100-point scale the quarter and the course are points gathered so far: the weighted share of all the works
-of the course, one that is not done yet bringing nothing.
+On the 100-point scale the quarter and the course are the weighted share of the works that have a result: a lesson
+not done yet is not counted as a zero.
 """
 import math
 from dataclasses import dataclass, field
@@ -141,7 +141,9 @@ def manual_entry(work, mark, percent, cfg):
 
 
 def _result(average, percent, cfg, by_hand=False):
-    mark = round_mark(average, cfg) if cfg['method'] == 'marks' else mark_of(percent, cfg)
+    # On the 100-point scale the colour follows the percent that is printed, not an average of the works' marks.
+    by_marks = cfg['method'] == 'marks' and cfg['show'] != 'percent'
+    mark = round_mark(average, cfg) if by_marks else mark_of(percent, cfg)
     return Result(round(average, 2), int(percent + 0.5), mark, by_hand)
 
 
@@ -175,13 +177,15 @@ def points_of(blocks, entries, own, result, cfg):
         possible = sum(weights.get(kind, 1) * n for kind, n in counts.items()) or 1
         return possible * result.percent, possible
     earned = possible = 0.0
-    for kind in set(counts) | {item.work for item in entries}:
-        total = weights.get(kind, 1) * max(counts.get(kind, 0), 1)
-        possible += total
+    for kind in {item.work for item in entries}:   # a work without a result is not counted as a zero
         if kind in own:
+            total = weights.get(kind, 1) * max(counts.get(kind, 0), 1)
+            possible += total
             earned += total * next(item.percent for item in entries if item.work == kind)
         else:
-            earned += weights.get(kind, 1) * sum(item.percent for item in entries if item.work == kind)
+            done = [item.percent for item in entries if item.work == kind]
+            possible += weights.get(kind, 1) * len(done)
+            earned += weights.get(kind, 1) * sum(done)
     return earned, possible
 
 
@@ -264,10 +268,11 @@ def build(progress, manual, cfg, now=None):
             result = hand_result(own[''], cfg)
             entries = [Entry('class', float(result.percent), result.mark)]
         period = period_of(lesson, cfg)
-        points.setdefault(period, []).append(
-            points_of(progress.blocks.get(lesson.id, ()), entries, own, result, cfg))
         if result is None:
             continue
+        # Only lessons with a result count: a lesson not done yet is not a zero while the course goes on.
+        points.setdefault(period, []).append(
+            points_of(progress.blocks.get(lesson.id, ()), entries, own, result, cfg))
         marked.add(period)
         book.entries[lesson.id] = entries
         book.lessons[lesson.id] = result
@@ -291,7 +296,7 @@ def build(progress, manual, cfg, now=None):
     if YEAR in totals:
         book.year = hand_result(totals[YEAR], cfg)
     elif on_points:
-        # Points show the progress through the whole course, so they are there from the start.
+        # Points are the weighted share of the works that have a result.
         book.year = gathered([pair for pairs in points.values() for pair in pairs], cfg) if marked else None
     elif cfg['by_period'] and set(taught_periods(progress.lessons, cfg)) - set(book.periods):
         book.year = None   # a quarter was not taken (yet): no year mark, and nothing counts as zero for it
