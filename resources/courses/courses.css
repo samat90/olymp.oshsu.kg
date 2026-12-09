@@ -248,6 +248,8 @@ nav.co-snav { z-index: auto; height: auto; width: auto; }
 
 /* ---------------- journal and marks */
 .co-wide { max-width: none; }
+.co-grade-cell { text-align: center !important; width: 130px; white-space: nowrap; }
+.co-grades td:first-child { min-width: 180px; }
 .co-journal-wrap { overflow: auto; max-height: calc(100vh - 230px); border: 1px solid var(--co-line-strong); border-radius: 12px; background: var(--ui-surface); overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 .co-journal-wrap .co-journal { border: 0; border-radius: 0; overflow: visible; border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
 .co-journal th, .co-journal td { padding: 2px 3px; text-align: center; white-space: nowrap; min-width: 40px; width: 40px; }

@@ -9,6 +9,7 @@ from django.db.models import F, Value
 from django.db.models.functions import Coalesce, Concat, Lower, NullIf, Trim
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -334,6 +335,17 @@ def grade_summary(enrollment, progress=None):
             'periods': [(ROMAN[p], shown(book.periods[p], cfg)) for p in sorted(book.periods)]}
 
 
+def lesson_status(course, progress, lesson, now):
+    """Why a lesson has no mark yet: 'waiting' for the teacher, 'missed' after the deadline, or '' (still to do)."""
+    blocks = [b for b in progress.blocks.get(lesson.id, ()) if b.graded]
+    works = [progress.states[b.id].work for b in blocks if progress.states[b.id].work is not None]
+    if any(w.status == CourseWork.PENDING for w in works):
+        return 'waiting'
+    if blocks and logic.lesson_is_closed(course, lesson, now):
+        return 'missed'
+    return ''
+
+
 @login_required
 def grades(request, key):
     course = get_course(request, key)
@@ -348,9 +360,15 @@ def grades(request, key):
     notes = {}
     for mark in CourseMark.objects.filter(enrollment=enrollment, lesson__isnull=False).exclude(note=''):
         notes.setdefault(mark.lesson_id, []).append(mark.note)
+    # the teacher's own words about a work; nothing the automatic check wrote
+    own_words = CourseWork.objects.filter(enrollment=enrollment, status=CourseWork.GRADED, checked_by_ai=False)
+    for work in own_words.exclude(comment='').select_related('block'):
+        notes.setdefault(work.block.lesson_id, []).append(work.comment)
+    now = timezone.now()
     sections = []
     for period in (range(1, cfg['periods'] + 1) if cfg['periods'] else [0]):
         lessons = [{'lesson': x, 'value': shown(book.lessons.get(x.id), cfg), 'result': book.lessons.get(x.id),
+                    'status': '' if book.lessons.get(x.id) else lesson_status(course, progress, x, now),
                     'notes': notes.get(x.id, [])}
                    for x in progress.lessons if gradebook.period_of(x, cfg) == period]
         total = book.periods.get(period)

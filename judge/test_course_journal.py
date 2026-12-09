@@ -1,11 +1,13 @@
+from datetime import timedelta
 from io import BytesIO
 from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from django.urls import reverse
+from django.utils import timezone
 
-from judge.models import Course, CourseBlock, CourseEnrollment, CourseMark, CourseWork, MiscConfig
+from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseMark, CourseWork, MiscConfig
 from judge.test_courses import CourseBase, add_block, add_lesson, add_test, make_course
 from judge.utils import course_grader, gradebook, quiz_ai
 
@@ -123,6 +125,29 @@ class GradingModeTests(SchoolBase):
             self.assertEqual(self.student_marks().status_code, 302)
             self.assertNotContains(self.login(self.student).get(self.url('course_detail')), 'Мои оценки')
         self.assertEqual(self.login(self.teacher).get(self.url('course_journal')).status_code, 200)
+
+    def test_a_course_without_a_type_shows_the_learner_his_marks_too(self):
+        Course.objects.filter(id=self.course.id).update(kind='')
+        self.assertContains(self.student_marks(), 'data-mark="5"')
+        self.assertContains(self.login(self.student).get(self.url('course_detail')), 'Мои оценки')
+
+    def test_the_learner_sees_the_comment_of_the_teacher_but_never_the_one_of_the_check(self):
+        CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='1', status=CourseWork.GRADED,
+                                  grade=8, comment='Хорошо, но проверь границы')
+        self.assertContains(self.student_marks(), 'Хорошо, но проверь границы')
+        CourseWork.objects.filter(block=self.task).update(comment='Отзыв модели', checked_by_ai=True)
+        page = self.student_marks()
+        self.assertNotContains(page, 'Отзыв модели')
+        self.assertNotContains(page, 'ИИ')
+
+    def test_a_lesson_without_a_mark_says_why(self):
+        CourseMark.objects.filter(enrollment=self.enrollment).delete()
+        CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='1')
+        self.assertContains(self.student_marks(), 'Ждёт проверки')
+        CourseWork.objects.filter(block=self.task).delete()
+        Course.objects.filter(id=self.course.id).update(kind='')
+        CourseLesson.objects.filter(id=self.lesson.id).update(deadline=timezone.now() - timedelta(days=1))
+        self.assertContains(self.student_marks(), 'Просрочено')
 
     def test_the_journal_of_a_course_without_quarters_has_no_period_switch(self):
         self.setting(periods=0)

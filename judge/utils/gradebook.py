@@ -85,7 +85,7 @@ def marks_hidden(course):
 
 def learner_sees_marks(course):
     cfg = config(course)
-    return bool(course.kind) and cfg['show'] != 'none' and not cfg['hide']
+    return cfg['show'] != 'none' and not cfg['hide']
 
 
 def mark_of(percent, cfg):

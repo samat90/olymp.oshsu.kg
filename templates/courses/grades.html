@@ -18,13 +18,23 @@
         <section class="co-panel">
             <div class="co-row"><h2 class="co-h2" style="margin:0">{{ s.title }}</h2><span class="co-spacer"></span>
                 {% if s.total %}<b>{{ s.total }}</b>{% endif %}</div>
-            <ul class="co-marks">
-                {% for row in s.lessons %}
-                    <li><a href="{{ url('course_lesson', course.key, row.lesson.id) }}">{{ row.lesson.title }}</a>
-                        <b {% if row.result %}data-mark="{{ row.result.mark }}"{% endif %}>{{ row.value or '·' }}</b>
-                        {% for note in row.notes %}<span class="co-small co-muted">{{ note }}</span>{% endfor %}</li>
-                {% endfor %}
-            </ul>
+            <div class="co-table-wrap">
+                <table class="co-table co-grades">
+                    <thead><tr><th>{{ _('Урок') }}</th><th class="co-grade-cell">{{ _('Оценка') }}</th><th>{{ _('Комментарий преподавателя') }}</th></tr></thead>
+                    <tbody>
+                        {% for row in s.lessons %}
+                            <tr>
+                                <td><a href="{{ url('course_lesson', course.key, row.lesson.id) }}">{{ row.lesson.title }}</a></td>
+                                <td class="co-grade-cell">{% if row.result %}<b data-mark="{{ row.result.mark }}">{{ row.value }}</b>
+                                    {% elif row.status == 'waiting' %}<span class="co-small co-muted">{{ _('Ждёт проверки') }}</span>
+                                    {% elif row.status == 'missed' %}<span class="co-small" style="color:var(--co-bad)">{{ _('Просрочено') }}</span>
+                                    {% else %}<span class="co-muted">·</span>{% endif %}</td>
+                                <td class="co-small">{% for note in row.notes %}{{ note }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </section>
     {% endfor %}
 </div>
