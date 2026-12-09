@@ -97,7 +97,7 @@ def build(quiz, out, errors):
         items.append(item)
     spec = {'key': key, 'title': quiz['title'], 'subject': quiz['subject'], 'theme': quiz['theme'],
             'description': quiz['description'] + (' Фото: Wikimedia Commons, свободные лицензии (авторы указаны в пояснениях).' if any(it['image'] for it in items) else ''),
-            'cover': 'cover.jpg' if 'cover.jpg' in credits and os.path.exists(os.path.join(folder, 'cover.jpg')) else None,
+            'cover': 'cover.jpg' if os.path.exists(os.path.join(folder, 'cover.jpg')) else None,
             'questions': items}
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, 'quiz.json'), 'w', encoding='utf-8') as f:
