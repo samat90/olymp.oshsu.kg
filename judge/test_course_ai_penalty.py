@@ -76,6 +76,8 @@ class ParseTests(SimpleTestCase):
         self.assertEqual(order, sorted(order))
         self.assertIn('не выше 40', system)
         self.assertIn('не выше 50', system)
+        self.assertIn('не усредняй', system)
+        self.assertIn('ответ неверен', system)
 
     def test_parse_accepts_reasoning_fields(self):
         raw = ('{"reference": "30", "errors": ["итог 10, верно 30"], "percent": 30, "comment": "Итог неверен.", '
