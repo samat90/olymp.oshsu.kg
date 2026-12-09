@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block body %}
-<div class="co">
+<div class="co co-wide">
     <a class="co-back" href="{{ url('course_edit', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
     <div class="co-row" style="margin-bottom:12px">
         <h1 class="co-h1">{{ _('Журнал') }}</h1>
@@ -30,7 +30,7 @@
         {% endif %}
     </div>
     {% if rows %}
-        <div class="co-table-wrap">
+        <div class="co-journal-wrap">
             <table class="co-table co-journal">
                 <thead><tr>
                     <th>{{ _('Ученик') }}</th>

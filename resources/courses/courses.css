@@ -232,10 +232,22 @@ nav.co-snav { z-index: auto; height: auto; width: auto; }
 }
 
 /* ---------------- journal and marks */
-.co-journal th, .co-journal td { padding: 6px 8px; text-align: center; white-space: nowrap; }
-.co-journal th[scope="row"] { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--ui-surface); color: inherit; font-size: 14px; font-weight: 600; }
-.co-journal td a { display: block; min-width: 26px; min-height: 26px; line-height: 26px; font-weight: 700; }
-.co-journal .co-total { background: var(--co-soft); }
+.co-wide { max-width: none; }
+.co-journal-wrap { overflow: auto; max-height: calc(100vh - 230px); min-height: 240px; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-surface); overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.co-journal-wrap .co-journal { border: 0; border-radius: 0; overflow: visible; border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
+.co-journal th, .co-journal td { padding: 2px 3px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--ui-border); }
+.co-journal thead th { position: sticky; top: 0; z-index: 3; background: var(--co-soft); font-size: 12px; }
+.co-journal th[scope="row"], .co-journal thead th:first-child { position: sticky; left: 0; z-index: 2; text-align: left; background: var(--ui-surface); color: inherit; font-size: 13px; font-weight: 600; padding: 2px 10px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid var(--ui-border); }
+.co-journal thead th:first-child { z-index: 4; background: var(--co-soft); }
+.co-journal td a { display: block; min-width: 30px; min-height: 30px; line-height: 30px; font-weight: 700; }
+.co-journal .co-total, .co-journal thead th:last-child { position: sticky; right: 0; background: var(--co-soft); border-left: 1px solid var(--ui-border); padding: 2px 8px; }
+.co-journal thead th:last-child { z-index: 4; }
+.co-journal .co-total { z-index: 2; }
+@media (max-width: 700px) {
+    .co-journal-wrap { max-height: calc(100vh - 170px); }
+    .co-journal th[scope="row"], .co-journal thead th:first-child { max-width: 110px; padding: 2px 6px; font-size: 12px; }
+    .co-journal td a { min-width: 36px; min-height: 40px; line-height: 40px; }
+}
 .co [data-mark="5"], .co [data-mark="4"] { color: var(--co-ok); }
 .co [data-mark="2"] { color: var(--co-bad); }
 .co-marks { list-style: none; margin: 10px 0 0; padding: 0; }
