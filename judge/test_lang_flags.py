@@ -19,7 +19,7 @@ class LanguageFlagsTest(TestCase):
     def test_the_button_shows_the_flag_of_the_current_language(self):
         for lang, colour in FLAGS.items():
             html = self.page(lang).content.decode()
-            button = html[html.index('lang-switch-toggle'):html.index('lang-switch-menu')]
+            button = html[html.index('class="lang-switch-toggle"'):html.index('class="lang-switch-menu"')]
             self.assertIn(colour, button)
             for other, other_colour in FLAGS.items():
                 if other != lang:
@@ -35,3 +35,7 @@ class LanguageFlagsTest(TestCase):
         html = self.page('ru').content.decode()
         for lang in FLAGS:
             self.assertIn('name="language" value="%s"' % lang, html)
+
+    def test_the_names_of_the_languages_keep_a_readable_colour(self):
+        html = self.page('en').content.decode()
+        self.assertIn('.lang-option { color: var(--ui-text', html)
