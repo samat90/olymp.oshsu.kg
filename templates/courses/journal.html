@@ -18,10 +18,10 @@
         <a class="co-btn" href="{{ url('course_system', course.key) }}?s=grading"><i class="fa fa-sliders"></i> {{ _('Настройки оценок') }}</a>
     </div>
     <div class="co-row" style="margin-bottom:12px">
-        <div class="co-seg">
+        {% if periods %}<div class="co-seg">
             {% for p, name in periods %}<a class="{% if period == p %}co-on{% endif %}" href="?p={{ p }}{% if group %}&group={{ group|urlencode }}{% endif %}">{{ name }}</a>{% endfor %}
             <a class="{% if period == 'year' %}co-on{% endif %}" href="?p=year{% if group %}&group={{ group|urlencode }}{% endif %}">{{ year_name }}</a>
-        </div>
+        </div>{% endif %}
         {% if groups %}
             <div class="co-seg">
                 <a class="{% if not group %}co-on{% endif %}" href="?p={{ period }}">{{ _('Все') }}</a>
@@ -33,7 +33,7 @@
         <div class="co-journal-wrap">
             <table class="co-table co-journal">
                 <thead><tr>
-                    <th>{{ _('Ученик') }}</th>
+                    <th>{{ _('Слушатель') }}</th>
                     {% for head, hint in columns %}<th title="{{ hint }}">{{ head }}</th>{% endfor %}
                     <th>{{ total_name }}</th>
                 </tr></thead>

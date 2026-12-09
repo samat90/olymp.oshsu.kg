@@ -124,6 +124,19 @@ class GradingModeTests(SchoolBase):
             self.assertNotContains(self.login(self.student).get(self.url('course_detail')), 'Мои оценки')
         self.assertEqual(self.login(self.teacher).get(self.url('course_journal')).status_code, 200)
 
+    def test_the_journal_of_a_course_without_quarters_has_no_period_switch(self):
+        self.setting(periods=0)
+        page = self.login(self.teacher).get(self.url('course_journal'))
+        self.assertContains(page, 'Слушатель')
+        self.assertNotContains(page, 'co-seg')
+        self.assertNotContains(page, 'Ученик')
+        self.assertContains(page, '>Итог<')
+
+    def test_the_journal_of_a_course_with_quarters_keeps_the_switch(self):
+        page = self.login(self.teacher).get(self.url('course_journal'))
+        self.assertContains(page, 'co-seg')
+        self.assertContains(page, '>Год<')
+
     def test_a_certificate_may_ask_for_a_share_of_the_lessons(self):
         add_lesson(self.course, 'Второй урок', period=2)
         client = self.login(self.student)

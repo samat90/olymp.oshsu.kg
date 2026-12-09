@@ -11735,3 +11735,9 @@ msgstr "Lift the penalty"
 
 msgid "Оценка снижена: ответ похож на сгенерированный ИИ"
 msgstr "Grade reduced: the answer looks AI-generated"
+
+msgid "Слушатель"
+msgstr "Learner"
+
+msgid "Слушатели его не видят. Проверьте тексты и ответы тестов и опубликуйте курс."
+msgstr "Learners do not see it. Check the texts and test answers and publish the course."

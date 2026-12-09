@@ -5,7 +5,8 @@ from io import BytesIO
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Value
+from django.db.models.functions import Coalesce, Concat, Lower, NullIf, Trim
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -97,8 +98,10 @@ def journal_enrollments(course, group):
     enrollments = CourseEnrollment.objects.filter(course=course).select_related('profile__user')
     if group:
         enrollments = enrollments.filter(group=group)
-    return enrollments.order_by('group', 'profile__user__last_name', 'profile__user__first_name',
-                                'profile__user__username')
+    # By the name the journal prints (surname and name, else login), ignoring case.
+    full = Trim(Concat('profile__user__last_name', Value(' '), 'profile__user__first_name'))
+    shown_name = Lower(Coalesce(NullIf(full, Value('')), 'profile__user__username'))
+    return enrollments.order_by('group', shown_name, 'profile__user__username')
 
 
 def cell(result, cfg, **link):
@@ -190,7 +193,7 @@ def journal_xlsx(request, key):
         sheet = book.create_sheet(name[:30])
         heads = [head if by_quarters(period, cfg) else '%s. %s' % (head, title)
                  for head, title in columns(course, lessons, period, cfg)]
-        sheet.append([_('Ученик'), _('Класс')] + [safe_cell(h) for h in heads] + [name])
+        sheet.append([_('Слушатель'), _('Класс')] + [safe_cell(h) for h in heads] + [name])
         for row in journal_rows(course, enrollments, lessons, period, cfg):
             sheet.append([safe_cell(row['name']), safe_cell(row['enrollment'].group)] +
                          [c['value'] for c in row['cells']] + [row['total']['value']])
