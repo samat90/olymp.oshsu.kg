@@ -36,6 +36,7 @@
                     $reply_form.find('form.comment-submit-form input#id_parent').val(parent);
                     rename_martor_widget($reply_form, 'body', reply_id);
                     ace.edit('martor-' + reply_id).setValue('');
+                    if (window.olympCompose) window.olympCompose($reply_form);
                 }
                 $comment_reply.fadeIn();
 

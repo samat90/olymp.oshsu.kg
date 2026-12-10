@@ -11744,3 +11744,6 @@ msgstr "Learners do not see it. Check the texts and test answers and publish the
 
 msgid "Просрочено"
 msgstr "Overdue"
+
+msgid "Написать комментарий"
+msgstr "Write a comment"

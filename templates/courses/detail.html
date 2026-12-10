@@ -111,7 +111,7 @@
                         {% for n in [5, 4, 3, 2, 1] %}<option value="{{ n }}" {% if my_review and my_review.rating == n %}selected{% endif %}>{{ '★' * n }}</option>{% endfor %}
                     </select>
                 </div>
-                <textarea class="co-area" name="text" maxlength="2000" rows="3" placeholder="{{ _('Ваш отзыв о курсе') }}">{% if my_review %}{{ my_review.text }}{% endif %}</textarea>
+                <textarea class="co-area" name="text" maxlength="2000" rows="1" data-autogrow placeholder="{{ _('Ваш отзыв о курсе') }}">{% if my_review %}{{ my_review.text }}{% endif %}</textarea>
                 <div><button class="co-btn co-btn-primary" type="submit">{{ _('Сохранить отзыв') }}</button></div>
             </form>
         {% endif %}

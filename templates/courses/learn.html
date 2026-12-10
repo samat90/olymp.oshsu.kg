@@ -219,7 +219,7 @@
                         {% if not preview or team %}
                             <details style="margin:4px 0 8px"><summary class="co-small">{{ _('Ответить') }}</summary>
                                 <form method="post" action="{{ url('course_comment', course.key, lesson.id) }}" class="co-form" style="margin-top:6px">{% csrf_token %}<input type="hidden" name="parent" value="{{ c.id }}">
-                                    <textarea class="co-area" name="text" rows="2" maxlength="3000" required></textarea>
+                                    <textarea class="co-area" name="text" rows="1" maxlength="3000" data-autogrow required placeholder="{{ _('Написать комментарий') }}"></textarea>
                                     <div><button class="co-btn co-btn-sm" type="submit">{{ _('Отправить') }}</button></div></form>
                             </details>
                         {% endif %}
@@ -229,7 +229,7 @@
                 {% endfor %}
                 {% if request.user.is_authenticated %}
                     <form method="post" action="{{ url('course_comment', course.key, lesson.id) }}" class="co-form" style="margin-top:12px">{% csrf_token %}
-                        <textarea class="co-area" name="text" rows="3" maxlength="3000" placeholder="{{ _('Вопрос или комментарий к уроку') }}" required></textarea>
+                        <textarea class="co-area" name="text" rows="1" maxlength="3000" data-autogrow placeholder="{{ _('Вопрос или комментарий к уроку') }}" required></textarea>
                         <div><button class="co-btn co-btn-primary" type="submit">{{ _('Отправить') }}</button></div>
                     </form>
                 {% endif %}

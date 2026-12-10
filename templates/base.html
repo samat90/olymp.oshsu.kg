@@ -528,6 +528,8 @@
 
     {% block bodyend %}{% endblock %}
     {% include "study/popup.html" %}
+    <script>window.OLYMP_COMPOSE = {send: {{ _('Отправить')|htmltojs }}, placeholder: {{ _('Написать комментарий')|htmltojs }}};</script>
+    <script src="{{ static('compose.js') }}?v={{ STATIC_VERSION }}"></script>
 
     <footer>
         <div id="footer-content">
