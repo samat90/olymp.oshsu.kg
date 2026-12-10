@@ -1,0 +1,10 @@
+chaikhana	Чайхана на перекрёстке
+cuckoo	Кукушка в часах
+grandma_cipher	Шифр бабушки
+last_minibus	Последняя маршрутка
+lift	Сломанный лифт в общежитии
+manas_cross	Манас-кросс
+mirror_clock	Зеркальные часы
+odd_socks	Лишний носок
+portions	Бешбармак для гостей
+santa	Тайный Санта в группе

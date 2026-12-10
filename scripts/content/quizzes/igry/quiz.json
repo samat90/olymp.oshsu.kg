@@ -1,0 +1,683 @@
+{
+ "key": "igry",
+ "title": "Игры: от Тетриса до Minecraft",
+ "subject": "Игры",
+ "theme": "night",
+ "description": "25 вопросов о видеоиграх: кто что придумал, как называется и что на самом деле значит.",
+ "cover": "cover.jpg",
+ "questions": [
+  {
+   "type": "single",
+   "text": "Разминка без очков: из каких блоков построен мир Minecraft?",
+   "time_limit": 20,
+   "weight": 0,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Из кубов",
+     "is_correct": true
+    },
+    {
+     "text": "Из шестиугольников",
+     "is_correct": false
+    },
+    {
+     "text": "Из треугольников",
+     "is_correct": false
+    },
+    {
+     "text": "Из шаров",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто придумал Тетрис?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Пажитнов написал его в 1984 году в Москве, в Вычислительном центре Академии наук.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Алексей Пажитнов",
+     "is_correct": true
+    },
+    {
+     "text": "Гейб Ньюэлл",
+     "is_correct": false
+    },
+    {
+     "text": "Сигэру Миямото",
+     "is_correct": false
+    },
+    {
+     "text": "Хидео Кодзима",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "order",
+   "text": "Расставьте игры по году выхода, от старой к новой.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "Pong вышла в 1972-м, Pac-Man в 1980-м, Тетрис в 1984-м, Minecraft в 2011-м.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Pong",
+     "is_correct": false
+    },
+    {
+     "text": "Pac-Man",
+     "is_correct": false
+    },
+    {
+     "text": "Тетрис",
+     "is_correct": false
+    },
+    {
+     "text": "Minecraft",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Откуда название Pac-Man?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Автор Тору Ивацуки рассказывал, что форму героя подсмотрел у пиццы с вырезанным куском.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "От имени инженера Пака",
+     "is_correct": false
+    },
+    {
+     "text": "От японского звука «пака-пака», когда открывают и закрывают рот",
+     "is_correct": true
+    },
+    {
+     "text": "От слова «пакет»",
+     "is_correct": false
+    },
+    {
+     "text": "От названия корпорации",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Как зовут принцессу, которую спасает Марио?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Саманта",
+     "is_correct": false
+    },
+    {
+     "text": "Зельда",
+     "is_correct": false
+    },
+    {
+     "text": "Лара",
+     "is_correct": false
+    },
+    {
+     "text": "Пич",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что собирает Соник?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Грибы",
+     "is_correct": false
+    },
+    {
+     "text": "Звёзды",
+     "is_correct": false
+    },
+    {
+     "text": "Золотые кольца",
+     "is_correct": true
+    },
+    {
+     "text": "Монеты",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто создал Minecraft?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Позже Microsoft купила студию Mojang примерно за два с половиной миллиарда долларов.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Джон Кармак",
+     "is_correct": false
+    },
+    {
+     "text": "Тодд Говард",
+     "is_correct": false
+    },
+    {
+     "text": "Маркус Перссон по прозвищу Нотч",
+     "is_correct": true
+    },
+    {
+     "text": "Гейб Ньюэлл",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "multi",
+   "text": "Какие герои родом из игр Nintendo? Отметьте всех.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "Соник родом из Sega, Лара Крофт из студии Core Design.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Макс Пэйн",
+     "is_correct": false
+    },
+    {
+     "text": "Лара Крофт",
+     "is_correct": false
+    },
+    {
+     "text": "Линк",
+     "is_correct": true
+    },
+    {
+     "text": "Пикачу",
+     "is_correct": true
+    },
+    {
+     "text": "Соник",
+     "is_correct": false
+    },
+    {
+     "text": "Марио",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Как переводится название Grand Theft Auto?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Городской автопарк",
+     "is_correct": false
+    },
+    {
+     "text": "Большая гонка",
+     "is_correct": false
+    },
+    {
+     "text": "Крупная кража автомобиля",
+     "is_correct": true
+    },
+    {
+     "text": "Великий автопилот",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "В какой стране сделали Angry Birds?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Игру выпустила компания Rovio в 2009 году.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "В Швеции",
+     "is_correct": false
+    },
+    {
+     "text": "В Канаде",
+     "is_correct": false
+    },
+    {
+     "text": "В Японии",
+     "is_correct": false
+    },
+    {
+     "text": "В Финляндии",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько разных фигур в классическом Тетрисе?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Это тетромино I, O, T, S, Z, J и L. Каждая состоит ровно из четырёх клеток.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Семь",
+     "is_correct": true
+    },
+    {
+     "text": "Двенадцать",
+     "is_correct": false
+    },
+    {
+     "text": "Девять",
+     "is_correct": false
+    },
+    {
+     "text": "Пять",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "slider",
+   "text": "В каком году вышла полная версия Minecraft?",
+   "time_limit": 25,
+   "weight": 1,
+   "explanation": "Ранние версии показывали с 2009 года, а релиз состоялся в ноябре 2011-го.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 2005,
+    "max": 2020,
+    "step": 1,
+    "answer": 2011,
+    "unit": "",
+    "tolerance": 1
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "text",
+   "text": "У Марио есть брат. Как его зовут? Одно слово.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "answers": [
+     "Луиджи",
+     "луиджи",
+     "Luigi",
+     "luigi"
+    ],
+    "tolerance": 0
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Как называется приём, когда карту уровня строит программа по случайным правилам?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Так устроены миры в Minecraft и многих других играх.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Лутбокс",
+     "is_correct": false
+    },
+    {
+     "text": "Рендеринг",
+     "is_correct": false
+    },
+    {
+     "text": "Гейм-дизайн",
+     "is_correct": false
+    },
+    {
+     "text": "Процедурная генерация",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что измеряет показатель FPS в настройках графики?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Скорость интернета",
+     "is_correct": false
+    },
+    {
+     "text": "Кадры в секунду",
+     "is_correct": true
+    },
+    {
+     "text": "Число врагов на экране",
+     "is_correct": false
+    },
+    {
+     "text": "Объём памяти",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "На каком языке написана оригинальная версия Minecraft?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "На Pascal",
+     "is_correct": false
+    },
+    {
+     "text": "На Python",
+     "is_correct": false
+    },
+    {
+     "text": "На Java",
+     "is_correct": true
+    },
+    {
+     "text": "На Swift",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "truefalse",
+   "text": "Классическую игру Doom запускали внутри корпуса теста на беременность.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "В 2020 году энтузиаст вынул из электронного теста начинку, поставил свой экран с микроконтроллером и запустил Doom.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Верно",
+     "is_correct": true
+    },
+    {
+     "text": "Неверно",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Как называется внутриигровая валюта в Roblox?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Robux",
+     "is_correct": true
+    },
+    {
+     "text": "Vbucks",
+     "is_correct": false
+    },
+    {
+     "text": "Coins",
+     "is_correct": false
+    },
+    {
+     "text": "Gems",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какая компания создала магазин Steam?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Ubisoft",
+     "is_correct": false
+    },
+    {
+     "text": "Valve",
+     "is_correct": true
+    },
+    {
+     "text": "Blizzard",
+     "is_correct": false
+    },
+    {
+     "text": "Epic Games",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "word",
+   "text": "Соберите название игры: падающие фигурки, которые нужно сложить в линии.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "word": "ТЕТРИС"
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Как называется режим, где побеждает последний выживший игрок?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Спидран",
+     "is_correct": false
+    },
+    {
+     "text": "Королевская битва",
+     "is_correct": true
+    },
+    {
+     "text": "Захват флага",
+     "is_correct": false
+    },
+    {
+     "text": "Крафт",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что такое «респаун» в играх?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Возрождение персонажа после гибели",
+     "is_correct": true
+    },
+    {
+     "text": "Сохранение игры",
+     "is_correct": false
+    },
+    {
+     "text": "Скрытая комната",
+     "is_correct": false
+    },
+    {
+     "text": "Ускорение времени",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "truefalse",
+   "text": "Pac-Man назван в честь настоящего человека по фамилии Пак.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Верно",
+     "is_correct": false
+    },
+    {
+     "text": "Неверно",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что давал игроку чит-код iddqd в Doom?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Все ключи и оружие давал код idkfa, а переход на уровень делал idclev.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Бесконечные патроны",
+     "is_correct": false
+    },
+    {
+     "text": "Переход на следующий уровень",
+     "is_correct": false
+    },
+    {
+     "text": "Все ключи",
+     "is_correct": false
+    },
+    {
+     "text": "Неуязвимость",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "slider",
+   "text": "Финал на двойные очки! В каком году вышла первая версия Тетриса?",
+   "time_limit": 25,
+   "weight": 2,
+   "explanation": "Пажитнов написал её летом 1984 года для компьютера «Электроника 60».",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 1975,
+    "max": 1995,
+    "step": 1,
+    "answer": 1984,
+    "unit": "",
+    "tolerance": 0
+   },
+   "options": [],
+   "image": null
+  }
+ ]
+}

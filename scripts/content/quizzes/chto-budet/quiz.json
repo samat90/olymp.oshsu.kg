@@ -1,0 +1,678 @@
+{
+ "key": "chto-budet",
+ "title": "Что будет, если…",
+ "subject": "Наука",
+ "theme": "lake",
+ "description": "25 вопросов вида «что будет, если…»: от бытовых мелочей до космоса.",
+ "cover": "cover.jpg",
+ "questions": [
+  {
+   "type": "single",
+   "text": "Разминка без очков: какой цвет получится, если смешать краски синюю и жёлтую?",
+   "time_limit": 20,
+   "weight": 0,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Фиолетовый",
+     "is_correct": false
+    },
+    {
+     "text": "Зелёный",
+     "is_correct": true
+    },
+    {
+     "text": "Оранжевый",
+     "is_correct": false
+    },
+    {
+     "text": "Коричневый",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что будет, если сбросить монету с небоскрёба на прохожего?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Лёгкая монета кувыркается в воздухе и разгоняется не больше чем до 50–80 километров в час.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Монета пробьёт насквозь",
+     "is_correct": false
+    },
+    {
+     "text": "Монета зависнет у земли",
+     "is_correct": false
+    },
+    {
+     "text": "Будет больно, но не смертельно",
+     "is_correct": true
+    },
+    {
+     "text": "Монета вспыхнет в воздухе",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что будет, если проглотить жвачку?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Семь лет — просто легенда.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Выйдет естественным путём за пару дней",
+     "is_correct": true
+    },
+    {
+     "text": "Намертво прилипнет к стенке желудка",
+     "is_correct": false
+    },
+    {
+     "text": "Растворится за час",
+     "is_correct": false
+    },
+    {
+     "text": "Будет лежать в желудке семь лет",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что произойдёт с человеком без скафандра в космосе в первые секунды?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "В кино любят показывать взрыв, но на деле тело не лопается: кожа достаточно прочная.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Через 10–15 секунд потеряет сознание",
+     "is_correct": true
+    },
+    {
+     "text": "Мгновенно взорвётся",
+     "is_correct": false
+    },
+    {
+     "text": "Мгновенно замёрзнет",
+     "is_correct": false
+    },
+    {
+     "text": "Раздуется как шар",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что будет, если сложить лист бумаги пополам 42 раза?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Лист толщиной 0,1 мм после 42 сложений станет примерно 440 000 километров, а до Луны около 384 000. Но в жизни такое сложить не получится.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Получится квадрат со стороной в метр",
+     "is_correct": false
+    },
+    {
+     "text": "Толщина будет как у книги",
+     "is_correct": false
+    },
+    {
+     "text": "Лист порвётся на кусочки",
+     "is_correct": false
+    },
+    {
+     "text": "Толщина дойдёт до Луны",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "truefalse",
+   "text": "Если подпрыгнуть в падающем лифте прямо перед ударом, можно спастись.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "Лифт и вы падаете с одинаковой скоростью. Подпрыгнуть сильнее, чем ударится пол, у вас не получится.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Верно",
+     "is_correct": false
+    },
+    {
+     "text": "Неверно",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что будет, если за короткое время выпить очень много воды?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "В крови разбавляется натрий, и это опасно. Бывают смертельные случаи на конкурсах «кто больше выпьет».",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Резко упадёт давление",
+     "is_correct": false
+    },
+    {
+     "text": "Возникнет отравление водой",
+     "is_correct": true
+    },
+    {
+     "text": "Улучшится самочувствие",
+     "is_correct": false
+    },
+    {
+     "text": "Ничего, лишнее выйдет",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что будет, если на Луне одновременно уронить молоток и перо?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Астронавт Дэвид Скотт проверил это на Луне в 1971 году.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Оба улетят вверх",
+     "is_correct": false
+    },
+    {
+     "text": "Молоток упадёт раньше",
+     "is_correct": false
+    },
+    {
+     "text": "Перо будет парить",
+     "is_correct": false
+    },
+    {
+     "text": "Упадут одновременно",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сколько примерно времени заняло бы падение в идеальном туннеле сквозь всю Землю, если бы не было трения?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Около 6 часов",
+     "is_correct": false
+    },
+    {
+     "text": "Около 42 минут",
+     "is_correct": true
+    },
+    {
+     "text": "Около 10 минут",
+     "is_correct": false
+    },
+    {
+     "text": "Около суток",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "truefalse",
+   "text": "Если проглотить арбузное семечко, в животе вырастет арбуз.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Верно",
+     "is_correct": false
+    },
+    {
+     "text": "Неверно",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Почему кола бьёт фонтаном, когда в неё бросают Mentos?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Это физический процесс, химии здесь почти нет.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "В конфетах есть порох",
+     "is_correct": false
+    },
+    {
+     "text": "Шершавая поверхность конфеты помогает пузырькам быстро выходить",
+     "is_correct": true
+    },
+    {
+     "text": "Конфеты нагревают колу",
+     "is_correct": false
+    },
+    {
+     "text": "Конфеты вступают в бурную химическую реакцию",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что будет, если все люди на Земле одновременно подпрыгнут?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Масса людей ничтожна по сравнению с массой планеты.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Земля сместится на километр",
+     "is_correct": false
+    },
+    {
+     "text": "Земля сойдёт с орбиты",
+     "is_correct": false
+    },
+    {
+     "text": "Начнутся землетрясения",
+     "is_correct": false
+    },
+    {
+     "text": "Ничего заметного",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Если Солнце вдруг исчезнет, когда мы это заметим по свету?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Свет идёт от Солнца до Земли около 8 минут 20 секунд.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Через 8 секунд",
+     "is_correct": false
+    },
+    {
+     "text": "Мгновенно",
+     "is_correct": false
+    },
+    {
+     "text": "Через 8 минут",
+     "is_correct": true
+    },
+    {
+     "text": "Через сутки",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "truefalse",
+   "text": "Если чихнуть с открытыми глазами, они могут выскочить.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Верно",
+     "is_correct": false
+    },
+    {
+     "text": "Неверно",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что будет с гелиевым шариком в закрытой машине при резком разгоне?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "При разгоне воздух в салоне по инерции смещается назад и давит сильнее сзади. Шарик легче воздуха, поэтому он уходит в другую сторону, то есть вперёд.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Полетит назад",
+     "is_correct": false
+    },
+    {
+     "text": "Останется на месте",
+     "is_correct": false
+    },
+    {
+     "text": "Сдвинется вперёд",
+     "is_correct": true
+    },
+    {
+     "text": "Лопнет",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какой формы будет пламя свечи на космической станции?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Без гравитации горячий воздух не поднимается вверх, и пламя получается круглым.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Пламя не загорится",
+     "is_correct": false
+    },
+    {
+     "text": "Горизонтальной",
+     "is_correct": false
+    },
+    {
+     "text": "Вытянутой вверх",
+     "is_correct": false
+    },
+    {
+     "text": "Шарообразной, голубоватой",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "truefalse",
+   "text": "Страус при опасности прячет голову в песок.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Верно",
+     "is_correct": false
+    },
+    {
+     "text": "Неверно",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что будет с мышью, если уронить её с высоты сто метров?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "У мелких животных малая масса и большое сопротивление воздуха, поэтому их скорость падения невелика.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Оглохнет",
+     "is_correct": false
+    },
+    {
+     "text": "Скорее всего, убежит невредимой",
+     "is_correct": true
+    },
+    {
+     "text": "Разобьётся всмятку",
+     "is_correct": false
+    },
+    {
+     "text": "Погибнет",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Почему зелёные бананы быстрее зреют рядом со спелыми яблоками?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Яблоки выделяют газ этилен",
+     "is_correct": true
+    },
+    {
+     "text": "Яблоки пахнут сильнее",
+     "is_correct": false
+    },
+    {
+     "text": "Бананам нужен сахар от яблок",
+     "is_correct": false
+    },
+    {
+     "text": "Яблоки отдают тепло",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "order",
+   "text": "Расставьте по порядку, что происходит в закипающем чайнике.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Вода нагревается",
+     "is_correct": false
+    },
+    {
+     "text": "На дне появляются пузырьки",
+     "is_correct": false
+    },
+    {
+     "text": "Вода закипает",
+     "is_correct": false
+    },
+    {
+     "text": "Вода превращается в пар",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "word",
+   "text": "Соберите слово: яркая полоса в небе, когда космический камешек сгорает в атмосфере.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "word": "МЕТЕОР"
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что будет, если забыть в морозилке закрытую банку газировки?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Замерзая, вода расширяется.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Банка лопнет",
+     "is_correct": true
+    },
+    {
+     "text": "Газировка станет слаще",
+     "is_correct": false
+    },
+    {
+     "text": "Пузырьки исчезнут, а банка уцелеет",
+     "is_correct": false
+    },
+    {
+     "text": "Банка расплавится",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что может случиться, если налить кипяток в холодный толстый стеклянный стакан?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Внутренняя стенка расширяется быстрее наружной, и в стекле появляются напряжения. Ложка в стакане помогает: она забирает часть тепла.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Стакан растворится",
+     "is_correct": false
+    },
+    {
+     "text": "Ничего, стекло не реагирует на жару",
+     "is_correct": false
+    },
+    {
+     "text": "Стакан может лопнуть",
+     "is_correct": true
+    },
+    {
+     "text": "Стакан станет прочнее",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что может произойти, если съесть очень много моркови?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Из-за избытка каротина. Состояние называется каротинемия и безвредно.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Кожа станет желтоватой",
+     "is_correct": true
+    },
+    {
+     "text": "Улучшится слух",
+     "is_correct": false
+    },
+    {
+     "text": "Ничего, это невозможно",
+     "is_correct": false
+    },
+    {
+     "text": "Волосы станут вьющимися",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "slider",
+   "text": "Финал на двойные очки! Сколько секунд длился самый долгий зарегистрированный полёт курицы?",
+   "time_limit": 25,
+   "weight": 2,
+   "explanation": "Рекорд в Книге рекордов Гиннесса — 13 секунд.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "answer": 13,
+    "unit": "с",
+    "tolerance": 2
+   },
+   "options": [],
+   "image": null
+  }
+ ]
+}

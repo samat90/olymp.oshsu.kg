@@ -37,6 +37,7 @@ def build(quiz, out, errors):
     random.Random(key).shuffle(slots)
     seen = set()
     items = []
+    foreign = 0
     for i, q in enumerate(qs):
         rnd = random.Random(hashlib.md5(('%s-%d' % (key, i)).encode()).hexdigest())
         t = q['type']
@@ -92,11 +93,13 @@ def build(quiz, out, errors):
         fname = 'q%02d.jpg' % (i + 1)
         if q['img'] and fname in credits and os.path.exists(os.path.join(folder, fname)):
             item['image'] = fname
-            line = credit_line(credits[fname])
-            item['explanation'] = (item['explanation'] + '\n\n' + line).strip()
+            if not credits[fname].get('own'):  # рисунки сайта (own) подписи не требуют
+                line = credit_line(credits[fname])
+                item['explanation'] = (item['explanation'] + '\n\n' + line).strip()
+                foreign += 1
         items.append(item)
     spec = {'key': key, 'title': quiz['title'], 'subject': quiz['subject'], 'theme': quiz['theme'],
-            'description': quiz['description'] + (' Фото: Wikimedia Commons, свободные лицензии (авторы указаны в пояснениях).' if any(it['image'] for it in items) else ''),
+            'description': quiz['description'] + (' Фото: Wikimedia Commons, свободные лицензии (авторы указаны в пояснениях).' if foreign else ''),
             'cover': 'cover.jpg' if os.path.exists(os.path.join(folder, 'cover.jpg')) else None,
             'questions': items}
     os.makedirs(folder, exist_ok=True)

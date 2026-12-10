@@ -1,0 +1,717 @@
+{
+ "key": "kto-lishniy",
+ "title": "Кто лишний?",
+ "subject": "Логика",
+ "theme": "steppe",
+ "description": "25 задач на логику: найти лишнее среди слов, чисел и рисунков или продолжить ряд.",
+ "cover": "cover.jpg",
+ "questions": [
+  {
+   "type": "single",
+   "text": "Разминка без очков: кто лишний? Бишкек, Ош, Нарын, Алматы",
+   "time_limit": 20,
+   "weight": 0,
+   "explanation": "Алматы находится в Казахстане.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Бишкек",
+     "is_correct": false
+    },
+    {
+     "text": "Алматы",
+     "is_correct": true
+    },
+    {
+     "text": "Нарын",
+     "is_correct": false
+    },
+    {
+     "text": "Ош",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Python, Java, HTML, C++",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "HTML описывает разметку страницы, а программы на нём не пишут.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "HTML",
+     "is_correct": true
+    },
+    {
+     "text": "Python",
+     "is_correct": false
+    },
+    {
+     "text": "Java",
+     "is_correct": false
+    },
+    {
+     "text": "C++",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Комуз, Кыл-кыяк, Темир-комуз, Домбра",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Домбра — казахский инструмент, остальные кыргызские.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Домбра",
+     "is_correct": true
+    },
+    {
+     "text": "Комуз",
+     "is_correct": false
+    },
+    {
+     "text": "Темир-комуз",
+     "is_correct": false
+    },
+    {
+     "text": "Кыл-кыяк",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? 2, 3, 9, 11",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Остальные числа простые.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "2",
+     "is_correct": false
+    },
+    {
+     "text": "3",
+     "is_correct": false
+    },
+    {
+     "text": "9",
+     "is_correct": true
+    },
+    {
+     "text": "11",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Манас, Семетей, Сейтек, Токтогул",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Первые трое — герои эпоса, а Токтогул Сатылганов — реальный акын, живший в XIX–XX веках.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Сейтек",
+     "is_correct": false
+    },
+    {
+     "text": "Манас",
+     "is_correct": false
+    },
+    {
+     "text": "Токтогул",
+     "is_correct": true
+    },
+    {
+     "text": "Семетей",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? 4, 9, 24, 25",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Остальные числа — квадраты: 2², 3², 5².",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "24",
+     "is_correct": true
+    },
+    {
+     "text": "25",
+     "is_correct": false
+    },
+    {
+     "text": "9",
+     "is_correct": false
+    },
+    {
+     "text": "4",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Иссык-Куль, Сон-Куль, Балхаш, Сары-Челек",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Балхаш лежит в Казахстане.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Сон-Куль",
+     "is_correct": false
+    },
+    {
+     "text": "Балхаш",
+     "is_correct": true
+    },
+    {
+     "text": "Сары-Челек",
+     "is_correct": false
+    },
+    {
+     "text": "Иссык-Куль",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Linux, Windows, macOS, Photoshop",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Photoshop — программа, а остальные операционные системы.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Photoshop",
+     "is_correct": true
+    },
+    {
+     "text": "macOS",
+     "is_correct": false
+    },
+    {
+     "text": "Linux",
+     "is_correct": false
+    },
+    {
+     "text": "Windows",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? 8, 27, 64, 100",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Остальные — кубы: 2³, 3³, 4³.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "8",
+     "is_correct": false
+    },
+    {
+     "text": "27",
+     "is_correct": false
+    },
+    {
+     "text": "64",
+     "is_correct": false
+    },
+    {
+     "text": "100",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Стрелка в каждой следующей клетке повёрнута на 90° по часовой стрелке. Куда смотрит стрелка в четвёртой клетке?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Вверх, вправо, вниз, а дальше влево.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Вправо",
+     "is_correct": false
+    },
+    {
+     "text": "Вверх",
+     "is_correct": false
+    },
+    {
+     "text": "Вниз",
+     "is_correct": false
+    },
+    {
+     "text": "Влево",
+     "is_correct": true
+    }
+   ],
+   "image": "q10.jpg"
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Земля, Марс, Луна, Венера",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Луна — спутник, а не планета.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Земля",
+     "is_correct": false
+    },
+    {
+     "text": "Венера",
+     "is_correct": false
+    },
+    {
+     "text": "Луна",
+     "is_correct": true
+    },
+    {
+     "text": "Марс",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Кит, дельфин, акула, касатка",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Акула — рыба, а остальные млекопитающие.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Дельфин",
+     "is_correct": false
+    },
+    {
+     "text": "Кит",
+     "is_correct": false
+    },
+    {
+     "text": "Акула",
+     "is_correct": true
+    },
+    {
+     "text": "Касатка",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Помидор, огурец, тыква, морковь",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Морковь — корнеплод, а остальные с ботанической точки зрения плоды.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Помидор",
+     "is_correct": false
+    },
+    {
+     "text": "Морковь",
+     "is_correct": true
+    },
+    {
+     "text": "Тыква",
+     "is_correct": false
+    },
+    {
+     "text": "Огурец",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Нарын, Чу, Талас, Иртыш",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Остальные реки текут в Кыргызстане, а Иртыша здесь нет.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Чу",
+     "is_correct": false
+    },
+    {
+     "text": "Талас",
+     "is_correct": false
+    },
+    {
+     "text": "Нарын",
+     "is_correct": false
+    },
+    {
+     "text": "Иртыш",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Три равенства верные, а одно нет.",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "3 · 3 = 9",
+     "is_correct": false
+    },
+    {
+     "text": "10 − 4 = 5",
+     "is_correct": true
+    },
+    {
+     "text": "2 + 2 = 4",
+     "is_correct": false
+    },
+    {
+     "text": "12 : 3 = 4",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Ложка, нож, вилка, чашка",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Чашка — это посуда, а остальные — столовые приборы.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Ложка",
+     "is_correct": false
+    },
+    {
+     "text": "Вилка",
+     "is_correct": false
+    },
+    {
+     "text": "Нож",
+     "is_correct": false
+    },
+    {
+     "text": "Чашка",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний среди устройств ввода? Мышь, клавиатура, сканер, монитор",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Монитор",
+     "is_correct": true
+    },
+    {
+     "text": "Сканер",
+     "is_correct": false
+    },
+    {
+     "text": "Клавиатура",
+     "is_correct": false
+    },
+    {
+     "text": "Мышь",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кто лишний? Бит, байт, мегабайт, герц",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Герц измеряет частоту, а не объём информации.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Бит",
+     "is_correct": false
+    },
+    {
+     "text": "Мегабайт",
+     "is_correct": false
+    },
+    {
+     "text": "Герц",
+     "is_correct": true
+    },
+    {
+     "text": "Байт",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "truefalse",
+   "text": "Среди чисел 17, 19, 23, 27 лишнее число 27, потому что остальные простые.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Верно",
+     "is_correct": true
+    },
+    {
+     "text": "Неверно",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "multi",
+   "text": "Какие из этих животных не млекопитающие? Отметьте все.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "Летучая мышь и дельфин — млекопитающие, а пингвин и страус — птицы.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Дельфин",
+     "is_correct": false
+    },
+    {
+     "text": "Страус",
+     "is_correct": true
+    },
+    {
+     "text": "Пингвин",
+     "is_correct": true
+    },
+    {
+     "text": "Летучая мышь",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "order",
+   "text": "Расставьте числа по возрастанию.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "0,25",
+     "is_correct": false
+    },
+    {
+     "text": "1/3",
+     "is_correct": false
+    },
+    {
+     "text": "0,5",
+     "is_correct": false
+    },
+    {
+     "text": "3/4",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Точки в клетках выложены треугольниками: 1, 3, 6. Сколько точек в следующей клетке?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Прибавляем 2, потом 3, потом 4. Это треугольные числа.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "9",
+     "is_correct": false
+    },
+    {
+     "text": "12",
+     "is_correct": false
+    },
+    {
+     "text": "8",
+     "is_correct": false
+    },
+    {
+     "text": "10",
+     "is_correct": true
+    }
+   ],
+   "image": "q22.jpg"
+  },
+  {
+   "type": "single",
+   "text": "Какая звезда лишняя?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "У трёх звёзд по пять лучей, а у третьей шесть.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Третья",
+     "is_correct": true
+    },
+    {
+     "text": "Вторая",
+     "is_correct": false
+    },
+    {
+     "text": "Четвёртая",
+     "is_correct": false
+    },
+    {
+     "text": "Первая",
+     "is_correct": false
+    }
+   ],
+   "image": "q23.jpg"
+  },
+  {
+   "type": "single",
+   "text": "Какой квадрат лишний?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "У трёх квадратов точка слева вверху, а у второго справа.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Первый",
+     "is_correct": false
+    },
+    {
+     "text": "Второй",
+     "is_correct": true
+    },
+    {
+     "text": "Третий",
+     "is_correct": false
+    },
+    {
+     "text": "Четвёртый",
+     "is_correct": false
+    }
+   ],
+   "image": "q24.jpg"
+  },
+  {
+   "type": "slider",
+   "text": "Финал на двойные очки! Сколько полных квадратов среди чисел от 1 до 50?",
+   "time_limit": 25,
+   "weight": 2,
+   "explanation": "Это 1, 4, 9, 16, 25, 36 и 49.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 0,
+    "max": 15,
+    "step": 1,
+    "answer": 7,
+    "unit": "",
+    "tolerance": 0
+   },
+   "options": [],
+   "image": null
+  }
+ ]
+}

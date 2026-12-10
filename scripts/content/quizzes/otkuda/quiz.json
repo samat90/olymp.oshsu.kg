@@ -1,0 +1,699 @@
+{
+ "key": "otkuda",
+ "title": "Откуда такое название?",
+ "subject": "Кыргызстан",
+ "theme": "felt",
+ "description": "25 вопросов про происхождение названий: города и горы, блюда и страны, слова из программирования.",
+ "cover": "cover.jpg",
+ "questions": [
+  {
+   "type": "single",
+   "text": "Разминка без очков: как переводится «Тянь-Шань» с китайского?",
+   "time_limit": 20,
+   "weight": 0,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Небесные горы",
+     "is_correct": true
+    },
+    {
+     "text": "Снежные пики",
+     "is_correct": false
+    },
+    {
+     "text": "Каменные вершины",
+     "is_correct": false
+    },
+    {
+     "text": "Золотые горы",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что значит название озера Иссык-Куль?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Зимой вода в озере не замерзает: оно глубокое, и вода в нём слегка солёная.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Озеро ветров",
+     "is_correct": false
+    },
+    {
+     "text": "Горячее озеро",
+     "is_correct": true
+    },
+    {
+     "text": "Святая вода",
+     "is_correct": false
+    },
+    {
+     "text": "Тёплая долина",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что такое «пишпек», от которого произошло название Бишкек, по одной из версий?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Мутовкой взбивают кумыс в бурдюке.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Колодец у дороги",
+     "is_correct": false
+    },
+    {
+     "text": "Пастбище для овец",
+     "is_correct": false
+    },
+    {
+     "text": "Каменная башня",
+     "is_correct": false
+    },
+    {
+     "text": "Мутовка для взбивания кумыса",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Как переводится слово «бешбармак»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Это блюдо едят руками.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Пять пальцев",
+     "is_correct": true
+    },
+    {
+     "text": "Горячий бульон",
+     "is_correct": false
+    },
+    {
+     "text": "Много мяса",
+     "is_correct": false
+    },
+    {
+     "text": "Пять видов мяса",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что буквально значит слово «аксакал»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Мудрая голова",
+     "is_correct": false
+    },
+    {
+     "text": "Седая лошадь",
+     "is_correct": false
+    },
+    {
+     "text": "Старший брат",
+     "is_correct": false
+    },
+    {
+     "text": "Белая борода",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "В честь кого город Каракол называли Пржевальском?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Пржевальский умер возле Каракола в 1888 году, а через год город получил его имя. Потом название ещё не раз меняли, и после распада СССР городу окончательно вернули имя Каракол.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Геолога Владимира Обручева",
+     "is_correct": false
+    },
+    {
+     "text": "Художника Василия Верещагина",
+     "is_correct": false
+    },
+    {
+     "text": "Путешественника Николая Пржевальского",
+     "is_correct": true
+    },
+    {
+     "text": "Историка Василия Бартольда",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Как называлась столица Кыргызстана до 1926 года?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Пишпек",
+     "is_correct": true
+    },
+    {
+     "text": "Узген",
+     "is_correct": false
+    },
+    {
+     "text": "Кемин",
+     "is_correct": false
+    },
+    {
+     "text": "Токмок",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "multi",
+   "text": "В каких названиях спрятан цвет? Отметьте все.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "Красный склон, жёлтая чаша, белая вода, чёрное озеро.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Токтогул",
+     "is_correct": false
+    },
+    {
+     "text": "Ак-Суу",
+     "is_correct": true
+    },
+    {
+     "text": "Сары-Челек",
+     "is_correct": true
+    },
+    {
+     "text": "Кызыл-Кыя",
+     "is_correct": true
+    },
+    {
+     "text": "Чолпон-Ата",
+     "is_correct": false
+    },
+    {
+     "text": "Кара-Куль",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что такое арча, которая дала имя ущелью Ала-Арча?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Ала значит «пёстрый», так что Ала-Арча — «пёстрый арчовник».",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Тополь",
+     "is_correct": false
+    },
+    {
+     "text": "Клён",
+     "is_correct": false
+    },
+    {
+     "text": "Можжевельник",
+     "is_correct": true
+    },
+    {
+     "text": "Грецкий орех",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Чолпон-Ата на Иссык-Куле. Кто такой Чолпон?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Первый хан",
+     "is_correct": false
+    },
+    {
+     "text": "Утренняя звезда, Венера",
+     "is_correct": true
+    },
+    {
+     "text": "Горный дух",
+     "is_correct": false
+    },
+    {
+     "text": "Серебряная рыба",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что такое Таш-Рабат?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Таш — камень, рабат — постоялый двор для караванов. Стоит в Нарынской области на старой дороге в Китай.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Подземная мечеть",
+     "is_correct": false
+    },
+    {
+     "text": "Каменный мост",
+     "is_correct": false
+    },
+    {
+     "text": "Каменный караван-сарай",
+     "is_correct": true
+    },
+    {
+     "text": "Горный водопад",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Сентябрь по-латыни «седьмой», а в календаре он девятый. Почему?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "В древнеримском году первым месяцем был март",
+     "is_correct": true
+    },
+    {
+     "text": "Сентябрь передвинули при Петре Первом",
+     "is_correct": false
+    },
+    {
+     "text": "Римляне пропустили два месяца",
+     "is_correct": false
+    },
+    {
+     "text": "Просто ошиблись при переписи",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "В честь чего назван язык программирования Python?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Создатель языка, Гвидо ван Россум, любил их скетчи. Змея на логотипе появилась позже.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Древнегреческого чудовища",
+     "is_correct": false
+    },
+    {
+     "text": "Британской комик-группы Monty Python",
+     "is_correct": true
+    },
+    {
+     "text": "Змеи питона",
+     "is_correct": false
+    },
+    {
+     "text": "Города в Англии",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Чьё прозвище носит технология Bluetooth, то есть «синий зуб»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Норвежского викинга Эрика",
+     "is_correct": false
+    },
+    {
+     "text": "Английского поэта",
+     "is_correct": false
+    },
+    {
+     "text": "Шведского короля Густава",
+     "is_correct": false
+    },
+    {
+     "text": "Датского короля Харальда",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "truefalse",
+   "text": "Wi-Fi расшифровывается как Wireless Fidelity.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "Название придумали маркетологи. Расшифровку «Wireless Fidelity» приписали уже потом, и сами создатели стандарта говорят, что она ничего не значит.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Верно",
+     "is_correct": false
+    },
+    {
+     "text": "Неверно",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какое число дало имя поисковику Google?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Основатели хотели назвать поисковик googol, но ошиблись в написании.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Два в сотой степени",
+     "is_correct": false
+    },
+    {
+     "text": "Гугол: 1 и сто нулей",
+     "is_correct": true
+    },
+    {
+     "text": "Миллиард",
+     "is_correct": false
+    },
+    {
+     "text": "Миллион",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Какое чешское слово лежит в основе слова «робот»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Слово пришло из пьесы Карела Чапека 1920 года.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Robota: тяжёлый подневольный труд",
+     "is_correct": true
+    },
+    {
+     "text": "Robit: делать",
+     "is_correct": false
+    },
+    {
+     "text": "Rotor: вращение",
+     "is_correct": false
+    },
+    {
+     "text": "Rob: раб",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Откуда в интернете слово «спам»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "В скетче слово Spam повторяют до тех пор, пока оно не заглушит всё остальное.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "От имени первого рассылателя",
+     "is_correct": false
+    },
+    {
+     "text": "От слова space",
+     "is_correct": false
+    },
+    {
+     "text": "От консервов Spam и скетча Monty Python",
+     "is_correct": true
+    },
+    {
+     "text": "От сокращения «send public advertising mail»",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "word",
+   "text": "Соберите слово: бутерброд, названный в честь английского графа.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "word": "СЭНДВИЧ"
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "В честь кого назван салат «Цезарь»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Кардини придумал его в 1924 году в Тихуане, в Мексике.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Императора Августа",
+     "is_correct": false
+    },
+    {
+     "text": "Юлия Цезаря",
+     "is_correct": false
+    },
+    {
+     "text": "Итальянского короля",
+     "is_correct": false
+    },
+    {
+     "text": "Повара Цезаря Кардини",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что значит слово «Австралия» в переводе с латинского?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Новая",
+     "is_correct": false
+    },
+    {
+     "text": "Далёкая",
+     "is_correct": false
+    },
+    {
+     "text": "Пустынная",
+     "is_correct": false
+    },
+    {
+     "text": "Южная",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "text",
+   "text": "Какой металл спрятан в названии «Аргентина»? Одно слово.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "answers": [
+     "серебро",
+     "Серебро"
+    ],
+    "tolerance": 0
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "От какого слова произошло слово «галактика»?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Наша галактика называется Млечный Путь по тому же корню.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "От латинского «галера»",
+     "is_correct": false
+    },
+    {
+     "text": "От греческого «свет»",
+     "is_correct": false
+    },
+    {
+     "text": "От греческого «молоко»",
+     "is_correct": true
+    },
+    {
+     "text": "От арабского «далёкий»",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Что в слове «бит» зашифровано по первым буквам?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Byte inside tape",
+     "is_correct": false
+    },
+    {
+     "text": "Binary digit, двоичная цифра",
+     "is_correct": true
+    },
+    {
+     "text": "Binary instruction table",
+     "is_correct": false
+    },
+    {
+     "text": "Basic information thing",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "slider",
+   "text": "Финал на двойные очки! В каком году Фрунзе снова стал Бишкеком?",
+   "time_limit": 25,
+   "weight": 2,
+   "explanation": "Переименование прошло в феврале 1991 года, ещё до распада СССР.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "min": 1985,
+    "max": 1995,
+    "step": 1,
+    "answer": 1991,
+    "unit": "",
+    "tolerance": 0
+   },
+   "options": [],
+   "image": null
+  }
+ ]
+}
