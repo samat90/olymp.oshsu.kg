@@ -54,6 +54,8 @@ jobs:
           python manage.py compilejsi18n -v 0
       - name: PyLand game (interpreter, blocks, every level)
         run: node scripts/dev/test_pyland.js
+      - name: Sky of the home page (sunrise and sunset in Osh)
+        run: node scripts/dev/test_sun.js
       - name: Django system check
         run: python manage.py check
       - name: Every model change has a migration

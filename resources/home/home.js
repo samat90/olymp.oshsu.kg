@@ -4,23 +4,18 @@
     var root = document.querySelector('.hm');
     if (!root) return;
 
-    // The sky above the mountain: the sun by day (highest at noon), the moon by night, by the visitor's clock.
+    // The sky above the mountain follows the real sunrise and sunset in Osh (sun.js): the sun by day, the moon by night.
     var hero = root.querySelector('.hm-hero');
-    var SUNRISE = 6, SUNSET = 19;
     function sky(rise) {
-        var now = new Date();
-        var hour = now.getHours() + now.getMinutes() / 60;
-        var day = hour >= SUNRISE && hour < SUNSET;
-        var part = day ? (hour - SUNRISE) / (SUNSET - SUNRISE) : ((hour - SUNSET + 24) % 24) / (24 - SUNSET + SUNRISE);
-        var body = hero.querySelector(day ? '.hm-sun' : '.hm-moon');
+        var now = window.OshSky.skyAt(Date.now());
+        var body = hero.querySelector(now.body === 'sun' ? '.hm-sun' : '.hm-moon');
         // The arc leans to the right, so that at noon it does not stand behind the title.
-        body.style.left = (30 + 65 * part) + '%';
-        var top = (76 - 60 * Math.sin(Math.PI * part)) + '%';
-        var phase = 'day';
-        if (!day) phase = 'night';
-        else if (hour < SUNRISE + 2) phase = 'dawn';
-        else if (hour >= SUNSET - 2) phase = 'dusk';
-        hero.setAttribute('data-sky', phase);
+        body.style.left = (30 + 65 * now.part) + '%';
+        var top = (76 - 60 * Math.sin(Math.PI * now.part)) + '%';
+        hero.setAttribute('data-body', now.body);
+        hero.setAttribute('data-sky', now.phase);
+        hero.style.background = 'linear-gradient(165deg, ' + now.colours[0] + ' 0%, ' + now.colours[1] + ' 55%, '
+            + now.colours[2] + ' 100%)';
         // When the page opens, the sun or the moon comes up from behind the mountain.
         if (rise && !still) {
             body.style.transition = 'none';
@@ -30,7 +25,7 @@
         }
         body.style.top = top;
     }
-    if (hero) {
+    if (hero && window.OshSky) {
         sky(true);
         window.setInterval(sky, 60000);
     }
