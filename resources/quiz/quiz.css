@@ -74,7 +74,7 @@ textarea.qz-input { width: 100%; resize: vertical; }
 .qz-hero .qz-btn-primary { background: #fff; color: var(--ui-primary, #1e3a5f) !important; border-color: #fff; }
 
 .qz-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
-.qz-search { display: flex; gap: 6px; flex: 1 1 240px; max-width: 420px; }
+.qz-search { display: flex; gap: 6px; flex: 1 1 240px; min-width: 0; max-width: 420px; }
 .qz-search input { flex: 1; min-width: 0; }
 .qz-seg { display: inline-flex; padding: 3px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--qz-soft); }
 .qz-seg-item { padding: 6px 12px; border-radius: 8px; color: var(--ui-muted) !important; font-weight: 600; text-decoration: none !important; }

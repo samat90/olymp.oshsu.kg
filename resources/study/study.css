@@ -305,7 +305,9 @@
     .st-mark-name { grid-column: 1 / -1; }
     .st-add { grid-template-columns: 1fr; }
     .st-pairs > li, .st-edit-card { grid-template-columns: 1fr; gap: 4px; }
-    .st-tiles { grid-template-columns: 1fr; }
+    .st-tiles { grid-template-columns: minmax(0, 1fr); }
+    .st-tile { min-width: 0; }
+    .st-tile select, .st-tile input { max-width: 100%; }
     .st-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .st-daily .st-btn { width: 100%; }
     .st-h1 { font-size: 23px; }

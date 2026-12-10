@@ -20,7 +20,7 @@
         if (!box) {
             box = document.createElement('div');
             box.setAttribute('role', 'status');
-            box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:100000;max-width:640px;margin:0 auto;' +
+            box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(8px + var(--bottom-nav, 0px));z-index:100000;max-width:640px;margin:0 auto;' +
                 'padding:12px 16px;border-radius:14px;background:#1e3a5f;color:#fff;text-align:center;' +
                 'font:15px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
             var title = document.createElement('b');

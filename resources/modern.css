@@ -519,7 +519,9 @@ input[type=search]:focus, select:focus, textarea:focus {
 footer { height: auto; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
 footer #footer-content { gap: 0; }
 
-/* Bottom menu of phones. It hides while the user types, so it never covers a field. */
+/* Bottom menu of phones. It hides while the user types, so it never covers a field.
+   --bottom-nav is the room it takes, 0 where there is no menu: whatever sticks to the bottom of
+   the window stands that much higher. */
 #bottom-nav { display: none; }
 @media (max-width: 799px) {
     #bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 400;
@@ -528,8 +530,19 @@ footer #footer-content { gap: 0; }
         height: 52px; font-size: 11px; font-weight: 600; color: var(--ui-muted); text-decoration: none; }
     #bottom-nav a .fa { font-size: 18px; }
     #bottom-nav a.active { color: var(--ui-accent); }
-    body:has(#bottom-nav) { padding-bottom: calc(53px + env(safe-area-inset-bottom)); }
-    body:has(input:not([type=checkbox]):not([type=radio]):focus, textarea:focus, [contenteditable=true]:focus) #bottom-nav { display: none; }
-    body:has(#bottom-nav) .st.st-toasts { bottom: calc(68px + env(safe-area-inset-bottom)); }
+    /* The site gives body the height of the window and lets the page run out of it, so padding on
+       body alone ends in the middle of a long page: body has to grow with the page. */
+    body:has(#bottom-nav) { --bottom-nav: calc(53px + env(safe-area-inset-bottom, 0px)); height: auto; min-height: 0;
+        padding-bottom: var(--bottom-nav); }
+    /* The menu already keeps clear of the home indicator. */
+    body:has(#bottom-nav) footer { padding-bottom: 8px; }
+    body:has(#bottom-nav) #page-container { min-height: calc(100vh - var(--bottom-nav)); min-height: calc(100dvh - var(--bottom-nav)); }
+    body:has(#bottom-nav) .oe-solve { height: calc(100vh - 116px - var(--bottom-nav)); height: calc(100dvh - 116px - var(--bottom-nav)); }
+    /* Typing hides the menu; a pressed button does not, so it never moves from under the finger. */
+    body:has(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=file]):focus,
+        textarea:focus, [contenteditable=true]:focus) #bottom-nav { display: none; }
+    body:has(#bottom-nav) .st.st-toasts { bottom: calc(var(--bottom-nav) + 15px); }
+    body:has(#bottom-nav) :is(.st-sticky, .qz-sticky-actions, .submit-bar-sticky) { bottom: var(--bottom-nav); }
+    body:has(#bottom-nav) :is(#announcement, #contest-info, .ac-badge) { bottom: calc(var(--bottom-nav) + 8px); }
 }
 @media print { #bottom-nav { display: none; } }
