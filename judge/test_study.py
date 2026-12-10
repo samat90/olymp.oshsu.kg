@@ -130,14 +130,14 @@ class DailyTests(TestCase):
         self.assertContains(response, 'Задача дня')
         client.force_login(self.user)
         self.assertContains(client.get(reverse('daily_problem')), 'Текущая серия')
-        self.assertContains(client.get(reverse('home')), 'st-daily-name')
+        self.assertContains(client.get(reverse('home')), 'hm-daily')
 
     def test_section_can_be_closed(self):
         MiscConfig.objects.create(key='daily_disabled', value='Закрыто на время олимпиады')
         cache.clear()
         response = Client().get(reverse('daily_problem'))
         self.assertContains(response, 'Закрыто на время олимпиады', status_code=403)
-        self.assertNotContains(Client().get(reverse('home')), 'st-daily-name')
+        self.assertNotContains(Client().get(reverse('home')), 'hm-daily')
 
     def test_menu_is_called_obuchenie(self):
         from judge.user_translations import gettext
