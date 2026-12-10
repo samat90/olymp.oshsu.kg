@@ -11,6 +11,7 @@ class LegalPagesTest(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, marker)
 
-    def test_footer_links_resolve(self):
-        self.assertEqual(reverse('tos'), '/tos/')
-        self.assertEqual(reverse('privacy'), '/privacy/')
+    def test_legal_links_are_on_the_about_page(self):
+        response = self.client.get(reverse('about'))
+        self.assertContains(response, reverse('tos'))
+        self.assertContains(response, reverse('privacy'))

@@ -255,13 +255,6 @@ ul.pagination > .disabled-page > a, ul.pagination > .disabled-page > span { opac
 
 /* The credit line («ОшГУ · МФТИТ …») was too faint, especially in the dark theme. */
 footer #footer-content .footer-credit { opacity: 1; color: var(--ui-muted); }
-/* The university name is dark blue: on the dark footer it needs a light shade. */
-html[data-theme="dark"] footer #footer-content .footer-brand-block .footer-brand { color: #8fb6ec; }
-@media (prefers-color-scheme: dark) {
-    html[data-theme="auto"] footer #footer-content .footer-brand-block .footer-brand,
-    html:not([data-theme]) footer #footer-content .footer-brand-block .footer-brand { color: #8fb6ec; }
-}
-
 /* Tab bar without any tabs (guests on list pages) shows no stray line. */
 .tabs:not(:has(li)) { display: none; }
 
@@ -521,3 +514,7 @@ input[type=search]:focus, select:focus, textarea:focus {
 .co-hero, .qz-hero { border-radius: 20px; }
 #common-content pre, .content-description pre { border-radius: var(--ui-radius-sm); }
 .info-float hr { border: 0; border-top: 1px solid var(--ui-border); }
+
+/* One quiet line: the space belongs to the content. */
+footer { height: auto; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+footer #footer-content { gap: 0; }
