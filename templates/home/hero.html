@@ -1,7 +1,9 @@
+{% macro num(value) %}{{ "{:,}".format(value).replace(",", "\u00a0") }}{% endmacro %}
 <section class="hm-hero" aria-labelledby="hm-title">
     <div class="hm-sky" aria-hidden="true">
         <span class="hm-stars"></span>
         <span class="hm-sun"></span>
+        <span class="hm-moon"></span>
         {# The ridge of Sulaiman-Too, the mountain in the middle of Osh. #}
         <svg class="hm-ridge hm-ridge-far" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 200V150l90-30 70 18 110-70 60 34 90-52 70 46 80-16 130 62 90-44 80 30 120-78 70 52 140 38V200z"/></svg>
         <svg class="hm-ridge hm-ridge-near" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 200v-34l140-20 100 24 90-44 60 20 70-56 60 40 50-22 90 66 120 18 140-26 110-50 80 34 90 6V200z"/></svg>
@@ -19,18 +21,23 @@
             <a class="hm-btn" href="{{ url('workspace') }}" target="_blank" rel="noopener">{{ _('Компилятор') }}</a>
         </div>
         <dl class="hm-counts" data-url="{{ url('home_stats') }}">
-            <div><dd data-count="{{ hm.counts.users }}" data-key="users">{{ hm.counts.users }}</dd><dt>{{ _('участников') }}</dt></div>
-            <div><dd data-count="{{ hm.counts.problems }}" data-key="problems">{{ hm.counts.problems }}</dd><dt>{{ _('задач') }}</dt></div>
-            <div><dd data-count="{{ hm.counts.solutions }}" data-key="solutions">{{ hm.counts.solutions }}</dd><dt>{{ _('решений') }}</dt></div>
-            <div><dd data-count="{{ hm.counts.today }}" data-key="today">{{ hm.counts.today }}</dd><dt>{{ _('решений сегодня') }}</dt></div>
+            <div><dd data-count="{{ hm.counts.problems }}" data-key="problems">{{ num(hm.counts.problems) }}</dd><dt>{{ _('задач') }}</dt></div>
+            <div><dd data-count="{{ hm.counts.solutions }}" data-key="solutions">{{ num(hm.counts.solutions) }}</dd><dt>{{ _('решений') }}</dt></div>
+            <div><dd data-count="{{ hm.counts.today }}" data-key="today">{{ num(hm.counts.today) }}</dd><dt>{{ _('решений сегодня') }}</dt></div>
         </dl>
     </div>
 </section>
+{% if hm.today %}
+<p class="hm-card hm-today">
+    <span{% if hm.today.streak.done_today %} class="hm-lit"{% endif %}><i class="fa fa-fire" aria-hidden="true"></i> {{ _('Дней подряд') }}: <b>{{ hm.today.streak.current }}</b></span>
+    <span><i class="fa fa-check" aria-hidden="true"></i> {{ _('Решено сегодня') }}: <b>{{ hm.today.solved }}</b></span>
+</p>
+{% endif %}
 <nav class="hm-sections" aria-label="{{ _('Разделы') }}">
-    <a href="{{ url('contest_list') }}" style="--hm-c:#d9822b"><i class="fa fa-trophy" aria-hidden="true"></i>{{ _('Contests') }}</a>
+    <a href="{{ url('contest_list') }}" style="--hm-c:#d9822b"><i class="fa fa-trophy" aria-hidden="true"></i>{{ _('Contests') }}{% if current_contests|list %}<em class="hm-badge">{{ _('идёт') }}</em>{% endif %}</a>
     <a href="{{ url('course_catalog') }}" style="--hm-c:#1d8a5c"><i class="fa fa-graduation-cap" aria-hidden="true"></i>{{ _('Courses') }}</a>
-    <a href="{{ url('quiz_catalog') }}" style="--hm-c:#b4439a"><i class="fa fa-gamepad" aria-hidden="true"></i>{{ _('Quiz') }}</a>
-    <a href="{{ url('daily_problem') }}" style="--hm-c:#e8660c"><i class="fa fa-fire" aria-hidden="true"></i>{{ _('Задача дня') }}</a>
+    <a href="{{ url('quiz_catalog') }}" style="--hm-c:#b4439a"><i class="fa fa-gamepad" aria-hidden="true"></i>{{ _('Quiz') }}{% if hm.new_quiz %}<em class="hm-badge">{{ _('новая') }}</em>{% endif %}</a>
+    <a href="{{ url('daily_problem') }}" style="--hm-c:#e8660c"><i class="fa fa-fire" aria-hidden="true"></i>{{ _('Задача дня') }}{% if hm.daily and hm.daily.streak and not hm.daily.streak.done_today %}<em class="hm-badge">{{ _('не решена') }}</em>{% endif %}</a>
     <a href="{{ url('typing') }}" style="--hm-c:#4c6fff"><i class="fa fa-keyboard-o" aria-hidden="true"></i>{{ _('Trainer') }}</a>
     <a href="{{ url('achievements') }}" style="--hm-c:#0b8f9c"><i class="fa fa-star" aria-hidden="true"></i>{{ _('Достижения') }}</a>
 </nav>

@@ -539,5 +539,20 @@
         </div>
     </footer>
 </div>
+{% block bottom_nav %}
+    {# Phones only, not over the compiler and the games. Not a <nav>: the site pins every <nav> to the top. #}
+    {% if not request.path.startswith(('/compiler', '/quiz/g/', '/games/pyland')) %}
+    <div id="bottom-nav" role="navigation" aria-label="{{ _('Menu') }}">
+        <a href="{{ url('home') }}"{% if request.path == '/' %} class="active"{% endif %}><i class="fa fa-home" aria-hidden="true"></i>{{ _('Home') }}</a>
+        <a href="{{ url('problem_list') }}"{% if request.path.startswith('/problem') %} class="active"{% endif %}><i class="fa fa-list" aria-hidden="true"></i>{{ _('Problems') }}</a>
+        <a href="{{ url('workspace') }}" target="_blank" rel="noopener"><i class="fa fa-code" aria-hidden="true"></i>{{ _('Компилятор') }}</a>
+        {% if request.user.is_authenticated %}
+            <a href="{{ url('user_page') }}"{% if request.path.startswith('/user') %} class="active"{% endif %}><i class="fa fa-user" aria-hidden="true"></i>{{ _('Профиль') }}</a>
+        {% else %}
+            <a href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}"><i class="fa fa-sign-in" aria-hidden="true"></i>{{ _('Log in') }}</a>
+        {% endif %}
+    </div>
+    {% endif %}
+{% endblock %}
 </body>
 </html>

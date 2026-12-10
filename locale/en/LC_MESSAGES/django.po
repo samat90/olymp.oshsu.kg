@@ -11956,3 +11956,36 @@ msgstr "How to solve the problem. May be left empty."
 
 msgid "Показывать разбор всем"
 msgstr "Show the editorial to everyone"
+
+msgid "сейчас на сайте"
+msgstr "online now"
+
+msgid "Вошли"
+msgstr "Signed in"
+
+msgid "Гости"
+msgstr "Guests"
+
+msgid "Дней подряд"
+msgstr "Day streak"
+
+msgid "Решено сегодня"
+msgstr "Solved today"
+
+msgid "Викторина дня"
+msgstr "Quiz of the day"
+
+msgid "Топ недели"
+msgstr "Top of the week"
+
+msgid "Весь рейтинг"
+msgstr "Full ranking"
+
+msgid "идёт"
+msgstr "now"
+
+msgid "новая"
+msgstr "new"
+
+msgid "не решена"
+msgstr "unsolved"

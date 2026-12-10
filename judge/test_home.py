@@ -5,8 +5,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from judge.models import CourseEnrollment, Quiz, QuizQuestion
-from judge.models.tests.util import create_contest, create_user
+from judge.models import CourseEnrollment, Language, Quiz, QuizQuestion, Submission
+from judge.models.tests.util import create_contest, create_problem, create_user
 from judge.test_courses import add_lesson, make_course
 
 
@@ -69,5 +69,43 @@ class HomePageTest(TestCase):
 
     def test_numbers_for_the_open_page(self):
         data = self.client.get(reverse('home_stats')).json()
-        self.assertEqual(sorted(data), ['problems', 'solutions', 'today', 'users'])
-        self.assertEqual((data['users'], data['today']), (2, 0))
+        self.assertEqual(sorted(data), ['problems', 'solutions', 'today'])
+        self.assertEqual(data['today'], 0)
+
+    def test_quiz_of_the_day_needs_a_cover(self):
+        self.assertIsNone(self.get().context['hm']['quiz_day'])
+        cache.clear()
+        make_quiz(self.author, 'cover1', 'Covered quiz', cover='quiz/covers/a.png')
+        self.assertEqual(self.get().context['hm']['quiz_day']['key'], 'cover1')
+
+    def test_week_top_counts_only_new_solutions(self):
+        problem = create_problem(code='week1', is_public=True, points=10)
+        again = create_problem(code='week2', is_public=True, points=7)
+        language = Language.objects.get(key='PY3')
+
+        def solve(target, days):
+            submission = Submission.objects.create(user=self.student.profile, problem=target, language=language,
+                                                   result='AC', status='D', points=target.points)
+            Submission.objects.filter(id=submission.id).update(date=timezone.now() - timedelta(days=days))
+
+        solve(again, 30)
+        solve(again, 1)
+        solve(problem, 1)
+        solve(problem, 0)
+        top = self.get().context['hm']['week_top']
+        self.assertEqual([(row['username'], row['points'], row['solved']) for row in top], [('student', 10, 1)])
+
+    def test_signed_in_user_sees_streak_and_today(self):
+        self.client.force_login(self.student)
+        response = self.get()
+        self.assertEqual(response.context['hm']['today']['solved'], 0)
+        self.assertContains(response, 'hm-today')
+
+    def test_guest_has_bottom_menu_and_no_personal_strip(self):
+        response = self.get()
+        self.assertContains(response, 'id="bottom-nav"')
+        self.assertNotContains(response, 'hm-today')
+
+    def test_big_numbers_are_spaced(self):
+        cache.set('hm:counts', {'problems': 2096, 'solutions': 12067, 'today': 5})
+        self.assertContains(self.get(), '>12 067</dd>')

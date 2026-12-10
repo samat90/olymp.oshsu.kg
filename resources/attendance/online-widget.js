@@ -11,7 +11,8 @@
     }
     function render(d) {
         total.textContent = d.total;
-        sub.textContent = d.users + ' + ' + d.guests;
+        sub.textContent = box.dataset.now + ' · ' + box.dataset.users + ': ' + d.users + ', ' +
+            box.dataset.guests + ': ' + d.guests;
         groups.textContent = '';
         d.groups.forEach(function (g) {
             var row = el('div', 'online-group online-' + g.kind), head = el('div', 'online-ghead');

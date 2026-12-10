@@ -1,7 +1,7 @@
 {% set live = current_contests|list %}
 {% set soon = future_contests|list %}
 {% set contest = live[0] if live else (soon[0] if soon else None) %}
-{% if request.user.is_authenticated or hm.daily or contest %}
+{% if request.user.is_authenticated or hm.daily or hm.quiz_day or contest %}
 <div class="hm-me">
     {% if hm.course %}
         <article class="hm-card hm-course hm-reveal">
@@ -27,11 +27,17 @@
                 <p>{{ hm.daily.problem.points|floatformat(0) }} {{ _('баллов') }}
                     {% if hm.daily.streak and hm.daily.streak.done_today %}<span class="hm-done"><i class="fa fa-check" aria-hidden="true"></i> {{ _('Решена сегодня') }}</span>{% endif %}</p>
             </div>
-            {% if hm.daily.streak is not none %}
-                <div class="hm-streak{% if hm.daily.streak.done_today %} hm-lit{% endif %}">
-                    <i class="fa fa-fire" aria-hidden="true"></i><b>{{ hm.daily.streak.current }}</b><small>{{ _('дней подряд') }}</small>
-                </div>
-            {% endif %}
+        </article>
+    {% endif %}
+
+    {% if hm.quiz_day %}
+        <article class="hm-card hm-quiz-day hm-reveal">
+            <img src="{{ hm.quiz_day.cover }}" alt="" loading="lazy">
+            <div class="hm-grow">
+                <h2>{{ _('Викторина дня') }}</h2>
+                <a class="hm-name" href="{{ url('quiz_detail', hm.quiz_day.key) }}">{{ hm.quiz_day.title }}</a>
+                <p>{{ _('Вопросы') }}: {{ hm.quiz_day.questions }}</p>
+            </div>
         </article>
     {% endif %}
 

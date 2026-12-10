@@ -23,6 +23,22 @@
     </section>
 {% endmacro %}
 
+{% if hm.week_top %}
+    <section class="hm-shelf hm-reveal">
+        <header><h2>{{ _('Топ недели') }}</h2><a class="hm-more" href="{{ url('user_list') }}">{{ _('Весь рейтинг') }}</a></header>
+        <ol class="hm-card hm-week">
+            {% for row in hm.week_top %}
+                <li>
+                    <b>{{ loop.index }}</b>
+                    <span class="hm-week-name {{ row.css }}"><a href="{{ url('user_page', row.username) }}">{{ row.name }}</a></span>
+                    <small>{{ _('решено') }}: {{ row.solved }}</small>
+                    <strong>+{{ row.points }}</strong>
+                </li>
+            {% endfor %}
+        </ol>
+    </section>
+{% endif %}
+
 {% if hm.popular_quizzes %}{{ quiz_shelf(_('Популярные викторины'), hm.popular_quizzes, url('quiz_catalog') ~ '?order=popular') }}{% endif %}
 {% if hm.new_quizzes %}{{ quiz_shelf(_('Новые викторины'), hm.new_quizzes, url('quiz_catalog')) }}{% endif %}
 

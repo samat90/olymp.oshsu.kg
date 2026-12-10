@@ -13,13 +13,23 @@
     background-image: radial-gradient(1.5px 1.5px at 12% 30%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 34% 12%, #fff 50%, transparent 52%),
         radial-gradient(1.5px 1.5px at 57% 42%, #cfe0ff 50%, transparent 52%), radial-gradient(1px 1px at 71% 18%, #fff 50%, transparent 52%),
         radial-gradient(1.5px 1.5px at 88% 55%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 46% 70%, #cfe0ff 50%, transparent 52%); }
-.hm-sun { position: absolute; width: 190px; height: 190px; right: 9%; bottom: 8%; border-radius: 50%;
-    background: radial-gradient(circle, #ffd38a 0%, #f08a3c 34%, rgba(240, 138, 60, 0) 70%); animation: hm-rise 14s ease-in-out infinite alternate; }
+/* The sun and the moon follow the visitor's clock (home.js); without scripts it is an evening. */
+.hm-sun, .hm-moon { position: absolute; left: 82%; top: 70%; border-radius: 50%; transform: translate(-50%, -50%);
+    transition: left 2s ease, top 2s ease; }
+.hm-sun { width: 190px; height: 190px; background: radial-gradient(circle, #ffd38a 0%, #f08a3c 34%, rgba(240, 138, 60, 0) 70%); }
+.hm-moon { display: none; width: 38px; height: 38px; box-shadow: inset -11px 7px 0 0 #e8eefc; transform: translate(-50%, -50%) rotate(-12deg); }
+.hm-hero[data-sky="night"] .hm-sun { display: none; }
+.hm-hero[data-sky="night"] .hm-moon { display: block; }
+.hm-hero[data-sky="day"] { background: linear-gradient(165deg, #1d4f8c 0%, #2f6cab 55%, #4a86bd 100%); }
+.hm-hero[data-sky="day"] .hm-sun { opacity: .85; background: radial-gradient(circle, #fff6d2 0%, #ffd357 24%, rgba(255, 211, 87, 0) 68%); }
+.hm-hero[data-sky="day"] .hm-stars { display: none; }
+.hm-hero[data-sky="dawn"] { background: linear-gradient(165deg, #253a63 0%, #6b5379 55%, #c0715a 100%); }
+.hm-hero[data-sky="dusk"] { background: linear-gradient(165deg, #182549 0%, #50406a 55%, #a8554a 100%); }
+.hm-hero[data-sky="night"] { background: linear-gradient(165deg, #070d1f 0%, #101c36 55%, #1e3054 100%); }
+.hm .hm-hero h1, .hm-lead { text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
 .hm-ridge { position: absolute; left: -3%; bottom: -2px; width: 106%; height: 55%; }
-.hm-ridge-far { fill: #2b4a74; animation: hm-drift 22s ease-in-out infinite alternate; }
-.hm-ridge-near { height: 38%; fill: #12223f; animation: hm-drift 16s ease-in-out infinite alternate-reverse; }
-@keyframes hm-drift { from { transform: translateX(-1.5%); } to { transform: translateX(1.5%); } }
-@keyframes hm-rise { from { transform: translateY(14px); opacity: .8; } to { transform: translateY(-14px); opacity: 1; } }
+.hm-ridge-far { fill: #2b4a74; }
+.hm-ridge-near { height: 38%; fill: #12223f; }
 @keyframes hm-twinkle { from { opacity: .35; } to { opacity: .85; } }
 .hm-hero-body { padding: 36px 36px 30px; }
 .hm .hm-hero h1 { margin: 0; color: #fff; font-size: clamp(30px, 5vw, 50px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
@@ -47,6 +57,13 @@
 .hm-sections a .fa { color: var(--hm-c); font-size: 19px; }
 .hm .hm-sections a:hover { transform: translateY(-3px); border-color: var(--hm-c); box-shadow: 0 8px 20px rgba(16, 24, 40, .12); }
 
+.hm .hm-sections a { position: relative; }
+.hm-badge { position: absolute; top: -6px; right: -2px; padding: 1px 7px; border-radius: 999px; background: var(--hm-c); color: #fff;
+    font-size: 10.5px; font-style: normal; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.hm .hm-today { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; margin: 12px 0 0; padding: 8px 14px; font-size: 14px; }
+.hm-today .fa { color: var(--ui-muted); }
+.hm-today .hm-lit .fa { color: #e8660c; }
+
 /* ---------- personal blocks ---------- */
 .hm-card { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 16px; box-shadow: var(--ui-shadow); }
 .hm-me { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-top: 12px; }
@@ -62,11 +79,8 @@
 .hm-ring .hm-ring-value { stroke: #1d8a5c; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
 .hm-ring text { fill: var(--ui-text); font-size: 14px; font-weight: 700; text-anchor: middle; }
 .hm-daily { border-left: 4px solid #e8660c; }
-.hm-streak { display: grid; justify-items: center; color: var(--ui-muted); line-height: 1.15; }
-.hm-streak .fa { font-size: 24px; }
-.hm-streak b { font-size: 22px; color: var(--ui-text); }
-.hm-streak small { font-size: 12px; }
-.hm-streak.hm-lit .fa { color: #e8660c; }
+.hm-quiz-day { border-left: 4px solid #b4439a; }
+.hm .hm-quiz-day img { width: 88px; height: 60px; flex: none; object-fit: cover; border-radius: 10px; }
 .hm-contest { border-left: 4px solid #d9822b; }
 .hm .hm-progress h2 { flex: 1 0 100%; margin: 0; }
 .hm .hm-progress dl { display: flex; flex-wrap: wrap; gap: 6px 26px; flex: 1 1 auto; }
@@ -107,6 +121,14 @@
 .hm-award b { display: block; line-height: 1.3; }
 .hm-award small { display: block; color: var(--ui-muted); font-size: 12.5px; line-height: 1.35; }
 
+.hm .hm-week { list-style: none; margin: 0; padding: 4px 16px; }
+.hm .hm-week li { display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 0; list-style: none; }
+.hm .hm-week li + li { border-top: 1px solid var(--ui-border); }
+.hm-week b { width: 18px; flex: none; color: var(--ui-muted); text-align: center; }
+.hm-week-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-week small { color: var(--ui-muted); white-space: nowrap; }
+.hm-week strong { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+
 /* ---------- news and the side column ---------- */
 .hm-feed { margin-top: 28px; }
 .hm .hm-feed #mobile.tabs { display: none; }
@@ -131,8 +153,15 @@
 @media (max-width: 799px) {
     .hm .hm-sections { grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .hm .hm-sections a { flex-direction: column; gap: 4px; min-height: 66px; font-size: 13px; }
-    .hm-hero-body { padding: 24px 18px 22px; }
-    .hm .hm-actions .hm-btn { flex: 1 1 auto; }
+    .hm-hero-body { padding: 14px 14px 12px; }
+    .hm .hm-hero h1 { font-size: 24px; }
+    .hm-lead { margin: 2px 0 10px; font-size: 14px; }
+    .hm .hm-actions { gap: 8px; }
+    .hm .hm-actions .hm-btn { flex: 1 1 auto; min-height: 38px; padding: 0 12px; font-size: 14px; }
+    .hm .hm-counts { gap: 4px 18px; margin-top: 10px; }
+    .hm-counts dd { font-size: 20px; }
+    .hm-counts dt { font-size: 12px; }
+    .hm .hm-sections a { min-height: 58px; }
     .hm-me { grid-template-columns: 1fr; }
     .hm-feed #blog-container { display: block; }
 }
@@ -147,7 +176,8 @@
     .hm .hm-shelf h2 small { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .hm-stars, .hm-sun, .hm-ridge { animation: none; }
+    .hm-stars { animation: none; }
+    .hm-sun, .hm-moon { transition: none; }
 }
 /* Pictures of any proportion are cropped to the same frame. */
 .hm-cover { position: relative; overflow: hidden; flex: none; }

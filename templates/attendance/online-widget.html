@@ -1,4 +1,5 @@
-<section id="online-live" class="online-live" data-url="{{ url('online_now') }}" hidden>
+<section id="online-live" class="online-live" data-url="{{ url('online_now') }}" data-now="{{ _('сейчас на сайте') }}"
+         data-users="{{ _('Вошли') }}" data-guests="{{ _('Гости') }}" hidden>
     <div class="online-head">
         <span class="online-dot"></span><b id="online-total">0</b><span id="online-sub"></span>
         {% if show_dashboard_link %}<a class="online-stats" href="{{ url('online_dashboard') }}"><i class="fa fa-bar-chart"></i> {{ _('Statistics') }}</a>{% endif %}
