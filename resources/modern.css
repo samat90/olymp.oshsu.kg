@@ -499,3 +499,25 @@ form.cc .cc-placeholder { font-family: system-ui, -apple-system, "Segoe UI", Rob
 form.cc .section-martor .tab-martor-menu { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 form.cc .section-martor .tab-martor-menu > * { flex: none; }
 form.cc .section-martor .tab-martor-menu > .martor-toolbar { margin-left: auto !important; }
+
+/* ---------- shared design tokens (home page redesign, 2026-12) ---------- */
+/* The same corners, shadows and hover answer as the home page cards. */
+:root { --ui-radius: 16px; --ui-radius-sm: 10px; --ui-hover: rgba(76, 141, 255, .08); }
+html[data-theme="dark"] { --ui-hover: rgba(76, 141, 255, .12); }
+@media (prefers-color-scheme: dark) { html[data-theme="auto"], html:not([data-theme]) { --ui-hover: rgba(76, 141, 255, .12); } }
+
+.button, button, input[type=submit] { border-radius: var(--ui-radius-sm); transition: background-color .15s, filter .15s, border-color .15s; }
+input[type=text], input[type=password], input[type=email], input[type=number], input[type=search], select, textarea {
+    border-radius: var(--ui-radius-sm);
+}
+input[type=text]:focus, input[type=password]:focus, input[type=email]:focus, input[type=number]:focus,
+input[type=search]:focus, select:focus, textarea:focus {
+    border-color: var(--ui-accent); box-shadow: 0 0 0 3px rgba(76, 141, 255, .18);
+}
+.table tbody tr > td { transition: background-color .12s; }
+.table tbody tr:hover > td { background-color: var(--ui-hover); }
+.co-card, .qz-card { border-radius: var(--ui-radius); transition: transform .18s, box-shadow .18s, border-color .18s; }
+.co-card:hover, .qz-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(16, 24, 40, .16); border-color: var(--ui-accent); }
+.co-hero, .qz-hero { border-radius: 20px; }
+#common-content pre, .content-description pre { border-radius: var(--ui-radius-sm); }
+.info-float hr { border: 0; border-top: 1px solid var(--ui-border); }
