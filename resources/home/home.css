@@ -132,8 +132,17 @@
     .hm-hero-body { padding: 24px 18px 22px; }
     .hm .hm-actions .hm-btn { flex: 1 1 auto; }
     .hm-me { grid-template-columns: 1fr; }
-    .hm .hm-row { grid-auto-columns: 74%; }
     .hm-feed #blog-container { display: block; }
+}
+@media (max-width: 599px) {
+    .hm .hm-row { grid-auto-columns: 74%; }
+}
+@media (max-width: 379px) {
+    .hm .hm-counts { gap: 8px 16px; }
+    .hm-counts dd { font-size: 22px; }
+    .hm .hm-sections a { font-size: 11.5px; padding: 6px 4px; }
+    .hm .hm-shelf h2 { font-size: 18px; }
+    .hm .hm-shelf h2 small { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
     .hm-stars, .hm-sun, .hm-ridge { animation: none; }
@@ -141,3 +150,5 @@
 /* Pictures of any proportion are cropped to the same frame. */
 .hm-cover { position: relative; overflow: hidden; flex: none; }
 .hm .hm-cover img { position: absolute; inset: 0; }
+/* Admins: the live visitors box keeps its distance from the section cards. */
+.hm .online-live { margin: 12px 0 0; }
