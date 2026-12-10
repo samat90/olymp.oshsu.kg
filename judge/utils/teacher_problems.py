@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from judge.models import ContestProblem, CourseBlock, DailyProblem, HomeworkItem, Problem, ProblemData, ProblemGroup, \
-    ProblemTestCase, ProblemType, TeacherProblem, problem_data_storage
+    ProblemTestCase, ProblemType, Solution, TeacherProblem, problem_data_storage
 from judge.utils.languages import problem_languages
 from judge.utils.problem_data import ProblemDataCompiler
 from judge.utils.problem_import import build_tests_zip
@@ -140,6 +140,8 @@ def save_problem(profile, values, tests=None, problem=None):
         problem.language_limits.all().delete()
         problem.types.set(ProblemType.objects.filter(name__in=values['topics']))
 
+        _save_editorial(profile, problem, values['editorial'].strip(), values['editorial_public'])
+
         data, new_data = ProblemData.objects.get_or_create(problem=problem)
         checker = '' if values['checker'] == 'standard' else values['checker']
         # A special checker an administrator set up stays unless the teacher picked another comparison.
@@ -153,6 +155,22 @@ def save_problem(profile, values, tests=None, problem=None):
         if tests or checker_changed:
             _compile(problem, data)
     return problem
+
+
+def _save_editorial(profile, problem, text, public):
+    """The editorial of the teacher's problem. An emptied one is hidden, its record stays."""
+    solution = Solution.objects.filter(problem=problem).first()
+    if solution is None:
+        if not text:
+            return
+        solution = Solution(problem=problem, publish_on=timezone.now())
+    public = bool(public and text)
+    if public and not solution.is_public:
+        solution.publish_on = min(solution.publish_on, timezone.now())
+    solution.content, solution.is_public = text, public
+    solution.save()
+    if not solution.authors.exists():
+        solution.authors.add(profile)
 
 
 def current_checker(data):

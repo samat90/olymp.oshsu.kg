@@ -12,7 +12,7 @@
                 <div class="st-grid2">
                     <label class="st-field">{{ _('Тип') }}<select class="st-select" name="{{ p }}kind">{% for code, label in kinds %}<option value="{{ code }}"{% if code == hint.kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
                     <label class="st-field">{{ _('Порядок') }}<input class="st-input" type="number" min="0" name="{{ p }}order" value="{{ hint.order }}"></label>
-                    <label class="st-field">{{ _('Неудачных посылок') }}<input class="st-input" type="number" min="0" max="100" name="{{ p }}fails" value="{{ hint.after_fails }}"></label>
+                    <label class="st-field">{{ _('Неудачных решений') }}<input class="st-input" type="number" min="0" max="100" name="{{ p }}fails" value="{{ hint.after_fails }}"></label>
                     <label class="st-field">{{ _('или минут после первой') }}<input class="st-input" type="number" min="0" name="{{ p }}minutes" value="{{ hint.after_minutes if hint.after_minutes is not none else '' }}"></label>
                 </div>
                 <textarea class="st-area" name="{{ p }}text" rows="4" maxlength="20000" aria-label="{{ _('Текст') }}">{{ hint.text }}</textarea>
@@ -25,7 +25,7 @@
                 <div class="st-grid2">
                     <label class="st-field">{{ _('Тип') }}<select class="st-select" name="{{ row.prefix }}kind">{% for code, label in kinds %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>
                     <label class="st-field">{{ _('Порядок') }}<input class="st-input" type="number" min="0" name="{{ row.prefix }}order" value="{{ row.order }}"></label>
-                    <label class="st-field">{{ _('Неудачных посылок') }}<input class="st-input" type="number" min="0" max="100" name="{{ row.prefix }}fails" placeholder="{{ row.fails }}"></label>
+                    <label class="st-field">{{ _('Неудачных решений') }}<input class="st-input" type="number" min="0" max="100" name="{{ row.prefix }}fails" placeholder="{{ row.fails }}"></label>
                     <label class="st-field">{{ _('или минут после первой') }}<input class="st-input" type="number" min="0" name="{{ row.prefix }}minutes"></label>
                 </div>
                 <textarea class="st-area" name="{{ row.prefix }}text" rows="3" maxlength="20000" aria-label="{{ _('Текст') }}" placeholder="Markdown, ~формулы~"></textarea>

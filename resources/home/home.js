@@ -2,7 +2,30 @@
 (function () {
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var root = document.querySelector('.hm');
-    if (!root || still || !('IntersectionObserver' in window)) return;
+    if (!root) return;
+
+    // The numbers stay fresh while the page is open: once a minute, and only in a visible tab.
+    var counts = root.querySelector('.hm-counts[data-url]');
+    if (counts && window.fetch) {
+        window.setInterval(function () {
+            if (document.hidden) return;
+            window.fetch(counts.getAttribute('data-url'), {credentials: 'same-origin'})
+                .then(function (reply) { return reply.ok ? reply.json() : null; })
+                .then(function (data) {
+                    if (!data) return;
+                    Array.prototype.forEach.call(counts.querySelectorAll('[data-key]'), function (node) {
+                        var value = String(data[node.getAttribute('data-key')]);
+                        if (node.textContent === value) return;
+                        node.textContent = value;
+                        node.classList.remove('hm-new');
+                        void node.offsetWidth;
+                        node.classList.add('hm-new');
+                    });
+                })
+                .catch(function () {});
+        }, 60000);
+    }
+    if (still || !('IntersectionObserver' in window)) return;
 
     var seen = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {

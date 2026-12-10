@@ -13,7 +13,7 @@ msgid "Problems"
 msgstr "Маселелер"
 
 msgid "Submissions"
-msgstr "Жиберилгендер"
+msgstr "Чечимдер"
 
 msgid "Users"
 msgstr "Колдонуучулар"

@@ -13,7 +13,7 @@ msgid "Problems"
 msgstr "Задачи"
 
 msgid "Submissions"
-msgstr "Посылки"
+msgstr "Решения"
 
 msgid "Users"
 msgstr "Пользователи"

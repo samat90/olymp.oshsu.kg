@@ -8,6 +8,7 @@ from statistics import mean, median
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.core.cache import cache
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
 from django.db import transaction
 from django.db.models import BooleanField, Case, CharField, Count, F, FilteredRelation, Prefetch, Q, When
@@ -356,6 +357,15 @@ class ProblemPdfView(ProblemMixin, SingleObjectMixin, View):
         return response
 
 
+def any_public_editorial():
+    """The list shows the editorial column and filter only once there is something to show."""
+    found = cache.get('problem_list:editorials')
+    if found is None:
+        found = Solution.objects.filter(is_public=True, publish_on__lte=timezone.now()).exists()
+        cache.set('problem_list:editorials', found, 60)
+    return found
+
+
 class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, ListView):
     model = Problem
     title = gettext_lazy('Problems')
@@ -508,6 +518,7 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, ListView
         context['hide_solved'] = 0 if self.in_contest else int(self.hide_solved)
         context['show_types'] = 0 if self.in_contest else int(self.show_types)
         context['has_public_editorial'] = 0 if self.in_contest else int(self.has_public_editorial)
+        context['show_editorials'] = not self.in_contest and any_public_editorial()
         context['full_text'] = 0 if self.in_contest else int(self.full_text)
         context['category'] = self.category
         context['categories'] = ProblemGroup.objects.all()
@@ -565,7 +576,8 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, ListView
         self.hide_solved = self.GET_with_session(request, 'hide_solved')
         self.show_types = self.GET_with_session(request, 'show_types')
         self.full_text = self.GET_with_session(request, 'full_text')
-        self.has_public_editorial = self.GET_with_session(request, 'has_public_editorial')
+        # A filter remembered from before must not leave the list empty once there are no editorials.
+        self.has_public_editorial = self.GET_with_session(request, 'has_public_editorial') and any_public_editorial()
 
         self.search_query = None
         self.category = None

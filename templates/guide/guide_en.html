@@ -4,7 +4,7 @@
 <a href="#start">Sign up</a>
 <a href="#signin">Sign-in and password</a>
 <a href="#profile">Profile and questionnaire</a>
-<a href="#problems">Problems and submissions</a>
+<a href="#problems">Problems and solutions</a>
 <a href="#compiler">Compiler</a>
 <a href="#contests">Olympiads</a>
 <a href="#games">Games: PyLand</a>
@@ -32,7 +32,7 @@
     <li>Click “Sign up!”. You are signed in right away.</li>
 </ol>
 {{ shot('register', 'Sign-up form') }}
-<p>The interface language (Russian, Kyrgyz, English) and the dark theme are switched in the top bar. As a guest you can use the compiler, browse problems and play quizzes; submissions, courses and certificates need an account.</p>
+<p>The interface language (Russian, Kyrgyz, English) and the dark theme are switched in the top bar. As a guest you can use the compiler, browse problems and play quizzes; solutions, courses and certificates need an account.</p>
 
 <h2 id="signin">Forgot your password? Sign in with Google</h2>
 <ol>
@@ -52,7 +52,7 @@
 </ol>
 <p>On your own page hidden data is marked "Hidden from others", so you always see exactly what other people can see. Your avatar, password, email and the Google connection are changed on the same page, below the questionnaire.</p>
 
-<h2 id="problems">Problems and submissions</h2>
+<h2 id="problems">Problems and solutions</h2>
 <ol>
     <li>Open “Problems”. The list can be filtered by topic and difficulty and searched by name.</li>
     <li>Open a problem and read the statement: input, output, an example, and the time and memory limits.</li>
@@ -63,9 +63,9 @@
 {{ shot('problem-page', 'Problem page: statement on the left, points and limits on the right') }}
 {{ shot('submit-editor', 'Solution editor: statement, code and a test run') }}
 <h3>Result and points</h3>
-<p>Each problem gives up to 100 points. Points follow the share of tests passed, so even a partial solution earns something, while a full one gets all 100 and the verdict “Accepted”. Your submissions are listed under “Submissions”, tab “Mine”.</p>
-{{ shot('submissions-mine', 'My submissions: verdict, points, time and memory') }}
-<div class="gd-tip">If a solution fails, open the submission: it shows which test went wrong (wrong answer, time limit exceeded, runtime error).</div>
+<p>Each problem gives up to 100 points. Points follow the share of tests passed, so even a partial solution earns something, while a full one gets all 100 and the verdict “Accepted”. Your solutions are listed under “Solutions”, tab “Mine”.</p>
+{{ shot('submissions-mine', 'My solutions: verdict, points, time and memory') }}
+<div class="gd-tip">If a solution fails, open the solution: it shows which test went wrong (wrong answer, time limit exceeded, runtime error).</div>
 
 <h2 id="compiler">Compiler</h2>
 <p>The “Compiler” section is an online development environment. It works without an account; sign in to keep your projects and files.</p>
@@ -81,7 +81,7 @@
 
 <h2 id="contests">Olympiads</h2>
 <ol>
-    <li>Open “Contests”: running and upcoming olympiads are on top, past ones below.</li>
+    <li>Open “Olympiads”: running and upcoming olympiads are on top, past ones below.</li>
     <li>Open an olympiad and click the join button. For closed olympiads the teacher gives you a login and password or a link.</li>
     <li>Once it starts, the problems appear on its page. Solve them as usual: in the editor or by submitting code.</li>
     <li>The scoreboard updates during the olympiad; the final results open when it ends.</li>
@@ -228,7 +228,7 @@
 
 <h2 id="hints">Hints for problems</h2>
 <ul>
-    <li>When a problem has hints, they open after a few unsuccessful submissions or some time after the first one. The walkthrough opens later, or once you have solved the problem.</li>
+    <li>When a problem has hints, they open after a few unsuccessful solutions or some time after the first one. The walkthrough opens later, or once you have solved the problem.</li>
     <li>There are no hints during an olympiad.</li>
     <li>The problem author writes hints with the “Edit” link in the hints block on the problem page.</li>
 </ul>
@@ -252,7 +252,7 @@
 </ol>
 {{ shot('my-problems', 'The “My problems” list') }}
 {{ shot('my-problem-form', 'The problem form') }}
-<p>A problem is worth 100 points: each passed test gives a part. If others have already solved it or it is used in a contest, homework or a course, deleting only hides it: submissions and points stay. While the problem is in a contest that has not ended it cannot be changed or deleted. This section cannot create contests.</p>
+<p>A problem is worth 100 points: each passed test gives a part. If others have already solved it or it is used in an olympiad, homework or a course, deleting only hides it: solutions and points stay. While the problem is in an olympiad that has not ended it cannot be changed or deleted. This section cannot create olympiads.</p>
 {% endblock %}
 
 {% block shots_note %}Questions? Write to <a href="mailto:skarabaev@oshsu.kg">skarabaev@oshsu.kg</a>. The screenshots show the Russian interface; in Kyrgyz and English the screens are laid out the same way. Names on the screenshots are made up.{% endblock %}

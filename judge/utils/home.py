@@ -14,6 +14,8 @@ from judge.views.quiz import visible_quizzes
 
 SHARED_KEY = 'hm:shared'
 SHARED_SECONDS = 120
+COUNTS_KEY = 'hm:counts'
+COUNTS_SECONDS = 30
 QUIZZES = 10
 COURSES = 8
 
@@ -36,6 +38,20 @@ def _course_cards():
     } for course in courses]
 
 
+def counts():
+    """The numbers under the title. The page asks for them again while it stays open."""
+    data = cache.get(COUNTS_KEY)
+    if data is None:
+        data = {
+            'users': Profile.objects.count(),
+            'problems': Problem.get_public_problems().count(),
+            'solutions': Submission.objects.aggregate(max_id=Max('id'))['max_id'] or 0,
+            'today': Submission.objects.filter(date__gte=study.day_bounds(study.today())[0]).count(),
+        }
+        cache.set(COUNTS_KEY, data, COUNTS_SECONDS)
+    return data
+
+
 def shared():
     data = cache.get(SHARED_KEY)
     if data is None:
@@ -43,9 +59,6 @@ def shared():
             'popular_quizzes': _quiz_cards(('-participations', '-plays', '-updated', '-id')),
             'new_quizzes': _quiz_cards(('-created', '-id')),
             'courses': _course_cards(),
-            'users': Profile.objects.count(),
-            'problems': Problem.get_public_problems().count(),
-            'solutions': Submission.objects.aggregate(max_id=Max('id'))['max_id'] or 0,
         }
         cache.set(SHARED_KEY, data, SHARED_SECONDS)
     return data
@@ -85,7 +98,8 @@ def blocks(request):
     """Everything the home page shows besides the news and the side column."""
     contest = study.in_contest(request)
     admin = study.is_study_admin(request.user)
-    result = dict(shared(), contest=contest, course=None, daily=daily_context(request), awards=None, showcase=None)
+    result = dict(shared(), counts=counts(), contest=contest, daily=daily_context(request),
+                  course=None, awards=None, showcase=None)
     if contest:
         # During an olympiad the page keeps to the contest: no games, courses or awards.
         result.update(popular_quizzes=[], new_quizzes=[], courses=[])

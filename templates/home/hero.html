@@ -18,10 +18,11 @@
             <a class="hm-btn{% if request.user.is_authenticated and not hm.daily %} hm-btn-main{% endif %}" href="{{ url('problem_list') }}">{{ _('Все задачи') }}</a>
             <a class="hm-btn" href="{{ url('workspace') }}" target="_blank" rel="noopener">{{ _('Компилятор') }}</a>
         </div>
-        <dl class="hm-counts">
-            <div><dd data-count="{{ hm.users }}">{{ hm.users }}</dd><dt>{{ _('участников') }}</dt></div>
-            <div><dd data-count="{{ hm.problems }}">{{ hm.problems }}</dd><dt>{{ _('задач') }}</dt></div>
-            <div><dd data-count="{{ hm.solutions }}">{{ hm.solutions }}</dd><dt>{{ _('решений') }}</dt></div>
+        <dl class="hm-counts" data-url="{{ url('home_stats') }}">
+            <div><dd data-count="{{ hm.counts.users }}" data-key="users">{{ hm.counts.users }}</dd><dt>{{ _('участников') }}</dt></div>
+            <div><dd data-count="{{ hm.counts.problems }}" data-key="problems">{{ hm.counts.problems }}</dd><dt>{{ _('задач') }}</dt></div>
+            <div><dd data-count="{{ hm.counts.solutions }}" data-key="solutions">{{ hm.counts.solutions }}</dd><dt>{{ _('решений') }}</dt></div>
+            <div><dd data-count="{{ hm.counts.today }}" data-key="today">{{ hm.counts.today }}</dd><dt>{{ _('решений сегодня') }}</dt></div>
         </dl>
     </div>
 </section>

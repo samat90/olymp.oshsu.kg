@@ -66,3 +66,8 @@ class HomePageTest(TestCase):
         self.assertNotContains(self.get(), 'Later quiz')
         cache.clear()
         self.assertContains(self.get(), 'Later quiz')
+
+    def test_numbers_for_the_open_page(self):
+        data = self.client.get(reverse('home_stats')).json()
+        self.assertEqual(sorted(data), ['problems', 'solutions', 'today', 'users'])
+        self.assertEqual((data['users'], data['today']), (2, 0))

@@ -216,11 +216,13 @@
                         <th class="ac-rate">
                             <a href="{{ sort_links.ac_rate }}">{{ _('Solvability') }}{{ sort_order.ac_rate }}</a>
                         </th>
+                        {% if show_editorials %}
                         <th class="editorial" title="{{ _('Solution analysis') }}">
                             <a href="{{ sort_links.editorial }}">
                                 {{ _('Solution analysis') }}{{ sort_order.editorial }}
                             </a>
                         </th>
+                        {% endif %}
                         <th class="users">
                             <a href="{{ sort_links.user_count }}">{{ _('Solved by') }}{{ sort_order.user_count }}</a>
                         </th>
@@ -273,6 +275,7 @@
                         {% endif %}
                         {% if not request.in_contest %}
                             <td class="ac-rate">{{ problem.ac_rate|floatformat(1) }}%</td>
+                            {% if show_editorials %}
                             <td>
                                 {% if problem.has_public_editorial %}
                                     <a href="{{ url('problem_editorial', problem.code) }}">
@@ -282,6 +285,7 @@
                                     <i class="no-editorial-color fa fa-minus-circle"></i>
                                 {% endif %}
                             </td>
+                            {% endif %}
                         {% endif %}
                         <td class="users">
                             <a href="{{ url('ranked_submissions', problem.code) }}">

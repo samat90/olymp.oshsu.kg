@@ -13,13 +13,13 @@ msgid "Problems"
 msgstr "Problems"
 
 msgid "Submissions"
-msgstr "Submissions"
+msgstr "Solutions"
 
 msgid "Users"
 msgstr "Users"
 
 msgid "Contests"
-msgstr "Contests"
+msgstr "Olympiads"
 
 msgid "About"
 msgstr "About"

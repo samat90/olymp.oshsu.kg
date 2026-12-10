@@ -143,7 +143,7 @@ msgstr ""
 
 #: judge/admin/contest.py:33
 msgid "Included contests"
-msgstr ""
+msgstr "Included olympiads"
 
 #: judge/admin/contest.py:67 templates/contest/contest.html:195
 #: templates/contest/moss.html:41 templates/problem/list.html:188
@@ -195,54 +195,54 @@ msgstr ""
 
 #: judge/admin/contest.py:227
 msgid "Mark contests as visible"
-msgstr ""
+msgstr "Mark olympiads as visible"
 
 #: judge/admin/contest.py:232
 #, python-format
 msgid "%d contest successfully marked as visible."
 msgid_plural "%d contests successfully marked as visible."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d olympiad successfully marked as visible."
+msgstr[1] "%d olympiads successfully marked as visible."
 
 #: judge/admin/contest.py:236
 msgid "Mark contests as hidden"
-msgstr ""
+msgstr "Mark olympiads as hidden"
 
 #: judge/admin/contest.py:241
 #, python-format
 msgid "%d contest successfully marked as hidden."
 msgid_plural "%d contests successfully marked as hidden."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d olympiad successfully marked as hidden."
+msgstr[1] "%d olympiads successfully marked as hidden."
 
 #: judge/admin/contest.py:245
 msgid "Lock contest submissions"
-msgstr ""
+msgstr "Lock olympiad solutions"
 
 #: judge/admin/contest.py:250
 #, python-format
 msgid "%d contest successfully locked."
 msgid_plural "%d contests successfully locked."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d olympiad successfully locked."
+msgstr[1] "%d olympiads successfully locked."
 
 #: judge/admin/contest.py:254
 msgid "Unlock contest submissions"
-msgstr ""
+msgstr "Unlock olympiad solutions"
 
 #: judge/admin/contest.py:259
 #, python-format
 msgid "%d contest successfully unlocked."
 msgid_plural "%d contests successfully unlocked."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d olympiad successfully unlocked."
+msgstr[1] "%d olympiads successfully unlocked."
 
 #: judge/admin/contest.py:286 judge/admin/submission.py:179
 #, python-format
 msgid "%d submission was successfully scheduled for rejudging."
 msgid_plural "%d submissions were successfully scheduled for rejudging."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d solution was successfully scheduled for rejudging."
+msgstr[1] "%d solutions were successfully scheduled for rejudging."
 
 #: judge/admin/contest.py:361
 msgid "Recalculate results"
@@ -446,26 +446,26 @@ msgstr ""
 
 #: judge/admin/submission.py:161
 msgid "Rejudge the selected submissions"
-msgstr ""
+msgstr "Rejudge the selected solutions"
 
 #: judge/admin/submission.py:164 judge/admin/submission.py:186
 msgid "You do not have the permission to rejudge submissions."
-msgstr ""
+msgstr "You do not have the permission to rejudge solutions."
 
 #: judge/admin/submission.py:170
 msgid "You do not have the permission to rejudge THAT many submissions."
-msgstr ""
+msgstr "You do not have the permission to rejudge THAT many solutions."
 
 #: judge/admin/submission.py:183
 msgid "Rescore the selected submissions"
-msgstr ""
+msgstr "Rescore the selected solutions"
 
 #: judge/admin/submission.py:208 judge/views/problem_manage.py:129
 #, python-format
 msgid "%d submission was successfully rescored."
 msgid_plural "%d submissions were successfully rescored."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d solution was successfully rescored."
+msgstr[1] "%d solutions were successfully rescored."
 
 #: judge/admin/submission.py:212 judge/models/problem.py:117
 msgid "problem code"
@@ -542,7 +542,7 @@ msgstr ""
 #: judge/contest_format/atcoder.py:117 judge/contest_format/default.py:79
 #: judge/contest_format/icpc.py:127 judge/contest_format/legacy_ioi.py:97
 msgid "The maximum score submission for each problem will be used."
-msgstr ""
+msgstr "The maximum score solution for each problem will be used."
 
 #: judge/contest_format/atcoder.py:122 judge/contest_format/icpc.py:132
 #, python-format
@@ -552,12 +552,12 @@ msgid ""
 msgid_plural ""
 "Each submission before the first maximum score submission will incur a "
 "**penalty of %d minutes**."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Each solution before the first maximum score solution will incur a **penalty of %d minute**."
+msgstr[1] "Each solution before the first maximum score solution will incur a **penalty of %d minutes**."
 
 #: judge/contest_format/atcoder.py:127
 msgid "Ties will be broken by the last score altering submission time."
-msgstr ""
+msgstr "Ties will be broken by the last score altering solution time."
 
 #: judge/contest_format/default.py:18
 msgid "Default"
@@ -567,7 +567,7 @@ msgstr ""
 msgid ""
 "Ties will be broken by the sum of the last submission time on problems with "
 "a non-zero score."
-msgstr ""
+msgstr "Ties will be broken by the sum of the last solution time on problems with a non-zero score."
 
 #: judge/contest_format/ecoo.py:18
 msgid "ECOO"
@@ -576,13 +576,13 @@ msgstr ""
 #: judge/contest_format/ecoo.py:130
 msgid ""
 "The score on your **last** non-CE submission for each problem will be used."
-msgstr ""
+msgstr "The score on your **last** non-CE solution for each problem will be used."
 
 #: judge/contest_format/ecoo.py:135
 #, python-format
 msgid ""
 "There is a **%d bonus** for fully solving on your first non-CE submission."
-msgstr ""
+msgstr "There is a **%d bonus** for fully solving on your first non-CE solution."
 
 #: judge/contest_format/ecoo.py:141
 #, python-format
@@ -599,7 +599,7 @@ msgstr[1] ""
 msgid ""
 "Ties will be broken by the sum of the last submission time on **all** "
 "problems."
-msgstr ""
+msgstr "Ties will be broken by the sum of the last solution time on **all** problems."
 
 #: judge/contest_format/ecoo.py:149 judge/contest_format/ioi.py:102
 #: judge/contest_format/legacy_ioi.py:103
@@ -615,7 +615,7 @@ msgid ""
 "Ties will be broken by the sum of the last score altering submission time on "
 "problems with a non-zero score, followed by the time of the last score "
 "altering submission."
-msgstr ""
+msgstr "Ties will be broken by the sum of the last score altering solution time on problems with a non-zero score, followed by the time of the last score altering solution."
 
 #: judge/contest_format/ioi.py:11
 msgid "IOI"
@@ -629,7 +629,7 @@ msgstr ""
 msgid ""
 "Ties will be broken by the sum of the last score altering submission time on "
 "problems with a non-zero score."
-msgstr ""
+msgstr "Ties will be broken by the sum of the last score altering solution time on problems with a non-zero score."
 
 #: judge/contest_format/legacy_ioi.py:18
 msgid "IOI (pre-2016)"
@@ -656,7 +656,7 @@ msgstr ""
 
 #: judge/forms.py:48
 msgid "Subscribe to contest updates"
-msgstr ""
+msgstr "Subscribe to olympiad updates"
 
 #: judge/forms.py:49
 msgid "Enable experimental features"
@@ -687,7 +687,7 @@ msgstr ""
 
 #: judge/forms.py:122
 msgid "Download submissions?"
-msgstr ""
+msgstr "Download solutions?"
 
 #: judge/forms.py:123
 msgid "Filter by problem code glob:"
@@ -695,7 +695,7 @@ msgstr ""
 
 #: judge/forms.py:127
 msgid "Leave empty to include all submissions"
-msgstr ""
+msgstr "Leave empty to include all solutions"
 
 #: judge/forms.py:130 templates/problem/manage_submission.html:144
 msgid "Filter by result:"
@@ -755,11 +755,11 @@ msgstr ""
 
 #: judge/forms.py:304 judge/models/contest.py:68
 msgid "Contest id must be ^[a-z0-9]+$"
-msgstr ""
+msgstr "Olympiad id must be ^[a-z0-9]+$"
 
 #: judge/forms.py:309
 msgid "Contest with key already exists."
-msgstr ""
+msgstr "Olympiad with key already exists."
 
 #: judge/jinja2/datetime.py:29 templates/blog/content.html:27
 #: templates/problem/vote-ajax.html:6 templates/submission/info-base.html:6
@@ -899,11 +899,11 @@ msgstr ""
 
 #: judge/models/contest.py:52
 msgid "contest tag"
-msgstr ""
+msgstr "olympiad tag"
 
 #: judge/models/contest.py:53 judge/models/contest.py:153
 msgid "contest tags"
-msgstr ""
+msgstr "olympiad tags"
 
 #: judge/models/contest.py:62
 msgid "Visible"
@@ -911,7 +911,7 @@ msgstr ""
 
 #: judge/models/contest.py:63
 msgid "Hidden for duration of contest"
-msgstr ""
+msgstr "Hidden for duration of olympiad"
 
 #: judge/models/contest.py:64
 msgid "Hidden for duration of participation"
@@ -923,15 +923,15 @@ msgstr ""
 
 #: judge/models/contest.py:67
 msgid "contest id"
-msgstr ""
+msgstr "olympiad id"
 
 #: judge/models/contest.py:69
 msgid "contest name"
-msgstr ""
+msgstr "olympiad name"
 
 #: judge/models/contest.py:71
 msgid "These users will be able to edit the contest."
-msgstr ""
+msgstr "These users will be able to edit the olympiad."
 
 #: judge/models/contest.py:73 judge/models/problem.py:127
 msgid "curators"
@@ -941,7 +941,7 @@ msgstr ""
 msgid ""
 "These users will be able to edit the contest, but will not be listed as "
 "authors."
-msgstr ""
+msgstr "These users will be able to edit the olympiad, but will not be listed as authors."
 
 #: judge/models/contest.py:77 judge/models/problem.py:130
 msgid "testers"
@@ -949,7 +949,7 @@ msgstr ""
 
 #: judge/models/contest.py:78
 msgid "These users will be able to view the contest, but not edit it."
-msgstr ""
+msgstr "These users will be able to view the olympiad, but not edit it."
 
 #: judge/models/contest.py:80
 msgid "testers see scoreboard"
@@ -961,11 +961,11 @@ msgstr ""
 
 #: judge/models/contest.py:82
 msgid "testers see submissions"
-msgstr ""
+msgstr "testers see solutions"
 
 #: judge/models/contest.py:83
 msgid "If testers can see in-contest submissions."
-msgstr ""
+msgstr "If testers can see in-contest solutions."
 
 #: judge/models/contest.py:84
 msgid "spectators"
@@ -975,7 +975,7 @@ msgstr ""
 msgid ""
 "These users will be able to spectate the contest, but not see the problems "
 "ahead of time."
-msgstr ""
+msgstr "These users will be able to spectate the olympiad, but not see the problems ahead of time."
 
 #: judge/models/contest.py:88 judge/models/runtime.py:142
 msgid "description"
@@ -1007,19 +1007,19 @@ msgstr ""
 msgid ""
 "Should be set even for organization-private contests, where it determines "
 "whether the contest is visible to members of the specified organizations."
-msgstr ""
+msgstr "Should be set even for organization-private olympiads, where it determines whether the olympiad is visible to members of the specified organizations."
 
 #: judge/models/contest.py:97
 msgid "contest rated"
-msgstr ""
+msgstr "olympiad rated"
 
 #: judge/models/contest.py:97
 msgid "Whether this contest can be rated."
-msgstr ""
+msgstr "Whether this olympiad can be rated."
 
 #: judge/models/contest.py:99
 msgid "view contest scoreboard"
-msgstr ""
+msgstr "view olympiad scoreboard"
 
 #: judge/models/contest.py:101
 msgid "These users will be able to view the scoreboard."
@@ -1027,11 +1027,11 @@ msgstr ""
 
 #: judge/models/contest.py:102
 msgid "can see contest submissions"
-msgstr ""
+msgstr "can see olympiad solutions"
 
 #: judge/models/contest.py:104
 msgid "These users will be able to see in-contest submissions."
-msgstr ""
+msgstr "These users will be able to see in-contest solutions."
 
 #: judge/models/contest.py:106
 msgid "scoreboard visibility"
@@ -1039,7 +1039,7 @@ msgstr ""
 
 #: judge/models/contest.py:107
 msgid "Scoreboard visibility through the duration of the contest."
-msgstr ""
+msgstr "Scoreboard visibility through the duration of the olympiad."
 
 #: judge/models/contest.py:109
 msgid "no comments"
@@ -1087,7 +1087,7 @@ msgstr ""
 
 #: judge/models/contest.py:122
 msgid "If non-empty, only these users may see the contest."
-msgstr ""
+msgstr "If non-empty, only these users may see the olympiad."
 
 #: judge/models/contest.py:124
 msgid "hide problem tags"
@@ -1114,7 +1114,7 @@ msgid ""
 "Whether judges should grade pretests only, versus all testcases. Commonly "
 "set during a contest, then unset prior to rejudging user submissions when "
 "the contest ends."
-msgstr ""
+msgstr "Whether judges should grade pretests only, versus all testcases. Commonly set during an olympiad, then unset prior to rejudging user solutions when the olympiad ends."
 
 #: judge/models/contest.py:135
 msgid "show short form settings display"
@@ -1124,7 +1124,7 @@ msgstr ""
 msgid ""
 "Whether to show a section containing contest settings on the contest page or "
 "not."
-msgstr ""
+msgstr "Whether to show a section containing olympiad settings on the olympiad page or not."
 
 #: judge/models/contest.py:139 judge/models/problem.py:181
 msgid "private to organizations"
@@ -1137,7 +1137,7 @@ msgstr ""
 
 #: judge/models/contest.py:141
 msgid "If non-empty, only these organizations may see the contest."
-msgstr ""
+msgstr "If non-empty, only these organizations may see the olympiad."
 
 #: judge/models/contest.py:142
 msgid "limit organizations that can join"
@@ -1149,7 +1149,7 @@ msgstr ""
 
 #: judge/models/contest.py:144
 msgid "If non-empty, only these organizations may join the contest."
-msgstr ""
+msgstr "If non-empty, only these organizations may join the olympiad."
 
 #: judge/models/contest.py:146 judge/models/profile.py:143
 msgid "classes"
@@ -1157,7 +1157,7 @@ msgstr ""
 
 #: judge/models/contest.py:147
 msgid "If organization private, only these classes may see the contest."
-msgstr ""
+msgstr "If organization private, only these classes may see the olympiad."
 
 #: judge/models/contest.py:148 judge/models/interface.py:74
 #: judge/models/problem.py:165
@@ -1171,7 +1171,7 @@ msgstr ""
 #: judge/models/contest.py:151
 msgid ""
 "This image will replace the default site logo for users inside the contest."
-msgstr ""
+msgstr "This image will replace the default site logo for users inside the olympiad."
 
 #: judge/models/contest.py:154
 msgid "the amount of live participants"
@@ -1179,7 +1179,7 @@ msgstr ""
 
 #: judge/models/contest.py:155
 msgid "contest summary"
-msgstr ""
+msgstr "olympiad summary"
 
 #: judge/models/contest.py:156 judge/models/problem.py:167
 msgid "Plain-text, shown in meta description tag, e.g. for social media."
@@ -1194,7 +1194,7 @@ msgstr ""
 msgid ""
 "An optional code to prompt contestants before they are allowed to join the "
 "contest. Leave it blank to disable."
-msgstr ""
+msgstr "An optional code to prompt contestants before they are allowed to join the olympiad. Leave it blank to disable."
 
 #: judge/models/contest.py:160 judge/models/problem.py:161
 msgid "personae non gratae"
@@ -1202,46 +1202,46 @@ msgstr ""
 
 #: judge/models/contest.py:161
 msgid "Bans the selected users from joining this contest."
-msgstr ""
+msgstr "Bans the selected users from joining this olympiad."
 
 #: judge/models/contest.py:162
 msgid "contest format"
-msgstr ""
+msgstr "olympiad format"
 
 #: judge/models/contest.py:163
 msgid "The contest format module to use."
-msgstr ""
+msgstr "The olympiad format module to use."
 
 #: judge/models/contest.py:164
 msgid "contest format configuration"
-msgstr ""
+msgstr "olympiad format configuration"
 
 #: judge/models/contest.py:165
 msgid ""
 "A JSON object to serve as the configuration for the chosen contest format "
 "module. Leave empty to use None. Exact format depends on the contest format "
 "selected."
-msgstr ""
+msgstr "A JSON object to serve as the configuration for the chosen olympiad format module. Leave empty to use None. Exact format depends on the olympiad format selected."
 
 #: judge/models/contest.py:168
 msgid "contest problem label script"
-msgstr ""
+msgstr "olympiad problem label script"
 
 #: judge/models/contest.py:169
 msgid ""
 "A custom Lua function to generate problem labels. Requires a single function "
 "with an integer parameter, the zero-indexed contest problem index, and "
 "returns a string, the label."
-msgstr ""
+msgstr "A custom Lua function to generate problem labels. Requires a single function with an integer parameter, the zero-indexed olympiad problem index, and returns a string, the label."
 
 #: judge/models/contest.py:172
 msgid "contest lock"
-msgstr ""
+msgstr "olympiad lock"
 
 #: judge/models/contest.py:173
 msgid ""
 "Prevent submissions from this contest from being rejudged after this date."
-msgstr ""
+msgstr "Prevent solutions from this olympiad from being rejudged after this date."
 
 #: judge/models/contest.py:175
 msgid "precision points"
@@ -1253,61 +1253,61 @@ msgstr ""
 
 #: judge/models/contest.py:479
 msgid "See private contests"
-msgstr ""
+msgstr "See private olympiads"
 
 #: judge/models/contest.py:480
 msgid "Edit own contests"
-msgstr ""
+msgstr "Edit own olympiads"
 
 #: judge/models/contest.py:481
 msgid "Edit all contests"
-msgstr ""
+msgstr "Edit all olympiads"
 
 #: judge/models/contest.py:482
 msgid "Clone contest"
-msgstr ""
+msgstr "Clone olympiad"
 
 #: judge/models/contest.py:483 templates/contest/moss.html:76
 msgid "MOSS contest"
-msgstr ""
+msgstr "MOSS olympiad"
 
 #: judge/models/contest.py:484
 msgid "Rate contests"
-msgstr ""
+msgstr "Rate olympiads"
 
 #: judge/models/contest.py:485
 msgid "Contest access codes"
-msgstr ""
+msgstr "Olympiad access codes"
 
 #: judge/models/contest.py:486
 msgid "Create private contests"
-msgstr ""
+msgstr "Create private olympiads"
 
 #: judge/models/contest.py:487
 msgid "Change contest visibility"
-msgstr ""
+msgstr "Change olympiad visibility"
 
 #: judge/models/contest.py:488
 msgid "Edit contest problem label script"
-msgstr ""
+msgstr "Edit olympiad problem label script"
 
 #: judge/models/contest.py:489
 msgid "Change lock status of contest"
-msgstr ""
+msgstr "Change lock status of olympiad"
 
 #: judge/models/contest.py:491 judge/models/contest.py:593
 #: judge/models/contest.py:633 judge/models/contest.py:656
 #: judge/models/submission.py:88
 msgid "contest"
-msgstr ""
+msgstr "olympiad"
 
 #: judge/models/contest.py:492
 msgid "contests"
-msgstr ""
+msgstr "olympiads"
 
 #: judge/models/contest.py:499
 msgid "associated contest"
-msgstr ""
+msgstr "associated olympiad"
 
 #: judge/models/contest.py:502
 msgid "score"
@@ -1339,7 +1339,7 @@ msgstr ""
 
 #: judge/models/contest.py:509
 msgid "contest format specific data"
-msgstr ""
+msgstr "olympiad format specific data"
 
 #: judge/models/contest.py:577
 #, python-format
@@ -1358,11 +1358,11 @@ msgstr ""
 
 #: judge/models/contest.py:585
 msgid "contest participation"
-msgstr ""
+msgstr "olympiad participation"
 
 #: judge/models/contest.py:586
 msgid "contest participations"
-msgstr ""
+msgstr "olympiad participations"
 
 #: judge/models/contest.py:594 judge/models/contest.py:621
 #: judge/models/problem.py:148
@@ -1387,12 +1387,12 @@ msgstr ""
 
 #: judge/models/contest.py:600
 msgid "max submissions"
-msgstr ""
+msgstr "max solutions"
 
 #: judge/models/contest.py:601
 msgid ""
 "Maximum number of submissions for this problem, or leave blank for no limit."
-msgstr ""
+msgstr "Maximum number of solutions for this problem, or leave blank for no limit."
 
 #: judge/models/contest.py:604
 msgid "Why include a problem you can't submit to?"
@@ -1400,15 +1400,15 @@ msgstr ""
 
 #: judge/models/contest.py:609
 msgid "contest problem"
-msgstr ""
+msgstr "olympiad problem"
 
 #: judge/models/contest.py:610
 msgid "contest problems"
-msgstr ""
+msgstr "olympiad problems"
 
 #: judge/models/contest.py:615 judge/models/submission.py:231
 msgid "submission"
-msgstr ""
+msgstr "solution"
 
 #: judge/models/contest.py:619 judge/models/contest.py:634
 msgid "participation"
@@ -1416,15 +1416,15 @@ msgstr ""
 
 #: judge/models/contest.py:623
 msgid "Whether this submission was ran only on pretests."
-msgstr ""
+msgstr "Whether this solution was ran only on pretests."
 
 #: judge/models/contest.py:627
 msgid "contest submission"
-msgstr ""
+msgstr "olympiad solution"
 
 #: judge/models/contest.py:628
 msgid "contest submissions"
-msgstr ""
+msgstr "olympiad solutions"
 
 #: judge/models/contest.py:636
 msgid "rank"
@@ -1440,7 +1440,7 @@ msgstr ""
 
 #: judge/models/contest.py:639
 msgid "contest performance"
-msgstr ""
+msgstr "olympiad performance"
 
 #: judge/models/contest.py:640
 msgid "last rated"
@@ -1448,19 +1448,19 @@ msgstr ""
 
 #: judge/models/contest.py:644
 msgid "contest rating"
-msgstr ""
+msgstr "olympiad rating"
 
 #: judge/models/contest.py:645
 msgid "contest ratings"
-msgstr ""
+msgstr "olympiad ratings"
 
 #: judge/models/contest.py:664
 msgid "contest moss result"
-msgstr ""
+msgstr "olympiad moss result"
 
 #: judge/models/contest.py:665
 msgid "contest moss results"
-msgstr ""
+msgstr "olympiad moss results"
 
 #: judge/models/interface.py:17 judge/models/problem.py:60
 msgid "key"
@@ -1634,7 +1634,7 @@ msgstr ""
 
 #: judge/models/problem.py:114
 msgid "Only own submissions"
-msgstr ""
+msgstr "Only own solutions"
 
 #: judge/models/problem.py:119
 msgid "A short, unique code for the problem, used in the URL after /problem/"
@@ -1709,7 +1709,7 @@ msgstr ""
 
 #: judge/models/problem.py:154
 msgid "List of allowed submission languages."
-msgstr ""
+msgstr "List of allowed solution languages."
 
 #: judge/models/problem.py:156
 msgid "manually managed"
@@ -1758,7 +1758,7 @@ msgstr ""
 
 #: judge/models/problem.py:172
 msgid "submission source visibility"
-msgstr ""
+msgstr "solution source visibility"
 
 #: judge/models/problem.py:180
 msgid "If private, only these organizations may see the problem."
@@ -2051,7 +2051,7 @@ msgstr ""
 
 #: judge/models/profile.py:46
 msgid "Displayed beside user name during contests."
-msgstr ""
+msgstr "Displayed beside user name during olympiads."
 
 #: judge/models/profile.py:47
 msgid "organization description"
@@ -2252,7 +2252,7 @@ msgstr ""
 
 #: judge/models/profile.py:180
 msgid "current contest"
-msgstr ""
+msgstr "current olympiad"
 
 #: judge/models/profile.py:182
 msgid "math engine"
@@ -2473,7 +2473,7 @@ msgstr ""
 
 #: judge/models/runtime.py:38
 msgid "Code template to display in submission editor."
-msgstr ""
+msgstr "Code template to display in solution editor."
 
 #: judge/models/runtime.py:39
 msgid "runtime info override"
@@ -2676,7 +2676,7 @@ msgstr ""
 
 #: judge/models/submission.py:69
 msgid "submission time"
-msgstr ""
+msgstr "solution time"
 
 #: judge/models/submission.py:70 judge/models/submission.py:282
 msgid "execution time"
@@ -2692,7 +2692,7 @@ msgstr ""
 
 #: judge/models/submission.py:73
 msgid "submission language"
-msgstr ""
+msgstr "solution language"
 
 #: judge/models/submission.py:75
 msgid "status"
@@ -2724,7 +2724,7 @@ msgstr ""
 
 #: judge/models/submission.py:85
 msgid "submission judge time"
-msgstr ""
+msgstr "solution judge time"
 
 #: judge/models/submission.py:86
 msgid "last rejudge date by admin"
@@ -2736,24 +2736,24 @@ msgstr ""
 
 #: judge/models/submission.py:90
 msgid "submission lock"
-msgstr ""
+msgstr "solution lock"
 
 #: judge/models/submission.py:198
 #, python-format
 msgid "Submission %(id)d of %(problem)s by %(user)s"
-msgstr ""
+msgstr "Solution %(id)d of %(problem)s by %(user)s"
 
 #: judge/models/submission.py:223
 msgid "Abort any submission"
-msgstr ""
+msgstr "Abort any solution"
 
 #: judge/models/submission.py:224
 msgid "Rejudge the submission"
-msgstr ""
+msgstr "Rejudge the solution"
 
 #: judge/models/submission.py:225
 msgid "Rejudge a lot of submissions"
-msgstr ""
+msgstr "Rejudge a lot of solutions"
 
 #: judge/models/submission.py:226
 msgid "Submit without limit"
@@ -2761,23 +2761,23 @@ msgstr ""
 
 #: judge/models/submission.py:227
 msgid "View all submission"
-msgstr ""
+msgstr "View all solution"
 
 #: judge/models/submission.py:228
 msgid "Resubmit others' submission"
-msgstr ""
+msgstr "Resubmit others' solution"
 
 #: judge/models/submission.py:229
 msgid "Change lock status of submission"
-msgstr ""
+msgstr "Change lock status of solution"
 
 #: judge/models/submission.py:232
 msgid "submissions"
-msgstr ""
+msgstr "solutions"
 
 #: judge/models/submission.py:262 judge/models/submission.py:278
 msgid "associated submission"
-msgstr ""
+msgstr "associated solution"
 
 #: judge/models/submission.py:264
 msgid "source code"
@@ -2790,11 +2790,11 @@ msgstr ""
 
 #: judge/models/submission.py:270
 msgid "submission source"
-msgstr ""
+msgstr "solution source"
 
 #: judge/models/submission.py:271
 msgid "submission sources"
-msgstr ""
+msgstr "solution sources"
 
 #: judge/models/submission.py:280
 msgid "test case ID"
@@ -2826,11 +2826,11 @@ msgstr ""
 
 #: judge/models/submission.py:303
 msgid "submission test case"
-msgstr ""
+msgstr "solution test case"
 
 #: judge/models/submission.py:304
 msgid "submission test cases"
-msgstr ""
+msgstr "solution test cases"
 
 #: judge/models/ticket.py:10
 msgid "ticket title"
@@ -2922,7 +2922,7 @@ msgstr ""
 
 #: judge/tasks/contest.py:19
 msgid "Recalculating contest scores"
-msgstr ""
+msgstr "Recalculating olympiad scores"
 
 #: judge/tasks/contest.py:40
 msgid "Running MOSS"
@@ -2930,7 +2930,7 @@ msgstr ""
 
 #: judge/tasks/submission.py:47
 msgid "Modifying submissions"
-msgstr ""
+msgstr "Modifying solutions"
 
 #: judge/tasks/submission.py:60
 msgid "Recalculating user points"
@@ -2942,7 +2942,7 @@ msgstr ""
 
 #: judge/tasks/user.py:64
 msgid "Preparing your submission data"
-msgstr ""
+msgstr "Preparing your solution data"
 
 #: judge/tasks/user.py:95
 msgid "Preparing your comment data"
@@ -3100,38 +3100,38 @@ msgstr ""
 #: judge/views/contests.py:58 judge/views/contests.py:248
 #: judge/views/contests.py:251 judge/views/contests.py:458
 msgid "No such contest"
-msgstr ""
+msgstr "No such olympiad"
 
 #: judge/views/contests.py:59 judge/views/contests.py:249
 #, python-format
 msgid "Could not find a contest with the key \"%s\"."
-msgstr ""
+msgstr "Could not find an olympiad with the key \"%s\"."
 
 #: judge/views/contests.py:72
 msgid "Contests"
-msgstr ""
+msgstr "Olympiads"
 
 #: judge/views/contests.py:252
 msgid "Could not find such contest."
-msgstr ""
+msgstr "Could not find such olympiad."
 
 #: judge/views/contests.py:255
 #, python-format
 msgid "Access to contest \"%s\" denied"
-msgstr ""
+msgstr "Access to olympiad \"%s\" denied"
 
 #: judge/views/contests.py:302
 msgid "Clone Contest"
-msgstr ""
+msgstr "Clone Olympiad"
 
 #: judge/views/contests.py:336
 #, python-format
 msgid "Cloned contest from %s"
-msgstr ""
+msgstr "Cloned olympiad from %s"
 
 #: judge/views/contests.py:372
 msgid "Contest not ongoing"
-msgstr ""
+msgstr "Olympiad not ongoing"
 
 #: judge/views/contests.py:373
 #, python-format
@@ -3146,7 +3146,7 @@ msgstr ""
 msgid ""
 "You have been declared persona non grata for this contest. You are "
 "permanently barred from joining this contest."
-msgstr ""
+msgstr "You have been declared persona non grata for this olympiad. You are permanently barred from joining this olympiad."
 
 #: judge/views/contests.py:409
 msgid "Cannot enter"
@@ -3154,7 +3154,7 @@ msgstr ""
 
 #: judge/views/contests.py:410
 msgid "You are not able to join this contest."
-msgstr ""
+msgstr "You are not able to join this olympiad."
 
 #: judge/views/contests.py:448
 #, python-format
@@ -3164,12 +3164,12 @@ msgstr ""
 #: judge/views/contests.py:459
 #, python-format
 msgid "You are not in contest \"%s\"."
-msgstr ""
+msgstr "You are not in olympiad \"%s\"."
 
 #: judge/views/contests.py:517
 #, python-format
 msgid "Contests in %(month)s"
-msgstr ""
+msgstr "Olympiads in %(month)s"
 
 #: judge/views/contests.py:517
 msgid "F Y"
@@ -3220,7 +3220,7 @@ msgstr ""
 #: judge/views/contests.py:890
 #, python-format
 msgid "Contest tag: %s"
-msgstr ""
+msgstr "Olympiad tag: %s"
 
 #: judge/views/error.py:14
 msgid "404 error"
@@ -3430,7 +3430,7 @@ msgstr ""
 
 #: judge/views/problem.py:703
 msgid "You submitted too many submissions."
-msgstr ""
+msgstr "You submitted too many solutions."
 
 #: judge/views/problem.py:707
 msgid "Banned from submitting"
@@ -3444,11 +3444,11 @@ msgstr ""
 
 #: judge/views/problem.py:712
 msgid "Too many submissions"
-msgstr ""
+msgstr "Too many solutions"
 
 #: judge/views/problem.py:713
 msgid "You have exceeded the submission limit for this problem."
-msgstr ""
+msgstr "You have exceeded the solution limit for this problem."
 
 #: judge/views/problem.py:763
 msgid "Do you want me to ban you?"
@@ -3486,7 +3486,7 @@ msgstr ""
 #: judge/views/problem_data.py:119 judge/views/problem_data.py:122
 #, python-brace-format
 msgid "Comparing submissions for {0}"
-msgstr ""
+msgstr "Comparing solutions for {0}"
 
 #: judge/views/problem_data.py:158
 #, python-brace-format
@@ -3506,24 +3506,24 @@ msgstr ""
 #: judge/views/problem_manage.py:50 judge/views/problem_manage.py:53
 #, python-format
 msgid "Managing submissions for %s"
-msgstr ""
+msgstr "Managing solutions for %s"
 
 #: judge/views/problem_manage.py:96
 #, python-format
 msgid "Rejudging selected submissions for %s..."
-msgstr ""
+msgstr "Rejudging selected solutions for %s..."
 
 #: judge/views/problem_manage.py:111
 #, python-format
 msgid "Rescoring all submissions for %s..."
-msgstr ""
+msgstr "Rescoring all solutions for %s..."
 
 #: judge/views/problem_manage.py:120
 #, python-format
 msgid "Successfully scheduled %d submission for rejudging."
 msgid_plural "Successfully scheduled %d submissions for rejudging."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Successfully scheduled %d solution for rejudging."
+msgstr[1] "Successfully scheduled %d solutions for rejudging."
 
 #: judge/views/ranked_submission.py:67 judge/views/ranked_submission.py:70
 #, python-format
@@ -3598,7 +3598,7 @@ msgstr ""
 
 #: judge/views/submission.py:76 judge/views/submission.py:78
 msgid "Can't access submission"
-msgstr ""
+msgstr "Can't access solution"
 
 #: judge/views/submission.py:78
 msgid "Permission denied."
@@ -3607,56 +3607,56 @@ msgstr ""
 #: judge/views/submission.py:82 judge/views/submission.py:89
 #, python-format
 msgid "Submission of %(problem)s by %(user)s"
-msgstr ""
+msgstr "Solution of %(problem)s by %(user)s"
 
 #: judge/views/submission.py:233 judge/views/submission.py:234
 #: templates/problem/problem.html:132
 msgid "All submissions"
-msgstr ""
+msgstr "All solutions"
 
 #: judge/views/submission.py:400 judge/views/submission.py:405
 msgid "All my submissions"
-msgstr ""
+msgstr "All my solutions"
 
 #: judge/views/submission.py:401 judge/views/submission.py:406
 #, python-format
 msgid "All submissions by %s"
-msgstr ""
+msgstr "All solutions by %s"
 
 #: judge/views/submission.py:434 judge/views/submission.py:437
 #, python-format
 msgid "All submissions for %s"
-msgstr ""
+msgstr "All solutions for %s"
 
 #: judge/views/submission.py:498 judge/views/submission.py:505
 #, python-format
 msgid "My submissions for %(problem)s"
-msgstr ""
+msgstr "My solutions for %(problem)s"
 
 #: judge/views/submission.py:499 judge/views/submission.py:509
 #, python-format
 msgid "%(user)s's submissions for %(problem)s"
-msgstr ""
+msgstr "%(user)s's solutions for %(problem)s"
 
 #: judge/views/submission.py:609 judge/views/submission.py:624
 #, python-format
 msgid "My submissions in %(contest)s"
-msgstr ""
+msgstr "My solutions in %(contest)s"
 
 #: judge/views/submission.py:610 judge/views/submission.py:628
 #, python-format
 msgid "%(user)s's submissions in %(contest)s"
-msgstr ""
+msgstr "%(user)s's solutions in %(contest)s"
 
 #: judge/views/submission.py:646 judge/views/submission.py:664
 #, python-brace-format
 msgid "{user}'s submissions for {problem} in {contest}"
-msgstr ""
+msgstr "{user}'s solutions for {problem} in {contest}"
 
 #: judge/views/submission.py:651 judge/views/submission.py:672
 #, python-brace-format
 msgid "{user}'s submissions for problem {number} in {contest}"
-msgstr ""
+msgstr "{user}'s solutions for problem {number} in {contest}"
 
 #: judge/views/ticket.py:33 judge/views/ticket.py:39
 msgid "Ticket title"
@@ -3865,7 +3865,7 @@ msgstr ""
 
 #: templates/admin/judge/contest/change_form.html:9
 msgid "Are you sure you want to rejudge ALL the submissions?"
-msgstr ""
+msgstr "Are you sure you want to rejudge ALL the solutions?"
 
 #: templates/admin/judge/contest/change_form.html:17
 #: templates/admin/judge/contest/change_form.html:20
@@ -3874,7 +3874,7 @@ msgstr ""
 
 #: templates/admin/judge/contest/change_list.html:9
 msgid "Rate all ratable contests"
-msgstr ""
+msgstr "Rate all ratable olympiads"
 
 #: templates/admin/judge/judge/change_form.html:16
 #: templates/admin/judge/judge/change_form.html:19
@@ -3902,7 +3902,7 @@ msgstr ""
 #: templates/admin/judge/problem/change_form.html:18
 #: templates/user/user-base.html:37
 msgid "View submissions"
-msgstr ""
+msgstr "View solutions"
 
 #: templates/admin/judge/problem/change_form.html:20
 #: templates/admin/judge/problem/change_form.html:23
@@ -4002,7 +4002,7 @@ msgstr ""
 
 #: templates/blog/list.html:119 templates/contest/list.html:189
 msgid "Ongoing contests"
-msgstr ""
+msgstr "Ongoing olympiads"
 
 #: templates/blog/list.html:127
 #, python-format
@@ -4011,7 +4011,7 @@ msgstr ""
 
 #: templates/blog/list.html:137 templates/contest/list.html:226
 msgid "Upcoming contests"
-msgstr ""
+msgstr "Upcoming olympiads"
 
 #: templates/blog/list.html:145 templates/contest/contest.html:41
 #, python-format
@@ -4179,7 +4179,7 @@ msgstr ""
 
 #: templates/contest/access_code.html:32
 msgid "Join Contest"
-msgstr ""
+msgstr "Join Olympiad"
 
 #: templates/contest/calendar.html:12
 msgid "Sunday"
@@ -4211,7 +4211,7 @@ msgstr ""
 
 #: templates/contest/clone.html:37
 msgid "Enter a new key for the cloned contest:"
-msgstr ""
+msgstr "Enter a new key for the cloned olympiad:"
 
 #: templates/contest/clone.html:40 templates/problem/clone.html:40
 msgid "Clone!"
@@ -4269,7 +4269,7 @@ msgstr ""
 #: templates/contest/contest-tabs.html:38
 #: templates/contest/contest-tabs.html:58
 msgid "Leave contest"
-msgstr ""
+msgstr "Leave olympiad"
 
 #: templates/contest/contest-tabs.html:45 templates/contest/list.html:294
 msgid "Virtual join"
@@ -4282,15 +4282,15 @@ msgstr ""
 #: templates/contest/contest-tabs.html:67
 #: templates/contest/contest-tabs.html:81
 msgid "Join contest"
-msgstr ""
+msgstr "Join olympiad"
 
 #: templates/contest/contest-tabs.html:73
 msgid "Spectate contest"
-msgstr ""
+msgstr "Spectate olympiad"
 
 #: templates/contest/contest-tabs.html:80 templates/contest/list.html:137
 msgid "You cannot join this contest."
-msgstr ""
+msgstr "You cannot join this olympiad."
 
 #: templates/contest/contest-tabs.html:90
 msgid "Log in to participate"
@@ -4299,7 +4299,7 @@ msgstr ""
 #: templates/contest/contest.html:33
 #, python-format
 msgid "Spectating, contest ends in %(countdown)s."
-msgstr ""
+msgstr "Spectating, olympiad ends in %(countdown)s."
 
 #: templates/contest/contest.html:35
 #, python-format
@@ -4312,12 +4312,12 @@ msgstr ""
 
 #: templates/contest/contest.html:43
 msgid "Contest is over."
-msgstr ""
+msgstr "Olympiad is over."
 
 #: templates/contest/contest.html:47
 #, python-format
 msgid "Your time is up! Contest ends in %(countdown)s."
-msgstr ""
+msgstr "Your time is up! Olympiad ends in %(countdown)s."
 
 #: templates/contest/contest.html:49
 #, python-format
@@ -4327,7 +4327,7 @@ msgstr ""
 #: templates/contest/contest.html:52
 #, python-format
 msgid "Contest ends in %(countdown)s."
-msgstr ""
+msgstr "Olympiad ends in %(countdown)s."
 
 #: templates/contest/contest.html:58 templates/contest/contest.html:60
 msgid "F j, Y, G:i T"
@@ -4347,8 +4347,8 @@ msgstr ""
 #, python-format
 msgid "The author of this contest is %(link_authors)s."
 msgid_plural "The authors of this contest are %(link_authors)s."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "The author of this olympiad is %(link_authors)s."
+msgstr[1] "The authors of this olympiad are %(link_authors)s."
 
 #: templates/contest/contest.html:86
 #, python-format
@@ -4364,25 +4364,25 @@ msgstr[1] ""
 msgid ""
 "This contest will be **rated** for **all** participants who have a rating "
 "between **%(rating_floor)d** and **%(rating_ceiling)d**, inclusive."
-msgstr ""
+msgstr "This olympiad will be **rated** for **all** participants who have a rating between **%(rating_floor)d** and **%(rating_ceiling)d**, inclusive."
 
 #: templates/contest/contest.html:100
 #, python-format
 msgid ""
 "This contest will be **rated** for **all** participants who have a rating of "
 "at least **%(rating_floor)d**."
-msgstr ""
+msgstr "This olympiad will be **rated** for **all** participants who have a rating of at least **%(rating_floor)d**."
 
 #: templates/contest/contest.html:102
 #, python-format
 msgid ""
 "This contest will be **rated** for **all** participants who have a rating of "
 "at most **%(rating_ceiling)d**."
-msgstr ""
+msgstr "This olympiad will be **rated** for **all** participants who have a rating of at most **%(rating_ceiling)d**."
 
 #: templates/contest/contest.html:104
 msgid "This contest will be **rated** for **all** participants."
-msgstr ""
+msgstr "This olympiad will be **rated** for **all** participants."
 
 #: templates/contest/contest.html:108
 #, python-format
@@ -4390,37 +4390,37 @@ msgid ""
 "This contest will be **rated** for participants who submit at least once and "
 "have a rating between **%(rating_floor)d** and **%(rating_ceiling)d**, "
 "inclusive."
-msgstr ""
+msgstr "This olympiad will be **rated** for participants who submit at least once and have a rating between **%(rating_floor)d** and **%(rating_ceiling)d**, inclusive."
 
 #: templates/contest/contest.html:110
 #, python-format
 msgid ""
 "This contest will be **rated** for participants who submit at least once and "
 "have a rating of at least **%(rating_floor)d**."
-msgstr ""
+msgstr "This olympiad will be **rated** for participants who submit at least once and have a rating of at least **%(rating_floor)d**."
 
 #: templates/contest/contest.html:112
 #, python-format
 msgid ""
 "This contest will be **rated** for participants who submit at least once and "
 "have a rating of at most **%(rating_ceiling)d**."
-msgstr ""
+msgstr "This olympiad will be **rated** for participants who submit at least once and have a rating of at most **%(rating_ceiling)d**."
 
 #: templates/contest/contest.html:114
 msgid ""
 "This contest will be **rated** for participants who submit at least once."
-msgstr ""
+msgstr "This olympiad will be **rated** for participants who submit at least once."
 
 #: templates/contest/contest.html:118
 msgid "This contest will **not** be rated."
-msgstr ""
+msgstr "This olympiad will **not** be rated."
 
 #: templates/contest/contest.html:123
 #, python-format
 msgid "There is **%(count)s** problem in this contest."
 msgid_plural "There are **%(count)s** problems in this contest."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "There is **%(count)s** problem in this olympiad."
+msgstr[1] "There are **%(count)s** problems in this olympiad."
 
 #: templates/contest/contest.html:132
 msgid "**Partial scoring is enabled** for some or all of these problems."
@@ -4428,7 +4428,7 @@ msgstr ""
 
 #: templates/contest/contest.html:134
 msgid "This contest **will not use partial scoring**."
-msgstr ""
+msgstr "This olympiad **will not use partial scoring**."
 
 #: templates/contest/contest.html:139
 msgid "The pretest system **will be used** for some or all of these problems."
@@ -4436,24 +4436,24 @@ msgstr ""
 
 #: templates/contest/contest.html:141
 msgid "The pretest system **will not be used** for this contest."
-msgstr ""
+msgstr "The pretest system **will not be used** for this olympiad."
 
 #: templates/contest/contest.html:146
 msgid "Some or all of these problems **have a submission limit**."
-msgstr ""
+msgstr "Some or all of these problems **have a solution limit**."
 
 #: templates/contest/contest.html:148
 msgid "There is **no submission limit** for any of these problems."
-msgstr ""
+msgstr "There is **no solution limit** for any of these problems."
 
 #: templates/contest/contest.html:154
 #, python-format
 msgid "The contest format is **%(format)s**."
-msgstr ""
+msgstr "The olympiad format is **%(format)s**."
 
 #: templates/contest/contest.html:163
 msgid "The scoreboard will be **visible** for the duration of the contest."
-msgstr ""
+msgstr "The scoreboard will be **visible** for the duration of the olympiad."
 
 #: templates/contest/contest.html:165
 msgid "The scoreboard will be **hidden** until your window is over."
@@ -4462,15 +4462,15 @@ msgstr ""
 #: templates/contest/contest.html:167
 msgid ""
 "The scoreboard will be **hidden** for the entire duration of the contest."
-msgstr ""
+msgstr "The scoreboard will be **hidden** for the entire duration of the olympiad."
 
 #: templates/contest/contest.html:169
 msgid "The scoreboard will be **hidden**, even after the contest is over."
-msgstr ""
+msgstr "The scoreboard will be **hidden**, even after the olympiad is over."
 
 #: templates/contest/contest.html:174
 msgid "An **access code is required** to join the contest."
-msgstr ""
+msgstr "An **access code is required** to join the olympiad."
 
 #: templates/contest/contest.html:197
 msgid "AC Rate"
@@ -4499,7 +4499,7 @@ msgstr ""
 msgid ""
 "Joining a contest for the first time starts your timer, after which it "
 "becomes unstoppable."
-msgstr ""
+msgstr "Joining an olympiad for the first time starts your timer, after which it becomes unstoppable."
 
 #: templates/contest/list.html:70
 msgid "private"
@@ -4529,12 +4529,12 @@ msgstr ""
 
 #: templates/contest/list.html:147
 msgid "Active contests"
-msgstr ""
+msgstr "Active olympiads"
 
 #: templates/contest/list.html:151 templates/contest/list.html:193
 #: templates/contest/list.html:231 templates/contest/list.html:268
 msgid "Contest"
-msgstr ""
+msgstr "Olympiad"
 
 #: templates/contest/list.html:168
 #, python-format
@@ -4553,11 +4553,11 @@ msgstr ""
 
 #: templates/contest/list.html:254
 msgid "There are no scheduled contests at this time."
-msgstr ""
+msgstr "There are no scheduled olympiads at this time."
 
 #: templates/contest/list.html:260
 msgid "Past contests"
-msgstr ""
+msgstr "Past olympiads"
 
 #: templates/contest/media-js.html:4
 msgid "Are you sure you want to leave?"
@@ -4572,16 +4572,16 @@ msgstr ""
 #: templates/contest/media-js.html:10
 msgid ""
 "Joining a contest starts your timer, after which it becomes unstoppable."
-msgstr ""
+msgstr "Joining an olympiad starts your timer, after which it becomes unstoppable."
 
 #: templates/contest/media-js.html:16
 #, python-format
 msgid "Joining this contest will leave %(contest)s."
-msgstr ""
+msgstr "Joining this olympiad will leave %(contest)s."
 
 #: templates/contest/moss.html:28
 msgid "Are you sure you want to MOSS the contest?"
-msgstr ""
+msgstr "Are you sure you want to MOSS the olympiad?"
 
 #: templates/contest/moss.html:31
 msgid "Are you sure you want to delete the MOSS results?"
@@ -4591,16 +4591,16 @@ msgstr ""
 #, python-format
 msgid "%(count)s submission"
 msgid_plural "%(count)s submissions"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(count)s solution"
+msgstr[1] "%(count)s solutions"
 
 #: templates/contest/moss.html:62
 msgid "No submissions"
-msgstr ""
+msgstr "No solutions"
 
 #: templates/contest/moss.html:76
 msgid "Re-MOSS contest"
-msgstr ""
+msgstr "Re-MOSS olympiad"
 
 #: templates/contest/moss.html:84
 msgid "Delete MOSS results"
@@ -4608,27 +4608,27 @@ msgstr ""
 
 #: templates/contest/private.html:5
 msgid "This contest is private to specific users."
-msgstr ""
+msgstr "This olympiad is private to specific users."
 
 #: templates/contest/private.html:11
 msgid "Additionally, only the following organizations may access this contest:"
-msgstr ""
+msgstr "Additionally, only the following organizations may access this olympiad:"
 
 #: templates/contest/private.html:13
 msgid "Only the following organizations may access this contest:"
-msgstr ""
+msgstr "Only the following organizations may access this olympiad:"
 
 #: templates/contest/private.html:24
 msgid "Additionally, only the following classes may access this contest:"
-msgstr ""
+msgstr "Additionally, only the following classes may access this olympiad:"
 
 #: templates/contest/private.html:26
 msgid "Only the following classes may access this contest:"
-msgstr ""
+msgstr "Only the following classes may access this olympiad:"
 
 #: templates/contest/private.html:28
 msgid "Alternatively, the following classes may access this contest:"
-msgstr ""
+msgstr "Alternatively, the following classes may access this olympiad:"
 
 #: templates/contest/ranking-table.html:7
 msgid "Organization"
@@ -4682,7 +4682,7 @@ msgstr ""
 
 #: templates/contest/stats.html:48 templates/stats/language.html:16
 msgid "Submissions by Language"
-msgstr ""
+msgstr "Solutions by Language"
 
 #: templates/contest/stats.html:54 templates/stats/language.html:26
 msgid "Language AC Rate"
@@ -5035,16 +5035,16 @@ msgstr ""
 msgid ""
 "You are about to rejudge {count} submissions. Are you sure you want to do "
 "this?"
-msgstr ""
+msgstr "You are about to rejudge {count} solutions. Are you sure you want to do this?"
 
 #: templates/problem/manage_submission.html:98
 msgid ""
 "You are about to rejudge a few submissions. Are you sure you want to do this?"
-msgstr ""
+msgstr "You are about to rejudge a few solutions. Are you sure you want to do this?"
 
 #: templates/problem/manage_submission.html:117
 msgid "Rejudge Submissions"
-msgstr ""
+msgstr "Rejudge Solutions"
 
 #: templates/problem/manage_submission.html:122
 msgid "Filter by ID:"
@@ -5068,7 +5068,7 @@ msgstr ""
 
 #: templates/problem/manage_submission.html:152
 msgid "Rejudge selected submissions"
-msgstr ""
+msgstr "Rejudge selected solutions"
 
 #: templates/problem/manage_submission.html:159
 msgid "Rescore Everything"
@@ -5078,19 +5078,19 @@ msgstr ""
 #, python-format
 msgid "This will rescore %(count)s submission."
 msgid_plural "This will rescore %(count)s submissions."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "This will rescore %(count)s solution."
+msgstr[1] "This will rescore %(count)s solutions."
 
 #: templates/problem/manage_submission.html:168
 #, python-format
 msgid "Are you sure you want to rescore %(count)s submission?"
 msgid_plural "Are you sure you want to rescore %(count)s submissions?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Are you sure you want to rescore %(count)s solution?"
+msgstr[1] "Are you sure you want to rescore %(count)s solutions?"
 
 #: templates/problem/manage_submission.html:173
 msgid "Rescore all submissions"
-msgstr ""
+msgstr "Rescore all solutions"
 
 #: templates/problem/problem.html:96
 msgid "View as PDF"
@@ -5105,20 +5105,20 @@ msgstr ""
 #, python-format
 msgid "%(counter)s submission left"
 msgid_plural "%(counter)s submissions left"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(counter)s solution left"
+msgstr[1] "%(counter)s solutions left"
 
 #: templates/problem/problem.html:117
 msgid "0 submissions left"
-msgstr ""
+msgstr "0 solutions left"
 
 #: templates/problem/problem.html:129
 msgid "My submissions"
-msgstr ""
+msgstr "My solutions"
 
 #: templates/problem/problem.html:133
 msgid "Best submissions"
-msgstr ""
+msgstr "Best solutions"
 
 #: templates/problem/problem.html:140
 msgid "Vote on problem points"
@@ -5155,7 +5155,7 @@ msgstr ""
 
 #: templates/problem/problem.html:175
 msgid "Manage submissions"
-msgstr ""
+msgstr "Manage solutions"
 
 #: templates/problem/problem.html:188 templates/problem/vote-ajax.html:20
 msgid "Points:"
@@ -5284,12 +5284,12 @@ msgstr ""
 #, python-format
 msgid "You have %(left)s submission left"
 msgid_plural "You have %(left)s submissions left"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "You have %(left)s solution left"
+msgstr[1] "You have %(left)s solutions left"
 
 #: templates/problem/submit.html:152
 msgid "You have 0 submissions left"
-msgstr ""
+msgstr "You have 0 solutions left"
 
 #: templates/problem/submit.html:186
 msgid "No judge is available for this problem."
@@ -5643,7 +5643,7 @@ msgstr ""
 #: templates/registration/registration_form.html:195
 #: templates/user/edit-profile.html:321
 msgid "Notify me about upcoming contests"
-msgstr ""
+msgstr "Notify me about upcoming olympiads"
 
 #: templates/registration/registration_form.html:209
 msgid "By registering, you agree to our [Terms & Conditions][0]."
@@ -5771,11 +5771,11 @@ msgstr ""
 
 #: templates/stats/language.html:11
 msgid "Submission Statistics"
-msgstr ""
+msgstr "Solution Statistics"
 
 #: templates/stats/language.html:21
 msgid "AC Submissions by Language"
-msgstr ""
+msgstr "AC Solutions by Language"
 
 #: templates/status/judge-status-table.html:3
 msgid "Judge"
@@ -5858,7 +5858,7 @@ msgstr ""
 
 #: templates/submission/list.html:306
 msgid "Filter submissions"
-msgstr ""
+msgstr "Filter solutions"
 
 #: templates/submission/list.html:342
 msgid "Total:"
@@ -5883,7 +5883,7 @@ msgstr ""
 
 #: templates/submission/row.html:64
 msgid "This submission has been locked, and cannot be rejudged."
-msgstr ""
+msgstr "This solution has been locked, and cannot be rejudged."
 
 #: templates/submission/row.html:65
 msgid "locked"
@@ -5907,11 +5907,11 @@ msgstr ""
 
 #: templates/submission/status-testcases.html:10
 msgid "We are waiting for a suitable judge to process your submission..."
-msgstr ""
+msgstr "We are waiting for a suitable judge to process your solution..."
 
 #: templates/submission/status-testcases.html:12
 msgid "Your submission is being processed..."
-msgstr ""
+msgstr "Your solution is being processed..."
 
 #: templates/submission/status-testcases.html:14
 msgid "Compilation Error"
@@ -5985,7 +5985,7 @@ msgstr ""
 
 #: templates/submission/status-testcases.html:164
 msgid "Submission aborted!"
-msgstr ""
+msgstr "Solution aborted!"
 
 #: templates/submission/status.html:73
 msgid "View source"
@@ -6290,7 +6290,7 @@ msgstr ""
 
 #: templates/user/prepare-data.html:104
 msgid "Submissions"
-msgstr ""
+msgstr "Solutions"
 
 #: templates/user/prepare-data.html:121
 msgid "Prepare new download"
@@ -6396,8 +6396,8 @@ msgstr ""
 #, python-format
 msgid "%(counter)s contest written"
 msgid_plural "%(counter)s contests written"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(counter)s olympiad written"
+msgstr[1] "%(counter)s olympiads written"
 
 #: templates/user/user-base.html:50
 msgid "Rank by rating:"
@@ -9399,8 +9399,8 @@ msgstr "Hints and walkthrough"
 msgid "Порядок"
 msgstr "Order"
 
-msgid "Неудачных посылок"
-msgstr "Unsuccessful submissions"
+msgid "Неудачных решений"
+msgstr "Unsuccessful solutions"
 
 msgid "или минут после первой"
 msgstr "or minutes after the first one"
@@ -9408,11 +9408,11 @@ msgstr "or minutes after the first one"
 msgid "Новая"
 msgstr "New"
 
-msgid "Неудачных посылок до открытия:"
-msgstr "Unsuccessful submissions to go:"
+msgid "Неудачных решений до открытия:"
+msgstr "Unsuccessful solutions to go:"
 
-msgid "или через время после первой посылки"
-msgstr "or some time after the first submission"
+msgid "или через время после первого решения"
+msgstr "or some time after the first solution"
 
 msgid "Мои классы"
 msgstr "My classes"
@@ -10227,14 +10227,14 @@ msgstr "New problem"
 msgid "Видна всем"
 msgstr "Public"
 
-msgid "Посылок:"
-msgstr "Submissions:"
+msgid "Решений:"
+msgstr "Solutions:"
 
 msgid "Здесь будут задачи, которые вы создадите."
 msgstr "The problems you create will appear here."
 
 msgid "Задача стоит в незаконченной олимпиаде. Пока олимпиада не закончится, изменить её нельзя."
-msgstr "The problem is in a contest that has not ended. It cannot be changed until the contest ends."
+msgstr "The problem is in an olympiad that has not ended. It cannot be changed until the olympiad ends."
 
 msgid "Проверьте отмеченные поля. Архив нужно выбрать ещё раз."
 msgstr "Check the marked fields. Choose the archive again."
@@ -10245,8 +10245,8 @@ msgstr "Tests now:"
 msgid "скачать архив"
 msgstr "download the archive"
 
-msgid "Новый архив заменит все тесты. Старые посылки сами не перепроверяются."
-msgstr "A new archive replaces all tests. Old submissions are not rejudged by themselves."
+msgid "Новый архив заменит все тесты. Старые решения сами не перепроверяются."
+msgstr "A new archive replaces all tests. Old solutions are not rejudged by themselves."
 
 msgid "Каждая задача стоит 100 баллов: за каждый пройденный тест начисляется часть баллов."
 msgstr "Every problem is worth 100 points: each passed test gives a part of them."
@@ -10258,13 +10258,13 @@ msgid "Удаление задачи"
 msgstr "Delete a problem"
 
 msgid "Задача стоит в незаконченной олимпиаде, поэтому удалить её сейчас нельзя."
-msgstr "The problem is in a contest that has not ended, so it cannot be deleted now."
+msgstr "The problem is in an olympiad that has not ended, so it cannot be deleted now."
 
-msgid "Задачей уже пользуются другие (посылки, олимпиада, задание или курс). Она будет скрыта, а посылки и баллы сохранятся."
-msgstr "Others already use the problem (submissions, a contest, homework or a course). It will be hidden; submissions and points stay."
+msgid "Задачей уже пользуются другие (решения, олимпиада, задание или курс). Она будет скрыта, а решения и баллы сохранятся."
+msgstr "Others already use the problem (submissions, an olympiad, homework or a course). It will be hidden; solutions and points stay."
 
-msgid "Задача и её тесты будут удалены навсегда, вместе с вашими пробными посылками."
-msgstr "The problem and its tests will be deleted for good, together with your trial submissions."
+msgid "Задача и её тесты будут удалены навсегда, вместе с вашими пробными решениями."
+msgstr "The problem and its tests will be deleted for good, together with your trial solutions."
 
 msgid "Скрыть задачу"
 msgstr "Hide the problem"
@@ -10395,8 +10395,8 @@ msgstr "The problem is saved."
 msgid "Правка задачи"
 msgstr "Edit a problem"
 
-msgid "Задача «%s» скрыта. Посылки и баллы сохранены."
-msgstr "Problem \"%s\" is hidden. Submissions and points are kept."
+msgid "Задача «%s» скрыта. Решения и баллы сохранены."
+msgstr "Problem \"%s\" is hidden. Solutions and points are kept."
 
 msgid "Задача «%s» удалена."
 msgstr "Problem \"%s\" is deleted."
@@ -10659,8 +10659,8 @@ msgstr "Olympiads"
 msgid "Мин. / макс."
 msgstr "Min / max"
 
-msgid "Посылки"
-msgstr "Submissions"
+msgid "Решения"
+msgstr "Solutions"
 
 msgid "О себе"
 msgstr "About me"
@@ -11391,11 +11391,11 @@ msgstr "Enrolment is closed."
 msgid "Настройки оценок"
 msgstr "Marking settings"
 
-msgid "Посылать решения можно без ограничений."
+msgid "Отправлять решения можно без ограничений."
 msgstr "You can submit as many times as you like."
 
-msgid "Откроется после ещё неудачных посылок:"
-msgstr "Opens after more failed submissions:"
+msgid "Откроется после ещё неудачных решений:"
+msgstr "Opens after more failed solutions:"
 
 msgid "Основное"
 msgstr "Basics"
@@ -11434,7 +11434,7 @@ msgid "ПитонЛенд"
 msgstr "PyLand"
 
 msgid "Во время олимпиады проекты недоступны."
-msgstr "Projects are closed during a contest."
+msgstr "Projects are closed during an olympiad."
 
 msgid "Мастерская"
 msgstr "Workshop"
@@ -11749,7 +11749,7 @@ msgid "Написать комментарий"
 msgstr "Write a comment"
 
 msgid "Задачи, олимпиады и курсы программирования"
-msgstr "Programming problems, contests and courses"
+msgstr "Programming problems, olympiads and courses"
 
 msgid "Войти и начать"
 msgstr "Log in to start"
@@ -11770,16 +11770,16 @@ msgid "задач"
 msgstr "problems"
 
 msgid "решений"
-msgstr "submissions"
+msgstr "solutions"
 
 msgid "Продолжить курс"
 msgstr "Continue the course"
 
 msgid "Идёт олимпиада"
-msgstr "Contest is running"
+msgstr "Olympiad is running"
 
 msgid "Ближайшая олимпиада"
-msgstr "Next contest"
+msgstr "Next olympiad"
 
 msgid "решено"
 msgstr "solved"
@@ -11807,3 +11807,152 @@ msgstr "Members"
 
 msgid "Войдите, чтобы получать"
 msgstr "Log in to earn them"
+
+msgid "Online programming contest platform of Osh State University. Solve problems, participate in contests, compete with friends."
+msgstr "Online programming olympiad platform of Osh State University. Solve problems, participate in olympiads, compete with friends."
+
+msgid "Publish problems after contest"
+msgstr "Publish problems after olympiad"
+
+msgid "Automatically make contest problems available to everyone after the contest ends."
+msgstr "Automatically make olympiad problems available to everyone after the olympiad ends."
+
+msgid "During the contest you can only run code for contest problems."
+msgstr "During the olympiad you can only run code for olympiad problems."
+
+msgid "The sandbox is closed during the contest."
+msgstr "The sandbox is closed during the olympiad."
+
+msgid "The sandbox is closed while you are taking part in a contest. Use the editor on the problem page."
+msgstr "The sandbox is closed while you are taking part in an olympiad. Use the editor on the problem page."
+
+msgid "Add to contest"
+msgstr "Add to olympiad"
+
+msgid "After the contest ends anyone can see the ranking, even if the contest is private."
+msgstr "After the olympiad ends anyone can see the ranking, even if the olympiad is private."
+
+msgid "During the contest, warn participants who switch to another tab or window or paste code from outside, and disqualify them after the allowed number of warnings."
+msgstr "During the olympiad, warn participants who switch to another tab or window or paste code from outside, and disqualify them after the allowed number of warnings."
+
+msgid "Extend the contest by"
+msgstr "Extend the olympiad by"
+
+msgid "Leave it off for olympiad problems: they open automatically after the contest if the contest says so."
+msgstr "Leave it off for olympiad problems: they open automatically after the olympiad if the olympiad says so."
+
+msgid "Tab tracking is off for this contest."
+msgstr "Tab tracking is off for this olympiad."
+
+msgid "The contest cannot end before it starts."
+msgstr "The olympiad cannot end before it starts."
+
+#, python-format
+msgid "The contest now ends at %s."
+msgstr "The olympiad now ends at %s."
+
+msgid "The new accounts become the only participants allowed into this contest."
+msgstr "The new accounts become the only participants allowed into this olympiad."
+
+#, python-format
+msgid "They were added to the contest \"%(contest)s\"."
+msgstr "They were added to the olympiad \"%(contest)s\"."
+
+msgid "contest violation"
+msgstr "olympiad violation"
+
+msgid "contest violations"
+msgstr "olympiad violations"
+
+msgid "watch for leaving the contest tab"
+msgstr "watch for leaving the olympiad tab"
+
+msgid "Shared code cannot be opened while you are taking part in a contest."
+msgstr "Shared code cannot be opened while you are taking part in an olympiad."
+
+msgid "Sharing is turned off during the contest"
+msgstr "Sharing is turned off during the olympiad"
+
+msgid "Sharing is turned off during the contest."
+msgstr "Sharing is turned off during the olympiad."
+
+msgid "You left the contest page too many times. Your solutions no longer count."
+msgstr "You left the olympiad page too many times. Your solutions no longer count."
+
+msgid "Do not leave the contest page."
+msgstr "Do not leave the olympiad page."
+
+msgid "Back to the contest"
+msgstr "Back to the olympiad"
+
+msgid "Search contests..."
+msgstr "Search olympiads..."
+
+msgid "There are no past contests."
+msgstr "There are no past olympiads."
+
+msgid "These users will be able to edit the contest, "
+msgstr "These users will be able to edit the olympiad, "
+
+msgid "A JSON object to serve as the configuration for the chosen contest format "
+msgstr "A JSON object to serve as the configuration for the chosen olympiad format "
+
+msgid "These users will be able to spectate the contest, "
+msgstr "These users will be able to spectate the olympiad, "
+
+msgid "Override performance ceiling of contest"
+msgstr "Override performance ceiling of olympiad"
+
+msgid "Should be set even for organization-private contests, where it "
+msgstr "Should be set even for organization-private olympiads, where it "
+
+msgid "You have been declared persona non grata for this contest. "
+msgstr "You have been declared persona non grata for this olympiad. "
+
+msgid "Prevent submissions from this contest "
+msgstr "Prevent solutions from this olympiad "
+
+msgid "Whether to show a section containing contest settings "
+msgstr "Whether to show a section containing olympiad settings "
+
+msgid "During the contest, warn participants who switch to another tab or window or paste code "
+msgstr "During the olympiad, warn participants who switch to another tab or window or paste code "
+
+msgid "решений сегодня"
+msgstr "solutions today"
+
+msgid "assignment submission"
+msgstr "assignment solution"
+
+msgid "assignment submissions"
+msgstr "assignment solutions"
+
+msgid "opens after unsuccessful submissions"
+msgstr "opens after unsuccessful solutions"
+
+msgid "or this many minutes after the first submission"
+msgstr "or this many minutes after the first solution"
+
+msgid "Archive any submission"
+msgstr "Archive any solution"
+
+msgid "Maximum number of submissions for this problem, "
+msgstr "Maximum number of solutions for this problem, "
+
+msgid "Ties will be broken by the sum of the last score altering submission time on problems with a non-zero "
+msgstr "Ties will be broken by the sum of the last score altering solution time on problems with a non-zero "
+
+msgid "Ties will be broken by the sum of the last score altering submission time on problems with a "
+msgstr "Ties will be broken by the sum of the last score altering solution time on problems with a "
+
+msgid "Archive locked submissions:"
+msgstr "Archive locked solutions:"
+
+msgid "Rate users even if they make no submissions."
+msgstr "Rate users even if they make no solutions."
+
+msgid "Как решать задачу. Можно оставить пустым."
+msgstr "How to solve the problem. May be left empty."
+
+msgid "Показывать разбор всем"
+msgstr "Show the editorial to everyone"

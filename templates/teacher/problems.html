@@ -24,7 +24,7 @@
                         {% if problem.is_public %}<span class="st-tag st-tag-ok">{{ _('Видна всем') }}</span>
                         {% else %}<span class="st-tag">{{ _('Черновик') }}</span>{% endif %}
                         <span class="st-tag">{{ categories.get(problem.group.name, problem.group.full_name) }}</span>
-                        <span class="st-muted st-small">{{ _('Посылок:') }} {{ problem.solutions }}</span>
+                        <span class="st-muted st-small">{{ _('Решений:') }} {{ problem.solutions }}</span>
                     </span>
                     <span class="st-spacer"></span>
                     {% if problem.is_own %}

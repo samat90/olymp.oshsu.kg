@@ -60,23 +60,23 @@ msgstr ""
 #: resources/user_profile.js:64
 msgid "%(cnt)d total submission"
 msgid_plural "%(cnt)d total submissions"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(cnt)d total solution"
+msgstr[1] "%(cnt)d total solutions"
 
 #: resources/user_profile.js:69
 msgid "%(cnt)d submission in the last year"
 msgid_plural "%(cnt)d submissions in the last year"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(cnt)d solution in the last year"
+msgstr[1] "%(cnt)d solutions in the last year"
 
 #: resources/user_profile.js:74
 msgid "%(cnt)d submission in %(year)d"
 msgid_plural "%(cnt)d submissions in %(year)d"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(cnt)d solution in %(year)d"
+msgstr[1] "%(cnt)d solutions in %(year)d"
 
 #: resources/user_profile.js:88
 msgid "%(cnt)d submission on %(date)s"
 msgid_plural "%(cnt)d submissions on %(date)s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(cnt)d solution on %(date)s"
+msgstr[1] "%(cnt)d solutions on %(date)s"

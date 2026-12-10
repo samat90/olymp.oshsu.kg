@@ -41,10 +41,12 @@
         {% if record %}
             <p>{{ _('Тестов сейчас:') }} <b>{{ tests_count }}</b>
                 {% if has_archive %} · <a href="{{ url('my_problem_tests', record.problem.code) }}">{{ _('скачать архив') }}</a>{% endif %}
-                <br><small class="st-muted">{{ _('Новый архив заменит все тесты. Старые посылки сами не перепроверяются.') }}</small></p>
+                <br><small class="st-muted">{{ _('Новый архив заменит все тесты. Старые решения сами не перепроверяются.') }}</small></p>
         {% endif %}
         {{ field(form['archive']) }}
         <label class="tp-check">{{ form['is_public'] }} {{ form['is_public'].label }}</label>
+        {{ field(form['editorial']) }}
+        <label class="tp-check">{{ form['editorial_public'] }} {{ form['editorial_public'].label }}</label>
         <p class="st-muted st-small">{{ _('Каждая задача стоит 100 баллов: за каждый пройденный тест начисляется часть баллов.') }}</p>
         <div class="st-actions">
             <button type="submit" class="st-btn st-btn-primary" {% if locked %}disabled{% endif %}>{{ _('Сохранить') }}</button>

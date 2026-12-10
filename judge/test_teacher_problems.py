@@ -6,13 +6,14 @@ import tempfile
 import zipfile
 
 from django.contrib.auth.models import Permission
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from judge.models import Language, LanguageLimit, Problem, ProblemData, ProblemGroup, ProblemType, Submission, \
-    TeacherProblem, problem_data_storage
+from judge.models import Language, LanguageLimit, Problem, ProblemData, ProblemGroup, ProblemType, Solution, \
+    Submission, TeacherProblem, problem_data_storage
 from judge.models.tests.util import create_contest, create_contest_problem, create_problem, create_user
 from judge.utils import teacher_problems as logic
 
@@ -389,3 +390,30 @@ class MyProblemsListTest(TeacherCase):
         response = self.client.get(reverse('my_problems'))
         self.assertContains(response, own.name)
         self.assertNotContains(response, 'Чужая')
+
+
+class EditorialTest(TeacherCase):
+    def test_a_teacher_writes_shows_and_hides_the_editorial(self):
+        cache.clear()
+        problem = self.create(is_public='on', editorial='Сложите числа.', editorial_public='on')
+        solution = Solution.objects.get(problem=problem)
+        self.assertTrue(solution.is_public)
+        self.assertEqual(list(solution.authors.all()), [self.teacher.profile])
+        page = reverse('problem_editorial', args=[problem.code])
+        self.assertContains(self.client.get(page), 'Сложите числа.')
+        response = self.client.get(reverse('problem_list'))
+        self.assertContains(response, 'class="editorial"')
+
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse('my_problem_edit', args=[problem.code]),
+                             self.form(is_public='on', editorial='', editorial_public='on', archive=None))
+        self.assertFalse(Solution.objects.get(problem=problem).is_public)
+
+    def test_no_editorial_means_no_column_and_no_filter(self):
+        cache.clear()
+        problem = self.create(is_public='on')
+        self.assertFalse(Solution.objects.filter(problem=problem).exists())
+        response = self.client.get(reverse('problem_list') + '?has_public_editorial=1')
+        self.assertNotContains(response, 'class="editorial"')
+        self.assertNotContains(response, 'id="has_public_editorial"')
+        self.assertContains(response, problem.name)

@@ -34,6 +34,8 @@
 .hm .hm-btn-solid:hover { background: var(--ui-primary-2); }
 .hm .hm-counts { display: flex; flex-wrap: wrap; gap: 8px 34px; margin: 26px 0 0; text-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
 .hm-counts dd { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.hm-counts dd.hm-new { animation: hm-bump 1.2s ease-out; }
+@keyframes hm-bump { 0% { color: #ffd38a; transform: translateY(-4px); } 100% { color: #fff; transform: none; } }
 .hm-counts dt { font-size: 13px; font-weight: 500; color: #cdd9ee; }
 
 /* ---------- sections (a <nav>: undo the site's fixed top menu rule) ---------- */

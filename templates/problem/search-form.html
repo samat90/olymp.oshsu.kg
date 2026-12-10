@@ -21,11 +21,13 @@
                     <label for="hide_solved">{{ _('Hide solved problems') }}</label>
                 </div>
             {% endif %}
+            {% if show_editorials %}
             <div>
                 <input id="has_public_editorial" type="checkbox" name="has_public_editorial" value="1"
                         {% if has_public_editorial %} checked{% endif %}>
                 <label for="has_public_editorial">{{ _('Has editorial') }}</label>
             </div>
+            {% endif %}
             <div>
                 <input id="show_types" type="checkbox" name="show_types" value="1"
                         {% if show_types %} checked{% endif %}>

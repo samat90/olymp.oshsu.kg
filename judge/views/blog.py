@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db.models import Count, Max
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -97,6 +97,10 @@ class HomeView(PostList):
         context = super(HomeView, self).get_context_data(**kwargs)
         context['hm'] = home.blocks(self.request)
         return context
+
+
+def home_stats(request):
+    return JsonResponse(home.counts())
 
 
 class PostView(TitleMixin, CommentedDetailView):

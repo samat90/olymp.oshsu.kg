@@ -36,7 +36,8 @@
                 </p>
             {% endif %}
         {% endwith %}
-        {{ solution.content|markdown('solution', MATH_ENGINE)|reference|str|safe }}
+        {% set style = 'problem-teacher' if problem.markdown_style == 'problem-teacher' else 'solution' %}
+        {{ solution.content|markdown(style, MATH_ENGINE)|reference|str|safe }}
     </div> 
        
     {% if enable_comments %}

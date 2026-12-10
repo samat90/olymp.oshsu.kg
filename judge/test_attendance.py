@@ -218,7 +218,7 @@ class ReportTest(TestCase):
         with translation.override('en'):
             out = attendance.label_pages(rows)
         self.assertEqual([(p['title'], p['views']) for p in out], [
-            ('Problem A plus B', 5), ('Quiz', 4), ('Home', 3), ('Other pages', 3), ('Compiler', 1), ('Contest', 1)])
+            ('Problem A plus B', 5), ('Quiz', 4), ('Home', 3), ('Other pages', 3), ('Compiler', 1), ('Olympiad', 1)])
         self.assertEqual(out[0]['url'], reverse('problem_detail', args=['aplusb']))
         self.assertIsNone(out[3]['url'])
 

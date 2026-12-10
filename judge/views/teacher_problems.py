@@ -12,7 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.http import require_GET
 
-from judge.models import Problem, ProblemData, ProblemType, Submission
+from judge.models import Problem, ProblemData, ProblemType, Solution, Submission
 from judge.models.problem import disallowed_characters_validator
 from judge.user_translations import gettext as user_gettext
 from judge.utils import teacher_problems as logic
@@ -53,6 +53,11 @@ class TeacherProblemForm(forms.Form):
         widget=forms.FileInput(attrs={'accept': '.zip'}),
         help_text=gettext_lazy('Файлы 1.in и 1.out, 2.in и 2.out… До 200 тестов и 64 МБ. Все тесты равноценны.'))
     is_public = forms.BooleanField(label=gettext_lazy('Видна всем в архиве задач'), required=False)
+    editorial = forms.CharField(
+        label=gettext_lazy('Разбор'), max_length=MAX_STATEMENT, required=False,
+        validators=[disallowed_characters_validator], widget=forms.Textarea(attrs={'rows': 10}),
+        help_text=gettext_lazy('Как решать задачу. Можно оставить пустым.'))
+    editorial_public = forms.BooleanField(label=gettext_lazy('Показывать разбор всем'), required=False)
 
     def __init__(self, *args, record=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -73,6 +78,15 @@ class TeacherProblemForm(forms.Form):
                 'time_limit': problem.time_limit, 'memory_mb': problem.memory_limit // 1024,
                 'checker': current, 'is_public': problem.is_public,
             })
+            solution = Solution.objects.filter(problem=problem).first()
+            if solution is not None:
+                self.initial.update({'editorial': solution.content, 'editorial_public': solution.is_public})
+
+    def clean_editorial(self):
+        text = self.cleaned_data['editorial']
+        if RAW_TAGS.search(text):
+            raise forms.ValidationError(_('Теги <style>, <noscript> и атрибут style в условии не разрешены.'))
+        return text
 
     def clean_description(self):
         text = self.cleaned_data['description']
@@ -196,7 +210,7 @@ def delete_problem(request, problem):
     if request.method == 'POST' and not locked:
         name = record.problem.name
         if logic.delete_problem(record) == 'hidden':
-            messages.success(request, _('Задача «%s» скрыта. Посылки и баллы сохранены.') % name)
+            messages.success(request, _('Задача «%s» скрыта. Решения и баллы сохранены.') % name)
         else:
             messages.success(request, _('Задача «%s» удалена.') % name)
         return redirect('my_problems')
