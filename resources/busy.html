@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="15">
-<title>Сайт перегружен — OshSU Olymp</title>
+<title>Подождите немного — OshSU Olymp</title>
 <style>
     body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
         background: #f5f7fa; color: #1b2430; font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; }
@@ -22,9 +22,26 @@
 </head>
 <body>
 <div class="box">
-    <h1>Сейчас на сайте очень много людей</h1>
-    <p>Страница не успела загрузиться. Ваши отправленные решения не потеряются: они стоят в очереди и будут проверены.</p>
+    <h1 id="title">Сайт сейчас обновляется или занят</h1>
+    <p id="time"></p>
+    <p id="note">Извините за неудобства. Отправленные решения не потеряются.</p>
     <p>Страница обновится сама через 15 секунд.</p>
 </div>
+<script>
+    fetch('/static/deploy.json?t=' + Date.now(), {cache: 'no-store'}).then(function (reply) {
+        var server = Date.parse(reply.headers.get('Date')) || Date.now();
+        return reply.json().then(function (data) {
+            if (!data.until) return;
+            var end = Date.now() + 1000 * data.until - server;
+            document.getElementById('title').textContent = 'Идёт обновление сайта';
+            (function tick() {
+                var left = Math.max(0, Math.round((end - Date.now()) / 1000));
+                document.getElementById('time').textContent = left ?
+                    'Осталось примерно ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : 'Почти готово';
+                setTimeout(tick, 1000);
+            })();
+        });
+    }).catch(function () {});
+</script>
 </body>
 </html>

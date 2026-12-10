@@ -104,7 +104,7 @@ def _compute_static_version():
                  os.path.join(settings.BASE_DIR, 'resources')):
         if not root or not os.path.isdir(root):
             continue
-        own = ('style.css', 'modern.css', 'common.js', 'compose.js',
+        own = ('style.css', 'modern.css', 'common.js', 'compose.js', 'deploy-banner.js',
                'infinite-scroll.js', 'user_profile.js')
         paths = [os.path.join(root, name) for name in own]
         for folder in ('editor', 'quiz', 'typing', 'courses', 'legal', 'guide', 'attendance', 'study', 'profile',

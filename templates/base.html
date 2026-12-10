@@ -530,6 +530,7 @@
     {% include "study/popup.html" %}
     <script>window.OLYMP_COMPOSE = {send: {{ _('Отправить')|htmltojs }}, placeholder: {{ _('Написать комментарий')|htmltojs }}};</script>
     <script src="{{ static('compose.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('deploy-banner.js') }}?v={{ STATIC_VERSION }}" defer></script>
 
     <footer>
         <div id="footer-content">

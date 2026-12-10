@@ -23,6 +23,12 @@ SITE=${OLYMP_SITE:-http://127.0.0.1:8000/}
 
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 
+# Open pages show "the site is being updated" with the time left (resources/deploy-banner.js). The file is
+# a static one, so nginx answers while the site itself restarts. It is cleared however the run ends.
+banner() { [ -d "$APP/static" ] && echo "{\"until\": $1}" > "$APP/static/deploy.json" || true; }
+banner $(( $(date +%s) + ${OLYMP_DEPLOY_SECONDS:-300} ))
+trap 'banner 0' EXIT
+
 log "Deploying $REF"
 mkdir -p "$BACKUP"
 
