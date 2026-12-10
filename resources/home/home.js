@@ -7,7 +7,7 @@
     // The sky above the mountain: the sun by day (highest at noon), the moon by night, by the visitor's clock.
     var hero = root.querySelector('.hm-hero');
     var SUNRISE = 6, SUNSET = 19;
-    function sky() {
+    function sky(rise) {
         var now = new Date();
         var hour = now.getHours() + now.getMinutes() / 60;
         var day = hour >= SUNRISE && hour < SUNSET;
@@ -15,15 +15,23 @@
         var body = hero.querySelector(day ? '.hm-sun' : '.hm-moon');
         // The arc leans to the right, so that at noon it does not stand behind the title.
         body.style.left = (30 + 65 * part) + '%';
-        body.style.top = (76 - 60 * Math.sin(Math.PI * part)) + '%';
+        var top = (76 - 60 * Math.sin(Math.PI * part)) + '%';
         var phase = 'day';
         if (!day) phase = 'night';
         else if (hour < SUNRISE + 2) phase = 'dawn';
         else if (hour >= SUNSET - 2) phase = 'dusk';
         hero.setAttribute('data-sky', phase);
+        // When the page opens, the sun or the moon comes up from behind the mountain.
+        if (rise && !still) {
+            body.style.transition = 'none';
+            body.style.top = '105%';
+            void body.offsetWidth;
+            body.style.transition = '';
+        }
+        body.style.top = top;
     }
     if (hero) {
-        sky();
+        sky(true);
         window.setInterval(sky, 60000);
     }
 

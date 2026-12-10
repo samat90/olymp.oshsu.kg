@@ -27,6 +27,17 @@
 .hm-hero[data-sky="dusk"] { background: linear-gradient(165deg, #182549 0%, #50406a 55%, #a8554a 100%); }
 .hm-hero[data-sky="night"] { background: linear-gradient(165deg, #070d1f 0%, #101c36 55%, #1e3054 100%); }
 .hm .hm-hero h1, .hm-lead { text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
+/* Clouds cross the sky; only transforms move, so the animation costs next to nothing. */
+.hm-cloud { position: absolute; left: 0; width: 100%; height: 34px; opacity: .22; animation: hm-clouds 70s linear infinite; }
+.hm-cloud::before { content: ''; position: absolute; left: 0; bottom: 0; width: 120px; height: 18px; border-radius: 18px; background: #fff;
+    box-shadow: 0 0 14px 4px rgba(255, 255, 255, .7); }
+.hm-cloud::after { content: ''; position: absolute; left: 28px; bottom: 6px; width: 54px; height: 28px; border-radius: 50%; background: #fff;
+    box-shadow: 26px 6px 0 -3px #fff; }
+.hm-cloud-1 { top: 9%; animation-delay: -18s; }
+.hm-cloud-2 { top: 30%; opacity: .15; animation-duration: 105s; animation-delay: -70s; }
+.hm-cloud-3 { top: 47%; opacity: .18; animation-duration: 85s; animation-delay: -48s; }
+.hm-hero[data-sky="night"] .hm-cloud { opacity: .07; }
+@keyframes hm-clouds { from { transform: translateX(-30%); } to { transform: translateX(105%); } }
 .hm-ridge { position: absolute; left: -3%; bottom: -2px; width: 106%; height: 55%; }
 .hm-ridge-far { fill: #2b4a74; }
 .hm-ridge-near { height: 38%; fill: #12223f; }
@@ -176,7 +187,10 @@
     .hm .hm-shelf h2 small { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .hm-stars { animation: none; }
+    .hm-stars, .hm-cloud { animation: none; }
+    .hm-cloud-1 { transform: translateX(58%); }
+    .hm-cloud-2 { transform: translateX(22%); }
+    .hm-cloud-3 { transform: translateX(78%); }
     .hm-sun, .hm-moon { transition: none; }
 }
 /* Pictures of any proportion are cropped to the same frame. */
