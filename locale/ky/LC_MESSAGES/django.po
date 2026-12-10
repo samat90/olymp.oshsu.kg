@@ -20,7 +20,7 @@ msgid "Problems"
 msgstr "Маселелер"
 
 msgid "Contests"
-msgstr "Мелдештер"
+msgstr "Олимпиадалар"
 
 msgid "Users"
 msgstr "Колдонуучулар"
@@ -193,7 +193,7 @@ msgstr "Текшерилүүдө"
 
 # --- Contests ---
 msgid "Contest"
-msgstr "Мелдеш"
+msgstr "Олимпиада"
 
 msgid "Start time"
 msgstr "Башталыш убактысы"
@@ -615,13 +615,13 @@ msgstr "Аракет жасалды"
 
 # --- Contests ---
 msgid "Contest list"
-msgstr "Мелдештердин тизмеси"
+msgstr "Олимпиадалардын тизмеси"
 
 msgid "Contest name"
-msgstr "Мелдештин аты"
+msgstr "Олимпиаданын аты"
 
 msgid "Contest format"
-msgstr "Мелдештин форматы"
+msgstr "Олимпиаданын форматы"
 
 msgid "Registration"
 msgstr "Каттоо"
@@ -636,16 +636,16 @@ msgid "Not registered"
 msgstr "Катталган жок"
 
 msgid "Contest is running"
-msgstr "Мелдеш жүрүп жатат"
+msgstr "Олимпиада жүрүп жатат"
 
 msgid "Contest has ended"
-msgstr "Мелдеш аяктады"
+msgstr "Олимпиада аяктады"
 
 msgid "Contest starts in"
-msgstr "Мелдеш башталат"
+msgstr "Олимпиада башталат"
 
 msgid "Contest ends in"
-msgstr "Мелдеш аяктайт"
+msgstr "Олимпиада аяктайт"
 
 msgid "Time remaining"
 msgstr "Калган убакыт"
@@ -3897,7 +3897,7 @@ msgid "Skills"
 msgstr "Көндүмдөр"
 
 msgid "Search contests..."
-msgstr "Мелдештерди издөө..."
+msgstr "Олимпиадаларды издөө..."
 
 msgid "No organizations yet"
 msgstr "Уюмдар азырынча жок"

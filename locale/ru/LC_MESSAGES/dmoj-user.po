@@ -19,7 +19,7 @@ msgid "Users"
 msgstr "Пользователи"
 
 msgid "Contests"
-msgstr "Соревнования"
+msgstr "Олимпиады"
 
 msgid "About"
 msgstr "О платформе"

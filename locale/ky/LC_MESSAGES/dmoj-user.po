@@ -19,7 +19,7 @@ msgid "Users"
 msgstr "Колдонуучулар"
 
 msgid "Contests"
-msgstr "Мелдештер"
+msgstr "Олимпиадалар"
 
 msgid "About"
 msgstr "Биз жөнүндө"
