@@ -1,0 +1,64 @@
+{% set live = current_contests|list %}
+{% set soon = future_contests|list %}
+{% set contest = live[0] if live else (soon[0] if soon else None) %}
+{% if request.user.is_authenticated or hm.daily or contest %}
+<div class="hm-me">
+    {% if hm.course %}
+        <article class="hm-card hm-course hm-reveal">
+            <svg class="hm-ring" viewBox="0 0 64 64" role="img" aria-label="{{ hm.course.percent }}%">
+                <circle cx="32" cy="32" r="27"/>
+                <circle class="hm-ring-value" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="{{ hm.course.percent }} 100"/>
+                <text x="32" y="37">{{ hm.course.percent }}%</text>
+            </svg>
+            <div class="hm-grow">
+                <h2>{{ _('Продолжить курс') }}</h2>
+                <a class="hm-name" href="{{ url('course_detail', hm.course.course.key) }}">{{ hm.course.course.title }}</a>
+                {% if hm.course.lesson %}<p>{{ hm.course.lesson.title }}</p>{% endif %}
+            </div>
+            <a class="hm-btn hm-btn-solid" href="{% if hm.course.lesson %}{{ url('course_lesson', hm.course.course.key, hm.course.lesson.id) }}{% else %}{{ url('course_detail', hm.course.course.key) }}{% endif %}">{{ _('Продолжить') }}</a>
+        </article>
+    {% endif %}
+
+    {% if hm.daily %}
+        <article class="hm-card hm-daily hm-reveal">
+            <div class="hm-grow">
+                <h2>{{ _('Задача дня') }}</h2>
+                <a class="hm-name" href="{{ url('problem_detail', hm.daily.problem.code) }}">{{ hm.daily.name }}</a>
+                <p>{{ hm.daily.problem.points|floatformat(0) }} {{ _('баллов') }}
+                    {% if hm.daily.streak and hm.daily.streak.done_today %}<span class="hm-done"><i class="fa fa-check" aria-hidden="true"></i> {{ _('Решена сегодня') }}</span>{% endif %}</p>
+            </div>
+            {% if hm.daily.streak is not none %}
+                <div class="hm-streak{% if hm.daily.streak.done_today %} hm-lit{% endif %}">
+                    <i class="fa fa-fire" aria-hidden="true"></i><b>{{ hm.daily.streak.current }}</b><small>{{ _('дней подряд') }}</small>
+                </div>
+            {% endif %}
+        </article>
+    {% endif %}
+
+    {% if contest %}
+        <article class="hm-card hm-contest hm-reveal">
+            <div class="hm-grow">
+                <h2>{% if live %}{{ _('Идёт олимпиада') }}{% else %}{{ _('Ближайшая олимпиада') }}{% endif %}</h2>
+                <a class="hm-name" href="{{ url('contest_view', contest.key) }}">{{ contest.name }}</a>
+                <p class="time">
+                    {% if live %}{{ _('Ends in %(countdown)s.', countdown=as_countdown(contest.time_before_end)) }}
+                    {% else %}{{ _('Starting in %(countdown)s.', countdown=as_countdown(contest.time_before_start)) }}{% endif %}
+                </p>
+            </div>
+        </article>
+    {% endif %}
+
+    {% if request.user.is_authenticated %}
+        <article class="hm-card hm-progress hm-reveal">
+            <h2>{{ _('Мой прогресс') }}</h2>
+            <dl>
+                <div><dd>{{ request.profile.problem_count }}</dd><dt>{{ _('решено') }}</dt></div>
+                <div><dd>{{ request.profile.points|floatformat(0) }}</dd><dt>{{ _('баллов') }}</dt></div>
+                {% if request.profile.rating %}<div><dd>{{ request.profile.rating }}</dd><dt>{{ _('рейтинг') }}</dt></div>{% endif %}
+                {% if hm.awards %}<div><dd>{{ hm.awards.level.level }}</dd><dt>{{ _('уровень') }}</dt></div>{% endif %}
+            </dl>
+            <a class="hm-more" href="{{ url('user_page') }}">{{ _('Открыть профиль') }}</a>
+        </article>
+    {% endif %}
+</div>
+{% endif %}

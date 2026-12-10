@@ -1,44 +1,26 @@
 {% extends "blog/list.html" %}
-{% block before_posts %}
-    <section class="oshsu-hero" aria-labelledby="hero-title">
-        <h1 id="hero-title" class="hero-title">OshSU Olymp</h1>
-        <p class="hero-subtitle">{{ _('Online programming contest platform of Osh State University. Solve problems, participate in contests, compete with friends.') }}</p>
-        <div class="hero-tiles">
-            <a class="hero-tile tile-problems" href="{{ url('problem_list') }}">
-                <span class="tile-icon"><i class="fa fa-puzzle-piece"></i></span>
-                <span class="tile-text"><b>{{ _('Problems') }}</b><small>{{ _('Archive with automatic checking') }}</small></span>
-            </a>
-            <a class="hero-tile tile-contests" href="{{ url('contest_list') }}">
-                <span class="tile-icon"><i class="fa fa-trophy"></i></span>
-                <span class="tile-text"><b>{{ _('Contests') }}</b><small>{{ _('Olympiads and rankings') }}</small></span>
-            </a>
-            <a class="hero-tile tile-compiler" href="{{ url('workspace') }}" target="_blank" rel="noopener">
-                <span class="tile-icon"><i class="fa fa-terminal"></i></span>
-                <span class="tile-text"><b>{{ _('Compiler') }}</b><small>{{ _('Write and run code online') }}</small></span>
-            </a>
-            <a class="hero-tile tile-typing" href="{{ url('typing') }}">
-                <span class="tile-icon"><i class="fa fa-keyboard-o"></i></span>
-                <span class="tile-text"><b>{{ _('Trainer') }}</b><small>{{ _('Touch typing and records') }}</small></span>
-            </a>
-            <a class="hero-tile tile-quiz" href="{{ url('quiz_catalog') }}">
-                <span class="tile-icon"><i class="fa fa-gamepad"></i></span>
-                <span class="tile-text"><b>{{ _('Quiz') }}</b><small>{{ _('Group games by PIN') }}</small></span>
-            </a>
-            <a class="hero-tile tile-courses" href="{{ url('course_catalog') }}">
-                <span class="tile-icon"><i class="fa fa-graduation-cap"></i></span>
-                <span class="tile-text"><b>{{ _('Courses') }}</b><small>{{ _('Lessons, tests and certificates') }}</small></span>
-            </a>
-        </div>
-    </section>
-    {% include "study/daily-home.html" %}
-    {% if request.user.is_authenticated and (request.user.is_superuser or request.user.is_staff) %}
-        {% with show_dashboard_link = true %}
-            {% include "attendance/online-widget.html" %}
-        {% endwith %}
-    {% endif %}
-    {% if misc_config.home_page_top %}
-        {{ render_django(misc_config.home_page_top, request=request, user_count=user_count, problem_count=problem_count, submission_count=submission_count, language_count=language_count, perms=perms) }}
-    {% endif %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('home/home.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+    <div class="hm">
+        {% include "home/hero.html" %}
+        {% if request.user.is_authenticated and (request.user.is_superuser or request.user.is_staff) %}
+            {% with show_dashboard_link = true %}
+                {% include "attendance/online-widget.html" %}
+            {% endwith %}
+        {% endif %}
+        {% include "home/personal.html" %}
+        {% if misc_config.home_page_top %}
+            {{ render_django(misc_config.home_page_top, request=request, user_count=user_count, problem_count=problem_count, submission_count=submission_count, language_count=language_count, perms=perms) }}
+        {% endif %}
+        {% include "home/shelves.html" %}
+        <section class="hm-feed hm-reveal">
+            {{ super() }}
+        </section>
+    </div>
+    <script src="{{ static('home/home.js') }}?v={{ STATIC_VERSION }}" defer></script>
 {% endblock %}
 {% block meta %}
     {% set home_description = misc_config.meta_description or 'OshSU Olymp — платформа Ошского государственного университета для олимпиад и занятий по программированию. Разработана на кафедре информационных систем и программирования Института математики, физики, техники и информационных технологий (МФТИТ) ОшГУ.' %}

@@ -1,0 +1,81 @@
+{% macro quiz_shelf(title, quizzes, more) %}
+    <section class="hm-shelf hm-reveal">
+        <header><h2>{{ title }}</h2><a class="hm-more" href="{{ more }}">{{ _('Все викторины') }}</a></header>
+        <ul class="hm-row">
+            {% for quiz in quizzes %}
+                <li>
+                    <a class="hm-tile" href="{{ url('quiz_detail', quiz.key) }}">
+                        {% if quiz.cover %}
+                            <span class="hm-cover"><img src="{{ quiz.cover }}" alt="" loading="lazy"></span>
+                        {% else %}
+                            <span class="hm-cover hm-theme-{{ quiz.theme }}">{{ quiz.letter }}</span>
+                        {% endif %}
+                        <span class="hm-tile-title">{{ quiz.title }}</span>
+                        <span class="hm-tile-meta">
+                            <span title="{{ _('Вопросы') }}"><i class="fa fa-question-circle" aria-hidden="true"></i> {{ quiz.questions }}</span>
+                            {% if quiz.players %}<span title="{{ _('Игроки') }}"><i class="fa fa-users" aria-hidden="true"></i> {{ quiz.players }}</span>{% endif %}
+                            <span class="hm-play"><i class="fa fa-play" aria-hidden="true"></i> {{ _('Играть') }}</span>
+                        </span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endmacro %}
+
+{% if hm.popular_quizzes %}{{ quiz_shelf(_('Популярные викторины'), hm.popular_quizzes, url('quiz_catalog') ~ '?order=popular') }}{% endif %}
+{% if hm.new_quizzes %}{{ quiz_shelf(_('Новые викторины'), hm.new_quizzes, url('quiz_catalog')) }}{% endif %}
+
+{% if hm.courses %}
+    <section class="hm-shelf hm-reveal">
+        <header><h2>{{ _('Курсы') }}</h2><a class="hm-more" href="{{ url('course_catalog') }}">{{ _('Все курсы') }}</a></header>
+        <ul class="hm-row">
+            {% for course in hm.courses %}
+                {% set mine = hm.course and hm.course.course.id == course.id %}
+                <li>
+                    <a class="hm-tile" href="{{ url('course_detail', course.key) }}">
+                        {% if course.cover %}
+                            <span class="hm-cover"><img src="{{ course.cover }}" alt="" loading="lazy"></span>
+                        {% else %}
+                            <span class="hm-cover hm-hue" style="--hm-hue: {{ course.hue }}">{{ course.letter }}</span>
+                        {% endif %}
+                        <span class="hm-tile-title">{{ course.title }}</span>
+                        <span class="hm-tile-meta">
+                            <span title="{{ _('Уроки') }}"><i class="fa fa-list" aria-hidden="true"></i> {{ course.lessons }}</span>
+                            <span title="{{ _('Участники') }}"><i class="fa fa-users" aria-hidden="true"></i> {{ course.students }}</span>
+                            {% if mine %}<span class="hm-play">{{ hm.course.percent }}%</span>{% endif %}
+                        </span>
+                        {% if mine %}<span class="hm-bar"><span style="width: {{ hm.course.percent }}%"></span></span>{% endif %}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+
+{% if hm.awards %}
+    <section class="hm-shelf hm-reveal">
+        <header><h2>{{ _('Достижения') }} <small>{{ hm.awards.earned_count }} / {{ hm.awards.total }}</small></h2>
+            <a class="hm-more" href="{{ url('achievements') }}">{{ _('Все достижения') }}</a></header>
+        <ul class="hm-awards">
+            {% for row in hm.awards.cards %}
+                <li class="hm-card hm-award{% if row.earned %} hm-earned{% endif %}">
+                    <i class="fa {{ row.item.icon }}" aria-hidden="true"></i>
+                    <span class="hm-grow"><b>{{ row.item.title }}</b><small>{{ row.item.text }}</small>
+                        {% if not row.earned %}<span class="hm-bar"><span style="width: {{ row.percent }}%"></span></span>{% endif %}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% elif hm.showcase %}
+    <section class="hm-shelf hm-reveal">
+        <header><h2>{{ _('Достижения') }}</h2>
+            <a class="hm-more" href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}">{{ _('Войдите, чтобы получать') }}</a></header>
+        <ul class="hm-awards">
+            {% for item in hm.showcase %}
+                <li class="hm-card hm-award"><i class="fa {{ item.icon }}" aria-hidden="true"></i>
+                    <span class="hm-grow"><b>{{ item.title }}</b><small>{{ item.text }}</small></span></li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}

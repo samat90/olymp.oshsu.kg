@@ -11747,3 +11747,63 @@ msgstr "Overdue"
 
 msgid "Написать комментарий"
 msgstr "Write a comment"
+
+msgid "Задачи, олимпиады и курсы программирования"
+msgstr "Programming problems, contests and courses"
+
+msgid "Войти и начать"
+msgstr "Log in to start"
+
+msgid "Решить задачу дня"
+msgstr "Solve the daily problem"
+
+msgid "Все задачи"
+msgstr "All problems"
+
+msgid "Компилятор"
+msgstr "Compiler"
+
+msgid "участников"
+msgstr "members"
+
+msgid "задач"
+msgstr "problems"
+
+msgid "решений"
+msgstr "submissions"
+
+msgid "Продолжить курс"
+msgstr "Continue the course"
+
+msgid "Идёт олимпиада"
+msgstr "Contest is running"
+
+msgid "Ближайшая олимпиада"
+msgstr "Next contest"
+
+msgid "решено"
+msgstr "solved"
+
+msgid "рейтинг"
+msgstr "rating"
+
+msgid "Открыть профиль"
+msgstr "Open profile"
+
+msgid "Все викторины"
+msgstr "All quizzes"
+
+msgid "Популярные викторины"
+msgstr "Popular quizzes"
+
+msgid "Новые викторины"
+msgstr "New quizzes"
+
+msgid "Все курсы"
+msgstr "All courses"
+
+msgid "Участники"
+msgstr "Members"
+
+msgid "Войдите, чтобы получать"
+msgstr "Log in to earn them"

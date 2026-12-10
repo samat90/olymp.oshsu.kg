@@ -9,6 +9,7 @@ from django.views.generic import ListView
 from judge.comments import CommentedDetailView
 from judge.models import BlogPost, Comment, Contest, Language, Problem, ProblemClarification, Profile, Submission, \
     Ticket
+from judge.utils import home
 from judge.utils.cachedict import CacheDict
 from judge.utils.diggpaginator import DiggPaginator
 from judge.utils.opengraph import generate_opengraph
@@ -85,6 +86,16 @@ class PostList(ListView):
             context['open_tickets'] = filter_visible_tickets(tickets, self.request.user)[:10]
         else:
             context['open_tickets'] = []
+        return context
+
+
+class HomeView(PostList):
+    """The home page: the news and the side column of the blog under the personal and section blocks."""
+    template_name = 'home.html'
+
+    def get_context_data(self, **kwargs):
+        context = super(HomeView, self).get_context_data(**kwargs)
+        context['hm'] = home.blocks(self.request)
         return context
 
 
