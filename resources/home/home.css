@@ -39,29 +39,6 @@
 .hm-hero[data-sky="night"] .hm-cloud { opacity: .07; }
 @keyframes hm-clouds { from { transform: translateX(-30%); } to { transform: translateX(105%); } }
 
-/* ---------- Sulaiman-Too: the colours follow the hour of the sky ---------- */
-.hm-mount { position: absolute; left: 0; bottom: -1px; width: 100%; height: 62%; display: block; transition: filter 1s ease;
-    --far: #7ea0c8; --cap: #eef4ff; --rock: #7b6a60; --face: #a8917a; --shade: #55474a; --town: #17294a; --tree: #1b3a3a; }
-.hm-hero:is([data-sky="dawn"], [data-sky="dusk"]) .hm-mount { --far: #6d5c86; --cap: #ffd2c4; --rock: #6a4553; --face: #b9705c; --shade: #45304a; --town: #1c1b3a; --tree: #1b2a38; }
-.hm-hero[data-sky="night"] .hm-mount { --far: #1c2a4d; --cap: #6d80ab; --rock: #1b2442; --face: #2b365c; --shade: #121a33; --town: #080f22; --tree: #0a1626; }
-.hm-far { fill: var(--far); opacity: .75; }
-.hm-cap { fill: var(--cap); opacity: .85; }
-.hm-rock { fill: var(--rock); }
-.hm-lit-face { fill: var(--face); }
-.hm-dark-face { fill: var(--shade); }
-.hm-cave { fill: var(--shade); }
-.hm-museum { fill: #cfd8e6; opacity: .8; }
-.hm-house { fill: #f4f1ea; }
-.hm-stairs { fill: none; stroke: var(--face); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.hm-town { fill: var(--town); }
-.hm-trees { fill: var(--tree); }
-.hm-windows { fill: #ffd98a; opacity: 0; }
-.hm-hero:is([data-sky="dawn"], [data-sky="dusk"], [data-sky="night"]) .hm-windows { opacity: .9; }
-.hm-hero[data-sky="night"] .hm-museum { opacity: .35; }
-.hm-snowcap { fill: #f3f7ff; display: none; }
-.hm-hero[data-weather="snow"] .hm-snowcap { display: block; }
-.hm-hero:is([data-weather="cloudy"], [data-weather="fog"], [data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) .hm-mount { filter: saturate(.55) brightness(.9); }
-
 /* ---------- the weather in Osh (data-weather): clear, partly, cloudy, fog, rain, snow, thunder ---------- */
 .hm-cloud-4, .hm-cloud-5, .hm-cloud-6, .hm-deck, .hm-fog, .hm-fall, .hm-flash, .hm-bolt { display: none; }
 .hm-hero[data-weather="clear"] .hm-cloud { display: none; }
@@ -116,6 +93,10 @@
 @keyframes hm-flash { 0%, 100%, 3%, 6%, 61%, 66% { opacity: 0; } 4% { opacity: .5; } 62% { opacity: .35; } }
 @keyframes hm-bolt { 0%, 100%, 3%, 7%, 61%, 67% { opacity: 0; transform: none; } 4%, 5% { opacity: 1; transform: none; }
     8%, 60% { transform: translateX(-230px) scaleX(-1); } 62%, 64% { opacity: 1; transform: translateX(-230px) scaleX(-1); } }
+.hm-ridge { position: absolute; left: -3%; bottom: -2px; width: 106%; height: 55%; }
+.hm-ridge-far { fill: #2b4a74; }
+.hm-ridge-near { height: 38%; fill: #12223f; }
+@keyframes hm-twinkle { from { opacity: .35; } to { opacity: .85; } }
 .hm-hero-body { padding: 36px 36px 30px; }
 .hm .hm-hero h1 { margin: 0; color: #fff; font-size: clamp(30px, 5vw, 50px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 .hm-lead { margin: 8px 0 20px; font-size: clamp(15px, 2vw, 19px); color: #e6edf9; }
@@ -244,7 +225,6 @@
     .hm-hero[data-weather] :is(.hm-cloud-5, .hm-cloud-6) { display: none; }
     .hm-hero[data-weather] .hm-cloud { opacity: .3; }
     .hm-deck { height: 130px; opacity: .55; }
-    .hm-mount { height: 56%; }
     .hm .hm-hero h1 { font-size: 24px; }
     .hm-lead { margin: 2px 0 10px; font-size: 14px; }
     .hm .hm-actions { gap: 8px; }
