@@ -38,7 +38,7 @@
             .then(function (data) { if (data) hero.setAttribute('data-weather', data.weather); })
             .catch(function () {});
     }
-    if (hero && window.fetch) {
+    if (hero && window.fetch && !hero.hasAttribute('data-weather-forced')) {
         weather();
         window.setInterval(weather, 600000);
         document.addEventListener('visibilitychange', weather);

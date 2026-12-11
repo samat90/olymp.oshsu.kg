@@ -96,7 +96,12 @@ class HomeView(PostList):
     def get_context_data(self, **kwargs):
         context = super(HomeView, self).get_context_data(**kwargs)
         context['hm'] = home.blocks(self.request)
-        context['sky_weather'] = weather.known()
+        # ?weather=snow shows any sky, to look at it: for superusers and on the local copy.
+        forced = self.request.GET.get('weather')
+        if forced not in weather.SKIES or not (settings.DEBUG or self.request.user.is_superuser):
+            forced = None
+        context['sky_forced'] = forced
+        context['sky_weather'] = forced or weather.known()
         return context
 
 

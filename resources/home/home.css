@@ -39,51 +39,83 @@
 .hm-hero[data-sky="night"] .hm-cloud { opacity: .07; }
 @keyframes hm-clouds { from { transform: translateX(-30%); } to { transform: translateX(105%); } }
 
-/* ---------- the weather in Osh (data-weather): clear, partly, cloudy, fog, rain, snow ---------- */
-.hm-cloud-4, .hm-cloud-5, .hm-cloud-6, .hm-fog, .hm-fall { display: none; }
+/* ---------- Sulaiman-Too: the colours follow the hour of the sky ---------- */
+.hm-mount { position: absolute; left: 0; bottom: -1px; width: 100%; height: 62%; display: block; transition: filter 1s ease;
+    --far: #7ea0c8; --cap: #eef4ff; --rock: #7b6a60; --face: #a8917a; --shade: #55474a; --town: #17294a; --tree: #1b3a3a; }
+.hm-hero:is([data-sky="dawn"], [data-sky="dusk"]) .hm-mount { --far: #6d5c86; --cap: #ffd2c4; --rock: #6a4553; --face: #b9705c; --shade: #45304a; --town: #1c1b3a; --tree: #1b2a38; }
+.hm-hero[data-sky="night"] .hm-mount { --far: #1c2a4d; --cap: #6d80ab; --rock: #1b2442; --face: #2b365c; --shade: #121a33; --town: #080f22; --tree: #0a1626; }
+.hm-far { fill: var(--far); opacity: .75; }
+.hm-cap { fill: var(--cap); opacity: .85; }
+.hm-rock { fill: var(--rock); }
+.hm-lit-face { fill: var(--face); }
+.hm-dark-face { fill: var(--shade); }
+.hm-cave { fill: var(--shade); }
+.hm-museum { fill: #cfd8e6; opacity: .8; }
+.hm-house { fill: #f4f1ea; }
+.hm-stairs { fill: none; stroke: var(--face); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.hm-town { fill: var(--town); }
+.hm-trees { fill: var(--tree); }
+.hm-windows { fill: #ffd98a; opacity: 0; }
+.hm-hero:is([data-sky="dawn"], [data-sky="dusk"], [data-sky="night"]) .hm-windows { opacity: .9; }
+.hm-hero[data-sky="night"] .hm-museum { opacity: .35; }
+.hm-snowcap { fill: #f3f7ff; display: none; }
+.hm-hero[data-weather="snow"] .hm-snowcap { display: block; }
+.hm-hero:is([data-weather="cloudy"], [data-weather="fog"], [data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) .hm-mount { filter: saturate(.55) brightness(.9); }
+
+/* ---------- the weather in Osh (data-weather): clear, partly, cloudy, fog, rain, snow, thunder ---------- */
+.hm-cloud-4, .hm-cloud-5, .hm-cloud-6, .hm-deck, .hm-fog, .hm-fall, .hm-flash, .hm-bolt { display: none; }
 .hm-hero[data-weather="clear"] .hm-cloud { display: none; }
-.hm-hero:is([data-weather="cloudy"], [data-weather="rain"], [data-weather="snow"]) .hm-cloud { display: block; opacity: .38; }
-.hm-hero:is([data-weather="cloudy"], [data-weather="rain"], [data-weather="snow"])[data-sky="night"] .hm-cloud { opacity: .13; }
-.hm-cloud-4 { top: 2%; animation-duration: 95s; animation-delay: -5s; }
-.hm-cloud-5 { top: 19%; animation-duration: 78s; animation-delay: -39s; }
-.hm-cloud-6 { top: 39%; animation-duration: 115s; animation-delay: -92s; }
-/* An overcast sky is greyer: a veil over the colours of the hour, under the sun and the clouds. */
-.hm-sky::before { content: ''; position: absolute; inset: 0; background: #5b6678; opacity: 0; transition: opacity 1s ease; }
-.hm-hero:is([data-weather="cloudy"], [data-weather="fog"]) .hm-sky::before { opacity: .45; }
-.hm-hero:is([data-weather="rain"], [data-weather="snow"]) .hm-sky::before { opacity: .55; }
+.hm-hero[data-weather="partly"] .hm-cloud { opacity: .6; scale: 1.15; }
+.hm-hero[data-weather="partly"] :is(.hm-cloud-4, .hm-cloud-5) { display: block; }
+.hm-hero[data-weather="partly"][data-sky="night"] .hm-cloud { opacity: .2; }
+/* An overcast sky: a grey veil over the colours of the hour and two decks of cloud moving at different speeds. */
+.hm-sky::before { content: ''; position: absolute; inset: 0; background: #66718a; opacity: 0; transition: opacity 1s ease; }
+.hm-hero:is([data-weather="cloudy"], [data-weather="fog"]) .hm-sky::before { opacity: .6; }
+.hm-hero:is([data-weather="rain"], [data-weather="snow"]) .hm-sky::before { opacity: .7; }
+.hm-hero[data-weather="thunder"] .hm-sky::before { background: #333a4e; opacity: .8; }
 .hm-hero[data-sky="night"] .hm-sky::before { background: #1c212c; }
+.hm-hero:is([data-weather="cloudy"], [data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) .hm-cloud { display: none; }
+.hm-deck { position: absolute; top: -14px; left: -640px; right: 0; height: 160px; opacity: .72; }
+.hm-hero:is([data-weather="cloudy"], [data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) .hm-deck { display: block; }
+.hm-deck-1 { animation: hm-deck-1 48s linear infinite; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='160'%3E%3Cg fill='%23c3ccda'%3E%3Cellipse cx='120' cy='70' rx='88' ry='26'/%3E%3Ccircle cx='84' cy='61' r='30'/%3E%3Ccircle cx='124' cy='45' r='41'/%3E%3Ccircle cx='164' cy='63' r='28'/%3E%3C/g%3E%3Cg fill='%23aeb8c9'%3E%3Cellipse cx='350' cy='48' rx='80' ry='24'/%3E%3Ccircle cx='318' cy='40' r='28'/%3E%3Ccircle cx='354' cy='26' r='38'/%3E%3Ccircle cx='390' cy='42' r='26'/%3E%3C/g%3E%3Cg fill='%23d3dae6'%3E%3Cellipse cx='520' cy='86' rx='68' ry='20'/%3E%3Ccircle cx='492' cy='79' r='23'/%3E%3Ccircle cx='523' cy='67' r='32'/%3E%3Ccircle cx='554' cy='80' r='22'/%3E%3C/g%3E%3C/svg%3E") repeat-x; }
+.hm-deck-2 { left: -560px; top: 22px; animation: hm-deck-2 70s linear infinite; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='150'%3E%3Cg fill='%238e99ad'%3E%3Cellipse cx='90' cy='46' rx='68' ry='20'/%3E%3Ccircle cx='62' cy='39' r='23'/%3E%3Ccircle cx='93' cy='27' r='32'/%3E%3Ccircle cx='124' cy='40' r='22'/%3E%3C/g%3E%3Cg fill='%239aa5b8'%3E%3Cellipse cx='300' cy='80' rx='84' ry='25'/%3E%3Ccircle cx='266' cy='71' r='29'/%3E%3Ccircle cx='304' cy='56' r='39'/%3E%3Ccircle cx='342' cy='73' r='27'/%3E%3C/g%3E%3Cg fill='%237f8aa0'%3E%3Cellipse cx='440' cy='38' rx='60' ry='18'/%3E%3Ccircle cx='416' cy='32' r='21'/%3E%3Ccircle cx='443' cy='21' r='28'/%3E%3Ccircle cx='470' cy='33' r='19'/%3E%3C/g%3E%3C/svg%3E") repeat-x; }
+.hm-hero:is([data-weather="rain"], [data-weather="thunder"]) .hm-deck { filter: brightness(.72); }
+.hm-hero[data-sky="night"] .hm-deck { opacity: .3; }
+@keyframes hm-deck-1 { to { transform: translateX(640px); } }
+@keyframes hm-deck-2 { to { transform: translateX(560px); } }
 /* The sun and the moon only show through, and there are no stars behind the clouds. */
 .hm-hero[data-weather="partly"] .hm-stars { opacity: .5; }
-.hm-hero:is([data-weather="cloudy"], [data-weather="fog"], [data-weather="rain"], [data-weather="snow"]) .hm-stars { display: none; }
-.hm-hero:is([data-weather="cloudy"], [data-weather="fog"], [data-weather="rain"], [data-weather="snow"]) :is(.hm-sun, .hm-moon) { opacity: .3; }
-/* Rain and snow: a tiled layer one tile taller than the sky moves down by exactly one tile, so the loop has no seam. */
-.hm-fall { position: absolute; left: 0; right: 0; top: -240px; bottom: 0; }
-.hm-hero:is([data-weather="rain"], [data-weather="snow"]) .hm-fall { display: block; }
-.hm-hero[data-weather="rain"] .hm-fall {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='240'%3E%3Cpath stroke='%23cfe0ff' stroke-width='1.4' stroke-linecap='round' d='M14 8l-4 18M62 36l-4 18M102 14l-4 18M36 84l-4 18M86 96l-4 18M16 140l-4 18M66 156l-4 18M110 132l-4 18M42 202l-4 18M94 206l-4 18'/%3E%3C/svg%3E");
-    animation: hm-fall .75s linear infinite; }
-.hm-hero[data-weather="snow"] .hm-fall {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='240'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='14' cy='18' r='2.2'/%3E%3Ccircle cx='68' cy='42' r='1.6'/%3E%3Ccircle cx='104' cy='12' r='1.3'/%3E%3Ccircle cx='38' cy='86' r='1.4'/%3E%3Ccircle cx='92' cy='104' r='2.4'/%3E%3Ccircle cx='10' cy='140' r='1.7'/%3E%3Ccircle cx='60' cy='158' r='2'/%3E%3Ccircle cx='112' cy='166' r='1.4'/%3E%3Ccircle cx='32' cy='208' r='2.3'/%3E%3Ccircle cx='82' cy='222' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
-    animation: hm-fall 9s linear infinite; }
-.hm-fall-2 { opacity: .5; }
-.hm-hero[data-weather="rain"] .hm-fall-2 { background-position: 53px 90px; animation-duration: 1.05s; }
-.hm-hero[data-weather="snow"] .hm-fall-2 { background-position: 53px 90px; animation-duration: 14s; }
-@keyframes hm-fall { to { transform: translateY(240px); } }
-/* Fog: two soft banks over the foot of the mountain drift to and fro. */
-.hm-fog { position: absolute; inset: 0; overflow: hidden; }
+.hm-hero:is([data-weather="cloudy"], [data-weather="fog"], [data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) .hm-stars { display: none; }
+.hm-hero:is([data-weather="cloudy"], [data-weather="fog"], [data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) :is(.hm-sun, .hm-moon) { opacity: .18; }
+/* Rain and snow: a tiled layer larger than the sky moves by exactly one tile, so the loop has no seam. */
+.hm-fall { position: absolute; left: -120px; right: 0; top: -240px; bottom: 0; }
+.hm-hero:is([data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) .hm-fall { display: block; }
+.hm-hero:is([data-weather="rain"], [data-weather="thunder"]) .hm-fall { opacity: .8; animation: hm-rain 1.1s linear infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='240'%3E%3Cpath stroke='%23d8e6ff' stroke-width='2' stroke-linecap='round' d='M14 8l-5 22M62 36l-5 22M102 14l-5 22M36 84l-5 22M86 96l-5 22M16 140l-5 22M66 156l-5 22M110 132l-5 22M42 202l-5 22M94 206l-5 22'/%3E%3C/svg%3E"); }
+.hm-hero[data-weather="snow"] .hm-fall { animation: hm-snow 8s linear infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='240'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='14' cy='18' r='3.4'/%3E%3Ccircle cx='68' cy='42' r='2.4'/%3E%3Ccircle cx='104' cy='12' r='2'/%3E%3Ccircle cx='38' cy='86' r='2.2'/%3E%3Ccircle cx='92' cy='104' r='3.6'/%3E%3Ccircle cx='10' cy='140' r='2.6'/%3E%3Ccircle cx='60' cy='158' r='3'/%3E%3Ccircle cx='112' cy='166' r='2.2'/%3E%3Ccircle cx='32' cy='208' r='3.4'/%3E%3Ccircle cx='82' cy='222' r='2.3'/%3E%3C/g%3E%3C/svg%3E"); }
+.hm-hero:is([data-weather="rain"], [data-weather="thunder"]) .hm-fall-2 { opacity: .4; animation-duration: 1.5s; background-position: 53px 90px; }
+.hm-hero[data-weather="snow"] .hm-fall-2 { opacity: .55; animation-duration: 13s; background-position: 53px 90px; }
+@keyframes hm-rain { to { transform: translate(-0px, 240px); } }
+@keyframes hm-snow { to { transform: translate(120px, 240px); } }
+/* Fog and mist: a haze over everything and three banks drifting to and fro over the mountain. */
+.hm-fog { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(to bottom, rgba(205, 214, 228, .08), rgba(205, 214, 228, .26)); }
 .hm-hero[data-weather="fog"] .hm-fog { display: block; }
-.hm-fog::before, .hm-fog::after { content: ''; position: absolute; left: -50%; width: 200%; bottom: 0; height: 75%;
-    animation: hm-fog 26s ease-in-out infinite alternate;
-    background: radial-gradient(ellipse 22% 38% at 20% 70%, rgba(225, 232, 242, .5), transparent 100%),
-        radial-gradient(ellipse 28% 32% at 52% 82%, rgba(225, 232, 242, .55), transparent 100%),
-        radial-gradient(ellipse 24% 36% at 82% 62%, rgba(225, 232, 242, .45), transparent 100%); }
-.hm-fog::after { bottom: 18%; opacity: .6; animation-duration: 38s; animation-direction: alternate-reverse; }
+.hm-fog::before, .hm-fog::after { content: ''; position: absolute; left: -50%; width: 200%; bottom: 0; height: 85%;
+    animation: hm-fog 16s ease-in-out infinite alternate;
+    background: radial-gradient(ellipse 18% 24% at 18% 72%, rgba(232, 238, 246, .8), transparent 100%),
+        radial-gradient(ellipse 24% 20% at 48% 84%, rgba(232, 238, 246, .85), transparent 100%),
+        radial-gradient(ellipse 20% 22% at 78% 62%, rgba(232, 238, 246, .7), transparent 100%); }
+.hm-fog::after { bottom: 22%; opacity: .7; animation-duration: 23s; animation-direction: alternate-reverse; }
 .hm-hero[data-sky="night"] .hm-fog { opacity: .45; }
-@keyframes hm-fog { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
-.hm-ridge { position: absolute; left: -3%; bottom: -2px; width: 106%; height: 55%; }
-.hm-ridge-far { fill: #2b4a74; }
-.hm-ridge-near { height: 38%; fill: #12223f; }
-@keyframes hm-twinkle { from { opacity: .35; } to { opacity: .85; } }
+@keyframes hm-fog { from { transform: translateX(-16%); } to { transform: translateX(16%); } }
+/* A thunderstorm: now and then a bolt and a short flash (two in eleven seconds, none with reduced motion). */
+.hm-flash { position: absolute; inset: 0; background: #e8efff; opacity: 0; }
+.hm-bolt { position: absolute; left: 66%; top: 4%; width: 54px; height: 62%; fill: #fff6c8; opacity: 0; filter: drop-shadow(0 0 8px #bcd2ff); }
+.hm-hero[data-weather="thunder"] :is(.hm-flash, .hm-bolt) { display: block; }
+.hm-hero[data-weather="thunder"] .hm-flash { animation: hm-flash 11s linear infinite; }
+.hm-hero[data-weather="thunder"] .hm-bolt { animation: hm-bolt 11s linear infinite; }
+@keyframes hm-flash { 0%, 100%, 3%, 6%, 61%, 66% { opacity: 0; } 4% { opacity: .5; } 62% { opacity: .35; } }
+@keyframes hm-bolt { 0%, 100%, 3%, 7%, 61%, 67% { opacity: 0; transform: none; } 4%, 5% { opacity: 1; transform: none; }
+    8%, 60% { transform: translateX(-230px) scaleX(-1); } 62%, 64% { opacity: 1; transform: translateX(-230px) scaleX(-1); } }
 .hm-hero-body { padding: 36px 36px 30px; }
 .hm .hm-hero h1 { margin: 0; color: #fff; font-size: clamp(30px, 5vw, 50px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 .hm-lead { margin: 8px 0 20px; font-size: clamp(15px, 2vw, 19px); color: #e6edf9; }
@@ -210,7 +242,9 @@
     .hm-moon { opacity: .7; }
     /* A narrow sky holds fewer and paler clouds. */
     .hm-hero[data-weather] :is(.hm-cloud-5, .hm-cloud-6) { display: none; }
-    .hm-hero[data-weather] .hm-cloud { opacity: .22; }
+    .hm-hero[data-weather] .hm-cloud { opacity: .3; }
+    .hm-deck { height: 130px; opacity: .55; }
+    .hm-mount { height: 56%; }
     .hm .hm-hero h1 { font-size: 24px; }
     .hm-lead { margin: 2px 0 10px; font-size: 14px; }
     .hm .hm-actions { gap: 8px; }
@@ -233,7 +267,8 @@
     .hm .hm-shelf h2 small { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .hm-stars, .hm-cloud, .hm-hero .hm-fall, .hm-fog::before, .hm-fog::after { animation: none; }
+    .hm-stars, .hm-cloud, .hm-hero .hm-deck, .hm-hero .hm-fall, .hm-fog::before, .hm-fog::after { animation: none; }
+    .hm-hero .hm-flash, .hm-hero .hm-bolt { animation: none; }
     .hm-sky::before { transition: none; }
     .hm-cloud-4 { transform: translateX(5%); }
     .hm-cloud-5 { transform: translateX(40%); }
