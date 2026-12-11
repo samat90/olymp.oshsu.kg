@@ -1,5 +1,6 @@
 {% macro num(value) %}{{ "{:,}".format(value).replace(",", "\u00a0") }}{% endmacro %}
-<section class="hm-hero" aria-labelledby="hm-title">
+<section class="hm-hero" aria-labelledby="hm-title" data-weather="{{ sky_weather }}"
+         data-weather-url="{{ url('home_weather') }}">
     <div class="hm-sky" aria-hidden="true">
         <span class="hm-stars"></span>
         <span class="hm-sun"></span>
@@ -7,9 +8,16 @@
         <span class="hm-cloud hm-cloud-1"></span>
         <span class="hm-cloud hm-cloud-2"></span>
         <span class="hm-cloud hm-cloud-3"></span>
+        <span class="hm-cloud hm-cloud-4"></span>
+        <span class="hm-cloud hm-cloud-5"></span>
+        <span class="hm-cloud hm-cloud-6"></span>
         {# The ridge of Sulaiman-Too, the mountain in the middle of Osh. #}
         <svg class="hm-ridge hm-ridge-far" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 200V150l90-30 70 18 110-70 60 34 90-52 70 46 80-16 130 62 90-44 80 30 120-78 70 52 140 38V200z"/></svg>
         <svg class="hm-ridge hm-ridge-near" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 200v-34l140-20 100 24 90-44 60 20 70-56 60 40 50-22 90 66 120 18 140-26 110-50 80 34 90 6V200z"/></svg>
+        {# The weather in Osh (data-weather): which of these shows is decided in home.css. #}
+        <span class="hm-fog"></span>
+        <span class="hm-fall hm-fall-1"></span>
+        <span class="hm-fall hm-fall-2"></span>
     </div>
     <div class="hm-hero-body">
         <h1 id="hm-title">OshSU Olymp</h1>

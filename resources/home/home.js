@@ -30,6 +30,20 @@
         window.setInterval(sky, 60000);
     }
 
+    // The weather in Osh: the server asks the weather service, the open page asks the server every ten minutes.
+    function weather() {
+        if (document.hidden) return;
+        window.fetch(hero.getAttribute('data-weather-url'), {credentials: 'same-origin'})
+            .then(function (reply) { return reply.ok ? reply.json() : null; })
+            .then(function (data) { if (data) hero.setAttribute('data-weather', data.weather); })
+            .catch(function () {});
+    }
+    if (hero && window.fetch) {
+        weather();
+        window.setInterval(weather, 600000);
+        document.addEventListener('visibilitychange', weather);
+    }
+
     // Thousands are separated by a thin unbreakable space: 12 067.
     function spaced(value) {
         return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');

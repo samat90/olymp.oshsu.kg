@@ -108,6 +108,7 @@ def paged_list_view(view, name):
 urlpatterns = [
     path('', blog.HomeView.as_view(title=_('Home')), kwargs={'page': 1}, name='home'),
     path('home-stats/', blog.home_stats, name='home_stats'),
+    path('home-weather/', blog.home_weather, name='home_weather'),
     path('about/', about.about, name='about'),
     path('guide/', guide.guide, name='guide'),
     path('tos/', legal.tos, name='tos'),

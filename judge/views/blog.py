@@ -9,7 +9,7 @@ from django.views.generic import ListView
 from judge.comments import CommentedDetailView
 from judge.models import BlogPost, Comment, Contest, Language, Problem, ProblemClarification, Profile, Submission, \
     Ticket
-from judge.utils import home
+from judge.utils import home, weather
 from judge.utils.cachedict import CacheDict
 from judge.utils.diggpaginator import DiggPaginator
 from judge.utils.opengraph import generate_opengraph
@@ -96,11 +96,16 @@ class HomeView(PostList):
     def get_context_data(self, **kwargs):
         context = super(HomeView, self).get_context_data(**kwargs)
         context['hm'] = home.blocks(self.request)
+        context['sky_weather'] = weather.known()
         return context
 
 
 def home_stats(request):
     return JsonResponse(home.counts())
+
+
+def home_weather(request):
+    return JsonResponse(weather.current())
 
 
 class PostView(TitleMixin, CommentedDetailView):
