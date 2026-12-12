@@ -7,6 +7,7 @@ from io import StringIO
 
 from django.apps import apps
 from django.core.management import call_command
+from django.db import connection
 from django.test import TestCase, override_settings
 
 from judge.management.commands.load_quizzes import DEFAULT_DIR
@@ -44,6 +45,11 @@ class LoadQuizzesTest(TestCase):
             self.assertTrue(quiz.cover)
             with open(os.path.join(DEFAULT_DIR, quiz.key, 'quiz.json'), encoding='utf-8') as f:
                 self.assertEqual(quiz.questions.count(), len(json.load(f)['questions']), quiz.key)
+        # A fresh test database has no table statistics, and the options join could get a plan that ran for
+        # many minutes; analysing the tables first keeps it quick.
+        if connection.vendor == 'postgresql':
+            with connection.cursor() as cursor:
+                cursor.execute('ANALYZE judge_option, judge_question, judge_quiz')
         for question in QuizQuestion.objects.prefetch_related('options'):
             key = build_key(question)
             if question.type in ('single', 'code', 'truefalse'):

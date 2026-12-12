@@ -61,6 +61,25 @@ def right_answers(block):
     return post
 
 
+def options_per_question(course):
+    """Correct options per question of the course, {question id: count}.
+
+    A join of options over the whole course on a fresh test database (no table statistics yet) could get a plan
+    that ran for many minutes, so the tables are analysed first and the options are read by question ids.
+    """
+    from django.db import connection
+    if connection.vendor == 'postgresql':
+        with connection.cursor() as cursor:
+            cursor.execute('ANALYZE judge_courseoption, judge_coursequestion, judge_courseblock, judge_courselesson')
+    question_ids = list(CourseQuestion.objects.filter(block__lesson__course=course).order_by()
+                        .values_list('id', flat=True))
+    correct = {}
+    for question_id, is_correct in CourseOption.objects.filter(question_id__in=question_ids).order_by() \
+            .values_list('question_id', 'is_correct'):
+        correct[question_id] = correct.get(question_id, 0) + is_correct
+    return correct
+
+
 @override_settings(LANGUAGE_CODE='ru')
 class CourseBase(TestCase):
     def setUp(self):
@@ -1235,12 +1254,7 @@ class ReadyMadeCourseTests(CourseBase):
         self.assertTrue(author.profile.is_teacher)
         self.assertGreaterEqual(course.modules.count(), 10)
         self.assertGreaterEqual(CourseQuestion.objects.filter(block__lesson__course=course).count(), 60)
-        # One query for all options, without the default ordering: its joins over the whole course made a plan
-        # on a fresh test database that ran for many minutes (CI stopped by time on 2026-12-12).
-        correct = {}
-        for question_id, is_correct in CourseOption.objects.filter(question__block__lesson__course=course) \
-                .order_by().values_list('question_id', 'is_correct'):
-            correct[question_id] = correct.get(question_id, 0) + is_correct
+        correct = options_per_question(course)
         for question_id, text, kind in CourseQuestion.objects.filter(block__lesson__course=course) \
                 .order_by().values_list('id', 'text', 'type'):
             self.assertTrue(correct.get(question_id), text)
@@ -1377,12 +1391,7 @@ class CourseRefreshTests(CourseBase):
         self.assertGreaterEqual(CourseQuestion.objects.filter(block__lesson__course=course).count(), 300)
         self.assertGreaterEqual(course.lessons.filter(blocks__type=CourseBlock.VIDEO).distinct().count(), 35)
         self.assertTrue(course.certificate)
-        # One query for all options, without the default ordering: its joins over the whole course made a plan
-        # on a fresh test database that ran for many minutes (CI stopped by time on 2026-12-12).
-        correct = {}
-        for question_id, is_correct in CourseOption.objects.filter(question__block__lesson__course=course) \
-                .order_by().values_list('question_id', 'is_correct'):
-            correct[question_id] = correct.get(question_id, 0) + is_correct
+        correct = options_per_question(course)
         for question_id, text, kind in CourseQuestion.objects.filter(block__lesson__course=course) \
                 .order_by().values_list('id', 'text', 'type'):
             self.assertTrue(correct.get(question_id), text)

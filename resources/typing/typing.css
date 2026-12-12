@@ -55,7 +55,7 @@
 .ty-lesson:hover { border-color: var(--ty-primary); transform: translateY(-1px); }
 .ty-lesson .ty-num { font-size: 11px; }
 .ty-lesson .ty-keys { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.ty-lesson.ty-lesson-wide .ty-keys { white-space: normal; line-height: 1.15; }
+.ty-lesson.ty-lesson-wide .ty-keys { white-space: normal; line-height: 1.15; word-break: normal; overflow-wrap: normal; hyphens: manual; }
 .ty-lesson .ty-num { color: var(--ty-muted); font-weight: 600; }
 .ty-lesson .ty-keys { font-family: 'JetBrains Mono', Consolas, monospace; font-weight: 700; }
 .ty-lesson.ty-passed { border-color: var(--ty-ok); }
@@ -158,6 +158,8 @@
     .ty-group { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 4px; }
     .ty-lesson { padding: 4px 6px; font-size: 12px; }
     .ty-lesson .ty-stars { font-size: 10px; }
+    /* Groups with word titles (capitals, punctuation...): wider tiles, words are never cut in the middle. */
+    .ty-group-wide { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
     .ty-podium-place b { font-size: 22px; } .ty-podium-1 b { font-size: 26px; }
 }
 @media (max-width: 900px) {

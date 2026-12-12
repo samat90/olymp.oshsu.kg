@@ -627,7 +627,10 @@ document.addEventListener('DOMContentLoaded', function () {
             b.querySelector('.ty-keys').textContent = lessonTitle(i, kb);
             var n = done[s.layout + ':' + i] ? stars(done[s.layout + ':' + i]) : 0;
             b.querySelector('.ty-stars').innerHTML = '<b>' + '★★★'.slice(0, n) + '</b>' + '★★★'.slice(n);
-            if (SPECIAL[keys]) b.classList.add('ty-lesson-wide');
+            if (SPECIAL[keys]) {
+                b.classList.add('ty-lesson-wide');
+                group.classList.add('ty-group-wide');
+            }
             b.addEventListener('click', function () {
                 store('typing-mode', 'lesson');
                 store('typing-lesson-' + s.layout, String(i));

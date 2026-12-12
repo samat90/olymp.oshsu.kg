@@ -586,3 +586,40 @@ html[data-theme="dark"] .difficulty-hard { color: #ff7b72; }
     html[data-theme="auto"] .difficulty-medium, html:not([data-theme]) .difficulty-medium { color: #e3b341; }
     html[data-theme="auto"] .difficulty-hard, html:not([data-theme]) .difficulty-hard { color: #ff7b72; }
 }
+
+/* ---------- Phones: page-by-page fixes ---------- */
+/* Problem page: the limits in one line, the rest of the info panel opens on tap. */
+.info-more-toggle { display: none; }
+@media (max-width: 700px) {
+    .info-more-toggle, .info-more-toggle:hover {
+        display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; width: 100%; box-sizing: border-box;
+        margin: 8px 0 0; padding: 8px 12px; background: var(--ui-surface); color: var(--ui-text) !important;
+        border: 1px solid var(--ui-border); border-radius: 8px; font: inherit; font-size: 14px; line-height: 1.3;
+        text-align: left; cursor: pointer; box-shadow: none; text-shadow: none;
+    }
+    .info-more-toggle .info-more-label { margin-left: auto; color: var(--ui-accent); }
+    .info-more-toggle .fa-chevron-down { transition: transform .15s; }
+    .info-more-toggle[aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }
+    .info-more { display: none; }
+    .info-more.open { display: block; }
+
+    /* Contest tabs: the join / log-in button gets a row of its own instead of sitting on the tab line. */
+    .tabs > ul > form.contest-join-pseudotab {
+        flex: 1 0 100%; display: block; box-sizing: border-box; margin: 6px 0 8px;
+        border-radius: var(--ui-radius-sm, 8px); text-align: center;
+    }
+    .tabs > ul > form.contest-join-pseudotab input { display: block; width: 100%; text-align: center; color: inherit; }
+
+    /* Contest ranking: a narrow name column so the problem columns fit; names end with "…". */
+    #ranking-table .user-name { min-width: 0; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #ranking-table th, #ranking-table td { padding: 4px; }
+    #ranking-table .rating-column { min-width: 0; }
+
+    /* Login, sign-up, password pages: the form uses the screen width. */
+    .auth-flow-form { display: block; padding-top: 12px; }
+    .auth-flow-form > * { width: 100%; max-width: 440px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+    .sign-up-link .button, .google-button {
+        display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box;
+        padding: 0 14px; line-height: 1.2;
+    }
+}

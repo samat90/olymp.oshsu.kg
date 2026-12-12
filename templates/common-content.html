@@ -50,6 +50,12 @@
                     });
                 };
                 window.add_code_copy_buttons($(document));
+
+                $('.info-more-toggle').on('click', function () {
+                    var open = $(this).attr('aria-expanded') !== 'true';
+                    $(this).attr('aria-expanded', open ? 'true' : 'false');
+                    $('#' + $(this).attr('aria-controls')).toggleClass('open', open);
+                });
             });
         </script>
     {% endcompress %}

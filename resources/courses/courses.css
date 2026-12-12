@@ -213,6 +213,11 @@ nav.co-tree { z-index: 10; }
 @media (max-width: 900px) {
     .co-course-head { grid-template-columns: 1fr; }
     .co-side { position: static; }
+    /* The enroll block comes right after the title and teacher, before the long description. */
+    .co-course-head { row-gap: 0; }
+    .co-course-main { display: contents; }
+    .co-course-head > .co-side { order: 1; margin: 4px 0 14px; }
+    .co-course-head .co-description { order: 2; }
     .co-player { grid-template-columns: 1fr; }
     .co-tree { position: static; max-height: none; }
     .co-tree-toggle { display: inline-flex; margin-bottom: 8px; }
