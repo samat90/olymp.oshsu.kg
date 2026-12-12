@@ -273,6 +273,25 @@ class ContestMixin(object):
             }, status=403)
 
 
+# A big timer is for a live olympiad; a training stays open for years, so its
+# own window says nothing useful and only a participant's time is shown.
+BIG_TIMER_MAX_WINDOW = timedelta(days=2)
+
+
+def big_timer(contest, live_participation, now):
+    """What the big timer on the contest page shows: (time left, label) or None."""
+    if not (contest.start_time <= now < contest.end_time):
+        return None
+    if live_participation is not None and not live_participation.spectate:
+        end = live_participation.end_time
+        if end is None or end <= now:
+            return None
+        return end - now, _('Ваше время')
+    if contest.end_time - contest.start_time > BIG_TIMER_MAX_WINDOW:
+        return None
+    return contest.end_time - now, _('До конца олимпиады')
+
+
 class ContestDetail(ContestMixin, TitleMixin, CommentedDetailView):
     template_name = 'contest/contest.html'
 
@@ -284,6 +303,8 @@ class ContestDetail(ContestMixin, TitleMixin, CommentedDetailView):
 
     def get_context_data(self, **kwargs):
         context = super(ContestDetail, self).get_context_data(**kwargs)
+        timer = big_timer(self.object, context['live_participation'], context['now'])
+        context['big_timer'], context['big_timer_label'] = timer or (None, None)
         context['contest_problems'] = Problem.objects.filter(contests__contest=self.object) \
             .order_by('contests__order').defer('description') \
             .annotate(contest_points=F('contests__points'), contest_partial=F('contests__partial')) \

@@ -673,3 +673,31 @@ td.problem .statement-pdf-link {
     color: #c0392b;
     text-decoration: none;
 }
+
+/* Big timer on the page of a running olympiad */
+.big-timer {
+    margin: 14px auto 6px;
+    max-width: 420px;
+    padding: 12px 16px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-surface-2);
+    text-align: center;
+}
+.big-timer-label {
+    font-size: 14px;
+    color: var(--ui-muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+.big-timer .time-remaining {
+    display: block;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-primary-2);
+}
+@media (max-width: 600px) {
+    .big-timer .time-remaining { font-size: 34px; }
+}

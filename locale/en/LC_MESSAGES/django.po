@@ -12003,3 +12003,9 @@ msgstr "Always open: start any time."
 
 msgid "ежемесячная"
 msgstr "monthly"
+
+msgid "Ваше время"
+msgstr "Your time"
+
+msgid "До конца олимпиады"
+msgstr "Until the olympiad ends"

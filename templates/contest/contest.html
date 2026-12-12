@@ -76,6 +76,12 @@
                 {% endif %}
             {% endwith %}
         </div>
+        {% if big_timer %}
+            <div class="big-timer" role="timer" aria-live="off">
+                <div class="big-timer-label">{{ big_timer_label }}</div>
+                {{ as_countdown(big_timer) }}
+            </div>
+        {% endif %}
         {% if can_edit %}
             {% include "messages.html" %}
             <div class="organizer-tools">
