@@ -1,4 +1,4 @@
-{% set filters_on = full_text or hide_solved or has_public_editorial or category or difficulty_start != 1 or difficulty_end != 100 %}
+{% set filters_on = full_text or hide_solved or has_public_editorial or category or selected_types or difficulty_start != 1 or difficulty_end != 100 %}
 <div class="sidebox">
     <h3>{{ _('Problem search') }} <i class="fa fa-search"></i>
     </h3>
@@ -35,11 +35,6 @@
                     <label for="has_public_editorial">{{ _('Has editorial') }}</label>
                 </div>
                 {% endif %}
-                <div>
-                    <input id="show_types" type="checkbox" name="show_types" value="1"
-                            {% if show_types %} checked{% endif %}>
-                    <label for="show_types">{{ _('Показать темы') }}</label>
-                </div>
                 <div class="filter-form-group">
                     <label for="category"><i>{{ _('Category') }}</i></label>
                     <select id="category" name="category">
@@ -51,9 +46,9 @@
                         {% endfor %}
                     </select>
                 </div>
-                {% if show_types %}
+                {% if problem_types %}
                     <div class="filter-form-group">
-                        <label for="type"><i>{{ _('Problem types') }}</i></label>
+                        <label for="types"><i>{{ _('Темы') }}</i></label>
                         <select id="types" name="type" multiple>
                             {% for type in problem_types %}
                                 <option value="{{ type.id }}"{% if type.id in selected_types %} selected{% endif %}>
@@ -61,6 +56,10 @@
                                 </option>
                             {% endfor %}
                         </select>
+                        <div class="types-mode">
+                            <label><input type="radio" name="types_mode" value="any"{% if not types_all %} checked{% endif %}> {{ _('любая из выбранных') }}</label>
+                            <label><input type="radio" name="types_mode" value="all"{% if types_all %} checked{% endif %}> {{ _('все выбранные') }}</label>
+                        </div>
                     </div>
                 {% endif %}
                 <div class="form-label">{{ _('Difficulty') }} (1–100%)</div>

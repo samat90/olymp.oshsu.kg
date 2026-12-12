@@ -20,13 +20,16 @@ from judge.utils.languages import problem_languages
 from judge.utils.problem_data import ProblemDataCompiler
 from judge.utils.problem_import import build_tests_zip
 from judge.utils.test_files import pair_test_files
+from judge.utils.topic_rules import DETAILED_TOPICS
 
 logger = logging.getLogger('judge.teacher_problems')
 
-# The two categories and the fourteen topics of the site (migrations 0171, 0172). Teachers cannot add more.
+# The two categories and the topics of the site: fourteen general ones (migrations 0171, 0172) and the
+# detailed ones (migration 0221). Teachers cannot add more.
 CATEGORIES = ('training', 'olympiad')
 TOPICS = ('Реализация', 'Математика', 'Теория чисел', 'Комбинаторика', 'Геометрия', 'Строки', 'Массивы',
-          'Сортировка', 'Двоичный поиск', 'Жадные', 'DP', 'Графы', 'Структуры данных', 'Теория игр')
+          'Сортировка', 'Двоичный поиск', 'Жадные', 'DP', 'Графы', 'Структуры данных',
+          'Теория игр') + tuple(key for key, _ in DETAILED_TOPICS)
 POINTS = 100
 MAX_PROBLEMS = 500
 MAX_TESTS = 200

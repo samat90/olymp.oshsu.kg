@@ -486,7 +486,12 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, ListView
         if self.category is not None:
             queryset = queryset.filter(group__id=self.category)
         if self.selected_types:
-            queryset = queryset.filter(types__in=self.selected_types)
+            if self.types_all:
+                # Every chosen topic: one join per topic, so that each has to match.
+                for type_id in set(self.selected_types):
+                    queryset = queryset.filter(types=type_id)
+            else:
+                queryset = queryset.filter(types__in=self.selected_types)
         if 'search' in self.request.GET:
             self.search_query = query = ' '.join(self.request.GET.getlist('search')).strip()
             if query:
@@ -522,8 +527,9 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, ListView
         context['full_text'] = 0 if self.in_contest else int(self.full_text)
         context['category'] = self.category
         context['categories'] = ProblemGroup.objects.all()
-        if self.show_types:
+        if not self.in_contest:
             context['selected_types'] = self.selected_types
+            context['types_all'] = self.types_all
             context['problem_types'] = ProblemType.objects.all()
         context['has_fts'] = settings.ENABLE_FTS
         context['search_query'] = self.search_query
@@ -582,6 +588,7 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, ListView
         self.search_query = None
         self.category = None
         self.selected_types = []
+        self.types_all = request.GET.get('types_mode') == 'all'
 
         # This actually copies into the instance dictionary...
         self.all_sorts = set(self.all_sorts)

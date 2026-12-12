@@ -643,3 +643,26 @@ html[data-theme="dark"] .difficulty-hard { color: #ff7b72; }
         padding: 0 14px; line-height: 1.2;
     }
 }
+
+/* Problem topics: "any of" or "all of" the chosen topics, and topics in the list open the list of that topic. */
+.types-mode {
+    margin-top: 0.4em;
+    font-size: 0.9em;
+}
+
+.types-mode label {
+    display: inline-block;
+    margin-right: 0.8em;
+    cursor: pointer;
+}
+
+td.category .topic-link {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dotted currentColor;
+}
+
+td.category .topic-link:hover {
+    color: var(--accent, #1958c1);
+    border-bottom-style: solid;
+}

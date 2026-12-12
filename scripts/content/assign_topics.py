@@ -1,53 +1,75 @@
-"""Complete missing topic labels and classify the six existing contest tasks."""
+"""Suggest detailed topics for archive problems from their names and statements, and add them.
+
+Without --apply it only prints what would be added. With --apply it first saves every touched problem's
+current topics to the backup file, then adds the suggested topics. Topics a problem already has are kept:
+nothing is replaced or removed.
+
+    python scripts/content/assign_topics.py                       # see the suggestions
+    python scripts/content/assign_topics.py --apply --backup topics-backup.json
+"""
 import argparse
 import json
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
-os.environ.setdefault('DJANGO_SETTINGS_MODULE','dmoj.settings')
-import django
-django.setup()
-from django.db import transaction
-from judge.models import Problem, ProblemType
-from judge.signals import problem_update
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dmoj.settings')
 
-TOPICS = {'nn26-bells':'Математика','nn26-desks':'Математика',
-          'nn26-abiturients':'Сортировка','nn26-digitsort':'Сортировка',
-          'nn26-trails':'Графы','nn26-pik-lenin':'DP'}
+
+def plan(problems, types):
+    """{problem: [ProblemType to add]} for the problems that get at least one new topic."""
+    from judge.utils.topic_rules import suggest_topics
+    result = {}
+    for problem in problems:
+        have = {t.name for t in problem.types.all()}
+        new = [types[key] for key in suggest_topics(problem.name, problem.description)
+               if key in types and key not in have]
+        if new:
+            result[problem] = new
+    return result
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('backup',type=Path)
-    parser.add_argument('--apply',action='store_true')
-    args=parser.parse_args()
+    import django
+    django.setup()
+    from django.db import transaction
+    from judge.models import Problem, ProblemType
+    from judge.signals import problem_update
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--apply', action='store_true', help='add the suggested topics')
+    parser.add_argument('--backup', type=Path, help='file for the topics as they were (needed with --apply)')
+    parser.add_argument('--show', type=int, default=30, help='how many problems to list (default 30)')
+    args = parser.parse_args()
+    if args.apply and args.backup is None:
+        parser.error('--apply needs --backup')
+    if args.apply and args.backup.exists():
+        parser.error('%s already exists' % args.backup)
+
     with transaction.atomic():
-        types={t.name:t for t in ProblemType.objects.select_for_update()}
-        problems={p.code:p for p in Problem.objects.select_for_update().filter(code__in=TOPICS)}
-        assert set(problems)==set(TOPICS)
-        uncategorized={t.pk for t in types.values() if t.name=='uncategorized'}
-        before={'types':list(ProblemType.objects.values('id','name','full_name')),
-                'problem_types':{code:list(p.types.values_list('id',flat=True)) for code,p in problems.items()}}
-        for code,problem in problems.items():
-            assert set(before['problem_types'][code]) <= uncategorized, 'Task already has a reviewed topic: '+code
-            assert TOPICS[code] in types
+        types = {t.name: t for t in ProblemType.objects.all()}
+        problems = Problem.objects.prefetch_related('types').order_by('code')
         if args.apply:
-            if args.backup.exists():
-                raise ValueError('Topic backup already exists')
-            args.backup.write_text(json.dumps(before,ensure_ascii=False,indent=2),encoding='utf-8')
-            for topic in types.values():
-                if not topic.full_name:
-                    topic.full_name={'DP':'Динамическое программирование','Жадные':'Жадные алгоритмы'}.get(topic.name,topic.name)
-                    topic.save(update_fields=['full_name'])
-            for code,problem in problems.items():
-                problem.types.set([types[TOPICS[code]]])
+            problems = problems.select_for_update()
+        changes = plan(problems, types)
+        counts = Counter(t.name for new in changes.values() for t in new)
+        for problem, new in list(changes.items())[:args.show]:
+            print('%s  %s: + %s' % (problem.code, problem.name, ', '.join(t.name for t in new)))
+        if len(changes) > args.show:
+            print('... and %d more problems' % (len(changes) - args.show))
+        if args.apply:
+            before = {p.code: [t.name for t in p.types.all()] for p in changes}
+            args.backup.write_text(json.dumps(before, ensure_ascii=False, indent=2), encoding='utf-8')
+            for problem, new in changes.items():
+                problem.types.add(*new)
     if args.apply:
-        for problem in problems.values():
-            problem_update(Problem,problem)
-    print(json.dumps(dict(mode='apply' if args.apply else 'check', classified=len(problems))))
+        for problem in changes:
+            problem_update(Problem, problem)
+    print(json.dumps({'mode': 'apply' if args.apply else 'check', 'problems': len(changes),
+                      'topics': dict(counts)}, ensure_ascii=False))
 
 
-if __name__=='__main__':
+if __name__ == '__main__':
     main()
