@@ -1235,11 +1235,17 @@ class ReadyMadeCourseTests(CourseBase):
         self.assertTrue(author.profile.is_teacher)
         self.assertGreaterEqual(course.modules.count(), 10)
         self.assertGreaterEqual(CourseQuestion.objects.filter(block__lesson__course=course).count(), 60)
-        for question in CourseQuestion.objects.filter(block__lesson__course=course):
-            options = list(question.options.all())
-            self.assertTrue(any(o.is_correct for o in options), question.text)
-            if question.type == CourseQuestion.SINGLE:
-                self.assertEqual(sum(o.is_correct for o in options), 1, question.text)
+        # One query for all options, without the default ordering: its joins over the whole course made a plan
+        # on a fresh test database that ran for many minutes (CI stopped by time on 2026-12-12).
+        correct = {}
+        for question_id, is_correct in CourseOption.objects.filter(question__block__lesson__course=course) \
+                .order_by().values_list('question_id', 'is_correct'):
+            correct[question_id] = correct.get(question_id, 0) + is_correct
+        for question_id, text, kind in CourseQuestion.objects.filter(block__lesson__course=course) \
+                .order_by().values_list('id', 'text', 'type'):
+            self.assertTrue(correct.get(question_id), text)
+            if kind == CourseQuestion.SINGLE:
+                self.assertEqual(correct[question_id], 1, text)
         lessons = course.lessons.count()
         self.assertIn('already on the site', self.load())
         self.assertEqual(course.lessons.count(), lessons)
@@ -1371,9 +1377,15 @@ class CourseRefreshTests(CourseBase):
         self.assertGreaterEqual(CourseQuestion.objects.filter(block__lesson__course=course).count(), 300)
         self.assertGreaterEqual(course.lessons.filter(blocks__type=CourseBlock.VIDEO).distinct().count(), 35)
         self.assertTrue(course.certificate)
-        for question in CourseQuestion.objects.filter(block__lesson__course=course):
-            options = list(question.options.all())
-            self.assertTrue(any(o.is_correct for o in options), question.text)
-            if question.type == CourseQuestion.SINGLE:
-                self.assertEqual(sum(o.is_correct for o in options), 1, question.text)
+        # One query for all options, without the default ordering: its joins over the whole course made a plan
+        # on a fresh test database that ran for many minutes (CI stopped by time on 2026-12-12).
+        correct = {}
+        for question_id, is_correct in CourseOption.objects.filter(question__block__lesson__course=course) \
+                .order_by().values_list('question_id', 'is_correct'):
+            correct[question_id] = correct.get(question_id, 0) + is_correct
+        for question_id, text, kind in CourseQuestion.objects.filter(block__lesson__course=course) \
+                .order_by().values_list('id', 'text', 'type'):
+            self.assertTrue(correct.get(question_id), text)
+            if kind == CourseQuestion.SINGLE:
+                self.assertEqual(correct[question_id], 1, text)
         self.assertEqual(Client().get(reverse('course_detail', args=['olymp-cpp'])).status_code, 200)
