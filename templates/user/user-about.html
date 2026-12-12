@@ -36,7 +36,7 @@
         {% endif %}
 
         {% if user.about %}
-            <section class="up-self">
+            <section class="up-self up-panel">
                 <h4>{{ _('О себе') }}</h4>
                 {% cache 86400 'user_about' user.id MATH_ENGINE %}
                     {{ user.about|markdown('self-description', MATH_ENGINE)|reference|str|safe }}
@@ -81,10 +81,12 @@
         </section>
 
         {% if rating %}
+            <section class="up-panel up-rating">
             <h4>{{ _('Rating history') }}</h4>
             <div id="rating-chart">
                 <canvas></canvas>
             </div>
+            </section>
             <div id="rating-tooltip">
                 <div class="contest"></div>
                 <div class="date"></div>

@@ -14,9 +14,9 @@
 
 {% block body %}
 <div class="co">
-    <div class="co-hero">
+    <div class="co-hero page-head">
         <div style="flex:1 1 260px">
-            <h1 class="co-h1">{{ _('Курсы') }}</h1>
+            <h1 class="co-h1 page-title">{{ _('Курсы') }}</h1>
             <p>{{ _('Учитесь в своём темпе: уроки, тесты, задания и сертификат.') }}</p>
         </div>
         {% if request.user.is_authenticated %}

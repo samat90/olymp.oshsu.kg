@@ -1,7 +1,5 @@
 {% extends "tabs-base.html" %}
 
-{% block tab_title %}{% endblock %}
-
 {% block tabs %}
     {% if perms.judge.change_profile %}
         {{ make_tab('admin', 'fa-edit', url('admin:judge_profile_changelist'), _('Admin')) }}

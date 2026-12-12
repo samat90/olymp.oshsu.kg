@@ -87,10 +87,28 @@ nav ul li a, nav ul li button { font-weight: 500; letter-spacing: .01em; }
 
 /* ---------- page titles ---------- */
 
-#content > h2, .tabs h2 {
-    font-weight: 700;
+/* One page title for every section: list pages (tab bar title), study pages and catalogs. */
+#content > h2, .tabs h2, .page-title {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
     letter-spacing: -.01em;
     color: var(--ui-text);
+}
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin: 4px 0 18px;
+}
+h1.page-title { margin: 4px 0 18px; }
+.page-head h1.page-title, .page-head .page-title { margin: 0; }
+.page-sub { margin: 6px 0 0; color: var(--ui-muted); font-size: 15px; line-height: 1.5; }
+.page-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 700px) {
+    #content > h2, .tabs h2, .page-title { font-size: 23px; }
 }
 
 #content > hr { border: 0; border-top: 1px solid var(--ui-border); }
@@ -171,7 +189,7 @@ input.participate-button { width: auto !important; min-width: 9em; white-space: 
 .info-float .solve-button { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;
     box-sizing: border-box; width: 100%; }
 .info-float .solve-button .fa { font-size: .95em; color: inherit !important; }
-.problem-title h2, #content > h2 { font-weight: 700; }
+.problem-title h2 { font-weight: 700; }
 .info-float .submit-button { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;
     box-sizing: border-box; width: 100%; margin-bottom: 8px; }
 .info-float .submit-button .fa { font-size: .95em; color: inherit !important; }
@@ -256,7 +274,8 @@ ul.pagination > .disabled-page > a, ul.pagination > .disabled-page > span { opac
 /* The credit line («ОшГУ · МФТИТ …») was too faint, especially in the dark theme. */
 footer #footer-content .footer-credit { opacity: 1; color: var(--ui-muted); }
 /* Tab bar without any tabs (guests on list pages) shows no stray line. */
-.tabs:not(:has(li)) { display: none; }
+.tabs:not(:has(li)):not(:has(h2)) { display: none; }
+.tabs:not(:has(li)) { border-bottom: 0; }
 
 /* Footer padding must not push it wider than the screen on phones. */
 footer { box-sizing: border-box; max-width: 100%; }
@@ -548,6 +567,15 @@ footer #footer-content { gap: 0; }
 @media print { #bottom-nav { display: none; } }
 
 /* Problem filters: on phones only the search field shows, the rest opens with the «Фильтры» button. */
+/* The phone's own picker for the category and topics (chosen when the page loads narrow): full width,
+   readable, long names wrap. Outside the phone block, so it stays readable if the window is widened later. */
+#filter-form select.native-select {
+    display: block; width: 100%; max-width: 100%; box-sizing: border-box;
+    padding: .5em .6em; font: inherit; font-size: 16px; line-height: 1.3;
+    color: var(--ui-text); background: var(--ui-surface);
+    border: 1px solid var(--ui-border); border-radius: 8px;
+}
+#filter-form select.native-select[multiple] { min-height: 8em; }
 .filter-toggle { display: none; }
 @media (max-width: 799px) {
     /* !important: the site-wide button style forces white text, which made the label invisible here. */
@@ -560,14 +588,6 @@ footer #footer-content { gap: 0; }
     .filter-toggle .filter-on { color: var(--ui-accent); font-weight: bold; }
     .filter-more { display: none; }
     .filter-more.open { display: block; }
-    /* The phone's own picker for the category and topics: full width, readable, long names wrap. */
-    #filter-form select.native-select {
-        display: block; width: 100%; max-width: 100%; box-sizing: border-box;
-        padding: .5em .6em; font: inherit; font-size: 16px; line-height: 1.3;
-        color: var(--ui-text); background: var(--ui-surface);
-        border: 1px solid var(--ui-border); border-radius: 8px;
-    }
-    #filter-form select.native-select[multiple] { min-height: 8em; }
     #filter-form .filter-form-group label { display: block; margin: .6em 0 .25em; }
     .form-submit-group { display: flex; gap: .5em; }
     .form-submit-group .button { flex: 1; text-align: center; float: none; margin: 0; }

@@ -8,7 +8,7 @@
 {% block body %}
 {% set next = upcoming[0] %}
 <div class="st ol">
-    <h1 class="st-h1">{{ _('Олимпиады') }}</h1>
+    <h1 class="st-h1 page-title">{{ _('Олимпиады') }}</h1>
 
     <section class="st-panel ol-next" aria-labelledby="ol-next-title">
         <p class="ol-kicker">{% if next.running %}{{ _('Идёт сейчас') }}{% else %}{{ _('Ближайшая открытая олимпиада') }}{% endif %}</p>

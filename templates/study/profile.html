@@ -15,6 +15,7 @@
     {% endif %}
 
     {% if study.badges is not none %}
+        <section class="st-panel st-profile-sec">
         <div class="st-head">
             <h4 class="st-h3">{{ _('Достижения') }} <span class="st-muted">{{ study.badge_count }} / {{ study.badge_total }}</span></h4>
             <span class="st-spacer"></span>
@@ -29,9 +30,11 @@
         {% else %}
             <p class="st-muted st-small">{{ _('Пока нет значков.') }}</p>
         {% endif %}
+        </section>
     {% endif %}
 
     {% if study.courses %}
+        <section class="st-panel st-profile-sec">
         <h4 class="st-h3">{{ _('Курсы') }}</h4>
         <ul class="st-list">
             {% for e in study.courses %}
@@ -44,22 +47,27 @@
                 </li>
             {% endfor %}
         </ul>
+        </section>
     {% endif %}
 
     {% if study.topics %}
+        <section class="st-panel st-profile-sec">
         <h4 class="st-h3">{{ _('Решённые задачи по темам') }}</h4>
         <ul class="st-topics">
             {% for topic, count, share in study.topics %}
                 <li><span>{{ user_trans(topic.full_name) }}</span><span class="st-bar"><span style="width: {{ share }}%"></span></span><b>{{ count }}</b></li>
             {% endfor %}
         </ul>
+        </section>
     {% endif %}
 
     {% if study.decks %}
+        <section class="st-panel st-profile-sec">
         <h4 class="st-h3">{{ _('Наборы карточек') }}</h4>
         <ul class="st-list">
             {% for deck in study.decks %}<li><a href="{{ url('deck_detail', deck.key) }}">{{ deck.title }}</a></li>{% endfor %}
         </ul>
+        </section>
     {% endif %}
 </div>
 {% endif %}

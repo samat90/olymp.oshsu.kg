@@ -17,9 +17,9 @@
     :root:not([data-theme="light"]) .co { --co-ok: #3fc08a; --co-bad: #f0788c; --co-warn: #e5b04d; --co-accent: #35b3a8; --co-line: #4a525e; --co-line-strong: #78818f; }
 }
 .co a { text-decoration: none; }
-.co-h1 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.2; }
+.co-h1 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
 .co-h2 { margin: 24px 0 12px; font-size: 20px; font-weight: 700; }
-.co-h3 { margin: 16px 0 8px; font-size: 16px; font-weight: 700; }
+.co-h3 { margin: 16px 0 8px; font-size: 17px; font-weight: 700; }
 .co-muted { color: var(--ui-muted, #667085); }
 .co-small { font-size: 13px; }
 .co-spacer { flex: 1; }
@@ -29,7 +29,7 @@
 
 /* ---------- buttons, inputs ---------- */
 .co-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px;
     border: 1px solid var(--ui-border, #e1e6ed); border-radius: 10px; background: var(--ui-surface, #fff);
     color: var(--ui-text, #1b2430) !important; font: inherit; font-weight: 600; line-height: 1.2; cursor: pointer;
     text-decoration: none !important; box-shadow: none; white-space: nowrap; transition: transform .1s, filter .15s;
@@ -75,11 +75,9 @@
 .co-check input { width: 18px; height: 18px; }
 
 /* ---------- catalog ---------- */
-.co-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 24px; margin: 6px 0 14px; border-radius: 18px;
-    background: linear-gradient(135deg, var(--ui-primary, #1e3a5f), #0b7a72); color: #fff; }
-.co-hero .co-h1 { font-size: 34px; color: #fff; }
-.co-hero p { margin: 6px 0 0; color: rgba(255, 255, 255, .88); }
-.co-hero .co-btn { background: #fff; color: #1e3a5f !important; border-color: #fff; }
+/* Page head of the catalog: the same plain title as every section (modern.css .page-head). */
+.co-hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; margin: 4px 0 18px; }
+.co-hero p { margin: 4px 0 0; color: var(--ui-muted, #667085); }
 .co-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
 .co-search { display: flex; gap: 6px; flex: 1 1 240px; min-width: 0; max-width: 420px; }
 .co-search input { flex: 1; min-width: 0; }
@@ -222,7 +220,6 @@ nav.co-tree { z-index: 10; }
     .co-tree { position: static; max-height: none; }
     .co-tree-toggle { display: inline-flex; margin-bottom: 8px; }
     .co-tree.co-collapsed .co-tree-list { display: none; }
-    .co-hero .co-h1 { font-size: 26px; }
     .co-lesson-title { font-size: 22px; }
 }
 
@@ -285,3 +282,5 @@ nav.co-snav { z-index: auto; height: auto; width: auto; }
 .co-marks li span { width: 100%; }
 .co-material { padding: 8px 0; border-top: 1px solid var(--ui-border); }
 .co-material .co-video iframe { width: 100%; max-width: 560px; aspect-ratio: 16 / 9; border: 0; margin-top: 6px; }
+/* Page title: same size as every other section's title. */
+@media (max-width: 700px) { .co-h1 { font-size: 23px; } }

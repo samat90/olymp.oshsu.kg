@@ -10,7 +10,7 @@
     margin: 0 auto;
     color: var(--ui-text, #1b2430);
 }
-.qz-h1 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.2; }
+.qz-h1 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
 .qz-h2 { margin: 26px 0 12px; font-size: 20px; font-weight: 700; }
 .qz-h3 { margin: 18px 0 8px; font-size: 17px; font-weight: 700; }
 .qz-muted { color: var(--ui-muted, #667085); }
@@ -24,7 +24,7 @@
 
 /* ---------- buttons and inputs ---------- */
 .qz-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px;
     border: 1px solid var(--ui-border, #e1e6ed); border-radius: 10px; background: var(--ui-surface, #fff);
     color: var(--ui-text, #1b2430) !important; font: inherit; font-weight: 600; line-height: 1.2; cursor: pointer;
     text-decoration: none !important; box-shadow: none; white-space: nowrap; transition: transform .1s, filter .15s;
@@ -61,17 +61,17 @@ textarea.qz-input { width: 100%; resize: vertical; }
 .qz-tag-bad { background: #fbe1e6; color: #8f1d33 !important; }
 
 /* ---------- catalog ---------- */
-.qz-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 22px; margin: 6px 0 14px; border-radius: 18px;
-    background: linear-gradient(135deg, var(--ui-primary, #1e3a5f), #0b7a72); color: #fff; }
-.qz-hero .qz-muted { color: rgba(255, 255, 255, .85); margin: 6px 0 0; }
+/* Page head of the catalog: the same plain title as every section (modern.css .page-head), the PIN box at the right. */
+.qz-hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 20px; margin: 4px 0 18px; }
+.qz-hero .qz-muted { margin: 4px 0 0; }
 .qz-hero-text { flex: 1 1 260px; }
-.qz-hero .qz-h1 { font-size: 34px; }
-.qz-pin-box { flex: 0 1 380px; background: rgba(255, 255, 255, .14); padding: 12px; border-radius: 14px; }
+.qz-hero.qz-ornament::before, .qz-hero.qz-ornament::after { display: none; }
+.qz-pin-box { flex: 0 1 380px; background: var(--ui-surface, #fff); border: 1px solid var(--ui-border, #e1e6ed);
+    padding: 10px 12px; border-radius: 12px; }
 .qz-pin-label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
 .qz-pin-row { display: flex; gap: 8px; }
 .qz-pin-small { width: 9ch; flex: 1 1 auto; min-width: 0; font-size: 22px; font-weight: 800; letter-spacing: .15em; text-align: center;
-    border: 0; min-height: 46px; }
-.qz-hero .qz-btn-primary { background: #fff; color: var(--ui-primary, #1e3a5f) !important; border-color: #fff; }
+    min-height: 46px; }
 
 .qz-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
 .qz-search { display: flex; gap: 6px; flex: 1 1 240px; min-width: 0; max-width: 420px; }
@@ -635,8 +635,6 @@ textarea.qz-field { font-size: 18px; resize: vertical; }
     .qz-detail-grid { grid-template-columns: 1fr; }
     .qz-cover-big { flex-basis: 100%; }
     .qz-hide-sm { display: none; }
-    .qz-hero { padding: 16px; }
-    .qz-hero .qz-h1 { font-size: 28px; }
     .qz-qmeta { float: none; display: block; margin: 2px 0 0; }
 }
 @media (max-width: 420px) {
@@ -772,8 +770,6 @@ button.qz-btn-accent:hover, button.qz-btn-accent:focus { background: #0a6b64; }
     .qz-opts:not(.qz-opts-long):not(.qz-opts-tf) .qz-opt { font-size: 15px; padding: 10px 8px; gap: 6px; }
     .qz-opts:not(.qz-opts-long) .qz-opt .qz-shape-box { width: 24px; height: 24px; font-size: 18px; }
     .qz-opts:not(.qz-opts-long) .qz-opt .qz-shape-box .qz-shape { width: 22px; height: 22px; }
-    .qz-hero { padding: 14px; }
-    .qz-hero .qz-h1 { font-size: 24px; }
     .qz-cards { grid-template-columns: minmax(0, 1fr); }
     .qz-lobby-join, .qz-lobby-players { padding: 14px; border-radius: 16px; }
     .qz-lobby-pin { font-size: clamp(36px, 15vw, 64px); }
@@ -855,3 +851,5 @@ button.qz-btn-accent:hover, button.qz-btn-accent:focus { background: #0a6b64; }
 .qz-video-note { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; font-weight: 600;
     text-align: center; }
 .qz-video-note[hidden] { display: none; }
+/* Page title: same size as every other section's title. */
+@media (max-width: 700px) { .qz-h1 { font-size: 23px; } }

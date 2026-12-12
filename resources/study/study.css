@@ -16,9 +16,9 @@
     :root:not([data-theme="light"]) .st { --st-ok: #3fc08a; --st-bad: #f0788c; --st-warn: #e5b04d; --st-flame: #ff9247; --st-accent: #35b3a8; }
 }
 .st a { text-decoration: none; }
-.st-h1 { margin: 6px 0 14px; font-size: 28px; font-weight: 800; line-height: 1.2; }
+.st-h1 { margin: 4px 0 18px; font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
 .st-h2 { margin: 24px 0 12px; font-size: 20px; font-weight: 700; }
-.st-h3 { margin: 14px 0 8px; font-size: 16px; font-weight: 700; }
+.st-h3 { margin: 14px 0 8px; font-size: 17px; font-weight: 700; }
 .st-muted { color: var(--ui-muted, #667085); }
 .st-small { font-size: 13px; }
 .st-ok { color: var(--st-ok); }
@@ -345,3 +345,9 @@
     .st-topics li > span:first-child { overflow-wrap: anywhere; }
     .st-topics li > .st-bar { grid-column: 1 / -1; grid-row: 2; }
 }
+/* Profile: every section is a card with its heading inside, like the activity card. */
+.st-profile .st-profile-sec { margin-top: 12px; }
+.st-profile .st-profile-sec > .st-h3:first-child,
+.st-profile .st-profile-sec > .st-head:first-child .st-h3 { margin-top: 0; }
+.st-profile .st-profile-sec > .st-head:first-child { margin-top: 0; }
+.st-profile .st-profile-sec > :last-child { margin-bottom: 0; }

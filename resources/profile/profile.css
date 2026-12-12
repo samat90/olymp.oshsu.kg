@@ -49,8 +49,8 @@
 }
 
 /* card on the profile page */
-.pf-card { margin: 0 0 18px; padding: 4px 16px; border: 1px solid var(--ui-border, #e1e6ed);
-    border-radius: var(--ui-radius, 12px); background: var(--ui-surface, #fff); }
+.pf-card { margin: 0 0 12px; padding: 4px 18px; border: 1px solid var(--ui-border, #e1e6ed);
+    border-radius: 14px; background: var(--ui-surface, #fff); }
 .pf-card dl { margin: 0; }
 .pf-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 12px; padding: 9px 0;
     border-top: 1px solid var(--ui-border, #e1e6ed); }
@@ -71,14 +71,13 @@
         --sa-0: #2d333b; --sa-1: #0e4429; --sa-2: #006d32; --sa-3: #26a641; --sa-4: #39d353; }
 }
 .sa-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.sa-head h4 { margin: 0; border: 0; padding: 0; }
+.sa-head h4 { margin: 0; border: 0; padding: 0; font-size: 17px; font-weight: 700; }
 .sa-years { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--ui-muted, #667085);
     white-space: nowrap; }
 .sa-years a { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
     border-radius: 8px; font-size: 18px; line-height: 1; color: var(--ui-muted, #667085); text-decoration: none; }
 .sa-years a:hover, .sa-years a:focus-visible { background: var(--ui-surface-2, #f0f3f7); color: var(--ui-text, #1b2430); }
-.sa-box { position: relative; padding: 12px 14px 10px; border: 1px solid var(--ui-border, #e1e6ed);
-    border-radius: var(--ui-radius, 12px); background: var(--ui-surface, #fff); }
+.sa-box { position: relative; padding: 0; border: 0; border-radius: 0; background: transparent; }
 .sa-body { display: flex; gap: 6px; }
 .sa-days, .sa-grid { display: grid; grid-template-rows: 14px repeat(7, auto); row-gap: 3px; }
 .sa-days span { display: flex; align-items: center; font-size: 11px; line-height: 1; color: var(--ui-muted, #667085); }
@@ -102,7 +101,7 @@
 .sa-tip { position: absolute; z-index: 5; padding: 5px 9px; border-radius: 6px; background: #1b2430; color: #fff;
     font-size: 12px; line-height: 1.3; white-space: nowrap; pointer-events: none; }
 :root[data-theme="dark"] .sa-tip { background: #e3e6ea; color: #16181c; }
-@media (max-width: 520px) { .sa-box { padding: 10px 10px 8px; } }
+@media (max-width: 520px) { .sa { padding: 12px; } }
 
 /* Profile frame (up-): sidebar with the avatar and numbers, then the tab content. */
 .user-info-page { display: flex; align-items: flex-start; gap: 24px; }
@@ -136,8 +135,8 @@
 /* about tab */
 .up-orgs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin: 0 0 12px; color: var(--ui-muted, #667085); }
 .up-notes pre { margin: 4px 0 14px; white-space: pre-wrap; }
-.up-self { margin: 0 0 18px; }
-.up-self h4 { margin: 0 0 6px; }
+.up-self { margin: 0 0 12px; }
+.up-self h4 { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
 .up-hint { margin: 0 0 16px; font-size: 14px; }
 
 /* solved problems tab */
@@ -197,3 +196,39 @@
     .up-teacher { margin: 0; justify-self: start; }
     .up-side:has(.up-teacher) .up-avatar { grid-row: span 3; }
 }
+/* The activity card looks like the other profile cards: one box, heading inside. */
+.sa { padding: 16px 18px; border: 1px solid var(--ui-border, #e1e6ed); border-radius: 14px;
+    background: var(--ui-surface, #fff); box-shadow: var(--ui-shadow, none); margin: 12px 0 8px; }
+/* Profile cards («О себе», rating history) share the look of the study and activity cards. */
+.up-panel { padding: 16px 18px; border: 1px solid var(--ui-border, #e1e6ed); border-radius: 14px;
+    background: var(--ui-surface, #fff); box-shadow: var(--ui-shadow, none); margin: 12px 0; }
+.up-panel > h4 { margin: 0 0 8px; border: 0; padding: 0; font-size: 17px; font-weight: 700; }
+@media (max-width: 520px) { .up-panel { padding: 12px; } }
+/* Profile settings: the rest of the page uses the same cards as the questionnaire. */
+.pf-note { margin: 0 0 10px; color: var(--ui-muted, #667085); font-size: 14px; line-height: 1.45; }
+.pf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px;
+    box-sizing: border-box; border: 1px solid var(--ui-border, #e1e6ed); border-radius: 10px; background: var(--ui-surface, #fff);
+    color: var(--ui-text, #1b2430) !important; font: inherit; font-weight: 600; line-height: 1.2; cursor: pointer;
+    text-decoration: none !important; white-space: nowrap; }
+.pf-btn:hover, .pf-btn:focus-visible { background: var(--ui-surface-2, #f0f3f7); }
+.pf-ok { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--ui-muted, #667085); font-weight: 600; }
+.pf-ok .fa { color: #2f9c4c; }
+.pf-avatar { display: flex; align-items: center; gap: 14px; }
+.pf-avatar img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; }
+.pf-section > h3 + .pf-avatar { border-top: 0; padding-top: 0; }
+.pf-section > .pf-inputs { padding-bottom: 12px; }
+.pf-section > .pf-note + .wmd-wrapper, .pf-section > .martor-field { margin-bottom: 12px; }
+.pf-check { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 15px; cursor: pointer; }
+.pf-check input { width: 18px; height: 18px; margin: 0; flex: none; }
+.pf-more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding-bottom: 10px; }
+.pf-more > summary::-webkit-details-marker { display: none; }
+.pf-more > summary::after { content: '\f107'; font-family: FontAwesome; color: var(--ui-muted, #667085); transition: transform .15s; }
+.pf-more[open] > summary::after { transform: rotate(180deg); }
+.pf-more > summary h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.pf-more .pf-title { margin-bottom: 4px; }
+.pf-more textarea { box-sizing: border-box; width: 100%; min-height: 120px; border-radius: 10px; }
+.pf-save { position: sticky; bottom: var(--bottom-nav, 0px); padding: 10px 0; z-index: 3; background: linear-gradient(to bottom, transparent, var(--ui-bg, #f5f7fa) 40%); }
+.pf-save .submit-bar { width: 100%; min-height: 46px; border-radius: 10px; font-weight: 700; }
+@media (max-width: 520px) { .pf-section { padding: 14px 12px 4px; } .pf-btn { flex: 1 1 auto; } }
+.pf-warn { color: var(--ui-text, #1b2430); font-weight: 600; }

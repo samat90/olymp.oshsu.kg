@@ -11,7 +11,7 @@
         <a href="{{ url('tos') }}"{% if page == 'tos' %} class="on" aria-current="page"{% endif %}>{{ user_trans('Terms of use') }}</a>
         <a href="{{ url('privacy') }}"{% if page == 'privacy' %} class="on" aria-current="page"{% endif %}>{{ user_trans('Privacy') }}</a>
     </div>
-    <h1>{{ title }}</h1>
+    <h1 class="page-title">{{ title }}</h1>
     {% block legal %}{% endblock %}
 </div>
 {% endblock %}

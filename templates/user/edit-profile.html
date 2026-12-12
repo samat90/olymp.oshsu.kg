@@ -20,37 +20,11 @@
             height: 70px
         }
 
-        .inline-header {
-            float: left;
-            font-size: 1.1em;
-            padding: 4px 8px;
-            padding-left: 0;
-        }
 
-        .avatar-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 4px 0;
-        }
 
-        .avatar-row img {
-            border-radius: 4px;
-            object-fit: cover;
-        }
 
-        .block-header {
-            font-size: 1.1em;
-        }
 
-        .block-buttons {
-            margin: 0.5em 0 0.8em;
-        }
 
-        .fullwidth {
-            display: block;
-            overflow: hidden;
-        }
 
         #edit-form {
             border: unset;
@@ -59,16 +33,7 @@
             padding-bottom: 30px;
         }
 
-        .settings {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
 
-        .pane {
-            display: block;
-            width: 337px;
-        }
 
         .api-token {
             padding-top: 5px;
@@ -287,125 +252,105 @@
 
             {% include "user/profile-questionnaire.html" %}
 
-            <div style="padding-top:0.5em" class="block-header grayed">{{ _('Self-description:') }}</div>
-            {{ form.about }}
-            <hr>
+            <div class="pf">
+                <section class="pf-section" id="settings-about">
+                    <h3>{{ _('О себе') }}</h3>
+                    <p class="pf-note">{{ _('Пара слов о себе: что любите решать, чем занимаетесь. Видно всем на странице профиля.') }}</p>
+                    {% if not profile.has_any_solves %}<p class="pf-note pf-warn">{{ _('Написать о себе можно после первой решённой задачи.') }}</p>{% endif %}
+                    {{ form.about }}
+                </section>
 
-            <div class="settings" style="padding-top:0.7em">
-                <div class="pane" style="vertical-align:top">
-                    <table style="padding-right:0.8em">
-                        <tr>
-                            <td><label class="inline-header grayed">{{ _('Language:') }}</label></td>
-                            <td><span class="fullwidth">{{ form.language }}</span></td>
-                        </tr>
-                        <tr{% if not perms.judge.test_site %} style="display: none"{% endif %}>
-                            <td><label class="inline-header grayed">{{ _('Site theme:') }}</label></td>
-                            <td><span class="fullwidth">{{ form.site_theme }}</span></td>
-                        </tr>
-                        <tr>
-                            <td><label class="inline-header grayed">{{ _('Editor theme:') }}</label></td>
-                            <td><span class="fullwidth">{{ form.ace_theme }}</span></td>
-                        </tr>
-                        {% if has_math_config %}
-                            <tr>
-                                <td><label class="inline-header grayed">{{ _('Math engine:') }}</label></td>
-                                <td><span class="fullwidth">{{ form.math_engine }}</span></td>
-                            </tr>
-                        {% endif %}
-                    </table>
-                </div>
-                {% if form.organizations %}
-                    <div class="pane">
-                        <div style="padding-bottom:0.3em; margin-top:0.3em" class="block-header grayed">
-                            {{- _('Affiliated organizations:') -}}
-                        </div>
-                        {{ form.organizations }}
-                    </div>
-                {% endif %}
-            </div>
-            <hr>
-            <div class="settings" style="padding-top:0.7em">
-                <div class="pane">
-                    <table border="0">
-                        {% if form.newsletter %}
-                            <tr><td>
-                                {{ form.newsletter }}
-                                <label for="id_newsletter" style="float: unset" class="inline-header grayed">
-                                        {{- _('Notify me about upcoming contests') -}}
-                                </label>
-                            </td></tr>
-                        {% endif %}
-                        <tr><td>
-                            {{ form.test_site }}
-                            <label for="id_test_site" style="float: unset" class="inline-header grayed">
-                                {{- form.test_site.label -}}
-                            </label>
-                        </td></tr>
-                        <tr><td class="avatar-row">
-                            <img src="{{ gravatar(profile, 96) }}" width="48" height="48" alt="">
-                            <label class="button inline-button">
-                                {{- _('Change your avatar') -}}
+                <section class="pf-section" id="settings-account">
+                    <h3>{{ _('Аккаунт и вход') }}</h3>
+                    <div class="pf-field pf-avatar">
+                        <img src="{{ gravatar(profile, 96) }}" width="56" height="56" alt="">
+                        <div class="pf-actions">
+                            <label class="pf-btn">
+                                {{- _('Сменить фото') -}}
                                 <input type="file" name="avatar" form="avatar-upload-form" hidden
                                        accept="image/jpeg,image/png,image/gif,image/webp"
                                        onchange="if (this.files.length) this.form.submit()">
                             </label>
                             {% if profile.avatar %}
-                                <button type="submit" form="avatar-delete-form" class="button inline-button">
-                                    {{- _('Remove') -}}
-                                </button>
+                                <button type="submit" form="avatar-delete-form" class="pf-btn">{{ _('Удалить фото') }}</button>
                             {% endif %}
-                        </td></tr>
-                        <tr><td>
-                            <a href="{{ url('password_change') }}" class="inline-header">
-                                {{ _('Change your password') }}
-                            </a>
-                        </td></tr>
-                        <tr><td>
-                            <a href="{{ url('email_change') }}" class="inline-header">
-                                {{ _('Change your email') }}
-                            </a>
-                        </td></tr>
-                        {% if google_connected %}
-                            <tr><td><span class="inline-header grayed">✓ {{ _('Google подключён') }}</span></td></tr>
-                        {% elif has_google_auth %}
-                            <tr><td>
+                        </div>
+                    </div>
+                    <div class="pf-field">
+                        <div class="pf-actions">
+                            <a href="{{ url('password_change') }}" class="pf-btn">{{ _('Сменить пароль') }}</a>
+                            <a href="{{ url('email_change') }}" class="pf-btn">{{ _('Сменить почту') }}</a>
+                            {% if google_connected %}
+                                <span class="pf-ok"><i class="fa fa-check" aria-hidden="true"></i> {{ _('Google подключён') }}</span>
+                            {% elif has_google_auth %}
                                 <a href="{{ url('social:begin', 'google-oauth2') }}?next={{ url('user_edit_profile')|urlencode }}"
-                                   class="inline-header">{{ _('Подключить Google') }}</a>
-                            </td></tr>
-                        {% endif %}
-                        {% if can_download_data %}
-                            <tr><td>
-                                <a href="{{ url('user_prepare_data') }}" class="inline-header">
-                                    {{ _('Download your data') }}
-                                </a>
-                            </td></tr>
-                        {% endif %}
-                        <tr><td>
-                            <span id="api-token-td" class="inline-header grayed">
-                                {{ _('API token:') }}
-                                {% if profile.api_token %}
-                                    <a id="generate-api-token-button" href="{{ url('generate_api_token') }}"
-                                        class="button inline-button">{{ _('Regenerate') }}</a>
-                                    <a id="remove-api-token-button" href="{{ url('remove_api_token') }}"
-                                        class="button inline-button ml-5">{{ _('Remove') }}</a>
-                                    <div class="api-token" id="api-token">{{ _('Hidden') }}</div>
-                                {% else %}
-                                    <a id="generate-api-token-button" href="{{ url('generate_api_token') }}"
-                                        class="button inline-button">{{ _('Generate') }}</a>
-                                    <div class="api-token" id="api-token"></div>
-                                {% endif %}
-                            </span>
-                        </td></tr>
-                    </table>
-                </div>
-                {# 2FA / WebAuthn pane intentionally removed for OshSU Olymp. #}
-            </div>
-            <hr>
-            <div class="block-header grayed">{{ _('User-script:') }}</div>
-            {{ form.user_script }}
-            <hr>
+                                   class="pf-btn">{{ _('Подключить Google') }}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
 
-            <input type="submit" class="submit-bar" value="{{ _('Update profile') }}">
+                <section class="pf-section" id="settings-view">
+                    <h3>{{ _('Язык и редактор') }}</h3>
+                    <div class="pf-inputs">
+                        <label class="pf-input"><span class="pf-sub">{{ _('Язык сайта') }}</span>{{ form.language }}</label>
+                        <label class="pf-input"><span class="pf-sub">{{ _('Тема редактора кода') }}</span>{{ form.ace_theme }}</label>
+                        {% if has_math_config %}
+                            <label class="pf-input"><span class="pf-sub">{{ _('Отображение формул') }}</span>{{ form.math_engine }}</label>
+                        {% endif %}
+                        <label class="pf-input"{% if not perms.judge.test_site %} hidden{% endif %}><span class="pf-sub">{{ _('Тема сайта') }}</span>{{ form.site_theme }}</label>
+                    </div>
+                </section>
+
+                {% if form.organizations %}
+                    <section class="pf-section" id="settings-orgs">
+                        <h3>{{ _('Организации') }}</h3>
+                        {{ form.organizations }}
+                    </section>
+                {% endif %}
+
+                {% if form.newsletter %}
+                    <section class="pf-section" id="settings-notify">
+                        <h3>{{ _('Уведомления') }}</h3>
+                        <label class="pf-check">{{ form.newsletter }} {{ _('Сообщать о новых олимпиадах') }}</label>
+                    </section>
+                {% endif %}
+
+                <details class="pf-section pf-more" id="settings-more"{% if form.user_script.errors %} open{% endif %}>
+                    <summary><h3>{{ _('Дополнительно') }}</h3></summary>
+                    <div class="pf-field">
+                        <label class="pf-check">{{ form.test_site }} {{ _('Включить экспериментальные функции') }}</label>
+                    </div>
+                    <div class="pf-field">
+                        <div class="pf-title">{{ _('API-токен') }}</div>
+                        <p class="pf-note">{{ _('Нужен только для программ, которые работают с сайтом от вашего имени.') }}</p>
+                        <span id="api-token-td" class="pf-actions">
+                            {% if profile.api_token %}
+                                <a id="generate-api-token-button" href="{{ url('generate_api_token') }}" class="pf-btn">{{ _('Regenerate') }}</a>
+                                <a id="remove-api-token-button" href="{{ url('remove_api_token') }}" class="pf-btn ml-5">{{ _('Remove') }}</a>
+                                <div class="api-token" id="api-token">{{ _('Hidden') }}</div>
+                            {% else %}
+                                <a id="generate-api-token-button" href="{{ url('generate_api_token') }}" class="pf-btn">{{ _('Generate') }}</a>
+                                <div class="api-token" id="api-token"></div>
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if can_download_data %}
+                        <div class="pf-field">
+                            <a href="{{ url('user_prepare_data') }}" class="pf-btn">{{ _('Скачать мои данные') }}</a>
+                        </div>
+                    {% endif %}
+                    <div class="pf-field">
+                        <div class="pf-title">{{ _('Свой скрипт для страниц') }}</div>
+                        <p class="pf-note">{{ _('JavaScript, который выполняется на каждой странице сайта только у вас.') }}</p>
+                        {{ form.user_script }}
+                    </div>
+                </details>
+            </div>
+
+            <div class="pf pf-save">
+                <input type="submit" class="submit-bar" value="{{ _('Сохранить') }}">
+            </div>
         </form>
         <form id="avatar-upload-form" action="{{ url('user_avatar_upload') }}" method="post"
               enctype="multipart/form-data" hidden>{% csrf_token %}</form>

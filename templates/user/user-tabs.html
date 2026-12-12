@@ -1,7 +1,5 @@
 {% extends "tabs-base.html" %}
 
-{% block tab_title %}{% if user.user != request.user %}<h2>{{ content_title or title }}</h2>{% endif %}{% endblock %}
-
 {% block tabs %}
     {% set own = user.user == request.user %}
     {{ make_tab('about', 'fa-user', url('user_page', user.user.username), _('Профиль')) }}
