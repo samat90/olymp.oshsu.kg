@@ -3,5 +3,4 @@
 # has brought it to the site: autodeploy reads this file from the deployed revision, not from new commits.
 # To stop trusting a key, delete its line in a commit signed by another trusted key.
 #
-# Claude (claude.ai), works on the site for samat90; the private key is kept in the Claude project files.
-noreply@anthropic.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBjvIdU2cAerRIRvQo6lMXQh235/fqJhNYAR564QwqkY
+deploy@olymp.oshsu.kg ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBjvIdU2cAerRIRvQo6lMXQh235/fqJhNYAR564QwqkY
