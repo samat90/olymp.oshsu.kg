@@ -44,13 +44,21 @@
                     $form.submit();
                 }
 
-                $category.select2({
-                    theme: '{{ DMOJ_SELECT2_THEME }}'
-                }).css({'visibility': 'visible'}).change(clean_submit);
-                $('#types').select2({
-                    theme: '{{ DMOJ_SELECT2_THEME }}',
-                    multiple: 1, placeholder: {{ _('Filter by type...')|htmltojs }}
-                }).css({'visibility': 'visible'});
+                // Phones get the phone's own list picker: the select2 box with its search field and long
+                // labels does not fit a narrow screen.
+                var phone = window.matchMedia('(max-width: 799px)').matches;
+                if (phone) {
+                    $category.addClass('native-select').css({'visibility': 'visible'}).change(clean_submit);
+                    $('#types').addClass('native-select').css({'visibility': 'visible'});
+                } else {
+                    $category.select2({
+                        theme: '{{ DMOJ_SELECT2_THEME }}', minimumResultsForSearch: Infinity, width: '100%'
+                    }).css({'visibility': 'visible'}).change(clean_submit);
+                    $('#types').select2({
+                        theme: '{{ DMOJ_SELECT2_THEME }}', width: '100%',
+                        multiple: 1, placeholder: {{ _('Filter by type...')|htmltojs }}
+                    }).css({'visibility': 'visible'});
+                }
 
                 // This is incredibly nasty to do but it's needed because otherwise the select2 steals the focus
                 $search.keypress(function (e) {

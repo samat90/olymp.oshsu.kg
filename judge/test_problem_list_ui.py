@@ -32,3 +32,22 @@ class ProblemListUiTest(TestCase):
         page = self.client.get(reverse('problem_list'), {'difficulty_start': 30}).content.decode()
         self.assertIn('filter-more open', page)
         self.assertIn('aria-expanded="true"', page)
+
+    def test_category_list_has_no_separator_and_phones_use_their_own_picker(self):
+        page = self.client.get(reverse('problem_list')).content.decode()
+        self.assertNotIn('<option disabled="disabled">---</option>', page)
+        self.assertIn("matchMedia('(max-width: 799px)')", page)
+        self.assertIn('native-select', page)
+        self.assertIn('minimumResultsForSearch: Infinity', page)
+
+
+class ProblemListCssTest(TestCase):
+    def test_filter_button_text_stays_visible(self):
+        # The site-wide button rule sets white text with !important; the filter button must override it.
+        from pathlib import Path
+        from django.conf import settings
+        css = (Path(settings.BASE_DIR) / 'resources' / 'modern.css').read_text(encoding='utf-8')
+        start = css.index('.filter-toggle, .filter-toggle:hover {')
+        rule = css[start:css.index('}', start)]
+        self.assertIn('color: var(--ui-text) !important', rule)
+        self.assertIn('select.native-select', css)

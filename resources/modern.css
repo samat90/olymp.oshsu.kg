@@ -550,15 +550,25 @@ footer #footer-content { gap: 0; }
 /* Problem filters: on phones only the search field shows, the rest opens with the «Фильтры» button. */
 .filter-toggle { display: none; }
 @media (max-width: 799px) {
-    .filter-toggle {
+    /* !important: the site-wide button style forces white text, which made the label invisible here. */
+    .filter-toggle, .filter-toggle:hover {
         display: block; width: 100%; margin: .5em 0; padding: .5em .8em;
-        background: var(--ui-surface); color: var(--ui-text);
+        background: var(--ui-surface); color: var(--ui-text) !important; box-shadow: none;
         border: 1px solid var(--ui-border); border-radius: 8px;
         font: inherit; text-align: left; cursor: pointer;
     }
     .filter-toggle .filter-on { color: var(--ui-accent); font-weight: bold; }
     .filter-more { display: none; }
     .filter-more.open { display: block; }
+    /* The phone's own picker for the category and topics: full width, readable, long names wrap. */
+    #filter-form select.native-select {
+        display: block; width: 100%; max-width: 100%; box-sizing: border-box;
+        padding: .5em .6em; font: inherit; font-size: 16px; line-height: 1.3;
+        color: var(--ui-text); background: var(--ui-surface);
+        border: 1px solid var(--ui-border); border-radius: 8px;
+    }
+    #filter-form select.native-select[multiple] { min-height: 8em; }
+    #filter-form .filter-form-group label { display: block; margin: .6em 0 .25em; }
     .form-submit-group { display: flex; gap: .5em; }
     .form-submit-group .button { flex: 1; text-align: center; float: none; margin: 0; }
 }

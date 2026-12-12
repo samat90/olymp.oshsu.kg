@@ -43,11 +43,7 @@
                 <div class="filter-form-group">
                     <label for="category"><i>{{ _('Category') }}</i></label>
                     <select id="category" name="category">
-                        {% if category %}
-                            <option value="" selected="selected">{{ _('All') }}</option>
-                        {% else %}
-                            <option value="">{{ _('All') }}</option>{% endif %}
-                        <option disabled="disabled">---</option>
+                        <option value=""{% if not category %} selected{% endif %}>{{ _('All') }}</option>
                         {% for group in categories %}
                             <option value="{{ group.id }}"{% if group.id == category %} selected{% endif %}>
                                 {{ group.full_name or group.name }}
