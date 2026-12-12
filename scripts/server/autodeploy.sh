@@ -4,7 +4,8 @@
 # Runs every few minutes from olymp-autodeploy.timer as admin on olymp.oshsu.kg. The server only
 # makes outgoing requests to GitHub; nothing is opened to the outside. A new commit on GitHub
 # main is deployed when all of these hold:
-#   - the commit is signed by a key listed in /etc/olymp/allowed_signers (git SSH signatures);
+#   - the commit is signed by a key listed in /etc/olymp/allowed_signers or in server-config/allowed_signers
+#     of the deployed revision (git SSH signatures);
 #   - it continues the deployed history (a rewritten or force-pushed main is refused);
 #   - no olympiad is running right now (the deploy waits until it ends);
 #   - GitHub Actions has passed. A failed run skips the commit; a running one is waited for. When the GitHub
@@ -330,7 +331,15 @@ if ! $G merge-base --is-ancestor "$current" "$new"; then
     touch "$refused"
     exit 1
 fi
-if ! $G -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$SIGNERS" verify-commit "$new" 2> "$STATE/verify.txt"; then
+# Trusted keys: the server's own list plus server-config/allowed_signers of the revision that is deployed now.
+# The second list is read from the deployed revision, never from the new commit, so a key becomes trusted
+# only when a commit signed by an already trusted key has put it there and has been deployed.
+{
+    sed -e '$a\' "$SIGNERS" 2>/dev/null
+    $G show "$current:server-config/allowed_signers" 2>/dev/null
+} > "$STATE/allowed_signers"
+if ! $G -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$STATE/allowed_signers" verify-commit "$new" \
+        2> "$STATE/verify.txt"; then
     notify "коммит $short не подписан разрешённым ключом, не выкатываю"
     cat "$STATE/verify.txt"
     record refused "$new" "$($G log -1 --format=%s "$new")" 0 "not signed by an allowed key"

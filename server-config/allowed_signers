@@ -1,0 +1,7 @@
+# Extra keys trusted by scripts/server/autodeploy.sh, besides /etc/olymp/allowed_signers on the server.
+# Public keys only. A line added here counts only after a commit signed by an already trusted key
+# has brought it to the site: autodeploy reads this file from the deployed revision, not from new commits.
+# To stop trusting a key, delete its line in a commit signed by another trusted key.
+#
+# Claude (claude.ai), works on the site for samat90; the private key is kept in the Claude project files.
+noreply@anthropic.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBjvIdU2cAerRIRvQo6lMXQh235/fqJhNYAR564QwqkY
