@@ -83,3 +83,19 @@ class BigTimerPageTest(TestCase):
         self.client.force_login(user)
         response = self.client.get(reverse('contest_view', args=('bt_mine',)), HTTP_ACCEPT_LANGUAGE='ru')
         self.assertContains(response, 'Ваше время')
+
+    def test_training_page_says_it_is_always_open(self):
+        now = timezone.now()
+        create_contest(key='bt_always', start_time=now - timedelta(days=3), end_time=now + timedelta(days=1800),
+                       time_limit=timedelta(hours=2), is_visible=True)
+        response = self.client.get(reverse('contest_view', args=('bt_always',)), HTTP_ACCEPT_LANGUAGE='ru')
+        self.assertContains(response, 'Открыта всегда: начать можно в любой момент')
+        self.assertNotContains(response, 'class="big-timer"')
+        self.assertNotContains(response, 'Contest ends in')
+
+    def test_short_olympiad_still_counts_down(self):
+        now = timezone.now()
+        create_contest(key='bt_short', start_time=now - timedelta(hours=1), end_time=now + timedelta(hours=2),
+                       is_visible=True)
+        response = self.client.get(reverse('contest_view', args=('bt_short',)), HTTP_ACCEPT_LANGUAGE='ru')
+        self.assertNotContains(response, 'Открыта всегда')

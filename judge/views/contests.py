@@ -305,6 +305,8 @@ class ContestDetail(ContestMixin, TitleMixin, CommentedDetailView):
         context = super(ContestDetail, self).get_context_data(**kwargs)
         timer = big_timer(self.object, context['live_participation'], context['now'])
         context['big_timer'], context['big_timer_label'] = timer or (None, None)
+        # A training is open for years: its page says so instead of counting down 1800-odd days.
+        context['always_open'] = self.object.end_time - self.object.start_time > BIG_TIMER_MAX_WINDOW
         context['contest_problems'] = Problem.objects.filter(contests__contest=self.object) \
             .order_by('contests__order').defer('description') \
             .annotate(contest_points=F('contests__points'), contest_partial=F('contests__partial')) \
