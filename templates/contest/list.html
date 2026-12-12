@@ -80,7 +80,7 @@
                     <a href="{{ url('contest_tag', tag.name) }}"
                        style="color: {{ tag.text_color }}"
                        data-featherlight="{{ url('contest_tag_ajax', tag.name) }}">
-                        {{- tag.name -}}
+                        {{- tag.label -}}
                     </a>
                 </span>
             {% endfor %}
@@ -210,6 +210,45 @@
                                     {% endif %}
                                     {{ time_left(contest) }}
                                 {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {{ user_count(contest, request.user) }}
+                        </td>
+                        {{ contest_join(contest, request, finished_contests) }}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <br>
+        {% endif %}
+
+        {% if training_contests %}
+            <h4 id="training-contests">{{ _('Тренировки') }}</h4>
+            <table class="contest-list table striped">
+                <thead>
+                <tr>
+                    <th style="width:90%">{{ _('Contest') }}</th>
+                    <th>{{ _('Users') }}</th>
+                    {% if not request.in_contest %}
+                        <th style="width:15%"></th>
+                    {% endif %}
+                </tr>
+                </thead>
+                <tbody>
+                {% for contest in training_contests %}
+                    <tr>
+                        <td>
+                            <div class="contest-block">
+                                {{ contest_head(contest) }}
+                                <br>
+                                <div class="time time-left training-time">
+                                    {% if contest.time_limit %}
+                                        {{ _('Открыта всегда: начать можно в любой момент, на решение %(time_limit)s.', time_limit=contest.time_limit|timedelta('localized-no-seconds')) }}
+                                    {% else %}
+                                        {{ _('Открыта всегда: начать можно в любой момент.') }}
+                                    {% endif %}
+                                </div>
                             </div>
                         </td>
                         <td>

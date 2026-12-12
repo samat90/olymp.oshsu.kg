@@ -11989,3 +11989,17 @@ msgstr "new"
 
 msgid "не решена"
 msgstr "unsolved"
+
+
+msgid "Тренировки"
+msgstr "Trainings"
+
+#, python-format
+msgid "Открыта всегда: начать можно в любой момент, на решение %(time_limit)s."
+msgstr "Always open: start any time, %(time_limit)s to solve."
+
+msgid "Открыта всегда: начать можно в любой момент."
+msgstr "Always open: start any time."
+
+msgid "ежемесячная"
+msgstr "monthly"

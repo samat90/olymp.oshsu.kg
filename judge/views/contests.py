@@ -39,6 +39,7 @@ from judge.forms import ContestCloneForm
 from judge.models import Contest, ContestMoss, ContestParticipation, ContestProblem, ContestTag, \
     Problem, Profile, Submission
 from judge.tasks import run_moss
+from judge.utils import olympiads
 from judge.utils.celery import redirect_to_task_status
 from judge.utils.opengraph import generate_opengraph
 from judge.utils.problems import _get_result_data
@@ -145,8 +146,13 @@ class ContestList(QueryStringSortMixin, DiggPaginatorMixin, TitleMixin, ContestL
         active.sort(key=attrgetter('end_time', 'key'))
         present.sort(key=attrgetter('end_time', 'key'))
         future.sort(key=attrgetter('start_time'))
+        # Training olympiads are open for years: they get a list of their own, without the countdown to the end.
+        trainings = [contest for contest in present
+                     if any(tag.name == olympiads.TRAINING_TAG for tag in contest.tags.all())]
+        trainings.sort(key=attrgetter('key'))
         context['active_participations'] = active
-        context['current_contests'] = present
+        context['current_contests'] = [contest for contest in present if contest not in trainings]
+        context['training_contests'] = trainings
         context['future_contests'] = future
         context['finished_contests'] = finished
         context['now'] = self._now

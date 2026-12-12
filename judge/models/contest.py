@@ -41,6 +41,13 @@ class ContestTag(models.Model):
         return reverse('contest_tag', args=[self.name])
 
     @property
+    def label(self):
+        """The name shown on the site: a Russian word for the olympiad tags, the tag name for the rest."""
+        from django.utils.translation import gettext
+        from judge.utils.olympiads import TAG_LABELS
+        return gettext(TAG_LABELS[self.name]) if self.name in TAG_LABELS else self.name
+
+    @property
     def text_color(self, cache={}):
         if self.color not in cache:
             if len(self.color) == 4:

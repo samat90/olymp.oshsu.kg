@@ -107,3 +107,29 @@ class OlympiadsPageTest(TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, reverse('olympiads'))
         self.assertNotIn('trainnovice1', [c.key for c in page.context['current_contests']])
+
+    def test_contest_list_keeps_trainings_apart(self):
+        page = self.client.get(reverse('contest_list'))
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('trainnovice1', [c.key for c in page.context['training_contests']])
+        self.assertNotIn('trainnovice1', [c.key for c in page.context['current_contests']])
+        html = page.content.decode()
+        self.assertIn('id="training-contests"', html)
+        # No countdown to an end years away, and no five-year date range.
+        training = html[html.index('id="training-contests"'):]
+        training = training[:training.index('</table>')]
+        self.assertNotIn('time-left"', training.replace('time-left training-time"', ''))
+        self.assertNotIn('Ends in', training)
+
+    def test_tags_show_a_word_not_the_slug(self):
+        tag = ContestTag.objects.get(name=olympiads.TRAINING_TAG)
+        with self.settings(LANGUAGE_CODE='ru'):
+            from django.utils import translation
+            with translation.override('ru'):
+                self.assertEqual(tag.label, 'тренировка')
+                self.assertEqual(ContestTag.objects.get(name=olympiads.MONTHLY_TAG).label, 'ежемесячная')
+        self.assertEqual(ContestTag(name='other-tag', color='#000').label, 'other-tag')
+        with self.settings(LANGUAGE_CODE='ru'):
+            html = self.client.get(reverse('contest_list'), HTTP_ACCEPT_LANGUAGE='ru').content.decode()
+        self.assertIn('>тренировка<', html)
+        self.assertNotIn('>training<', html)

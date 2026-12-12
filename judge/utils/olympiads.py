@@ -14,6 +14,8 @@ TAG_DESCRIPTIONS = {
     MONTHLY_TAG: 'Открытая олимпиада ОшГУ: каждый месяц 14 числа, участвует любой желающий.',
     TRAINING_TAG: 'Тренировочная олимпиада: открыта всегда, своё время с момента входа.',
 }
+# What the tag shows on the site: the tag names themselves are Latin slugs.
+TAG_LABELS = {MONTHLY_TAG: 'ежемесячная', TRAINING_TAG: 'тренировка'}
 
 OSH = ZoneInfo('Asia/Bishkek')
 MONTHLY_DAY = 14
