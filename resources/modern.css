@@ -546,3 +546,33 @@ footer #footer-content { gap: 0; }
     body:has(#bottom-nav) :is(#announcement, #contest-info, .ac-badge) { bottom: calc(var(--bottom-nav) + 8px); }
 }
 @media print { #bottom-nav { display: none; } }
+
+/* Problem filters: on phones only the search field shows, the rest opens with the «Фильтры» button. */
+.filter-toggle { display: none; }
+@media (max-width: 799px) {
+    .filter-toggle {
+        display: block; width: 100%; margin: .5em 0; padding: .5em .8em;
+        background: var(--ui-surface); color: var(--ui-text);
+        border: 1px solid var(--ui-border); border-radius: 8px;
+        font: inherit; text-align: left; cursor: pointer;
+    }
+    .filter-toggle .filter-on { color: var(--ui-accent); font-weight: bold; }
+    .filter-more { display: none; }
+    .filter-more.open { display: block; }
+    .form-submit-group { display: flex; gap: .5em; }
+    .form-submit-group .button { flex: 1; text-align: center; float: none; margin: 0; }
+}
+
+/* Difficulty in the problem list, coloured by level. */
+.difficulty { display: inline-block; min-width: 3em; padding: 1px 6px; border-radius: 10px; font-weight: 600; }
+.difficulty-easy { color: #1a7f37; background: rgba(26, 127, 55, .12); }
+.difficulty-medium { color: #9a6700; background: rgba(154, 103, 0, .12); }
+.difficulty-hard { color: #cf222e; background: rgba(207, 34, 46, .12); }
+html[data-theme="dark"] .difficulty-easy { color: #56d364; }
+html[data-theme="dark"] .difficulty-medium { color: #e3b341; }
+html[data-theme="dark"] .difficulty-hard { color: #ff7b72; }
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] .difficulty-easy, html:not([data-theme]) .difficulty-easy { color: #56d364; }
+    html[data-theme="auto"] .difficulty-medium, html:not([data-theme]) .difficulty-medium { color: #e3b341; }
+    html[data-theme="auto"] .difficulty-hard, html:not([data-theme]) .difficulty-hard { color: #ff7b72; }
+}

@@ -271,7 +271,7 @@
                         {% if request.in_contest %}
                             <td class="p">{{ problem.points|floatformat }}{% if problem.partial %}p{% endif %}</td>
                         {% else %}
-                            <td class="p">{% if problem.difficulty is not none %}{{ problem.difficulty }}%{% else %}—{% endif %}</td>
+                            <td class="p">{% if problem.difficulty is not none %}{% set level = 'easy' if problem.difficulty <= 25 else ('medium' if problem.difficulty <= 55 else 'hard') %}<span class="difficulty difficulty-{{ level }}" title="{{ {'easy': _('Лёгкая'), 'medium': _('Средняя'), 'hard': _('Сложная')}[level] }}">{{ problem.difficulty }}%</span>{% else %}—{% endif %}</td>
                         {% endif %}
                         {% if not request.in_contest %}
                             <td class="ac-rate">{{ problem.ac_rate|floatformat(1) }}%</td>

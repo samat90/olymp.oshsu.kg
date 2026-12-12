@@ -1,3 +1,4 @@
+{% set filters_on = full_text or hide_solved or has_public_editorial or category or difficulty_start != 1 or difficulty_end != 100 %}
 <div class="sidebox">
     <h3>{{ _('Problem search') }} <i class="fa fa-search"></i>
     </h3>
@@ -7,67 +8,80 @@
                 <input id="search" type="text" name="search" value="{{ search_query or '' }}"
                        placeholder="{{ _('Search problems...') }}">
             </div>
-            {% if has_fts %}
+            {# Phones: only the search field and the buttons are shown, the rest opens with this button. #}
+            <button type="button" id="filter-toggle" class="filter-toggle" aria-controls="filter-more"
+                    aria-expanded="{{ 'true' if filters_on else 'false' }}">
+                <i class="fa fa-sliders" aria-hidden="true"></i> {{ _('Фильтры') }}{% if filters_on %} <span class="filter-on">•</span>{% endif %}
+            </button>
+            <div id="filter-more" class="filter-more{% if filters_on %} open{% endif %}">
+                {% if has_fts %}
+                    <div>
+                        <input id="full_text" type="checkbox" name="full_text" value="1"
+                               {% if full_text %}checked{% endif %}>
+                        <label for="full_text">{{ _('Full text search') }}</label>
+                    </div>
+                {% endif %}
+                {% if request.user.is_authenticated %}
+                    <div>
+                        <input id="hide_solved" type="checkbox" name="hide_solved" value="1"
+                               {% if hide_solved %}checked{% endif %}>
+                        <label for="hide_solved">{{ _('Hide solved problems') }}</label>
+                    </div>
+                {% endif %}
+                {% if show_editorials %}
                 <div>
-                    <input id="full_text" type="checkbox" name="full_text" value="1"
-                           {% if full_text %}checked{% endif %}>
-                    <label for="full_text">{{ _('Full text search') }}</label>
+                    <input id="has_public_editorial" type="checkbox" name="has_public_editorial" value="1"
+                            {% if has_public_editorial %} checked{% endif %}>
+                    <label for="has_public_editorial">{{ _('Has editorial') }}</label>
                 </div>
-            {% endif %}
-            {% if request.user.is_authenticated %}
+                {% endif %}
                 <div>
-                    <input id="hide_solved" type="checkbox" name="hide_solved" value="1"
-                           {% if hide_solved %}checked{% endif %}>
-                    <label for="hide_solved">{{ _('Hide solved problems') }}</label>
+                    <input id="show_types" type="checkbox" name="show_types" value="1"
+                            {% if show_types %} checked{% endif %}>
+                    <label for="show_types">{{ _('Показать темы') }}</label>
                 </div>
-            {% endif %}
-            {% if show_editorials %}
-            <div>
-                <input id="has_public_editorial" type="checkbox" name="has_public_editorial" value="1"
-                        {% if has_public_editorial %} checked{% endif %}>
-                <label for="has_public_editorial">{{ _('Has editorial') }}</label>
-            </div>
-            {% endif %}
-            <div>
-                <input id="show_types" type="checkbox" name="show_types" value="1"
-                        {% if show_types %} checked{% endif %}>
-                <label for="show_types">{{ _('Filter by topic') }}</label>
-            </div>
-            <div class="filter-form-group">
-                <label for="category"><i>{{ _('Category') }}</i></label>
-                <select id="category" name="category">
-                    {% if category %}
-                        <option value="" selected="selected">{{ _('All') }}</option>
-                    {% else %}
-                        <option value="">{{ _('All') }}</option>{% endif %}
-                    <option disabled="disabled">---</option>
-                    {% for group in categories %}
-                        <option value="{{ group.id }}"{% if group.id == category %} selected{% endif %}>
-                            {{ group.full_name or group.name }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-            {% if show_types %}
                 <div class="filter-form-group">
-                    <label for="type"><i>{{ _('Problem types') }}</i></label>
-                    <select id="types" name="type" multiple>
-                        {% for type in problem_types %}
-                            <option value="{{ type.id }}"{% if type.id in selected_types %} selected{% endif %}>
-                                {{ user_trans(type.full_name or type.name) }}
+                    <label for="category"><i>{{ _('Category') }}</i></label>
+                    <select id="category" name="category">
+                        {% if category %}
+                            <option value="" selected="selected">{{ _('All') }}</option>
+                        {% else %}
+                            <option value="">{{ _('All') }}</option>{% endif %}
+                        <option disabled="disabled">---</option>
+                        {% for group in categories %}
+                            <option value="{{ group.id }}"{% if group.id == category %} selected{% endif %}>
+                                {{ group.full_name or group.name }}
                             </option>
                         {% endfor %}
                     </select>
                 </div>
-            {% endif %}
-            <div class="form-label">{{ _('Difficulty') }} (1–100%)</div>
-            <div id="point-slider"></div>
-            <input id="difficulty-start" type="hidden" name="difficulty_start" value="{{ difficulty_start }}" {% if difficulty_start == 1 %}disabled{% endif %}>
-            <input id="difficulty-end" type="hidden" name="difficulty_end" value="{{ difficulty_end }}" {% if difficulty_end == 100 %}disabled{% endif %}>
+                {% if show_types %}
+                    <div class="filter-form-group">
+                        <label for="type"><i>{{ _('Problem types') }}</i></label>
+                        <select id="types" name="type" multiple>
+                            {% for type in problem_types %}
+                                <option value="{{ type.id }}"{% if type.id in selected_types %} selected{% endif %}>
+                                    {{ user_trans(type.full_name or type.name) }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
+                <div class="form-label">{{ _('Difficulty') }} (1–100%)</div>
+                <div id="point-slider"></div>
+                <input id="difficulty-start" type="hidden" name="difficulty_start" value="{{ difficulty_start }}" {% if difficulty_start == 1 %}disabled{% endif %}>
+                <input id="difficulty-end" type="hidden" name="difficulty_end" value="{{ difficulty_end }}" {% if difficulty_end == 100 %}disabled{% endif %}>
+            </div>
             <div class="form-submit-group">
                 <a id="go" class="button">{{ _('Go') }}</a>
                 <a id="random" class="button">{{ _('Random') }}</a>
             </div>
         </form>
+        <script>
+            document.getElementById('filter-toggle').addEventListener('click', function () {
+                var open = document.getElementById('filter-more').classList.toggle('open');
+                this.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+        </script>
     </div>
 </div>
