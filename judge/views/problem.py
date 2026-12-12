@@ -14,7 +14,8 @@ from django.db import transaction
 from django.db.models import BooleanField, Case, CharField, Count, F, FilteredRelation, Prefetch, Q, When
 from django.db.models.functions import Coalesce
 from django.db.utils import ProgrammingError
-from django.http import Http404, HttpResponse, HttpResponseForbidden, HttpResponseRedirect, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseForbidden, HttpResponseRedirect, \
+    JsonResponse
 from django.shortcuts import get_object_or_404
 from django.template.loader import get_template
 from django.urls import reverse
@@ -300,6 +301,21 @@ class LatexError(Exception):
     pass
 
 
+def problem_statement_pdf(request, problem):
+    """The PDF statement uploaded for the problem, to those who can open the problem itself."""
+    problem = get_object_or_404(Problem, code=problem)
+    if not problem.is_accessible_by(request.user) or not problem.statement_pdf:
+        raise Http404()
+    try:
+        handle = problem.statement_pdf.open('rb')
+    except FileNotFoundError:
+        raise Http404()
+    response = FileResponse(handle, content_type='application/pdf', filename='%s.pdf' % problem.code)
+    response['Cache-Control'] = 'private, max-age=0'
+    response['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
 class ProblemPdfView(ProblemMixin, SingleObjectMixin, View):
     logger = logging.getLogger('judge.problem.pdf')
     languages = set(map(itemgetter(0), settings.LANGUAGES))
@@ -446,8 +462,10 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, ListView
             'points': p['points'],
             'partial': p['partial'],
             'user_count': p['user_count'],
+            'statement_pdf': p['problem__statement_pdf'],
         } for p in queryset.values('problem_id', 'problem__code', 'problem__name', 'i18n_name',
-                                   'problem__group__full_name', 'points', 'partial', 'user_count')]
+                                   'problem__group__full_name', 'points', 'partial', 'user_count',
+                                   'problem__statement_pdf')]
 
     @staticmethod
     def apply_full_text(queryset, query):

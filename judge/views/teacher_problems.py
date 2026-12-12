@@ -16,6 +16,7 @@ from judge.models import Problem, ProblemData, ProblemType, Solution, Submission
 from judge.models.problem import disallowed_characters_validator
 from judge.user_translations import gettext as user_gettext
 from judge.utils import teacher_problems as logic
+from judge.utils.statement_pdf import set_statement_pdf, validate_pdf
 
 CATEGORY_CHOICES = [
     ('training', gettext_lazy('Тренировочные задачи')),
@@ -52,6 +53,11 @@ class TeacherProblemForm(forms.Form):
         label=gettext_lazy('Архив с тестами (.zip)'), required=False,
         widget=forms.FileInput(attrs={'accept': '.zip'}),
         help_text=gettext_lazy('Файлы 1.in и 1.out, 2.in и 2.out… До 200 тестов и 64 МБ. Все тесты равноценны.'))
+    statement_pdf = forms.FileField(
+        label=gettext_lazy('Условие в PDF'), required=False, validators=[validate_pdf],
+        widget=forms.FileInput(attrs={'accept': '.pdf,application/pdf'}),
+        help_text=gettext_lazy('Необязательно. Например, скан условия с бумажной олимпиады. До 10 МБ.'))
+    remove_pdf = forms.BooleanField(label=gettext_lazy('Убрать PDF-условие'), required=False)
     is_public = forms.BooleanField(label=gettext_lazy('Видна всем в архиве задач'), required=False)
     editorial = forms.CharField(
         label=gettext_lazy('Разбор'), max_length=MAX_STATEMENT, required=False,
@@ -177,6 +183,7 @@ def form_page(request, record=None):
         else:
             problem = logic.save_problem(request.profile, form.cleaned_data, form.tests,
                                          record.problem if record else None)
+            set_statement_pdf(problem, form.cleaned_data.get('statement_pdf'), form.cleaned_data.get('remove_pdf'))
             data = ProblemData.objects.filter(problem=problem).first()
             if data is not None and data.feedback:
                 messages.error(request, _('Задача сохранена, но тесты не приняты: %s') % data.feedback)
@@ -189,6 +196,7 @@ def form_page(request, record=None):
         'title': _('Новая задача') if record is None else _('Правка задачи'), 'form': form, 'record': record,
         'locked': locked, 'tests_count': record.problem.cases.filter(type='C').count() if record else 0,
         'has_archive': bool(data and data.zipfile), 'feedback': data.feedback if data else '',
+        'has_pdf': bool(record and record.problem.statement_pdf),
         'flash': list(messages.get_messages(request)),
     })
 

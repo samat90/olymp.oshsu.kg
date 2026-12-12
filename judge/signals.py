@@ -5,13 +5,14 @@ from typing import Optional
 from django.conf import settings
 from django.core.cache import cache
 from django.core.cache.utils import make_template_fragment_key
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 
 from .caching import finished_submission
 from .models import BlogPost, Comment, Contest, ContestProblem, ContestSubmission, EFFECTIVE_MATH_ENGINES, Judge, \
     Language, License, MiscConfig, Organization, Problem, Profile, Submission, WebAuthnCredential
 from .utils.languages import LEGACY_LANGUAGES
+from .utils.statement_pdf import delete_file as delete_statement_pdf
 
 
 def get_pdf_path(basename: str) -> Optional[str]:
@@ -27,6 +28,28 @@ def unlink_if_exists(file):
     except OSError as e:
         if e.errno != errno.ENOENT:
             raise
+
+
+@receiver(pre_save, sender=Problem)
+def problem_remember_pdf(sender, instance, **kwargs):
+    """The PDF statement the problem had before this save, so that a replaced or removed file is deleted."""
+    instance._old_statement_pdf = ''
+    if instance.pk:
+        instance._old_statement_pdf = sender.objects.filter(pk=instance.pk).values_list(
+            'statement_pdf', flat=True).first() or ''
+
+
+@receiver(post_save, sender=Problem)
+def problem_delete_old_pdf(sender, instance, **kwargs):
+    old = getattr(instance, '_old_statement_pdf', '')
+    if old and old != (instance.statement_pdf.name if instance.statement_pdf else ''):
+        delete_statement_pdf(old)
+
+
+@receiver(post_delete, sender=Problem)
+def problem_delete_pdf(sender, instance, **kwargs):
+    if instance.statement_pdf:
+        delete_statement_pdf(instance.statement_pdf.name)
 
 
 @receiver(post_save, sender=Problem)

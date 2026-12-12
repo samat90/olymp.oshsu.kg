@@ -666,3 +666,10 @@ td.category .topic-link:hover {
     color: var(--accent, #1958c1);
     border-bottom-style: solid;
 }
+
+/* PDF statement: a small icon after the problem name in the list. */
+td.problem .statement-pdf-link {
+    margin-left: 0.3em;
+    color: #c0392b;
+    text-decoration: none;
+}

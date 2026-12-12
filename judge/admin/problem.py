@@ -136,7 +136,7 @@ class ProblemAdmin(NoBatchDeleteMixin, VersionAdmin):
 
     fieldsets = (
         (None, {
-            'fields': ('code', 'name', 'is_public', 'description'),
+            'fields': ('code', 'name', 'is_public', 'description', 'statement_pdf'),
         }),
         (_('Limits and points'), {'fields': (('time_limit', 'memory_limit'),)}),
         (_('Test data'), {'fields': ('test_data_link',)}),

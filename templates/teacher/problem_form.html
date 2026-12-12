@@ -44,6 +44,11 @@
                 <br><small class="st-muted">{{ _('Новый архив заменит все тесты. Старые решения сами не перепроверяются.') }}</small></p>
         {% endif %}
         {{ field(form['archive']) }}
+        {{ field(form['statement_pdf']) }}
+        {% if has_pdf %}
+            <p class="st-small"><a href="{{ url('problem_statement_pdf', record.problem.code) }}" target="_blank" rel="noopener"><i class="fa fa-file-pdf-o"></i> {{ _('Текущее PDF-условие') }}</a>
+                · <label class="tp-check tp-inline">{{ form['remove_pdf'] }} {{ form['remove_pdf'].label }}</label></p>
+        {% endif %}
         <label class="tp-check">{{ form['is_public'] }} {{ form['is_public'].label }}</label>
         {{ field(form['editorial']) }}
         <label class="tp-check">{{ form['editorial_public'] }} {{ form['editorial_public'].label }}</label>

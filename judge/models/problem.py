@@ -19,6 +19,7 @@ from judge.fulltext import SearchQuerySet
 from judge.models.profile import Organization, Profile
 from judge.models.runtime import Language
 from judge.user_translations import gettext as user_gettext
+from judge.utils.statement_pdf import statement_pdf_name, statement_pdf_storage, validate_pdf
 
 __all__ = ['ProblemGroup', 'ProblemType', 'Problem', 'ProblemTranslation', 'ProblemClarification', 'License',
            'Solution', 'SubmissionSourceAccess', 'TranslatedProblemQuerySet']
@@ -175,6 +176,9 @@ class Problem(models.Model):
     license = models.ForeignKey(License, null=True, blank=True, on_delete=SET_NULL, verbose_name=_('license'),
                                 help_text=_('The license under which this problem is published.'))
     og_image = models.CharField(verbose_name=_('OpenGraph image'), max_length=150, blank=True)
+    statement_pdf = models.FileField(verbose_name=_('PDF statement'), storage=statement_pdf_storage,
+                                     upload_to=statement_pdf_name, null=True, blank=True, validators=[validate_pdf],
+                                     help_text=_('Optional. A PDF file of the statement, up to 10 MB.'))
     summary = models.TextField(blank=True, verbose_name=_('problem summary'),
                                help_text=_('Plain-text, shown in meta description tag, e.g. for social media.'))
     user_count = models.IntegerField(verbose_name=_('number of users'), default=0,

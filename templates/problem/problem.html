@@ -86,6 +86,16 @@
                 {% endfor %}
             </span>
         {% endif %}
+        {% if problem.statement_pdf %}
+            <span class="spacer"></span>
+            <a href="{{ url('problem_statement_pdf', problem.code) }}" class="view-pdf statement-pdf-button" target="_blank" rel="noopener">
+                <span class="pdf-icon">
+                    <span class="fa fa-file-pdf-o pdf-icon-logo"></span>
+                    <span class="pdf-icon-bar"></span>
+                </span>
+                {{ _('Условие в PDF') }}
+            </a>
+        {% endif %}
         {% if has_pdf_render %}
             <span class="spacer"></span>
             <a href="{{ url('problem_pdf', problem.code) }}" class="view-pdf">
