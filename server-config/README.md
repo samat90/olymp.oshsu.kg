@@ -14,6 +14,10 @@ Small-VM tuning kept here: `etc/sysctl.d`, `etc/systemd/journald.conf.d`, `etc/n
 they take effect after a reboot. Settings appended to the end of `postgresql.conf` override `conf.d`.
 Unused system services are turned off with `scripts/server/slim_services.sh`.
 
+`allowed_signers` (at the top of this folder, not under `web/`) is not installed anywhere: `scripts/server/autodeploy.sh`
+reads it from the revision that is deployed now and trusts its keys together with `/etc/olymp/allowed_signers`.
+A key added here counts only after a commit signed by an already trusted key has been deployed.
+
 Never put secrets here (passwords, keys, `local_settings.py`): the repository is public.
 
 See what differs from git without changing anything:
