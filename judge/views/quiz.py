@@ -132,7 +132,7 @@ def catalog(request):
                         .order_by('-c').values_list('subject', flat=True)[:20])
         cache.set('qz:subjects', subjects, 300)
     return render(request, 'quiz/catalog.html', {
-        'title': _('Викторина'), 'page': page, 'query': query, 'subject': subject, 'subjects': subjects,
+        'title': _('Викторины'), 'page': page, 'query': query, 'subject': subject, 'subjects': subjects,
         'order': order or 'new', 'disabled': engine.games_disabled(),
     })
 

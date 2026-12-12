@@ -58,7 +58,7 @@ msgid "Typing"
 msgstr "Тренажёр"
 
 msgid "Quiz"
-msgstr "Викторина"
+msgstr "Викториналар"
 
 msgid "Courses"
 msgstr "Курстар"

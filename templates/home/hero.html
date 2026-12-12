@@ -51,7 +51,7 @@
 <nav class="hm-sections" aria-label="{{ _('Разделы') }}">
     <a href="{{ url('contest_list') }}" style="--hm-c:#d9822b"><i class="fa fa-trophy" aria-hidden="true"></i>{{ _('Contests') }}{% if current_contests|list %}<em class="hm-badge">{{ _('идёт') }}</em>{% endif %}</a>
     <a href="{{ url('course_catalog') }}" style="--hm-c:#1d8a5c"><i class="fa fa-graduation-cap" aria-hidden="true"></i>{{ _('Courses') }}</a>
-    <a href="{{ url('quiz_catalog') }}" style="--hm-c:#b4439a"><i class="fa fa-gamepad" aria-hidden="true"></i>{{ _('Quiz') }}{% if hm.new_quiz %}<em class="hm-badge">{{ _('новая') }}</em>{% endif %}</a>
+    <a href="{{ url('quiz_catalog') }}" style="--hm-c:#b4439a"><i class="fa fa-gamepad" aria-hidden="true"></i>{{ _('Викторины') }}{% if hm.new_quiz %}<em class="hm-badge">{{ _('новая') }}</em>{% endif %}</a>
     <a href="{{ url('daily_problem') }}" style="--hm-c:#e8660c"><i class="fa fa-fire" aria-hidden="true"></i>{{ _('Задача дня') }}{% if hm.daily and hm.daily.streak and not hm.daily.streak.done_today %}<em class="hm-badge">{{ _('не решена') }}</em>{% endif %}</a>
     <a href="{{ url('typing') }}" style="--hm-c:#4c6fff"><i class="fa fa-keyboard-o" aria-hidden="true"></i>{{ _('Trainer') }}</a>
     <a href="{{ url('achievements') }}" style="--hm-c:#0b8f9c"><i class="fa fa-star" aria-hidden="true"></i>{{ _('Достижения') }}</a>

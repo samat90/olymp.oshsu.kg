@@ -245,7 +245,7 @@ def describer(pairs):
             return (kind, ref), title, reverse('contest_view', args=[key]) if key else None
         if kind == 'quiz':
             key, name = quizzes.get(ref, (None, None))
-            title = '%s: %s' % (_('Quiz'), name) if name else _('Quiz')
+            title = '%s: %s' % (_('Quiz'), name) if name else _('Викторины')
             return (kind, ref), title, reverse('quiz_detail', args=[key]) if key else None
         if kind == 'compiler':
             return (kind, ''), _('Compiler'), reverse('workspace')

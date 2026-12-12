@@ -127,7 +127,7 @@ def get_app_list(request, app_label=None):
         if rest:
             apps.append(dict(app, name='Олимпиады и задачи', models=rest))
         if quiz:
-            apps.append(dict(app, name='Викторина', models=quiz, app_url=quiz[0].get('admin_url') or app['app_url']))
+            apps.append(dict(app, name='Викторины', models=quiz, app_url=quiz[0].get('admin_url') or app['app_url']))
         if courses:
             apps.append(dict(app, name='Курсы', models=courses,
                              app_url=courses[0].get('admin_url') or app['app_url']))
