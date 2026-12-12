@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('olympiads/olympiads.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+{% set next = upcoming[0] %}
+<div class="st ol">
+    <h1 class="st-h1">{{ _('Олимпиады') }}</h1>
+
+    <section class="st-panel ol-next" aria-labelledby="ol-next-title">
+        <p class="ol-kicker">{% if next.running %}{{ _('Идёт сейчас') }}{% else %}{{ _('Ближайшая открытая олимпиада') }}{% endif %}</p>
+        <h2 id="ol-next-title" class="ol-next-name">{{ next.name }}</h2>
+        <p class="ol-next-date"><i class="fa fa-calendar" aria-hidden="true"></i> {{ next.label }}–{{ next.end|date('H:i') }}</p>
+        <p class="ol-countdown" data-start="{{ next.start.isoformat() }}" data-end="{{ next.end.isoformat() }}"
+           data-running="{{ _('Олимпиада идёт, до конца') }}" data-soon="{{ _('До начала') }}"
+           data-days="{{ _('дн.') }}" aria-live="polite"></p>
+        <div class="ol-actions">
+            {% if next.contest %}
+                <a class="st-btn st-btn-primary" href="{{ url('contest_view', next.contest.key) }}">{% if next.running %}{{ _('Перейти к олимпиаде') }}{% else %}{{ _('Страница олимпиады') }}{% endif %}</a>
+            {% else %}
+                <span class="st-muted">{{ _('Страница олимпиады появится, когда жюри добавит задачи.') }}</span>
+            {% endif %}
+            {% if not request.user.is_authenticated %}
+                <a class="st-btn" href="{{ url('registration_register') }}">{{ _('Зарегистрироваться на сайте') }}</a>
+            {% endif %}
+        </div>
+        <p class="st-muted st-small">{{ _('Каждый месяц 14 числа с 18:00 до 21:00 по времени Оша. Участвует любой желающий. 7 задач, баллы за каждый пройденный тест.') }}</p>
+    </section>
+
+    <h2 class="st-h2">{{ _('Тренировки: открыты всегда') }}</h2>
+    <p class="st-muted">{{ _('Начните в любой момент: время идёт с того момента, как вы нажали «Участвовать», и у каждого своё.') }}</p>
+    {% if trainings %}
+        <ul class="ol-grid">
+            {% for item in trainings %}
+                <li class="st-panel ol-card">
+                    <a class="ol-card-name" href="{{ url('contest_view', item.contest.key) }}">{{ item.contest.name }}</a>
+                    <p class="st-muted st-small">
+                        {{ item.contest.problem_count }} {{ _('задач') }}{% if item.minutes %} · {{ item.minutes }} {{ _('мин.') }}{% endif %}
+                        {% if item.mine %}
+                            · {% if item.mine.ended %}<span class="st-ok"><i class="fa fa-check" aria-hidden="true"></i> {{ _('пройдено') }}</span>{% else %}<b>{{ _('идёт') }}</b>{% endif %}
+                        {% endif %}
+                    </p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="st-panel st-muted">{{ _('Тренировки скоро появятся.') }}</div>
+    {% endif %}
+
+    <h2 class="st-h2">{{ _('Расписание') }}</h2>
+    <ul class="st-list ol-schedule">
+        {% for item in upcoming %}
+            <li>
+                <span class="st-list-date">{{ item.start|date('d.m.Y') }}</span>
+                {% if item.contest %}<a href="{{ url('contest_view', item.contest.key) }}">{{ item.name }}</a>{% else %}<span>{{ item.name }}</span>{% endif %}
+                <span class="st-muted st-small">18:00–21:00</span>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <h2 class="st-h2">{{ _('Прошедшие олимпиады') }}</h2>
+    {% if past %}
+        <ul class="st-list ol-past">
+            {% for item in past %}
+                <li>
+                    <a href="{{ url('contest_ranking', item.contest.key) }}">{{ item.contest.name }}</a>
+                    {% if item.winners %}
+                        <span class="ol-winners">
+                            {% for participation in item.winners %}
+                                <span class="ol-place ol-place-{{ loop.index }}">{{ loop.index }}. {{ participation.user.user.username }}</span>
+                            {% endfor %}
+                        </span>
+                    {% endif %}
+                    <span class="st-muted st-small">{{ _('можно пройти виртуально') }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="st-muted">{{ _('Здесь появятся результаты прошедших олимпиад, их можно будет пройти виртуально.') }}</p>
+    {% endif %}
+    <p><a class="st-btn" href="{{ url('contest_list') }}"><i class="fa fa-list" aria-hidden="true"></i> {{ _('Все соревнования на сайте') }}</a></p>
+</div>
+<script src="{{ static('olympiads/olympiads.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}

@@ -524,7 +524,7 @@ footer #footer-content { gap: 0; }
    the window stands that much higher. */
 #bottom-nav { display: none; }
 @media (max-width: 799px) {
-    #bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 400;
+    #bottom-nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 400;
         padding-bottom: env(safe-area-inset-bottom); background: var(--ui-surface); border-top: 1px solid var(--ui-border); }
     #bottom-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0;
         height: 52px; font-size: 11px; font-weight: 600; color: var(--ui-muted); text-decoration: none; }

@@ -1,0 +1,22 @@
+/* The olympiads page (/olympiads/): builds on study.css (prefix st-), own classes have the prefix ol-. */
+.ol-next { padding: 20px 22px; border-left: 5px solid #d9822b; }
+.ol-kicker { margin: 0 0 4px; color: #d9822b; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.ol-next-name { margin: 0 0 6px; font-size: 22px; font-weight: 800; line-height: 1.25; }
+.ol-next-date { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.ol-countdown { margin: 0 0 12px; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ol-countdown:empty { display: none; }
+.ol-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ol-card { padding: 14px 16px; }
+.ol-card p { margin: 6px 0 0; }
+.ol-card-name { font-weight: 700; }
+.ol-winners { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 0 8px; }
+.ol-place { padding: 1px 8px; border-radius: 999px; background: var(--ui-border, #e1e6ed); font-size: 13px; font-weight: 600; }
+.ol-place-1 { background: #f5d36b; color: #3d2f00; }
+.ol-place-2 { background: #d5dbe3; color: #1b2430; }
+.ol-place-3 { background: #e7b98f; color: #3b2208; }
+@media (max-width: 640px) {
+    .ol-next { padding: 16px; }
+    .ol-next-name { font-size: 19px; }
+    .ol-countdown { font-size: 22px; }
+}

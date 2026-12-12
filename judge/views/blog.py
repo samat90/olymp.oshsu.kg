@@ -9,12 +9,13 @@ from django.views.generic import ListView
 from judge.comments import CommentedDetailView
 from judge.models import BlogPost, Comment, Contest, Language, Problem, ProblemClarification, Profile, Submission, \
     Ticket
-from judge.utils import home, weather
+from judge.utils import home, olympiads, weather
 from judge.utils.cachedict import CacheDict
 from judge.utils.diggpaginator import DiggPaginator
 from judge.utils.opengraph import generate_opengraph
 from judge.utils.tickets import filter_visible_tickets
 from judge.utils.views import TitleMixin
+from judge.views import olympiads as olympiad_views
 
 
 class PostList(ListView):
@@ -68,8 +69,11 @@ class PostList(ListView):
         visible_contests = Contest.get_visible_contests(self.request.user).filter(is_visible=True) \
                                   .order_by('start_time')
 
-        context['current_contests'] = visible_contests.filter(start_time__lte=now, end_time__gt=now)
+        # Training olympiads are open for years: they are on /olympiads/, not "going on now" here.
+        context['current_contests'] = visible_contests.filter(start_time__lte=now, end_time__gt=now) \
+                                                      .exclude(tags__name=olympiads.TRAINING_TAG)
         context['future_contests'] = visible_contests.filter(start_time__gt=now)
+        context['next_olympiad'] = olympiad_views.next_monthly(self.request.user, now)
 
         if self.request.user.is_authenticated:
             context['own_open_tickets'] = (

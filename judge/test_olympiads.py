@@ -1,0 +1,109 @@
+from datetime import datetime, timedelta
+
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from judge.models import Contest, ContestProblem, ContestTag, Problem, Profile
+from judge.models.tests.util import create_problem, create_user
+from judge.utils import olympiads
+
+
+def osh(*args):
+    return datetime(*args, tzinfo=olympiads.OSH)
+
+
+class ScheduleTest(TestCase):
+    def test_dates_skip_an_olympiad_that_has_ended(self):
+        self.assertEqual(olympiads.monthly_dates(osh(2026, 12, 12, 10, 0), 2), [(2026, 12), (2027, 1)])
+        # During the olympiad it is still the nearest one, after 21:00 the next month is.
+        self.assertEqual(olympiads.monthly_dates(osh(2026, 12, 14, 20, 0), 1), [(2026, 12)])
+        self.assertEqual(olympiads.monthly_dates(osh(2026, 12, 14, 21, 0), 1), [(2027, 1)])
+        self.assertEqual(olympiads.monthly_dates(osh(2027, 12, 20), 2), [(2028, 1), (2028, 2)])
+
+    def test_start_is_18_00_in_osh(self):
+        start = olympiads.monthly_start(2027, 1)
+        self.assertEqual(start.astimezone(timezone.utc), datetime(2027, 1, 14, 12, 0, tzinfo=timezone.utc))
+        self.assertEqual(olympiads.date_label(start), '14 января, 18:00')
+        self.assertEqual(olympiads.monthly_name(2027, 1), 'Открытая олимпиада ОшГУ, январь 2027')
+
+
+class CreateOlympiadsTest(TestCase):
+    fixtures = ['language_small.json']
+
+    def setUp(self):
+        # The data migration made blanks on the test database too; these tests start from nothing.
+        Contest.objects.all().delete()
+        admin = create_user(username='ol_admin')
+        admin.is_superuser = True
+        admin.save()
+
+    def test_monthly_blanks_are_hidden_and_made_once(self):
+        now = osh(2026, 12, 20)
+        created = olympiads.ensure_monthly(Contest, ContestTag, Profile, now, 3)
+        self.assertEqual([c.key for c in created], ['monthly202701', 'monthly202702', 'monthly202703'])
+        contest = Contest.objects.get(key='monthly202701')
+        self.assertFalse(contest.is_visible)
+        self.assertEqual(contest.format_name, 'ioi16')
+        self.assertEqual(contest.end_time - contest.start_time, timedelta(hours=3))
+        self.assertEqual(list(contest.tags.values_list('name', flat=True)), ['monthly'])
+        self.assertEqual(list(contest.authors.values_list('user__username', flat=True)), ['ol_admin'])
+        self.assertEqual(olympiads.ensure_monthly(Contest, ContestTag, Profile, now, 3), [])
+
+    def test_training_sets_from_the_archive(self):
+        for i in range(60):
+            create_problem(code='olp%02d' % i, is_public=True, difficulty=i + 1)
+        create_problem(code='olhidden', is_public=False, difficulty=5)
+        created = olympiads.ensure_training(Contest, ContestTag, ContestProblem, Problem, Profile, timezone.now())
+        self.assertEqual(len(created), 8)
+        used = list(ContestProblem.objects.values_list('problem__code', flat=True))
+        self.assertEqual(len(used), 40)
+        self.assertEqual(len(set(used)), 40)
+        self.assertNotIn('olhidden', used)
+        novice = Contest.objects.get(key='trainnovice1')
+        self.assertTrue(novice.is_visible)
+        self.assertEqual(novice.time_limit, timedelta(minutes=120))
+        difficulties = [cp.problem.difficulty for cp in novice.contest_problems.order_by('order')]
+        self.assertEqual(difficulties, sorted(difficulties))
+        self.assertLessEqual(max(difficulties), 15)
+        advanced = Contest.objects.get(key='trainadvanced2')
+        self.assertGreaterEqual(min(advanced.contest_problems.values_list('problem__difficulty', flat=True)), 45)
+        self.assertEqual(olympiads.ensure_training(Contest, ContestTag, ContestProblem, Problem, Profile,
+                                                   timezone.now()), [])
+
+    def test_too_few_problems_make_no_training(self):
+        create_problem(code='olone', is_public=True, difficulty=10)
+        self.assertEqual(olympiads.ensure_training(Contest, ContestTag, ContestProblem, Problem, Profile,
+                                                   timezone.now()), [])
+
+
+class OlympiadsPageTest(TestCase):
+    fixtures = ['language_small.json']
+
+    def setUp(self):
+        Contest.objects.all().delete()
+        for i in range(40):
+            create_problem(code='olq%02d' % i, is_public=True, difficulty=i + 1)
+        olympiads.ensure_training(Contest, ContestTag, ContestProblem, Problem, Profile, timezone.now())
+        olympiads.ensure_monthly(Contest, ContestTag, Profile, timezone.now())
+
+    def test_page_shows_next_olympiad_and_trainings(self):
+        page = self.client.get(reverse('olympiads'))
+        self.assertEqual(page.status_code, 200)
+        year, month = olympiads.monthly_dates(timezone.now(), 1)[0]
+        self.assertContains(page, olympiads.monthly_name(year, month))
+        self.assertContains(page, reverse('contest_view', args=('trainnovice1',)))
+        # A blank without problems is hidden: no link to it yet.
+        self.assertNotContains(page, reverse('contest_view', args=(olympiads.monthly_key(year, month),)))
+
+    def test_visible_monthly_olympiad_is_linked(self):
+        year, month = olympiads.monthly_dates(timezone.now(), 1)[0]
+        key = olympiads.monthly_key(year, month)
+        Contest.objects.filter(key=key).update(is_visible=True)
+        self.assertContains(self.client.get(reverse('olympiads')), reverse('contest_view', args=(key,)))
+
+    def test_home_does_not_show_trainings_as_running(self):
+        page = self.client.get(reverse('home'))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, reverse('olympiads'))
+        self.assertNotIn('trainnovice1', [c.key for c in page.context['current_contests']])

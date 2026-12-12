@@ -22,7 +22,7 @@ from judge.views import classroom as class_views, course_ai as course_ai_views, 
     course_settings, hints as hint_views
 from judge.views import games as game_views, ort_bank as ort_bank_views, question_insert as question_insert_views
 from judge.views import teacher_problems as teacher_views, teacher_request as teacher_request_views
-from judge.views import contest_questions
+from judge.views import contest_questions, olympiads as olympiad_views
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
@@ -161,6 +161,7 @@ urlpatterns = [
         path('api/save/', typing_views.save_result, name='typing_save'),
     ])),
     path('daily/', daily_views.daily_page, name='daily_problem'),
+    path('olympiads/', olympiad_views.olympiads_page, name='olympiads'),
     path('cards/', include([
         path('', card_views.catalog, name='deck_catalog'),
         path('my/', card_views.my_decks, name='deck_my'),
