@@ -8,7 +8,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from judge import event_poster as event
-from judge.judge_priority import BATCH_REJUDGE_PRIORITY, CONTEST_SUBMISSION_PRIORITY, DEFAULT_PRIORITY, REJUDGE_PRIORITY
+from judge.judge_priority import submission_priority
 
 logger = logging.getLogger('judge.judgeapi')
 size_pack = struct.Struct('!I')
@@ -61,9 +61,9 @@ def judge_submission(submission, rejudge=False, batch_rejudge=False, judge_id=No
         updates['is_pretested'] = all(ContestSubmission.objects.filter(submission=submission)
                                       .values_list('problem__contest__run_pretests_only', 'problem__is_pretested')[0])
     except IndexError:
-        priority = DEFAULT_PRIORITY
+        in_contest = False
     else:
-        priority = CONTEST_SUBMISSION_PRIORITY
+        in_contest = True
 
     # This should prevent double rejudge issues by permitting only the judging of
     # QU (which is the initial state) and D (which is the final state).
@@ -86,7 +86,7 @@ def judge_submission(submission, rejudge=False, batch_rejudge=False, judge_id=No
             'language': submission.language.key,
             'source': submission.source.source,
             'judge-id': judge_id,
-            'priority': BATCH_REJUDGE_PRIORITY if batch_rejudge else (REJUDGE_PRIORITY if rejudge else priority),
+            'priority': submission_priority(in_contest, rejudge, batch_rejudge),
         })
     except BaseException:
         logger.exception('Failed to send request to judge')
