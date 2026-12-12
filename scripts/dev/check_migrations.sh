@@ -1,5 +1,6 @@
 #!/bin/bash
-# Fails when a model change has no migration. Old code leaves "Alter field" noise (choices/help_text that
+# Fails when a model change has no migration. Old code leaves "Alter field" noise ("- Alter field" before
+# Django 5, "~ Alter field" since) (choices/help_text that
 # do not change the database, see scripts/dev/strip_alterfields.py), so only other operations
 # (new models, added/removed/renamed fields, ...) are an error.
 #   DJANGO_SETTINGS_MODULE=dmoj.ci_settings scripts/dev/check_migrations.sh
@@ -13,7 +14,7 @@ if [ $rc -ne 0 ]; then
     exit $rc
 fi
 echo "$out"
-bad=$(echo "$out" | grep -E '^\s+[-+~] ' | grep -vE '^\s+- Alter field ' || true)
+bad=$(echo "$out" | grep -E '^\s+[-+~] ' | grep -vE '^\s+[-~] Alter field ' || true)
 if [ -n "$bad" ]; then
     echo "ERROR: models changed without a migration:"
     echo "$bad"

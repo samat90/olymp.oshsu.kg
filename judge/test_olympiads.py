@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone as dt_timezone
 
 from django.test import TestCase
 from django.urls import reverse
@@ -23,7 +23,7 @@ class ScheduleTest(TestCase):
 
     def test_start_is_18_00_in_osh(self):
         start = olympiads.monthly_start(2027, 1)
-        self.assertEqual(start.astimezone(timezone.utc), datetime(2027, 1, 14, 12, 0, tzinfo=timezone.utc))
+        self.assertEqual(start.astimezone(dt_timezone.utc), datetime(2027, 1, 14, 12, 0, tzinfo=dt_timezone.utc))
         self.assertEqual(olympiads.date_label(start), '14 января, 18:00')
         self.assertEqual(olympiads.monthly_name(2027, 1), 'Открытая олимпиада ОшГУ, январь 2027')
 

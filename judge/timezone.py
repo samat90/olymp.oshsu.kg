@@ -1,4 +1,5 @@
-import pytz
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
 from django.conf import settings
 from django.db import connection
 from django.utils import timezone
@@ -13,7 +14,12 @@ class TimezoneMiddleware(object):
         tzname = settings.DEFAULT_USER_TIME_ZONE
         if request.profile:
             tzname = request.profile.timezone
-        return pytz.timezone(tzname)
+        # zoneinfo, not pytz: since Django 5 make_aware() no longer knows pytz zones and would give
+        # them the old local mean time offset (+04:58 for Bishkek instead of +06:00).
+        try:
+            return ZoneInfo(tzname)
+        except (ZoneInfoNotFoundError, ValueError):
+            return ZoneInfo(settings.DEFAULT_USER_TIME_ZONE)
 
     def __call__(self, request):
         with timezone.override(self.get_timezone(request)):

@@ -38,7 +38,7 @@
 
 ## Стек
 
-- **Backend:** Django 4.2 + Python 3.12
+- **Backend:** Django 5.2 + Python 3.12
 - **DB:** PostgreSQL 16+
 - **Cache + Celery broker:** Redis (prod)
 - **Бридж судей:** TCP-сокеты (`judge/bridge/`)
