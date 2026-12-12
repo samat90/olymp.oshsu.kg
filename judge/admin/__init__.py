@@ -14,6 +14,7 @@ from judge.admin.problem import ProblemAdmin, ProblemPointsVoteAdmin
 from judge.admin.profile import ProfileAdmin, UserAdmin
 from judge.admin.quiz import GameSessionAdmin, QuizAdmin, QuizReportAdmin
 from judge.admin.records import CardStateAdmin, CommentVoteAdmin, ContestCheatEventAdmin, ContestMossAdmin, \
+    ContestQuestionAdmin, \
     CourseAIJobAdmin, CourseAttemptAdmin, CourseMarkAdmin, CourseProgressAdmin, DeckResultAdmin, HintViewAdmin, \
     HomeworkAdmin, LanguageLimitAdmin, OrtAttemptAdmin, OrtDayAnswerAdmin, OrtSectionAdmin, PlayerAdmin, \
     ProblemClarificationAdmin, ProblemCodeAliasAdmin, QuestionAdmin, RatingAdmin, RuntimeVersionAdmin, \
@@ -36,7 +37,8 @@ from judge.models import DailyActivity, DailyProblem, Deck, OrtPassage, OrtQuest
 from judge.models import TeacherRequest
 from judge.models import AIUsage, CourseMaterial
 from judge.models import PyLandProgress, PyLandProject
-from judge.models import CardState, CommentVote, ContestCheatEvent, ContestMoss, CourseAIJob, CourseAttempt, \
+from judge.models import CardState, CommentVote, ContestCheatEvent, ContestMoss, ContestQuestion, CourseAIJob, \
+    CourseAttempt, \
     CourseMark, CourseProgress, DeckResult, HintView, Homework, LanguageLimit, OrtAttempt, OrtDayAnswer, OrtSection, \
     ProblemClarification, ProblemCodeAlias, QuizPlayer, QuizQuestion, Rating, RuntimeVersion, StudyStats, TeacherProblem
 
@@ -90,7 +92,8 @@ admin.site.register(TeacherRequest, TeacherRequestAdmin)
 for _model, _model_admin in (
         (ProblemClarification, ProblemClarificationAdmin), (LanguageLimit, LanguageLimitAdmin),
         (ProblemCodeAlias, ProblemCodeAliasAdmin), (Rating, RatingAdmin), (ContestCheatEvent, ContestCheatEventAdmin),
-        (ContestMoss, ContestMossAdmin), (CommentVote, CommentVoteAdmin), (RuntimeVersion, RuntimeVersionAdmin),
+        (ContestMoss, ContestMossAdmin), (ContestQuestion, ContestQuestionAdmin), (CommentVote, CommentVoteAdmin),
+        (RuntimeVersion, RuntimeVersionAdmin),
         (QuizQuestion, QuestionAdmin), (QuizPlayer, PlayerAdmin), (CourseMark, CourseMarkAdmin),
         (CourseProgress, CourseProgressAdmin), (CourseAttempt, CourseAttemptAdmin), (CourseAIJob, CourseAIJobAdmin),
         (HintView, HintViewAdmin), (CardState, CardStateAdmin), (DeckResult, DeckResultAdmin),

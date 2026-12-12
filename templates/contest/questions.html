@@ -1,0 +1,130 @@
+{% extends "common-content.html" %}
+
+{% block title_ruler %}{% endblock %}
+
+{% block title_row %}
+    {% set tab = 'questions' %}
+    {% set title = contest.name %}
+    {% include "contest/contest-tabs.html" %}
+{% endblock %}
+
+{% block content_media %}
+    <style>
+        .cq-form { margin: 0 0 1.5em; padding: 1em; border: 1px solid #ccc; border-radius: 6px; }
+        .cq-form textarea { width: 100%; box-sizing: border-box; min-height: 5em; margin: .4em 0; }
+        .cq-form .cq-row { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; }
+        .cq-item { margin: 0 0 1em; padding: .8em 1em; border: 1px solid #ddd; border-radius: 6px; }
+        .cq-item.cq-open { border-color: #e6a23c; background: #fffaf0; }
+        .cq-item.cq-announcement { border-color: #409eff; background: #f0f7ff; }
+        .cq-meta { color: #777; font-size: .9em; margin-bottom: .3em; }
+        .cq-text, .cq-answer-text { white-space: pre-wrap; word-wrap: break-word; }
+        .cq-answer { margin-top: .6em; padding-top: .6em; border-top: 1px dashed #ccc; }
+        .cq-badge { display: inline-block; padding: 0 .5em; border-radius: 1em; font-size: .85em; }
+        .cq-badge.open { background: #e6a23c; color: #fff; }
+        .cq-badge.public { background: #67c23a; color: #fff; }
+        .cq-badge.private { background: #909399; color: #fff; }
+    </style>
+{% endblock %}
+
+{% block content_js_media %}
+    <script type="text/javascript">
+        $(function () {
+            // New questions and answers appear without a manual reload, unless someone is typing.
+            setInterval(function () {
+                var typing = $('textarea').filter(function () {
+                    return this.value.trim() !== '' || this === document.activeElement;
+                }).length;
+                if (!typing && !document.hidden) {
+                    window.location.reload();
+                }
+            }, 60000);
+        });
+    </script>
+{% endblock %}
+
+{% block body %}
+    {% include "messages.html" %}
+
+    {% if is_jury %}
+        <form method="post" class="cq-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="announce">
+            <b>{{ _('Объявление для всех участников') }}</b>
+            <textarea name="text" maxlength="2000" placeholder="{{ _('Например: в задаче B ограничение n ≤ 10^5') }}"></textarea>
+            <div class="cq-row">
+                <select name="problem">
+                    <option value="">{{ _('Вся олимпиада') }}</option>
+                    {% for cp in contest_problems %}
+                        <option value="{{ cp.problem.code }}">{{ contest.get_label_for_problem(loop.index0) }}. {{ cp.problem.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="button">{{ _('Опубликовать') }}</button>
+            </div>
+        </form>
+    {% elif can_ask %}
+        <form method="post" class="cq-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="ask">
+            <b>{{ _('Вопрос жюри') }}</b>
+            <div class="cq-meta">{{ _('Спрашивайте об условии. Жюри не подсказывает решение. Ответ появится на этой странице.') }}</div>
+            <textarea name="text" maxlength="2000"></textarea>
+            <div class="cq-row">
+                <select name="problem">
+                    <option value="">{{ _('Общий вопрос') }}</option>
+                    {% for cp in contest_problems %}
+                        <option value="{{ cp.problem.code }}" {% if cp.problem.code == selected_problem %}selected{% endif %}>
+                            {{ contest.get_label_for_problem(loop.index0) }}. {{ cp.problem.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="button">{{ _('Отправить вопрос') }}</button>
+            </div>
+        </form>
+    {% elif request.user.is_authenticated and not contest.ended %}
+        <p class="cq-meta">{{ _('Задать вопрос можно, когда вы участвуете в олимпиаде.') }}</p>
+    {% endif %}
+
+    {% for q in questions %}
+        <div class="cq-item{% if q.is_announcement %} cq-announcement{% elif not q.answer %} cq-open{% endif %}">
+            <div class="cq-meta">
+                {% if q.is_announcement %}
+                    <b>{{ _('Объявление жюри') }}</b>
+                {% elif is_jury %}
+                    {{ link_user(q.author) }}
+                {% elif q.author_id == request.profile.id %}
+                    {{ _('Ваш вопрос') }}
+                {% else %}
+                    {{ _('Вопрос участника') }}
+                {% endif %}
+                {% if q.problem %}· {{ _('задача') }} {{ q.problem.problem.name }}{% endif %}
+                · {{ relative_time(q.time) }}
+                {% if not q.is_announcement %}
+                    {% if not q.answer %}<span class="cq-badge open">{{ _('ждёт ответа') }}</span>
+                    {% elif q.is_public %}<span class="cq-badge public">{{ _('ответ для всех') }}</span>
+                    {% elif is_jury %}<span class="cq-badge private">{{ _('ответ только автору') }}</span>{% endif %}
+                {% endif %}
+            </div>
+            <div class="cq-text">{{ q.text }}</div>
+            {% if q.answer %}
+                <div class="cq-answer">
+                    <div class="cq-meta">{{ _('Ответ жюри') }} · {{ relative_time(q.answer_time) }}</div>
+                    <div class="cq-answer-text">{{ q.answer }}</div>
+                </div>
+            {% endif %}
+            {% if is_jury and not q.is_announcement %}
+                <form method="post" class="cq-answer">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="answer">
+                    <input type="hidden" name="question" value="{{ q.id }}">
+                    <textarea name="answer" maxlength="4000" placeholder="{{ _('Ответ, например: «Да», «Нет», «Читайте условие»') }}">{{ q.answer }}</textarea>
+                    <div class="cq-row">
+                        <label><input type="checkbox" name="public" value="1" {% if q.is_public %}checked{% endif %}>
+                            {{ _('Показать вопрос и ответ всем участникам') }}</label>
+                        <button type="submit" class="button">{{ _('Ответить') if not q.answer else _('Изменить ответ') }}</button>
+                    </div>
+                </form>
+            {% endif %}
+        </div>
+    {% else %}
+        <p class="cq-meta">{{ _('Вопросов и объявлений пока нет.') }}</p>
+    {% endfor %}
+{% endblock %}

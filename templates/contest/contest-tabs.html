@@ -16,6 +16,12 @@
             {{ make_tab('ranking', 'fa-bar-chart', None, _('Hidden Rankings')) }}
         {% endif %}
     {% endif %}
+    {% if contest.started or can_edit or is_editor %}
+        {% set q_badge = contest.question_badge(request.profile, can_edit or is_editor,
+                                                request.session.get('cq_seen_%d' % contest.id)) %}
+        {{ make_tab('questions', 'fa-question-circle', url('contest_questions', contest.key),
+                    _('Вопросы') ~ (' (%d)' % q_badge if q_badge else '')) }}
+    {% endif %}
     {% if can_edit %}
         {% if perms.judge.moss_contest and has_moss_api_key %}
             {{ make_tab('moss', 'fa-gavel', url('contest_moss', contest.key), _('MOSS')) }}

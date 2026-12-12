@@ -4,7 +4,7 @@ from judge.models.cards import Card, CardState, Deck, DeckResult
 from judge.models.choices import ACE_THEMES, EFFECTIVE_MATH_ENGINES, MATH_ENGINES_CHOICES, TIMEZONE
 from judge.models.comment import Comment, CommentLock, CommentVote
 from judge.models.contest import Contest, ContestCheatEvent, ContestMoss, ContestParticipation, ContestProblem, \
-    ContestSubmission, ContestTag, Rating
+    ContestQuestion, ContestSubmission, ContestTag, Rating
 from judge.models.course import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
     CourseMark, CourseMaterial, CourseModule, CourseOption, CourseProgress, CourseQuestion, CourseReview, CourseWork
 from judge.models.course_ai import AIUsage, CourseAIJob
