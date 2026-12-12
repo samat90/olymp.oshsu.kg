@@ -1,0 +1,143 @@
+"""Problems of a coming olympiad: imported hidden into their contest, shown with the contest, editorial after it."""
+import io
+import json
+import os
+import shutil
+import tempfile
+from datetime import timedelta
+
+from django.core.management import call_command
+from django.test import TestCase
+from django.utils import timezone
+
+from judge.models import Contest, ContestProblem, Problem, Solution, problem_data_storage
+from judge.models.tests.util import create_user
+
+
+def write_problem(root, folder, **extra):
+    path = os.path.join(root, folder)
+    os.makedirs(os.path.join(path, 'tests'))
+    for name, data in (('01.in', '1 2\n'), ('01.out', '3\n'), ('02.in', '2 2\n'), ('02.out', '4\n')):
+        open(os.path.join(path, 'tests', name), 'w').write(data)
+    open(os.path.join(path, 'statement.md'), 'w', encoding='utf-8').write('Сложите два числа.')
+    manifest = {'name': 'Задача %s' % folder, 'time': 1, 'memory': 256, 'difficulty': 10, 'points': 100,
+                'types': ['Реализация'], 'groups': [{'points': 50, 'batch': False}],
+                'cases': [{'group': 0, 'in': '01.in', 'out': '01.out'}, {'group': 0, 'in': '02.in', 'out': '02.out'}],
+                'images': []}
+    manifest.update(extra)
+    json.dump(manifest, open(os.path.join(path, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+
+
+class ImportIntoContestTest(TestCase):
+    fixtures = ['language_small.json']
+
+    def setUp(self):
+        temporary = tempfile.mkdtemp()
+        old = problem_data_storage._location
+        for attribute in ('base_location', 'location'):
+            problem_data_storage.__dict__.pop(attribute, None)
+        problem_data_storage._location = temporary
+
+        def restore():
+            problem_data_storage._location = old
+            for attribute in ('base_location', 'location'):
+                problem_data_storage.__dict__.pop(attribute, None)
+            shutil.rmtree(temporary, ignore_errors=True)
+        self.addCleanup(restore)
+        self.build = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.build, True)
+        create_user('jury1', is_superuser=True)
+        start = timezone.now() + timedelta(days=30)
+        self.contest = Contest.objects.create(key='monthly209901', name='Олимпиада', start_time=start,
+                                              end_time=start + timedelta(hours=3), is_visible=False)
+
+    def run_import(self, *only):
+        out = io.StringIO()
+        args = [self.build, '--public', '--author', 'jury1']
+        if only:
+            args += ['--only'] + list(only)
+        call_command('import_problemset', *args, stdout=out)
+        return out.getvalue()
+
+    def test_problems_stay_hidden_and_the_contest_opens_when_complete(self):
+        write_problem(self.build, 'a', contest='monthly209901', order=2, contest_size=2, editorial='Разбор A')
+        write_problem(self.build, 'b', contest='monthly209901', order=1, contest_size=2)
+        self.run_import('a')
+        self.contest.refresh_from_db()
+        self.assertFalse(self.contest.is_visible)
+        a = Problem.objects.get(name='Задача a')
+        self.assertFalse(a.is_public)
+        self.assertEqual(ContestProblem.objects.get(contest=self.contest, problem=a).order, 2)
+
+        output = self.run_import()
+        self.contest.refresh_from_db()
+        self.assertTrue(self.contest.is_visible)
+        self.assertIn('shown now', output)
+        b = Problem.objects.get(name='Задача b')
+        self.assertFalse(b.is_public)
+        self.assertEqual(list(self.contest.contest_problems.order_by('order').values_list('problem__name', flat=True)),
+                         ['Задача b', 'Задача a'])
+
+    def test_editorial_waits_for_the_end_of_the_contest(self):
+        write_problem(self.build, 'a', contest='monthly209901', order=1, contest_size=7, editorial='Разбор A')
+        self.run_import()
+        solution = Solution.objects.get(problem__name='Задача a')
+        self.assertEqual(solution.publish_on, self.contest.end_time)
+        self.assertEqual(solution.content, 'Разбор A')
+        self.assertFalse(solution.is_accessible_by(create_user('student')))
+
+    def test_problem_of_a_missing_contest_is_not_added(self):
+        write_problem(self.build, 'a', contest='monthly209912', order=1, contest_size=7)
+        output = self.run_import()
+        self.assertIn('does not exist yet', output)
+        self.assertFalse(Problem.objects.filter(name='Задача a').exists())
+
+    def test_ordinary_problem_is_still_public_with_editorial_at_once(self):
+        write_problem(self.build, 'c', editorial='Разбор C')
+        self.run_import()
+        problem = Problem.objects.get(name='Задача c')
+        self.assertTrue(problem.is_public)
+        self.assertFalse(problem.contests.exists())
+        self.assertLessEqual(problem.solution.publish_on, timezone.now())
+
+    def test_second_import_changes_nothing(self):
+        write_problem(self.build, 'a', contest='monthly209901', order=1, contest_size=7, editorial='Разбор A')
+        self.run_import()
+        self.run_import()
+        self.assertEqual(Problem.objects.filter(name='Задача a').count(), 1)
+        self.assertEqual(ContestProblem.objects.filter(contest=self.contest).count(), 1)
+        self.assertEqual(Solution.objects.count(), 1)
+
+
+class MonthlySetsTest(TestCase):
+    """Every problemsets/monthly<YYYYMM> folder fills the olympiad of that month: 7 problems, easiest first."""
+
+    def test_manifests(self):
+        base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'problemsets')
+        sets = sorted(d for d in os.listdir(base) if d.startswith('monthly'))
+        self.assertIn('monthly202612', sets)
+        names = set()
+        for name in sets:
+            root = os.path.join(base, name)
+            self.assertTrue(os.path.exists(os.path.join(root, 'build.py')), name)
+            metas = []
+            for folder in sorted(os.listdir(root)):
+                path = os.path.join(root, folder, 'problem.json')
+                if not os.path.exists(path):
+                    continue
+                meta = json.load(open(path, encoding='utf-8'))
+                metas.append(meta)
+                where = '%s/%s' % (name, folder)
+                for needed in ('statement.md', 'editorial.md', 'sol.cpp', 'gen.py'):
+                    self.assertTrue(os.path.exists(os.path.join(root, folder, needed)), '%s: %s' % (where, needed))
+                brute = [os.path.join(root, folder, 'brute' + ext) for ext in ('.py', '.cpp')]
+                self.assertTrue(any(os.path.exists(path) for path in brute), where)
+                self.assertEqual(100 % len(meta['tests']), 0, where)
+                self.assertNotIn(meta['name'], names, where)
+                names.add(meta['name'])
+            self.assertEqual(len(metas), 7, name)
+            self.assertEqual({m['contest'] for m in metas}, {name}, name)
+            self.assertEqual(sorted(m['order'] for m in metas), list(range(1, 8)), name)
+            self.assertTrue(all(m['contest_size'] == 7 for m in metas), name)
+            by_order = sorted(metas, key=lambda m: m['order'])
+            self.assertEqual([m['difficulty'] for m in by_order], sorted(m['difficulty'] for m in metas), name)

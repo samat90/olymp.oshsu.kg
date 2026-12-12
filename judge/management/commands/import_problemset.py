@@ -3,6 +3,11 @@
 Only adds: a problem whose name already exists is skipped and never changed, nothing is deleted.
 New problems get the next free six-digit numbers when DMOJ_NUMERIC_PROBLEM_CODES is on.
 
+A problem whose manifest names a contest (the problems of a coming olympiad) stays hidden whatever --public says,
+is added to that contest at its place, and the contest is shown once all of its problems are there; after the
+contest the usual publication opens the problems. A problem whose contest does not exist yet is not added.
+An editorial in the manifest becomes the problem's editorial, shown after the contest (or at once without one).
+
     python manage.py import_problemset problemsets/kg2026/build --public --dry-run
 """
 import io
@@ -18,8 +23,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 from django.utils import timezone
 
-from judge.models import (Problem, ProblemCodeAlias, ProblemData, ProblemGroup, ProblemTestCase, ProblemType,
-                          Profile)
+from judge.models import (Contest, ContestProblem, Problem, ProblemCodeAlias, ProblemData, ProblemGroup,
+                          ProblemTestCase, ProblemType, Profile, Solution)
 from judge.utils.languages import problem_languages
 from judge.utils.problem_data import ProblemDataCompiler
 
@@ -62,11 +67,26 @@ class Command(BaseCommand):
                 self.stdout.write('skip  %-12s "%s" already exists as %s' % (folder, name, existing.code))
                 skipped += 1
                 continue
+            contest = None
+            if manifest.get('contest'):
+                contest = Contest.objects.filter(key=manifest['contest']).first()
+                if contest is None:
+                    self.stdout.write(self.style.WARNING('wait  %-12s "%s": contest %s does not exist yet' %
+                                                         (folder, name, manifest['contest'])))
+                    continue
             if options['dry_run']:
                 self.stdout.write('would add %-12s "%s" (%d tests)' % (folder, name, len(manifest['cases'])))
                 continue
-            problem = self.add_problem(folder, path, manifest, options['public'], author)
-            self.stdout.write('added %-12s "%s" as %s' % (folder, name, problem.code))
+            problem = self.add_problem(folder, path, manifest, options['public'] and contest is None, author)
+            if contest is not None:
+                self.add_to_contest(contest, problem, manifest)
+            if manifest.get('editorial'):
+                solution = Solution.objects.create(problem=problem, is_public=True, content=manifest['editorial'],
+                                                   publish_on=contest.end_time if contest else timezone.now())
+                if author is not None:
+                    solution.authors.add(author)
+            self.stdout.write('added %-12s "%s" as %s%s' % (folder, name, problem.code,
+                                                            ' to %s' % contest.key if contest else ''))
             added += 1
         self.stdout.write('Done: %d added, %d skipped.' % (added, skipped))
 
@@ -91,6 +111,17 @@ class Command(BaseCommand):
         self.stdout.write('New problems will get numbers %s ... %s' % (codes[0], codes[-1]))
         if taken:
             raise CommandError('These numbers are already used: %s. Nothing was added.' % ', '.join(taken))
+
+    def add_to_contest(self, contest, problem, manifest):
+        order = manifest.get('order') or (ContestProblem.objects.filter(contest=contest).count() + 1)
+        ContestProblem.objects.get_or_create(contest=contest, problem=problem,
+                                             defaults={'points': 100, 'partial': True, 'order': order})
+        size = manifest.get('contest_size')
+        if size and not contest.is_visible and \
+                ContestProblem.objects.filter(contest=contest).count() >= size and contest.end_time > timezone.now():
+            contest.is_visible = True
+            contest.save(update_fields=['is_visible'])
+            self.stdout.write('contest %s has all %d problems and is shown now' % (contest.key, size))
 
     def add_problem(self, folder, path, manifest, public, author):
         statement = open(os.path.join(path, 'statement.md'), encoding='utf-8').read()

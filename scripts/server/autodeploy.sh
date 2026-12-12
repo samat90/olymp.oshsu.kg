@@ -308,14 +308,18 @@ if [ "$new" = "$current" ]; then
     # the tests are generated on the judge machine).
     # Files of the judge machine (executors, its systemd units) that waited for a quiet moment.
     bash "$APP/scripts/server/sync_judge.sh" 2>&1 | grep -v "no SSH access" || true
+    # Every problemsets/monthly* folder (the problems of the monthly olympiads) is added by default.
+    monthly_sets=$(cd "$APP/problemsets" 2>/dev/null && find . -maxdepth 1 -type d -name 'monthly*' | sed 's|^\./||' | sort | tr '\n' ' ')
+    sets=${OLYMP_PROBLEMSETS:-olymp2026 train2026 fun2026 $monthly_sets}
     pending=0
-    for set in ${OLYMP_PROBLEMSETS:-olymp2026 train2026 fun2026}; do
+    for set in $sets; do
         [ -d "$APP/problemsets/$set" ] && [ ! -f "/home/admin/problemsets/$set.done" ] && pending=1
     done
     if [ "$pending" = 1 ]; then
         busy=$(running_olympiads 2>/dev/null)
         if [ -z "$busy" ]; then
-            bash "$APP/scripts/server/import_problemsets.sh" ${OLYMP_PROBLEMSETS:-olymp2026 train2026 fun2026}
+            # shellcheck disable=SC2086  # one word per set
+            bash "$APP/scripts/server/import_problemsets.sh" $sets
         fi
     fi
     exit 0
