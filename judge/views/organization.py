@@ -98,7 +98,9 @@ class OrganizationList(TitleMixin, ListView):
     title = gettext_lazy('Organizations')
 
     def get_queryset(self):
-        return super(OrganizationList, self).get_queryset().annotate(member_count=Count('member')).order_by('name')
+        # Schools, colleges and universities from the big list show here once someone from them is on the site.
+        return super(OrganizationList, self).get_queryset().annotate(member_count=Count('member')) \
+            .filter(Q(kind='') | Q(member_count__gt=0)).order_by('name')
 
 
 class OrganizationHome(OrganizationDetailView):
@@ -169,8 +171,18 @@ class JoinOrganization(OrganizationMembershipChange):
         if not org.is_open:
             return generic_message(request, _('Joining organization'), _('This organization is not open.'))
 
+        if org.is_institution:
+            # One place of study at a time; the profile shows its name.
+            profile.organizations.remove(*profile.organizations.filter(kind__in=Organization.INSTITUTION_KINDS))
+            profile.organizations.add(org)
+            profile.institution = org.name
+            profile.save(update_fields=['institution'])
+            cache.delete(make_template_fragment_key('org_member_count', (org.id,)))
+            return
+
         max_orgs = settings.DMOJ_USER_MAX_ORGANIZATION_COUNT
-        if profile.organizations.filter(is_open=True).count() >= max_orgs:
+        if profile.organizations.filter(is_open=True).exclude(kind__in=Organization.INSTITUTION_KINDS).count() \
+                >= max_orgs:
             return generic_message(
                 request, _('Joining organization'),
                 ngettext('You may not be part of more than {count} public organization.',

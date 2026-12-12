@@ -51,8 +51,14 @@ class ContestToolsTest(TestCase):
         self.assertEqual([u.username for u in users], ['tst001', 'tst002', 'tst003'])
         self.assertEqual((users[0].last_name, users[0].first_name), ('Иванов', 'Иван Иванович'))
         self.assertEqual(users[1].profile.organizations.first().name, 'ОшМПУ')
-        self.assertEqual(Organization.objects.filter(name='ОшГУ').count(), 1)
-        self.assertEqual(Organization.objects.get(name='ОшГУ').slug, 'oshgu')
+        # ОшГУ is in the site's list of universities: people go there and no copy is made.
+        self.assertFalse(Organization.objects.filter(name='ОшГУ').exists())
+        oshsu = users[0].profile.organizations.get()
+        self.assertEqual((oshsu.name, oshsu.kind), ('Ошский государственный университет', 'university'))
+        self.assertEqual(users[2].profile.organizations.get(), oshsu)
+        self.assertEqual(users[0].profile.institution, oshsu.name)
+        # A name that is not in the list still makes a new organization.
+        self.assertEqual(Organization.objects.get(name='ОшМПУ').slug, 'oshmpu')
         self.contest.refresh_from_db()
         self.assertTrue(self.contest.is_private)
         self.assertEqual(self.contest.private_contestants.count(), 3)

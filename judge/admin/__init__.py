@@ -9,7 +9,7 @@ from judge.admin.course import CourseAdmin, CourseBlockAdmin, CourseCommentAdmin
     CourseLessonAdmin, CourseMaterialAdmin, CourseQuestionAdmin, CourseReviewAdmin, CourseWorkAdmin
 from judge.admin.games import PyLandProgressAdmin, PyLandProjectAdmin
 from judge.admin.interface import BlogPostAdmin, FlatPageAdmin, LicenseAdmin, LogEntryAdmin, NavigationBarAdmin
-from judge.admin.organization import ClassAdmin, OrganizationAdmin, OrganizationRequestAdmin
+from judge.admin.organization import ClassAdmin, InstitutionRequestAdmin, OrganizationAdmin, OrganizationRequestAdmin
 from judge.admin.problem import ProblemAdmin, ProblemPointsVoteAdmin
 from judge.admin.profile import ProfileAdmin, UserAdmin
 from judge.admin.quiz import GameSessionAdmin, QuizAdmin, QuizReportAdmin
@@ -37,6 +37,7 @@ from judge.models import DailyActivity, DailyProblem, Deck, OrtPassage, OrtQuest
 from judge.models import TeacherRequest
 from judge.models import AIUsage, CourseMaterial
 from judge.models import PyLandProgress, PyLandProject
+from judge.models import InstitutionRequest
 from judge.models import CardState, CommentVote, ContestCheatEvent, ContestMoss, ContestQuestion, CourseAIJob, \
     CourseAttempt, \
     CourseMark, CourseProgress, DeckResult, HintView, Homework, LanguageLimit, OrtAttempt, OrtDayAnswer, OrtSection, \
@@ -59,6 +60,7 @@ admin.site.register(NavigationBar, NavigationBarAdmin)
 admin.site.register(Class, ClassAdmin)
 admin.site.register(Organization, OrganizationAdmin)
 admin.site.register(OrganizationRequest, OrganizationRequestAdmin)
+admin.site.register(InstitutionRequest, InstitutionRequestAdmin)
 admin.site.register(Problem, ProblemAdmin)
 admin.site.register(ProblemGroup, ProblemGroupAdmin)
 admin.site.register(ProblemPointsVote, ProblemPointsVoteAdmin)

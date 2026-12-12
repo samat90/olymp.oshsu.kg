@@ -65,6 +65,15 @@ def make_slug(name):
     return slugify(latin)[:100] or 'org'
 
 
+def _institution_by_short_name(name):
+    """A university, college or school from the site's list whose other names include this one (ОшГУ, OshSU)."""
+    key = name.strip().lower()
+    for org in Organization.objects.filter(kind__in=Organization.INSTITUTION_KINDS, aliases__icontains=key):
+        if key in (alias.lower() for alias in org.alias_list):
+            return org
+    return None
+
+
 def get_organization(name, cache):
     if not name:
         return None
@@ -72,7 +81,8 @@ def get_organization(name, cache):
     if key in cache:
         return cache[key]
     org = Organization.objects.filter(name__iexact=name).first() or \
-        Organization.objects.filter(short_name__iexact=name).first()
+        Organization.objects.filter(short_name__iexact=name).first() or \
+        _institution_by_short_name(name)
     if org is None:
         slug = make_slug(name)
         base, n = slug, 2
@@ -197,6 +207,9 @@ class GenerateUsersView(FormView):
                 org = get_organization(org_name, orgs)
                 if org is not None:
                     profile.organizations.add(org)
+                    if org.is_institution:
+                        profile.institution = org.name
+                        profile.save(update_fields=['institution'])
                 created.append({'login': login, 'password': password, 'name': full_name, 'org': org_name})
                 if contest is not None:
                     contest.private_contestants.add(profile)

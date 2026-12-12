@@ -16,13 +16,13 @@ from django.utils import timezone
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _, ngettext_lazy
 
-from judge.models import Contest, Language, Organization, Problem, ProblemPointsVote, Profile, Submission, \
-    WebAuthnCredential
+from judge.models import Contest, InstitutionRequest, Language, Organization, Problem, ProblemPointsVote, Profile, \
+    Submission, WebAuthnCredential
 from judge.utils.languages import FILE_LANGUAGES, MAX_PROJECT, MAX_SOURCE
 from judge.utils import profile_card, site_secrets
 from judge.utils.mail import validate_email_domain
 from judge.utils.subscription import newsletter_id
-from judge.widgets import AceWidget, MartorWidget, Select2MultipleWidget, Select2Widget
+from judge.widgets import AceWidget, HeavySelect2Widget, MartorWidget, Select2MultipleWidget, Select2Widget
 
 TOTP_CODE_LENGTH = 6
 
@@ -64,6 +64,20 @@ class ProfileForm(ModelForm):
                           widget=forms.TextInput(attrs={'autocomplete': 'family-name'}))
     first_name = CharField(max_length=64, required=False, label=_('Имя'),
                            widget=forms.TextInput(attrs={'autocomplete': 'given-name'}))
+    school = forms.ModelChoiceField(
+        queryset=Organization.objects.filter(kind__in=Organization.INSTITUTION_KINDS), required=False,
+        label=_('Школа, колледж или вуз'),
+        widget=HeavySelect2Widget(data_view='institution_select2', attrs={
+            'data-placeholder': _('Начните вводить: ОшГУ, школа 5, колледж…'), 'data-minimum-input-length': 1,
+            'data-allow-clear': 'true', 'style': 'width:100%'}),
+    )
+    school_missing = BooleanField(required=False, label=_('Моей школы или вуза нет в списке'))
+    school_kind = ChoiceField(choices=Organization.KIND_CHOICES[1:], required=False, initial='school',
+                              label=_('Тип'))
+    school_city = CharField(max_length=64, required=False, label=_('Город'))
+    # Sent by the settings page; a form posted without it (an old page) keeps the typed name as it was.
+    school_ui = BooleanField(required=False, initial=True, widget=forms.HiddenInput)
+    pending_school_request = None
 
     class Meta:
         model = Profile
@@ -133,10 +147,25 @@ class ProfileForm(ModelForm):
         return self.cleaned_data['about']
 
     def clean(self):
+        school = self.cleaned_data.get('school')
+        if not self.cleaned_data.get('school_ui') and school is None:
+            pass
+        elif school is not None:
+            # Picked from the list: the profile shows the name from the list.
+            self.cleaned_data['school_missing'] = False
+            self.cleaned_data['institution'] = school.name
+        elif self.cleaned_data.get('school_missing'):
+            name = ' '.join((self.cleaned_data.get('institution') or '').split())
+            if len(name) < 3:
+                self.add_error('institution', _('Напишите полное название школы, колледжа или вуза.'))
+            self.cleaned_data['institution'] = name
+        else:
+            self.cleaned_data['institution'] = ''
+
         organizations = self.cleaned_data.get('organizations') or []
         max_orgs = settings.DMOJ_USER_MAX_ORGANIZATION_COUNT
 
-        if sum(org.is_open for org in organizations) > max_orgs:
+        if sum(org.is_open and not org.is_institution for org in organizations) > max_orgs:
             raise ValidationError(ngettext_lazy('You may not be part of more than {count} public organization.',
                                                 'You may not be part of more than {count} public organizations.',
                                                 max_orgs).format(count=max_orgs))
@@ -150,16 +179,66 @@ class ProfileForm(ModelForm):
             self.fields['organizations'].queryset = Organization.objects.filter(
                 Q(is_open=True) | Q(id__in=user.profile.organizations.all()),
             )
+        # Places of study are picked in the education part, not in the list of groups.
+        self.fields['organizations'].queryset = self.fields['organizations'].queryset.exclude(
+            kind__in=Organization.INSTITUTION_KINDS)
         if not self.fields['organizations'].queryset:
             self.fields.pop('organizations')
         self.fields['user_script'].widget = AceWidget(mode='javascript', theme=user.profile.resolved_ace_theme)
         self.user = user
         self.fields['last_name'].initial = user.last_name
         self.fields['first_name'].initial = user.first_name
+        self.fields['institution'].label = _('Название')
+        self._init_school()
         for key in profile_card.KEYS:
             self.fields['show_' + key] = BooleanField(
                 required=False, label=_('Видно всем'), initial=profile_card.is_public(self.instance, key),
             )
+
+    def _init_school(self):
+        profile = self.instance
+        if not profile.pk:
+            return
+        school = profile.organizations.filter(kind__in=Organization.INSTITUTION_KINDS).first()
+        if school is not None:
+            self.fields['school'].initial = school.pk
+            return
+        request = profile.institution_requests.filter(status='pending').first()
+        self.pending_school_request = request
+        if request is not None or profile.institution:
+            self.fields['school_missing'].initial = True
+        if request is not None:
+            self.fields['school_kind'].initial = request.kind
+            self.fields['school_city'].initial = request.city
+
+    def save_school(self):
+        """Join the picked place of study, or keep a request for one that isn't in the list yet."""
+        profile = self.instance
+        school = self.cleaned_data.get('school')
+        if not self.cleaned_data.get('school_ui') and school is None:
+            return
+        current = profile.organizations.filter(kind__in=Organization.INSTITUTION_KINDS)
+        profile.organizations.remove(*current.exclude(pk=getattr(school, 'pk', None)))
+        pending = profile.institution_requests.filter(status='pending')
+        if school is not None:
+            profile.organizations.add(school)
+            pending.delete()
+        elif self.cleaned_data.get('school_missing') and self.cleaned_data.get('institution'):
+            fields = {'name': self.cleaned_data['institution'], 'city': self.cleaned_data.get('school_city') or '',
+                      'kind': self.cleaned_data.get('school_kind') or 'school'}
+            request = pending.first()
+            if request is None:
+                InstitutionRequest.objects.create(profile=profile, **fields)
+            else:
+                for key, value in fields.items():
+                    setattr(request, key, value)
+                request.save(update_fields=list(fields))
+        else:
+            pending.delete()
+        name = self.cleaned_data.get('institution') or ''
+        if profile.institution != name:
+            profile.institution = name
+            profile.save(update_fields=['institution'])
 
     def questionnaire_rows(self):
         """The questionnaire for the template: key -> (fields, 'visible to everybody' switch)."""
@@ -169,6 +248,7 @@ class ProfileForm(ModelForm):
         self.instance.privacy = {key: bool(self.cleaned_data['show_' + key]) for key in profile_card.KEYS}
         profile = super().save(commit)
         if commit:
+            self.save_school()
             self.user.first_name = self.cleaned_data['first_name']
             self.user.last_name = self.cleaned_data['last_name']
             self.user.save(update_fields=['first_name', 'last_name'])

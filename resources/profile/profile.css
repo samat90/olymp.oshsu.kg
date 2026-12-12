@@ -232,3 +232,14 @@
 .pf-save .submit-bar { width: 100%; min-height: 46px; border-radius: 10px; font-weight: 700; }
 @media (max-width: 520px) { .pf-section { padding: 14px 12px 4px; } .pf-btn { flex: 1 1 auto; } }
 .pf-warn { color: var(--ui-text, #1b2430); font-weight: 600; }
+
+
+/* Place of study: pick from the list, or ask to add a missing one. */
+.pf-school-pick { margin: 2px 0 8px; }
+.pf-school-pick .select2-container { width: 100% !important; }
+.pf-school-missing { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; cursor: pointer; }
+.pf-school:not(:has(.pf-school-missing input:checked)) .pf-school-new { display: none; }
+.pf-school-new { margin: 0 0 10px; padding: 12px; border: 1px dashed var(--ui-border, #e1e6ed); border-radius: 10px; }
+.pf-school-new .pf-note { margin: 0 0 10px; }
+.pf-input-wide { grid-column: 1 / -1; }
+.pf-school-more { margin-top: 4px; }

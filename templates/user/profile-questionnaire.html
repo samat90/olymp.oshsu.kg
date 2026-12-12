@@ -50,7 +50,35 @@
 
     <section class="pf-section">
         <h3>{{ _('Образование') }}</h3>
-        {{ multi('education', _('Школа или университет')) }}
+        {% set fields, toggle = rows['education'] %}
+        <div class="pf-field pf-school" role="group" aria-label="{{ _('Школа или университет') }}">
+            <div class="pf-head">
+                <label class="pf-title" for="{{ form.school.id_for_label }}">{{ _('Школа, колледж или вуз') }}</label>
+                {{ switch(toggle) }}
+            </div>
+            {{ form.school_ui }}
+            <div class="pf-school-pick">{{ form.school }}</div>
+            <label class="pf-check pf-school-missing">{{ form.school_missing }} {{ _('Моей школы или вуза нет в списке') }}</label>
+            <div class="pf-school-new" id="pf-school-new">
+                <p class="pf-note">
+                    {% if form.pending_school_request %}
+                        {{ _('Заявка ждёт проверки. Пока в профиле видно название, которое вы написали.') }}
+                    {% else %}
+                        {{ _('Напишите название и город. Мы проверим и добавим его в список, а вас сразу отметим там.') }}
+                    {% endif %}
+                </p>
+                <div class="pf-inputs">
+                    <label class="pf-input pf-input-wide"><span class="pf-sub">{{ _('Название') }}</span>{{ form.institution }}</label>
+                    <label class="pf-input"><span class="pf-sub">{{ _('Город') }}</span>{{ form.school_city }}</label>
+                    <label class="pf-input"><span class="pf-sub">{{ _('Тип') }}</span>{{ form.school_kind }}</label>
+                </div>
+            </div>
+            <div class="pf-inputs pf-school-more">
+                <label class="pf-input"><span class="pf-sub">{{ form.grade.label }}</span>{{ form.grade }}</label>
+                <label class="pf-input"><span class="pf-sub">{{ form.faculty.label }}</span>{{ form.faculty }}</label>
+            </div>
+            {{ errors([form.school, form.institution, form.school_city, form.grade, form.faculty]) }}
+        </div>
     </section>
 
     <section class="pf-section">

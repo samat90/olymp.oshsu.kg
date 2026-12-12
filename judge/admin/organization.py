@@ -1,13 +1,15 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db.models import Q
 from django.forms import ModelForm
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.translation import gettext, gettext_lazy as _
 from reversion.admin import VersionAdmin
 
 from judge.models import Organization
-from judge.widgets import AdminHeavySelect2MultipleWidget, AdminMartorWidget
+from judge.utils.institution_search import institution_slug
+from judge.widgets import AdminHeavySelect2MultipleWidget, AdminHeavySelect2Widget, AdminMartorWidget
 
 
 class ClassForm(ModelForm):
@@ -71,9 +73,11 @@ class OrganizationForm(ModelForm):
 
 class OrganizationAdmin(VersionAdmin):
     readonly_fields = ('creation_date',)
-    fields = ('name', 'slug', 'short_name', 'is_open', 'class_required', 'about', 'logo_override_image', 'slots',
-              'creation_date', 'admins')
-    list_display = ('name', 'short_name', 'is_open', 'slots', 'show_public')
+    fields = ('name', 'slug', 'short_name', 'kind', 'city', 'aliases', 'is_open', 'class_required', 'about',
+              'logo_override_image', 'slots', 'creation_date', 'admins')
+    list_display = ('name', 'short_name', 'kind', 'city', 'is_open', 'slots', 'show_public')
+    list_filter = ('kind',)
+    search_fields = ('name', 'short_name', 'aliases', 'city')
     prepopulated_fields = {'slug': ('name',)}
     actions_on_top = True
     actions_on_bottom = True
@@ -112,3 +116,87 @@ class OrganizationRequestAdmin(admin.ModelAdmin):
     @admin.display(description=_('username'), ordering='user__user__username')
     def username(self, obj):
         return obj.user.user.username
+
+
+class InstitutionRequestForm(ModelForm):
+    class Meta:
+        widgets = {
+            'organization': AdminHeavySelect2Widget(data_view='institution_select2', attrs={'style': 'width:400px'}),
+        }
+
+
+class InstitutionRequestAdmin(admin.ModelAdmin):
+    """People who could not find their school, college or university: add it to the list or point to an existing one."""
+    list_display = ('name', 'city', 'kind', 'username', 'status', 'suggested', 'from_old_profile', 'created')
+    list_filter = ('status', 'kind', 'from_old_profile')
+    search_fields = ('name', 'city', 'profile__user__username')
+    readonly_fields = ('profile', 'created', 'reviewed', 'from_old_profile')
+    fields = ('profile', 'name', 'city', 'kind', 'status', 'organization', 'from_old_profile', 'created', 'reviewed')
+    actions = ('approve_as_new', 'merge_into_chosen', 'reject')
+    form = InstitutionRequestForm
+
+    def has_module_permission(self, request):
+        return request.user.has_perm('judge.edit_all_organization')
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.has_perm('judge.edit_all_organization')
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.has_perm('judge.edit_all_organization')
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description=_('username'), ordering='profile__user__username')
+    def username(self, obj):
+        return obj.profile.user.username
+
+    @admin.display(description=_('Куда отнести'))
+    def suggested(self, obj):
+        return obj.organization or ''
+
+    @admin.action(description=_('Добавить в список как новую и отметить пользователя'))
+    def approve_as_new(self, request, queryset):
+        done = 0
+        for item in queryset.filter(status='pending'):
+            org = Organization.objects.filter(name__iexact=item.name, kind__in=Organization.INSTITUTION_KINDS).first()
+            if org is None:
+                org = Organization.objects.create(
+                    name=item.name, slug=institution_slug(item.name), short_name=item.name[:20], kind=item.kind,
+                    city=item.city, about=item.name, is_open=True,
+                )
+            move_into(item, org, 'approved')
+            done += 1
+        self.message_user(request, gettext('Добавлено: %d.') % done, messages.SUCCESS)
+
+    @admin.action(description=_('Объединить с выбранной организацией (поле «Организация»)'))
+    def merge_into_chosen(self, request, queryset):
+        done = skipped = 0
+        for item in queryset.filter(status='pending'):
+            if item.organization is None:
+                skipped += 1
+                continue
+            move_into(item, item.organization, 'merged')
+            done += 1
+        self.message_user(request, gettext('Объединено: %d.') % done, messages.SUCCESS)
+        if skipped:
+            self.message_user(request, gettext('Пропущено без выбранной организации: %d.') % skipped, messages.WARNING)
+
+    @admin.action(description=_('Отклонить'))
+    def reject(self, request, queryset):
+        count = queryset.filter(status='pending').update(status='rejected', reviewed=timezone.now())
+        self.message_user(request, gettext('Отклонено: %d.') % count, messages.SUCCESS)
+
+
+def move_into(item, org, status):
+    """Put the person into the organization, show its name in the profile and close the request."""
+    profile = item.profile
+    profile.organizations.remove(*profile.organizations.filter(kind__in=Organization.INSTITUTION_KINDS)
+                                 .exclude(pk=org.pk))
+    profile.organizations.add(org)
+    profile.institution = org.name
+    profile.save(update_fields=['institution'])
+    item.organization = org
+    item.status = status
+    item.reviewed = timezone.now()
+    item.save(update_fields=['organization', 'status', 'reviewed'])

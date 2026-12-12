@@ -73,6 +73,15 @@
     {{ form.media.js }}
     <script type="text/javascript">
         $(function () {
+            // A place picked from the list and "not in the list" exclude each other.
+            var $school = $('#id_school'), $missing = $('#id_school_missing');
+            $school.on('change', function () {
+                if ($school.val()) $missing.prop('checked', false);
+            });
+            $missing.on('change', function () {
+                if ($missing.prop('checked')) $school.val(null).trigger('change');
+            });
+
             $('#ace_user_script').on('ace_load', function (e, editor) {
                 editor.getSession().setMode("ace/mode/javascript");
             });

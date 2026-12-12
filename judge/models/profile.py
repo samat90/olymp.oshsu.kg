@@ -39,7 +39,22 @@ class EncryptedNullCharField(EncryptedCharField):
 
 
 class Organization(models.Model):
+    KIND_CHOICES = (
+        ('', _('Группа')),
+        ('school', _('Школа')),
+        ('college', _('Колледж')),
+        ('university', _('Вуз')),
+    )
+    # Places of study (schools, colleges, universities) are kept apart from ordinary groups: a person picks one of
+    # them in the profile, and they don't count toward the limit on open groups.
+    INSTITUTION_KINDS = ('school', 'college', 'university')
+
     name = models.CharField(max_length=128, verbose_name=_('organization title'))
+    kind = models.CharField(max_length=16, choices=KIND_CHOICES, default='', blank=True, db_index=True,
+                            verbose_name=_('Тип'))
+    city = models.CharField(max_length=64, default='', blank=True, verbose_name=_('Город'))
+    aliases = models.CharField(max_length=255, default='', blank=True, verbose_name=_('Другие названия'),
+                               help_text=_('Сокращения и другие написания через запятую, например: ОшГУ, OshSU.'))
     slug = models.SlugField(max_length=128, verbose_name=_('organization slug'),
                             help_text=_('Organization name shown in URLs.'))
     short_name = models.CharField(max_length=20, verbose_name=_('short name'),
@@ -76,6 +91,14 @@ class Organization(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def is_institution(self):
+        return self.kind in self.INSTITUTION_KINDS
+
+    @property
+    def alias_list(self):
+        return [alias.strip() for alias in self.aliases.split(',') if alias.strip()]
 
     def get_absolute_url(self):
         return reverse('organization_home', args=(self.id, self.slug))
@@ -445,3 +468,37 @@ class OrganizationRequest(models.Model):
     class Meta:
         verbose_name = _('organization join request')
         verbose_name_plural = _('organization join requests')
+
+
+class InstitutionRequest(models.Model):
+    """A place of study that a person could not find in the list; an admin adds it or points it to an existing one."""
+    STATUS_CHOICES = (
+        ('pending', _('Ждёт проверки')),
+        ('approved', _('Добавлено')),
+        ('merged', _('Объединено с существующим')),
+        ('rejected', _('Отклонено')),
+    )
+
+    profile = models.ForeignKey(Profile, verbose_name=_('user'), related_name='institution_requests',
+                                on_delete=models.CASCADE)
+    name = models.CharField(max_length=128, verbose_name=_('Название'))
+    city = models.CharField(max_length=64, default='', blank=True, verbose_name=_('Город'))
+    kind = models.CharField(max_length=16, choices=Organization.KIND_CHOICES[1:], default='school',
+                            verbose_name=_('Тип'))
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default='pending', db_index=True,
+                              verbose_name=_('Статус'))
+    organization = models.ForeignKey(Organization, null=True, blank=True, on_delete=models.SET_NULL,
+                                     related_name='institution_requests', verbose_name=_('Организация'),
+                                     help_text=_('Куда отнести: выберите существующую и нажмите «Объединить».'))
+    from_old_profile = models.BooleanField(default=False, verbose_name=_('Из старой анкеты'),
+                                           help_text=_('Название было вписано в профиль до появления списка.'))
+    created = models.DateTimeField(auto_now_add=True, verbose_name=_('Создано'))
+    reviewed = models.DateTimeField(null=True, blank=True, verbose_name=_('Проверено'))
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ['-created']
+        verbose_name = _('Заявка: нет школы или вуза в списке')
+        verbose_name_plural = _('Заявки: нет школы или вуза в списке')

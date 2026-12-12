@@ -7,6 +7,7 @@ from django.views.generic.list import BaseListView
 from judge.jinja2.gravatar import gravatar
 from judge.models import Class, Comment, Contest, Organization, Problem, Profile
 from judge.utils.avatar import avatar_url
+from judge.utils.institution_search import search_institutions
 
 
 def _get_user_queryset(term):
@@ -51,6 +52,18 @@ class UserSelect2View(Select2View):
 class OrganizationSelect2View(Select2View):
     def get_queryset(self):
         return Organization.objects.filter(name__icontains=self.term)
+
+
+class InstitutionSelect2View(BaseListView):
+    """Schools, colleges and universities for the profile picker, found by a forgiving search."""
+
+    def get(self, request, *args, **kwargs):
+        term = request.GET.get('term', '').strip()[:100]
+        results = []
+        for org in search_institutions(term, limit=20) if len(term) >= 1 else []:
+            text = org.name if not org.city or org.city in org.name else '%s, %s' % (org.name, org.city)
+            results.append({'id': org.pk, 'text': text})
+        return JsonResponse({'results': results, 'more': False})
 
 
 class ClassSelect2View(Select2View):
