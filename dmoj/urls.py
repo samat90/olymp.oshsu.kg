@@ -22,6 +22,7 @@ from judge.views import classroom as class_views, course_ai as course_ai_views, 
     course_settings, hints as hint_views
 from judge.views import games as game_views, ort_bank as ort_bank_views, question_insert as question_insert_views
 from judge.views import teacher_problems as teacher_views, teacher_request as teacher_request_views
+from judge.views import contest_questions
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
@@ -447,6 +448,7 @@ urlpatterns = [
         path('/join', contests.ContestJoin.as_view(), name='contest_join'),
         path('/leave', contests.ContestLeave.as_view(), name='contest_leave'),
         path('/stats', contests.ContestStats.as_view(), name='contest_stats'),
+        path('/questions/', contest_questions.ContestQuestions.as_view(), name='contest_questions'),
 
         path('/rank/<str:problem>/',
              paged_list_view(ranked_submission.ContestRankedSubmission, 'contest_ranked_submissions')),

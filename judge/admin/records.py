@@ -112,6 +112,15 @@ class ContestMossAdmin(SiteRecordAdmin):
     search_fields = ('contest__key', 'problem__code')
 
 
+class ContestQuestionAdmin(RecordAdmin):
+    list_display = ('contest', username('author'), 'problem', 'is_announcement', 'is_public', 'time', 'answer_time')
+    list_filter = ('is_announcement', 'is_public')
+    list_select_related = ('contest', 'author__user', 'problem__problem')
+    search_fields = ('contest__key', 'author__user__username', 'text', 'answer')
+    raw_id_fields = ('contest', 'problem', 'author', 'answered_by')
+    readonly_fields = ('time',)
+
+
 class CommentVoteAdmin(SiteRecordAdmin):
     list_display = (username('voter'), 'comment_id', 'score')
     list_select_related = ('voter__user',)

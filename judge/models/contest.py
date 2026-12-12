@@ -467,6 +467,18 @@ class Contest(models.Model):
         else:
             return True
 
+    def question_badge(self, profile, is_jury, seen_since=None):
+        """The number on the «Вопросы» tab: open questions for the jury, new answers and announcements for others."""
+        if profile is None:
+            return 0
+        if is_jury:
+            return self.questions.filter(is_announcement=False, answer='').count()
+        news = self.questions.filter(Q(is_announcement=True) | Q(is_public=True) | Q(author=profile),
+                                     Q(is_announcement=True) | Q(answer_time__isnull=False))
+        if seen_since:
+            news = news.filter(Q(answer_time__gt=seen_since) | Q(is_announcement=True, time__gt=seen_since))
+        return news.count()
+
     def is_editable_by(self, user):
         # If the user can edit all contests
         if user.has_perm('judge.edit_all_contest'):
@@ -726,3 +738,40 @@ class ContestMoss(models.Model):
         unique_together = ('contest', 'problem', 'language')
         verbose_name = _('contest moss result')
         verbose_name_plural = _('contest moss results')
+
+
+class ContestQuestion(models.Model):
+    """A participant's question to the jury of a contest, or an announcement of the jury to everyone."""
+    contest = models.ForeignKey(Contest, verbose_name=_('contest'), related_name='questions', on_delete=CASCADE)
+    problem = models.ForeignKey(ContestProblem, verbose_name=_('problem'), related_name='questions',
+                                null=True, blank=True, on_delete=models.SET_NULL)
+    author = models.ForeignKey(Profile, verbose_name=_('author'), related_name='contest_questions',
+                               on_delete=CASCADE)
+    is_announcement = models.BooleanField(verbose_name=_('announcement of the jury'), default=False)
+    text = models.TextField(verbose_name=_('question'), max_length=2000)
+    time = models.DateTimeField(verbose_name=_('asked at'), auto_now_add=True, db_index=True)
+    answer = models.TextField(verbose_name=_('answer'), blank=True, max_length=4000)
+    answered_by = models.ForeignKey(Profile, verbose_name=_('answered by'), related_name='+',
+                                    null=True, blank=True, on_delete=models.SET_NULL)
+    answer_time = models.DateTimeField(verbose_name=_('answered at'), null=True, blank=True)
+    is_public = models.BooleanField(verbose_name=_('visible to all participants'), default=False)
+
+    class Meta:
+        ordering = ['-time']
+        verbose_name = _('contest question')
+        verbose_name_plural = _('contest questions')
+
+    @property
+    def is_answered(self):
+        return self.is_announcement or bool(self.answer)
+
+    @classmethod
+    def visible_to(cls, contest, profile, is_jury):
+        """Questions one person may read: the jury sees all; a participant sees own and public ones."""
+        questions = cls.objects.filter(contest=contest)
+        if is_jury:
+            return questions
+        public = Q(is_announcement=True) | Q(is_public=True)
+        if profile is None:
+            return questions.filter(public)
+        return questions.filter(public | Q(author=profile))

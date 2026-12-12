@@ -6,7 +6,8 @@ from django.urls import reverse
 from django.utils import timezone
 
 from judge.models import Card, CardState, Class, Comment, CommentVote, ContestCheatEvent, ContestMoss, \
-    Course, CourseAIJob, CourseAttempt, CourseBlock, CourseEnrollment, CourseLesson, CourseMark, CourseProgress, \
+    ContestQuestion, Course, CourseAIJob, CourseAttempt, CourseBlock, CourseEnrollment, CourseLesson, CourseMark, \
+    CourseProgress, \
     Deck, DeckResult, GameSession, HintView, Homework, Judge, Language, LanguageLimit, OrtAttempt, OrtDayAnswer, \
     OrtPassage, OrtQuestion, OrtSection, ProblemClarification, ProblemCodeAlias, ProblemHint, Quiz, QuizAnswer, \
     QuizPlayer, QuizQuestion, Rating, RuntimeVersion, StudyGroup, StudyStats, TeacherProblem
@@ -84,6 +85,7 @@ class NewAdminPagesTest(TestCase):
                                   mean=1500, performance=1500, last_rated=timezone.now()),
             ContestCheatEvent.objects.create(participation=participation, kind=ContestCheatEvent.PASTE),
             ContestMoss.objects.create(contest=contest, problem=problem, language='C'),
+            ContestQuestion.objects.create(contest=contest, author=student, text='?'),
             CommentVote.objects.create(voter=self.admin.profile, comment=comment, score=1),
             RuntimeVersion.objects.create(language=language, judge=judge, name='python3'),
             question, player,

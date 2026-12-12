@@ -306,7 +306,12 @@
 
 {% block post_description_end %}
     {% include "study/hints_block.html" %}
-    {% if request.user.is_authenticated and not request.profile.mute %}
+    {% if request.user.is_authenticated and not request.profile.mute and contest_problem and
+          request.profile.current_contest and request.profile.current_contest.live and
+          request.profile.current_contest.contest_id == contest_problem.contest_id %}
+        <a href="{{ url('contest_questions', contest_problem.contest.key) }}?problem={{ problem.code|urlencode }}"
+           class="button clarify">{{ _('Вопрос жюри') }}</a>
+    {% elif request.user.is_authenticated and not request.profile.mute %}
         <a href="{{ url('new_problem_ticket', problem.code) }}" class="button clarify">
             {%- if contest_problem and contest_problem.contest.use_clarifications and request.profile.current_contest.live -%}
                 {{ _('Request clarification') }}
