@@ -16,7 +16,12 @@ def _get_user_queryset(term):
         qs = qs.filter(user__username=term.strip())
     else:
         qs = qs.filter(user__username__icontains=term)
-    return qs
+    return qs.order_by('user__username')
+
+
+def _ordered(queryset):
+    # A page of an unordered list may repeat or skip items, so a picker that loads more never shows them all.
+    return queryset if queryset.ordered else queryset.order_by('pk')
 
 
 class Select2View(BaseListView):
@@ -25,7 +30,7 @@ class Select2View(BaseListView):
     def get(self, request, *args, **kwargs):
         self.request = request
         self.term = kwargs.get('term', request.GET.get('term', ''))
-        self.object_list = self.get_queryset()
+        self.object_list = _ordered(self.get_queryset())
         context = self.get_context_data()
 
         return JsonResponse({
@@ -101,8 +106,8 @@ class UserSearchSelect2View(BaseListView):
         self.gravatar_size = request.GET.get('gravatar_size', 128)
         self.gravatar_default = request.GET.get('gravatar_default', None)
 
-        self.object_list = self.get_queryset().values_list('pk', 'user__username', 'user__email', 'display_rank',
-                                                           'username_display_override', 'avatar', 'mute')
+        self.object_list = _ordered(self.get_queryset()).values_list(
+            'pk', 'user__username', 'user__email', 'display_rank', 'username_display_override', 'avatar', 'mute')
 
         context = self.get_context_data()
 
@@ -130,16 +135,16 @@ class ContestUserSearchSelect2View(UserSearchSelect2View):
             raise Http404()
 
         return Profile.objects.filter(contest_history__contest=contest,
-                                      user__username__icontains=self.term).distinct()
+                                      user__username__icontains=self.term).distinct().order_by('user__username')
 
 
 class TicketUserSelect2View(UserSearchSelect2View):
     def get_queryset(self):
         return Profile.objects.filter(tickets__isnull=False,
-                                      user__username__icontains=self.term).distinct()
+                                      user__username__icontains=self.term).distinct().order_by('user__username')
 
 
 class AssigneeSelect2View(UserSearchSelect2View):
     def get_queryset(self):
         return Profile.objects.filter(assigned_tickets__isnull=False,
-                                      user__username__icontains=self.term).distinct()
+                                      user__username__icontains=self.term).distinct().order_by('user__username')
