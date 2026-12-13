@@ -20,7 +20,7 @@ COMMANDS = {
     'angle': '∠', 'circ': '°', 'ge ': '≥', 'sin': 'sin', 'cos': 'cos', 'tan': 'tan', 'dot': '·',
 }
 SUP = dict(zip('0123456789+-=()n', '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ'))
-SUP.update({'i': 'ⁱ', 'k': 'ᵏ', 'm': 'ᵐ'})
+SUP.update({'i': 'ⁱ', 'k': 'ᵏ', 'm': 'ᵐ', '°': '°'})  # 90^\circ is 90°, the degree sign is raised already
 SUB = dict(zip('0123456789+-=()', '₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎'))
 SUB.update({'a': 'ₐ', 'e': 'ₑ', 'h': 'ₕ', 'i': 'ᵢ', 'j': 'ⱼ', 'k': 'ₖ', 'l': 'ₗ', 'm': 'ₘ', 'n': 'ₙ', 'o': 'ₒ',
             'p': 'ₚ', 'r': 'ᵣ', 's': 'ₛ', 't': 'ₜ', 'u': 'ᵤ', 'v': 'ᵥ', 'x': 'ₓ'})

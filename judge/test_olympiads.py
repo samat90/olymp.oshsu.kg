@@ -96,6 +96,14 @@ class OlympiadsPageTest(TestCase):
         # A blank without problems is hidden: no link to it yet.
         self.assertNotContains(page, reverse('contest_view', args=(olympiads.monthly_key(year, month),)))
 
+    def test_trainings_go_from_the_easiest_level(self):
+        page = self.client.get(reverse('olympiads'))
+        keys = [item['contest'].key for item in page.context['trainings']]
+        self.assertEqual(keys, ['trainnovice1', 'trainnovice2', 'trainbeginner1', 'trainbeginner2',
+                                'trainmiddle1', 'trainmiddle2', 'trainadvanced1', 'trainadvanced2'])
+        self.assertEqual(olympiads.training_order('trainmiddle10')[:2], (2, 10))
+        self.assertEqual(olympiads.training_order('other')[0], len(olympiads.TRAINING_LEVELS))
+
     def test_visible_monthly_olympiad_is_linked(self):
         year, month = olympiads.monthly_dates(timezone.now(), 1)[0]
         key = olympiads.monthly_key(year, month)

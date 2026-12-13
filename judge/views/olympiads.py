@@ -32,8 +32,9 @@ def olympiads_page(request):
     visible = Contest.get_visible_contests(request.user).filter(is_visible=True)
     upcoming = schedule(request.user, now)
 
-    trainings = list(visible.filter(tags__name=olympiads.TRAINING_TAG, start_time__lte=now, end_time__gt=now)
-                     .annotate(problem_count=Count('contest_problems', distinct=True)).order_by('key'))
+    trainings = sorted(visible.filter(tags__name=olympiads.TRAINING_TAG, start_time__lte=now, end_time__gt=now)
+                       .annotate(problem_count=Count('contest_problems', distinct=True)),
+                       key=lambda contest: olympiads.training_order(contest.key))
     past = list(visible.filter(tags__name=olympiads.MONTHLY_TAG, end_time__lte=now).order_by('-start_time')[:12])
     winners = {}
     for participation in (ContestParticipation.objects

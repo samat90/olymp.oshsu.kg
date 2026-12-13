@@ -56,6 +56,15 @@ TRAINING_PROBLEMS = 5
 TRAINING_YEARS = 5
 
 
+def training_order(key):
+    """Sort key of a training olympiad: from the easiest level to the hardest, then by variant."""
+    for index, (code, _title, _share, _minutes) in enumerate(TRAINING_LEVELS):
+        prefix = 'train' + code
+        if key.startswith(prefix) and key[len(prefix):].isdigit():
+            return index, int(key[len(prefix):]), key
+    return len(TRAINING_LEVELS), 0, key
+
+
 def monthly_start(year, month):
     return datetime.combine(datetime(year, month, MONTHLY_DAY).date(), MONTHLY_START, tzinfo=OSH)
 
