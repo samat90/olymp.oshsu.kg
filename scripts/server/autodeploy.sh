@@ -251,8 +251,10 @@ PY
 # (default 48) is a training or practice contest: it does not hold back updates, otherwise one forgotten
 # month-long contest would stop every deploy. If the database cannot be asked, nothing is printed (a
 # broken site must still get its fix), only a warning in the log.
+# "shell -v 0": since Django 5.2 the shell prints "N objects imported automatically" first, and that line
+# read as an olympiad key held back every deploy after 13.12.2026.
 running_olympiads() {
-    (cd "$APP" && venv/bin/python manage.py shell -c "
+    (cd "$APP" && venv/bin/python manage.py shell -v 0 -c "
 from datetime import timedelta
 from django.db.models import F
 from django.utils import timezone
@@ -269,7 +271,7 @@ print(','.join(qs.values_list('key', flat=True)))" 2>/dev/null) || log "WARN: co
 # phase change for 15 minutes does not hold back updates. Like running_olympiads, a database that cannot be
 # asked prints nothing.
 running_quizzes() {
-    (cd "$APP" && venv/bin/python manage.py shell -c "
+    (cd "$APP" && venv/bin/python manage.py shell -v 0 -c "
 from judge.utils.quiz_game import running_games
 print(','.join(running_games().values_list('pin', flat=True)[:20]))" 2>/dev/null) || log "WARN: could not check for running quizzes" >&2
 }

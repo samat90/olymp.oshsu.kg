@@ -78,7 +78,7 @@ log "Cache"
 if [ "$keep_cache" = 1 ]; then
     log "The cache was not cleared: the visit statistics could not be moved (see above)."
 else
-    "$PY" manage.py shell -c "from django.core.cache import cache; cache.clear()" || log "The cache was not cleared (see above); it expires by itself."
+    "$PY" manage.py shell -v 0 -c "from django.core.cache import cache; cache.clear()" || log "The cache was not cleared (see above); it expires by itself."
 fi
 
 log "Ready-made quizzes (adds only the missing ones)"

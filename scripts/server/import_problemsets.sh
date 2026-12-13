@@ -38,7 +38,7 @@ for set in "$@"; do
     if [ -f "$WORK/$set.done" ]; then continue; fi
     if [ ! -f "$src/build.py" ]; then log "$set: no build.py, skipped"; continue; fi
 
-    missing=$(cd "$APP" && "$PY" manage.py shell -c "
+    missing=$(cd "$APP" && "$PY" manage.py shell -v 0 -c "
 import json, os
 from judge.models import Problem
 src = '$src'

@@ -61,7 +61,7 @@ if [ "$CHECK" = 1 ]; then
     exit 0
 fi
 
-busy=$(cd "$APP" && "$PY" manage.py shell -c "
+busy=$(cd "$APP" && "$PY" manage.py shell -v 0 -c "
 from datetime import timedelta
 from django.db.models import F
 from django.utils import timezone
@@ -110,7 +110,7 @@ if (cd "$bundle/files" && tar cf - .) | $SSH "$JUDGE" "set -u
     exit \$fail"; then
     $SSH "$JUDGE" "echo $version > $STAMP_FILE"
     sleep 30
-    online=$(cd "$APP" && "$PY" manage.py shell -c "
+    online=$(cd "$APP" && "$PY" manage.py shell -v 0 -c "
 from judge.models import Judge
 print(Judge.objects.filter(online=True).count())" 2>/dev/null)
     log "OK: judge files at version $version, judges online: ${online:-?}"

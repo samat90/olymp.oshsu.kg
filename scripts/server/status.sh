@@ -55,7 +55,7 @@ if [ "$ROLE" = web ]; then
     echo "----"
     for m in /home/admin/problemsets/*.done /home/admin/problemsets/*.failed; do [ -f "$m" ] && info "problem sets: $(basename "$m")"; done
 
-    (cd "$APP" && as_admin venv/bin/python manage.py shell -c "
+    (cd "$APP" && as_admin venv/bin/python manage.py shell -v 0 -c "
 from datetime import timedelta
 from django.utils import timezone
 from judge.models import Contest, Judge, Problem, Submission
@@ -72,7 +72,7 @@ try:
 except Exception:
     pass
 " 2>&1 | grep -E '^(OK|WARN|INFO)') || bad "Django shell does not start"
-    [ "$(cd "$APP" && as_admin venv/bin/python manage.py shell -c "from judge.models import Judge; print(Judge.objects.filter(online=True).count())" 2>/dev/null)" -ge 1 ] 2>/dev/null \
+    [ "$(cd "$APP" && as_admin venv/bin/python manage.py shell -v 0 -c "from judge.models import Judge; print(Judge.objects.filter(online=True).count())" 2>/dev/null)" -ge 1 ] 2>/dev/null \
         || bad "no judge is online"
     if [ -x "$APP/scripts/server/sync_system.sh" ] || [ -f "$APP/scripts/server/sync_system.sh" ]; then
         d=$(as_admin bash "$APP/scripts/server/sync_system.sh" --check 2>/dev/null | grep -c '^differs')
