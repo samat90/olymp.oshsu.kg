@@ -14,7 +14,7 @@ set -uo pipefail
 APP=${OLYMP_APP:-/var/www/olymp.oshsu.kg}
 PY=${OLYMP_PY:-$APP/venv/bin/python}
 JUDGE=${OLYMP_JUDGE:-admin@10.10.8.227}
-SSH=${OLYMP_JUDGE_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new}
+SSH=${OLYMP_JUDGE_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=4 -o StrictHostKeyChecking=accept-new}
 WORK=${OLYMP_PROBLEMSET_WORK:-/home/admin/problemsets}
 JWORK=${OLYMP_PROBLEMSET_JUDGE_WORK:-/home/admin/problemsets-build}
 AUTHOR=${OLYMP_PROBLEMSET_AUTHOR:-samat1}

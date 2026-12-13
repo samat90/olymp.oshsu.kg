@@ -14,7 +14,7 @@ APP=${OLYMP_APP:-/var/www/olymp.oshsu.kg}
 JUDGE=${OLYMP_JUDGE:-admin@10.10.8.227}
 DIR=${OLYMP_RUNNER_DIR:-/home/admin/olymp-runner}
 HEALTH=${OLYMP_RUNNER:-http://10.10.8.227:9910/health}
-SSH=${OLYMP_JUDGE_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new}
+SSH=${OLYMP_JUDGE_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=4 -o StrictHostKeyChecking=accept-new}
 STAMP=$(date +%Y%m%d-%H%M%S)
 
 log() { echo "[$(date +%H:%M:%S)] runner: $*"; }

@@ -17,7 +17,7 @@ set -uo pipefail
 APP=${OLYMP_APP:-/var/www/olymp.oshsu.kg}
 PY=${OLYMP_PY:-$APP/venv/bin/python}
 JUDGE=${OLYMP_JUDGE:-admin@10.10.8.227}
-SSH=${OLYMP_JUDGE_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new}
+SSH=${OLYMP_JUDGE_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=4 -o StrictHostKeyChecking=accept-new}
 JS=${OLYMP_JUDGE_SERVER:-/home/admin/judge-server}
 STAMP_FILE=/home/admin/.olymp-judge-version
 EXECUTORS="CSHARP.py FSHARP.py SB3.py"

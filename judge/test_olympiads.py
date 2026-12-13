@@ -1,5 +1,9 @@
+import io
+import os
+import re
 from datetime import datetime, timedelta, timezone as dt_timezone
 
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -49,6 +53,23 @@ class CreateOlympiadsTest(TestCase):
         self.assertEqual(list(contest.tags.values_list('name', flat=True)), ['monthly'])
         self.assertEqual(list(contest.authors.values_list('user__username', flat=True)), ['ol_admin'])
         self.assertEqual(olympiads.ensure_monthly(Contest, ContestTag, Profile, now, 3), [])
+
+    def test_deploy_keeps_half_a_year_of_olympiads(self):
+        """deploy.sh adds the blanks of the coming olympiads, so a set prepared months ahead has its olympiad."""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        deploy = open(os.path.join(root, 'scripts', 'deploy.sh'), encoding='utf-8').read()
+        found = re.search(r'manage\.py create_monthly_contests --months (\d+)', deploy)
+        self.assertIsNotNone(found)
+        self.assertGreaterEqual(int(found.group(1)), 7)
+
+    def test_create_monthly_contests_command(self):
+        out = io.StringIO()
+        call_command('create_monthly_contests', '--months', '7', stdout=out)
+        self.assertEqual(Contest.objects.filter(tags__name='monthly').count(), 7)
+        self.assertIn('new olympiads: 7', out.getvalue())
+        out = io.StringIO()
+        call_command('create_monthly_contests', '--months', '7', stdout=out)
+        self.assertIn('new olympiads: 0', out.getvalue())
 
     def test_training_sets_from_the_archive(self):
         for i in range(60):
