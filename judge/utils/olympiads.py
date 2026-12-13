@@ -21,7 +21,9 @@ OSH = ZoneInfo('Asia/Bishkek')
 MONTHLY_DAY = 14
 MONTHLY_START = time(18, 0)
 MONTHLY_LENGTH = timedelta(hours=3)
-MONTHLY_FORMAT = 'ioi16'
+# IOI before 2016: a problem scores its best submission's share of passed tests. The 2016 format scores an
+# unbatched problem by its worst test, and the olympiad problems have no batches and 0-point samples.
+MONTHLY_FORMAT = 'ioi'
 
 MONTHS = ('январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
           'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь')

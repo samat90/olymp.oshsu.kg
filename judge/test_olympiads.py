@@ -44,7 +44,7 @@ class CreateOlympiadsTest(TestCase):
         self.assertEqual([c.key for c in created], ['monthly202701', 'monthly202702', 'monthly202703'])
         contest = Contest.objects.get(key='monthly202701')
         self.assertFalse(contest.is_visible)
-        self.assertEqual(contest.format_name, 'ioi16')
+        self.assertEqual(contest.format_name, 'ioi')
         self.assertEqual(contest.end_time - contest.start_time, timedelta(hours=3))
         self.assertEqual(list(contest.tags.values_list('name', flat=True)), ['monthly'])
         self.assertEqual(list(contest.authors.values_list('user__username', flat=True)), ['ol_admin'])
