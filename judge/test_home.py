@@ -1,7 +1,9 @@
+import re
 from datetime import timedelta
+from pathlib import Path
 
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -109,3 +111,35 @@ class HomePageTest(TestCase):
     def test_big_numbers_are_spaced(self):
         cache.set('hm:counts', {'problems': 2096, 'solutions': 12067, 'today': 5})
         self.assertContains(self.get(), '>12 067</dd>')
+
+
+class HeroSkyLayersTest(SimpleTestCase):
+    """The sun, the moon and the stars always stay behind the clouds."""
+
+    root = Path(__file__).resolve().parent.parent
+
+    def read(self, name):
+        return (self.root / name).read_text(encoding='utf-8')
+
+    def test_sky_bodies_come_before_the_clouds(self):
+        html = self.read('templates/home/hero.html')
+        first_cloud = html.index('hm-cloud-1')
+        for body in ('hm-stars', 'hm-sun', 'hm-moon'):
+            self.assertLess(html.index(body), first_cloud, body)
+
+    def test_nothing_in_the_sky_is_lifted_above_the_clouds(self):
+        css = self.read('resources/home/home.css')
+        for rule in re.findall(r'[^{}]*\.hm-(?:stars|sun|moon)\b[^{}]*\{[^}]*\}', css):
+            self.assertNotIn('z-index', rule.split('{', 1)[1], rule)
+
+    def test_clouds_are_solid_and_painted_in_the_sky_colour(self):
+        css = self.read('resources/home/home.css')
+        # Only a browser without color-mix keeps the old see-through clouds.
+        modern = re.sub(r'@supports not \(color: color-mix[^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}', '', css)
+        self.assertNotEqual(modern, css)
+        cloud_rules = re.findall(r'([^{}]*\.hm-cloud[^{}]*)\{([^}]*)\}', modern)
+        self.assertTrue(cloud_rules)
+        for selector, body in cloud_rules:
+            self.assertNotRegex(body, r'(^|;)\s*opacity\s*:', selector.strip())
+        self.assertIn('color-mix(in srgb, #fff var(--hm-cloud), var(--hm-cloud-sky))', css)
+        self.assertIn("setProperty('--hm-cloud-sky'", self.read('resources/home/home.js'))

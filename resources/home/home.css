@@ -27,24 +27,37 @@
 .hm-hero[data-sky="dusk"] { background: linear-gradient(165deg, #182549 0%, #50406a 55%, #a8554a 100%); }
 .hm-hero[data-sky="night"] { background: linear-gradient(165deg, #070d1f 0%, #101c36 55%, #1e3054 100%); }
 .hm .hm-hero h1, .hm-lead { text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
-/* Clouds cross the sky; only transforms move, so the animation costs next to nothing. */
-.hm-cloud { position: absolute; left: 0; width: 100%; height: 34px; opacity: .22; animation: hm-clouds 70s linear infinite; }
-.hm-cloud::before { content: ''; position: absolute; left: 0; bottom: 0; width: 120px; height: 18px; border-radius: 18px; background: #fff;
-    box-shadow: 0 0 14px 4px rgba(255, 255, 255, .7); }
-.hm-cloud::after { content: ''; position: absolute; left: 28px; bottom: 6px; width: 54px; height: 28px; border-radius: 50%; background: #fff;
-    box-shadow: 26px 6px 0 -3px #fff; }
+/* Clouds cross the sky; only transforms move, so the animation costs next to nothing.
+   A cloud is solid: white mixed into the colour of the sky (--hm-cloud-sky, set by home.js) by --hm-cloud, so the
+   sun, the moon and the stars go behind it instead of showing through a see-through cloud. */
+.hm-hero { --hm-cloud-sky: #1e3a5f; }
+.hm-hero[data-sky="day"] { --hm-cloud-sky: #2f6cab; }
+.hm-hero[data-sky="dawn"] { --hm-cloud-sky: #6b5379; }
+.hm-hero[data-sky="dusk"] { --hm-cloud-sky: #50406a; }
+.hm-hero[data-sky="night"] { --hm-cloud-sky: #101c36; }
+.hm-cloud { --hm-cloud: 22%; --hm-cloud-fill: color-mix(in srgb, #fff var(--hm-cloud), var(--hm-cloud-sky));
+    position: absolute; left: 0; width: 100%; height: 34px; animation: hm-clouds 70s linear infinite; }
+.hm-cloud::before { content: ''; position: absolute; left: 0; bottom: 0; width: 120px; height: 18px; border-radius: 18px;
+    background: var(--hm-cloud-fill); box-shadow: 0 0 14px 4px color-mix(in srgb, var(--hm-cloud-fill) 70%, transparent); }
+.hm-cloud::after { content: ''; position: absolute; left: 28px; bottom: 6px; width: 54px; height: 28px; border-radius: 50%;
+    background: var(--hm-cloud-fill); box-shadow: 26px 6px 0 -3px var(--hm-cloud-fill); }
 .hm-cloud-1 { top: 9%; animation-delay: -18s; }
-.hm-cloud-2 { top: 30%; opacity: .15; animation-duration: 105s; animation-delay: -70s; }
-.hm-cloud-3 { top: 47%; opacity: .18; animation-duration: 85s; animation-delay: -48s; }
-.hm-hero[data-sky="night"] .hm-cloud { opacity: .07; }
+.hm-cloud-2 { top: 30%; --hm-cloud: 15%; animation-duration: 105s; animation-delay: -70s; }
+.hm-cloud-3 { top: 47%; --hm-cloud: 18%; animation-duration: 85s; animation-delay: -48s; }
+.hm-hero[data-sky="night"] .hm-cloud { --hm-cloud: 7%; }
+/* An old browser without color-mix keeps the see-through clouds. */
+@supports not (color: color-mix(in srgb, #fff 50%, #000)) {
+    .hm-cloud { opacity: .22; }
+    .hm-cloud::before, .hm-cloud::after { background: #fff; }
+}
 @keyframes hm-clouds { from { transform: translateX(-30%); } to { transform: translateX(105%); } }
 
 /* ---------- the weather in Osh (data-weather): clear, partly, cloudy, fog, rain, snow, thunder ---------- */
 .hm-cloud-4, .hm-cloud-5, .hm-cloud-6, .hm-deck, .hm-fog, .hm-fall, .hm-flash, .hm-bolt { display: none; }
 .hm-hero[data-weather="clear"] .hm-cloud { display: none; }
-.hm-hero[data-weather="partly"] .hm-cloud { opacity: .6; scale: 1.15; }
+.hm-hero[data-weather="partly"] .hm-cloud { --hm-cloud: 60%; scale: 1.15; }
 .hm-hero[data-weather="partly"] :is(.hm-cloud-4, .hm-cloud-5) { display: block; }
-.hm-hero[data-weather="partly"][data-sky="night"] .hm-cloud { opacity: .2; }
+.hm-hero[data-weather="partly"][data-sky="night"] .hm-cloud { --hm-cloud: 20%; }
 /* An overcast sky: a grey veil over the colours of the hour and two decks of cloud moving at different speeds. */
 .hm-sky::before { content: ''; position: absolute; inset: 0; background: #66718a; opacity: 0; transition: opacity 1s ease; }
 .hm-hero:is([data-weather="cloudy"], [data-weather="fog"]) .hm-sky::before { opacity: .6; }
@@ -223,7 +236,7 @@
     .hm-moon { opacity: .7; }
     /* A narrow sky holds fewer and paler clouds. */
     .hm-hero[data-weather] :is(.hm-cloud-5, .hm-cloud-6) { display: none; }
-    .hm-hero[data-weather] .hm-cloud { opacity: .3; }
+    .hm-hero[data-weather] .hm-cloud { --hm-cloud: 30%; }
     .hm-deck { height: 130px; opacity: .55; }
     .hm .hm-hero h1 { font-size: 24px; }
     .hm-lead { margin: 2px 0 10px; font-size: 14px; }

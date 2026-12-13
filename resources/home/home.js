@@ -16,6 +16,8 @@
         hero.setAttribute('data-sky', now.phase);
         hero.style.background = 'linear-gradient(165deg, ' + now.colours[0] + ' 0%, ' + now.colours[1] + ' 55%, '
             + now.colours[2] + ' 100%)';
+        // The clouds are painted in the colour of this sky (home.css, --hm-cloud-sky).
+        hero.style.setProperty('--hm-cloud-sky', now.colours[1]);
         // When the page opens, the sun or the moon comes up from behind the mountain.
         if (rise && !still) {
             body.style.transition = 'none';
