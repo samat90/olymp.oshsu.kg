@@ -8314,3 +8314,30 @@ msgstr "Уход со страницы олимпиады на 30 секунд �
 
 msgid "Anti-cheating protection is on"
 msgstr "Защита от списывания включена"
+
+msgid "My participation"
+msgstr "Моё участие"
+
+msgid "School or university"
+msgstr "Школа или вуз"
+
+msgid "Show schools and universities"
+msgstr "Показать школы и вузы"
+
+msgid "You have not taken part in this olympiad."
+msgstr "Вы не участвовали в этой олимпиаде."
+
+msgid "To see how a participant took part, find them by name in the box above."
+msgstr "Чтобы посмотреть участие другого человека, найдите его по имени в поле выше."
+
+msgid "This user has not taken part in this olympiad."
+msgstr "Этот пользователь не участвовал в олимпиаде."
+
+msgid "In the olympiad"
+msgstr "На олимпиаде"
+
+msgid "Virtual, attempt %d"
+msgstr "Виртуально, попытка %d"
+
+msgid "Kind"
+msgstr "Вид"

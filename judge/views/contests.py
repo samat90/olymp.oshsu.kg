@@ -703,10 +703,28 @@ ContestRankingProfile = namedtuple(
     'ContestRankingProfile',
     'id user css_class username points cumtime tiebreaker organization participation '
     'participation_rating problem_cells result_cell display_name is_teacher '
-    'is_developer',
+    'is_developer school school_text',
 )
 
 BestSolutionData = namedtuple('BestSolutionData', 'code points time state is_pretested')
+
+
+def ranking_school(profile):
+    """The place of study shown in the ranking: the school, college or university picked in the profile,
+    otherwise the first group the person is in."""
+    orgs = list(profile.organizations.all())
+    for org in orgs:
+        if org.is_institution:
+            return org
+    return orgs[0] if orgs else None
+
+
+def ranking_school_text(profile):
+    """A typed school name that is not in the list yet, when the person shows their education."""
+    from judge.utils.profile_card import is_public
+    if profile.institution and is_public(profile, 'education'):
+        return profile.institution
+    return ''
 
 
 def make_contest_ranking_profile(contest, participation, contest_problems):
@@ -735,6 +753,8 @@ def make_contest_ranking_profile(contest, participation, contest_problems):
         display_name=user.display_name,
         is_teacher=user.is_teacher,
         is_developer=user.is_developer,
+        school=ranking_school(user),
+        school_text=ranking_school_text(user),
     )
 
 
@@ -909,20 +929,27 @@ class ContestParticipationList(LoginRequiredMixin, ContestRankingBase):
         if not self.object.can_see_full_scoreboard(self.request.user) and self.profile != self.request.profile:
             raise Http404()
 
-        queryset = self.object.users.filter(user=self.profile, virtual__gte=0).order_by('-virtual')
-        live_link = format_html('<a href="{2}#!{1}">{0}</a>', _('Live'), self.profile.username,
+        queryset = self.object.users.filter(user=self.profile, virtual__gte=0).order_by('virtual')
+        live_link = format_html('<a href="{2}#!{1}">{0}</a>', _('In the olympiad'), self.profile.username,
                                 reverse('contest_ranking', args=[self.object.key]))
 
-        return get_contest_ranking_list(
+        def label(participation):
+            if not participation.virtual:
+                return live_link
+            return _('Virtual, attempt %d') % participation.virtual
+
+        users, problems = get_contest_ranking_list(
             self.request, self.object, show_current_virtual=False,
             ranking_list=partial(base_contest_ranking_list, queryset=queryset),
-            ranker=lambda users, key: ((user.participation.virtual or live_link, user) for user in users))
+            ranker=lambda users, key: ((label(user.participation), user) for user in users))
+        return list(users), problems
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['has_rating'] = False
         context['now'] = timezone.now()
-        context['rank_header'] = _('Participation')
+        context['rank_header'] = _('Kind')
+        context['viewed_profile'] = self.profile
         return context
 
     def get(self, request, *args, **kwargs):

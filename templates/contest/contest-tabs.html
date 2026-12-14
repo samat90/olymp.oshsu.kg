@@ -9,8 +9,9 @@
     {% if contest.start_time <= now or perms.judge.see_private_contest %}
         {% if contest.can_see_own_scoreboard(request.user) %}
             {{ make_tab('ranking', 'fa-bar-chart', url('contest_ranking', contest.key), _('Rankings')) }}
-            {% if request.user.is_authenticated %}
-                {{ make_tab('participation', 'fa-users', url('contest_participation_own', contest.key), _('Participation')) }}
+            {% if request.user.is_authenticated and (can_edit or contest.has_participation(request.profile)) %}
+                {{ make_tab('participation', 'fa-users', url('contest_participation_own', contest.key),
+                            _('Participation') if can_edit else _('My participation')) }}
             {% endif %}
         {% else %}
             {{ make_tab('ranking', 'fa-bar-chart', None, _('Hidden Rankings')) }}

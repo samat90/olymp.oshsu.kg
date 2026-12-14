@@ -7489,5 +7489,14 @@
   "Paste": {"ru": "Вставить", "ky": "Коюу"},
   "Select all": {"ru": "Выделить всё", "ky": "Баарын белгилөө"},
   "Copied": {"ru": "Скопировано", "ky": "Көчүрүлдү"},
-  "The browser did not allow reading the clipboard. Paste the text with the clipboard button of the keyboard.": {"ru": "Браузер не дал прочитать буфер обмена. Вставьте текст кнопкой буфера на клавиатуре.", "ky": "Браузер алмашуу буферин окууга уруксат берген жок. Текстти клавиатурадагы буфер баскычы менен коюңуз."}
+  "The browser did not allow reading the clipboard. Paste the text with the clipboard button of the keyboard.": {"ru": "Браузер не дал прочитать буфер обмена. Вставьте текст кнопкой буфера на клавиатуре.", "ky": "Браузер алмашуу буферин окууга уруксат берген жок. Текстти клавиатурадагы буфер баскычы менен коюңуз."},
+"My participation": {"ru": "Моё участие", "ky": "Менин катышуум"},
+"School or university": {"ru": "Школа или вуз", "ky": "Мектеп же ЖОЖ"},
+"Show schools and universities": {"ru": "Показать школы и вузы", "ky": "Мектептерди жана ЖОЖдорду көрсөтүү"},
+"You have not taken part in this olympiad.": {"ru": "Вы не участвовали в этой олимпиаде.", "ky": "Сиз бул олимпиадага катышкан жоксуз."},
+"To see how a participant took part, find them by name in the box above.": {"ru": "Чтобы посмотреть участие другого человека, найдите его по имени в поле выше.", "ky": "Башка адамдын катышуусун көрүү үчүн аны жогорудагы талаадан аты менен издеңиз."},
+"This user has not taken part in this olympiad.": {"ru": "Этот пользователь не участвовал в олимпиаде.", "ky": "Бул колдонуучу олимпиадага катышкан эмес."},
+"In the olympiad": {"ru": "На олимпиаде", "ky": "Олимпиадада"},
+"Virtual, attempt %d": {"ru": "Виртуально, попытка %d", "ky": "Виртуалдык, %d-аракет"},
+"Kind": {"ru": "Вид", "ky": "Түрү"}
 }

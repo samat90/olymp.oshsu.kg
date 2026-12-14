@@ -246,6 +246,10 @@ class Contest(models.Model):
             return profile and profile.current_contest is not None and profile.current_contest.contest == self
         return False
 
+    def has_participation(self, profile):
+        """Whether the person took part in the contest, in the olympiad itself or virtually."""
+        return profile is not None and self.users.filter(user=profile, virtual__gte=0).exists()
+
     def can_see_own_scoreboard(self, user):
         if self.can_see_full_scoreboard(user):
             return True

@@ -125,12 +125,23 @@
             {% endif %}
         {% endif %}
         <input id="show-organizations-checkbox" type="checkbox" style="vertical-align: bottom">
-        <label for="show-organizations-checkbox" style="vertical-align: bottom">{{ _('Show organizations') }}</label>
+        <label for="show-organizations-checkbox" style="vertical-align: bottom">{{ _('Show schools and universities') }}</label>
     </div>
 {% endblock %}
 
 {% block users_table %}
-    {% if ranking_html %}
+    {% if tab == 'participation' and not users %}
+        <p class="participation-empty">
+            {% if viewed_profile == request.profile %}
+                {{ _('You have not taken part in this olympiad.') }}
+                {% if contest.can_see_full_scoreboard(request.user) %}
+                    {{ _('To see how a participant took part, find them by name in the box above.') }}
+                {% endif %}
+            {% else %}
+                {{ _('This user has not taken part in this olympiad.') }}
+            {% endif %}
+        </p>
+    {% elif ranking_html %}
         {{ ranking_html|safe }}
     {% else %}
         {% set table_id='ranking-table' %}

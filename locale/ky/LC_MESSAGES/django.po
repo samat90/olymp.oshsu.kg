@@ -8432,3 +8432,30 @@ msgstr "Олимпиаданын барагынан 30 секунд же анд�
 
 msgid "Anti-cheating protection is on"
 msgstr "Көчүрүүдөн коргоо күйгүзүлгөн"
+
+msgid "My participation"
+msgstr "Менин катышуум"
+
+msgid "School or university"
+msgstr "Мектеп же ЖОЖ"
+
+msgid "Show schools and universities"
+msgstr "Мектептерди жана ЖОЖдорду көрсөтүү"
+
+msgid "You have not taken part in this olympiad."
+msgstr "Сиз бул олимпиадага катышкан жоксуз."
+
+msgid "To see how a participant took part, find them by name in the box above."
+msgstr "Башка адамдын катышуусун көрүү үчүн аны жогорудагы талаадан аты менен издеңиз."
+
+msgid "This user has not taken part in this olympiad."
+msgstr "Бул колдонуучу олимпиадага катышкан эмес."
+
+msgid "In the olympiad"
+msgstr "Олимпиадада"
+
+msgid "Virtual, attempt %d"
+msgstr "Виртуалдык, %d-аракет"
+
+msgid "Kind"
+msgstr "Түрү"
