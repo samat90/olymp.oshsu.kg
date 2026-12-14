@@ -742,7 +742,8 @@ td.problem .statement-pdf-link {
     .statement-pdf-actions { width: 100%; }
     .statement-pdf-actions a { flex: 1 1 0; min-height: 44px; }
 }
-/* The same file from the editor, next to the limits. */
+/* The same file from the editor, next to the limits; the icon stays with its words. */
+.oe-statement-pdf { white-space: nowrap; }
 .oe-statement-pdf .fa { color: #d40e13; }
 
 /* Big timer on the page of a running olympiad */

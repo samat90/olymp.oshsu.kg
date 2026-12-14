@@ -231,3 +231,4 @@ class PdfCardCssTest(SimpleTestCase):
         self.assertIn('.statement-pdf-card { flex-wrap: wrap; }', phone)
         self.assertIn('.statement-pdf-actions { width: 100%; }', phone)
         self.assertIn('min-height: 44px', phone)
+        self.assertIn('.oe-statement-pdf { white-space: nowrap; }', css)
