@@ -14,7 +14,7 @@
                 {% if row.hint.kind == 'analysis' %}{{ _('Разбор') }}{% else %}{{ _('Подсказка') }} {{ row.number }}{% endif %}
             </button>
             {% if not row.open %}
-                <span class="st-small st-muted">{{ _('Откроется после ещё неудачных решений:') }} {{ row.left }}{% if row.hint.after_minutes is not none %} ({{ _('или через время после первого решения') }}){% endif %}</span>
+                <span class="st-small st-muted">{{ _('Откроется после ещё неудачных посылок:') }} {{ row.left }}{% if row.hint.after_minutes is not none %} ({{ _('или через время после первого решения') }}){% endif %}</span>
             {% endif %}
             <div class="st-hint-text content-description" hidden></div>
         </div>

@@ -217,7 +217,7 @@ def delete_problem(request, problem):
     if request.method == 'POST' and not locked:
         name = record.problem.name
         if logic.delete_problem(record) == 'hidden':
-            messages.success(request, _('Задача «%s» скрыта. Решения и баллы сохранены.') % name)
+            messages.success(request, _('Задача «%s» скрыта. Посылки и баллы сохранены.') % name)
         else:
             messages.success(request, _('Задача «%s» удалена.') % name)
         return redirect('my_problems')

@@ -252,10 +252,10 @@ msgstr[3] "%d олимпиады успешно разблокированы."
 #, python-format
 msgid "%d submission was successfully scheduled for rejudging."
 msgid_plural "%d submissions were successfully scheduled for rejudging."
-msgstr[0] "%d решение успешно поставлено на повторную проверку."
-msgstr[1] "%d решения успешно поставлены на повторную проверку."
-msgstr[2] "%d решений успешно поставлено на повторную проверку."
-msgstr[3] "%d решения успешно поставлены на повторную проверку."
+msgstr[0] "%d посылка поставлена на повторную проверку."
+msgstr[1] "%d посылки поставлены на повторную проверку."
+msgstr[2] "%d посылок поставлено на повторную проверку."
+msgstr[3] "%d посылки поставлены на повторную проверку."
 
 #: judge/admin/contest.py:361
 msgid "Recalculate results"
@@ -487,10 +487,10 @@ msgstr "Пересчитать баллы выбранных посылок"
 #, python-format
 msgid "%d submission was successfully rescored."
 msgid_plural "%d submissions were successfully rescored."
-msgstr[0] "%d решение пересчитано."
-msgstr[1] "%d решения пересчитаны."
-msgstr[2] "%d решений пересчитано."
-msgstr[3] "%d решения пересчитаны."
+msgstr[0] "%d посылка пересчитана."
+msgstr[1] "%d посылки пересчитаны."
+msgstr[2] "%d посылок пересчитано."
+msgstr[3] "%d посылки пересчитаны."
 
 #: judge/admin/submission.py:212 judge/models/problem.py:117
 msgid "problem code"
@@ -567,20 +567,20 @@ msgstr "AtCoder"
 #: judge/contest_format/atcoder.py:117 judge/contest_format/default.py:79
 #: judge/contest_format/icpc.py:127 judge/contest_format/legacy_ioi.py:97
 msgid "The maximum score submission for each problem will be used."
-msgstr "Будет использоваться максимальное количество баллов для каждой задачи."
+msgstr "По каждой задаче учитывается посылка с наибольшим баллом."
 
 #: judge/contest_format/atcoder.py:122 judge/contest_format/icpc.py:132
 #, python-format
 msgid "Each submission before the first maximum score submission will incur a **penalty of %d minute**."
 msgid_plural "Each submission before the first maximum score submission will incur a **penalty of %d minutes**."
-msgstr[0] "Каждая отправка до первого максимального балла повлечет за собой **наказание в размере %d минута**."
-msgstr[1] "Каждая отправка до первого максимального балла повлечет за собой **наказание в размере %d минуты**."
-msgstr[2] "Каждая отправка до первого максимального балла повлечет за собой **наказание в размере %d минут**."
-msgstr[3] "Каждая отправка до первого максимального балла повлечет за собой **наказание в размере %d минут**."
+msgstr[0] "Каждая посылка до первой посылки с наибольшим баллом даёт **штраф %d минута**."
+msgstr[1] "Каждая посылка до первой посылки с наибольшим баллом даёт **штраф %d минуты**."
+msgstr[2] "Каждая посылка до первой посылки с наибольшим баллом даёт **штраф %d минут**."
+msgstr[3] "Каждая посылка до первой посылки с наибольшим баллом даёт **штраф %d минуты**."
 
 #: judge/contest_format/atcoder.py:127
 msgid "Ties will be broken by the last score altering submission time."
-msgstr "Ничьи будут нарушены по времени последнего изменения оценок."
+msgstr "При равных баллах выше тот, у кого раньше последняя посылка, изменившая балл."
 
 #: judge/contest_format/default.py:18
 msgid "Default"
@@ -588,7 +588,7 @@ msgstr "Стандартный"
 
 #: judge/contest_format/default.py:80
 msgid "Ties will be broken by the sum of the last submission time on problems with a non-zero score."
-msgstr "Ничьи будут разорваны суммой последнего балла, изменяющего время подачи заданий с ненулевым баллом."
+msgstr "При равных баллах выше тот, у кого меньше сумма времени последних посылок по задачам с ненулевым баллом."
 
 #: judge/contest_format/ecoo.py:18
 msgid "ECOO"
@@ -596,12 +596,12 @@ msgstr "ОКОО (ECOO)"
 
 #: judge/contest_format/ecoo.py:130
 msgid "The score on your **last** non-CE submission for each problem will be used."
-msgstr "Будет использована оценка вашего **последнего** решения, не относящегося к CE, по каждой задаче."
+msgstr "По каждой задаче учитывается **последняя** посылка без ошибки компиляции (CE)."
 
 #: judge/contest_format/ecoo.py:135
 #, python-format
 msgid "There is a **%d bonus** for fully solving on your first non-CE submission."
-msgstr "Существует **%d бонус** для полного решения вашей первой публикации, не являющейся CE."
+msgstr "За полное решение с первой посылки без ошибки компиляции (CE) даётся **бонус %d**."
 
 #: judge/contest_format/ecoo.py:141
 #, python-format
@@ -614,7 +614,7 @@ msgstr[3] "За каждые **%d минут** вы отправляете ре�
 
 #: judge/contest_format/ecoo.py:147
 msgid "Ties will be broken by the sum of the last submission time on **all** problems."
-msgstr "Ничьи будут разорваны по сумме времени последней подачи публикации по **всем** задачам."
+msgstr "При равных баллах выше тот, у кого меньше сумма времени последних посылок по **всем** задачам."
 
 #: judge/contest_format/ecoo.py:149 judge/contest_format/ioi.py:102
 #: judge/contest_format/legacy_ioi.py:103
@@ -627,7 +627,7 @@ msgstr "МСОП (ICPC)"
 
 #: judge/contest_format/icpc.py:137
 msgid "Ties will be broken by the sum of the last score altering submission time on problems with a non-zero score, followed by the time of the last score altering submission."
-msgstr "Ничьи будут разбиты сумму последнего балла, изменяющего время подачи по задачам с ненулевым баллом, за которым следует время последнего балла, изменяющего время подачи."
+msgstr "При равных баллах выше тот, у кого меньше сумма времени последних посылок, изменивших балл, по задачам с ненулевым баллом, а затем время последней такой посылки."
 
 #: judge/contest_format/ioi.py:11
 msgid "IOI"
@@ -639,7 +639,7 @@ msgstr "Будет использоваться максимальный бал�
 
 #: judge/contest_format/ioi.py:99 judge/contest_format/legacy_ioi.py:100
 msgid "Ties will be broken by the sum of the last score altering submission time on problems with a non-zero score."
-msgstr "Ничьи будут разорваны суммой последнего балла, изменяющего время подачи заданий с ненулевым баллом."
+msgstr "При равных баллах выше тот, у кого меньше сумма времени последних посылок, изменивших балл, по задачам с ненулевым баллом."
 
 #: judge/contest_format/legacy_ioi.py:18
 msgid "IOI (pre-2016)"
@@ -973,7 +973,7 @@ msgstr "Тестировщики видят таблицу результато�
 
 #: judge/models/contest.py:82
 msgid "testers see submissions"
-msgstr "тестировщики видят решения"
+msgstr "тестировщики видят посылки"
 
 #: judge/models/contest.py:83
 msgid "If testers can see in-contest submissions."
@@ -1035,7 +1035,7 @@ msgstr "Эти пользователи смогут просматривать 
 
 #: judge/models/contest.py:102
 msgid "can see contest submissions"
-msgstr "могут видеть решения олимпиады"
+msgstr "могут видеть посылки олимпиады"
 
 #: judge/models/contest.py:104
 msgid "These users will be able to see in-contest submissions."
@@ -1380,7 +1380,7 @@ msgstr "переопределение длины выходного префи�
 
 #: judge/models/contest.py:600
 msgid "max submissions"
-msgstr "максимальное количество заявок"
+msgstr "максимум посылок"
 
 #: judge/models/contest.py:601
 msgid "Maximum number of submissions for this problem, or leave blank for no limit."
@@ -1400,7 +1400,7 @@ msgstr "задачи олимпиады"
 
 #: judge/models/contest.py:615 judge/models/submission.py:231
 msgid "submission"
-msgstr "решение"
+msgstr "посылка"
 
 #: judge/models/contest.py:619 judge/models/contest.py:634
 msgid "participation"
@@ -1412,11 +1412,11 @@ msgstr "Посылка проверена только на претестах."
 
 #: judge/models/contest.py:627
 msgid "contest submission"
-msgstr "решение в олимпиаде"
+msgstr "посылка в олимпиаде"
 
 #: judge/models/contest.py:628
 msgid "contest submissions"
-msgstr "решение в олимпиаде"
+msgstr "посылки в олимпиаде"
 
 #: judge/models/contest.py:636
 msgid "rank"
@@ -1626,7 +1626,7 @@ msgstr "Показывать, если задача решена"
 
 #: judge/models/problem.py:114
 msgid "Only own submissions"
-msgstr "Только собственные решения"
+msgstr "Только свои посылки"
 
 #: judge/models/problem.py:119
 msgid "A short, unique code for the problem, used in the URL after /problem/"
@@ -1694,7 +1694,7 @@ msgstr "доступные языки"
 
 #: judge/models/problem.py:154
 msgid "List of allowed submission languages."
-msgstr "Список языков, на которых можно отправлять решения."
+msgstr "Языки, на которых можно отправлять посылки."
 
 #: judge/models/problem.py:156
 msgid "manually managed"
@@ -1742,7 +1742,7 @@ msgstr "разрешить полный доступ к markdown"
 
 #: judge/models/problem.py:172
 msgid "submission source visibility"
-msgstr "видимость кода решения"
+msgstr "видимость кода посылок"
 
 #: judge/models/problem.py:180
 msgid "If private, only these organizations may see the problem."
@@ -2444,7 +2444,7 @@ msgstr "шаблон кода"
 
 #: judge/models/runtime.py:38
 msgid "Code template to display in submission editor."
-msgstr "Шаблон кода для редактора решения."
+msgstr "Шаблон кода в редакторе."
 
 #: judge/models/runtime.py:39
 msgid "runtime info override"
@@ -2639,7 +2639,7 @@ msgstr "Внутренняя ошибка (судя по ошибке серве
 
 #: judge/models/submission.py:69
 msgid "submission time"
-msgstr "время решения"
+msgstr "время посылки"
 
 #: judge/models/submission.py:70 judge/models/submission.py:282
 msgid "execution time"
@@ -2655,7 +2655,7 @@ msgstr "начисленные баллы"
 
 #: judge/models/submission.py:73
 msgid "submission language"
-msgstr "язык решения"
+msgstr "язык посылки"
 
 #: judge/models/submission.py:75
 msgid "status"
@@ -2687,7 +2687,7 @@ msgstr "оценивается на"
 
 #: judge/models/submission.py:85
 msgid "submission judge time"
-msgstr "время проверки решения"
+msgstr "время проверки посылки"
 
 #: judge/models/submission.py:86
 msgid "last rejudge date by admin"
@@ -2699,24 +2699,24 @@ msgstr "был запущен только в предварительных т�
 
 #: judge/models/submission.py:90
 msgid "submission lock"
-msgstr "submission lock"
+msgstr "блокировка посылки"
 
 #: judge/models/submission.py:198
 #, python-format
 msgid "Submission %(id)d of %(problem)s by %(user)s"
-msgstr "Решение %(id)d по задаче %(problem)s от %(user)s"
+msgstr "Посылка %(id)d по задаче %(problem)s от %(user)s"
 
 #: judge/models/submission.py:223
 msgid "Abort any submission"
-msgstr "Прервать любое решение"
+msgstr "Прервать любую посылку"
 
 #: judge/models/submission.py:224
 msgid "Rejudge the submission"
-msgstr "Повторно проверить решение"
+msgstr "Повторно проверить посылку"
 
 #: judge/models/submission.py:225
 msgid "Rejudge a lot of submissions"
-msgstr "Повторно проверить несколько решений"
+msgstr "Повторно проверить много посылок"
 
 #: judge/models/submission.py:226
 msgid "Submit without limit"
@@ -2724,23 +2724,23 @@ msgstr "Отправить без ограничения"
 
 #: judge/models/submission.py:227
 msgid "View all submission"
-msgstr "Просмотр всех решений"
+msgstr "Просмотр всех посылок"
 
 #: judge/models/submission.py:228
 msgid "Resubmit others' submission"
-msgstr "Повторно отправлять чужие решения"
+msgstr "Повторно отправлять чужие посылки"
 
 #: judge/models/submission.py:229
 msgid "Change lock status of submission"
-msgstr "Изменить статус блокировки решения"
+msgstr "Изменить блокировку посылки"
 
 #: judge/models/submission.py:232
 msgid "submissions"
-msgstr "решения"
+msgstr "посылки"
 
 #: judge/models/submission.py:262 judge/models/submission.py:278
 msgid "associated submission"
-msgstr "связанное решение"
+msgstr "связанная посылка"
 
 #: judge/models/submission.py:264
 msgid "source code"
@@ -2749,15 +2749,15 @@ msgstr "исходный код"
 #: judge/models/submission.py:267
 #, python-format
 msgid "Source of %(submission)s"
-msgstr "Источник %(submission)s"
+msgstr "Код %(submission)s"
 
 #: judge/models/submission.py:270
 msgid "submission source"
-msgstr "код решения"
+msgstr "код посылки"
 
 #: judge/models/submission.py:271
 msgid "submission sources"
-msgstr "коды решений"
+msgstr "коды посылок"
 
 #: judge/models/submission.py:280
 msgid "test case ID"
@@ -2789,11 +2789,11 @@ msgstr "вывод программы"
 
 #: judge/models/submission.py:303
 msgid "submission test case"
-msgstr "тест решения"
+msgstr "тест посылки"
 
 #: judge/models/submission.py:304
 msgid "submission test cases"
-msgstr "тесты решений"
+msgstr "тесты посылок"
 
 #: judge/models/ticket.py:10
 msgid "ticket title"
@@ -2893,7 +2893,7 @@ msgstr "Запуск MOSS"
 
 #: judge/tasks/submission.py:47
 msgid "Modifying submissions"
-msgstr "Изменение решений"
+msgstr "Изменение посылок"
 
 #: judge/tasks/submission.py:60
 msgid "Recalculating user points"
@@ -2905,7 +2905,7 @@ msgstr "Применение фильтров"
 
 #: judge/tasks/user.py:64
 msgid "Preparing your submission data"
-msgstr "Подготовка данных ваших решений"
+msgstr "Подготовка данных ваших посылок"
 
 #: judge/tasks/user.py:95
 msgid "Preparing your comment data"
@@ -3401,7 +3401,7 @@ msgstr "Отправить решение: %s"
 
 #: judge/views/problem.py:703
 msgid "You submitted too many submissions."
-msgstr "Слишком много решений. Подождите немного."
+msgstr "Слишком много посылок. Подождите немного."
 
 #: judge/views/problem.py:707
 msgid "Banned from submitting"
@@ -3413,11 +3413,11 @@ msgstr "Вам запрещено отправлять решения в эту 
 
 #: judge/views/problem.py:712
 msgid "Too many submissions"
-msgstr "Слишком много решений"
+msgstr "Слишком много посылок"
 
 #: judge/views/problem.py:713
 msgid "You have exceeded the submission limit for this problem."
-msgstr "Вы превысили ограничение на количество отправок для этой задачи."
+msgstr "Лимит посылок по этой задаче исчерпан."
 
 #: judge/views/problem.py:763
 msgid "You cannot submit to this problem."
@@ -3455,7 +3455,7 @@ msgstr "Генераторы не должны называться init.yml."
 #: judge/views/problem_data.py:119 judge/views/problem_data.py:122
 #, python-brace-format
 msgid "Comparing submissions for {0}"
-msgstr "Сравнение решений: {0}"
+msgstr "Сравнение посылок: {0}"
 
 #: judge/views/problem_data.py:158
 #, python-brace-format
@@ -3475,41 +3475,41 @@ msgstr "Сгенерированный init.yml для %s"
 #: judge/views/problem_manage.py:50 judge/views/problem_manage.py:53
 #, python-format
 msgid "Managing submissions for %s"
-msgstr "Управление решениями для %s"
+msgstr "Управление посылками: %s"
 
 #: judge/views/problem_manage.py:96
 #, python-format
 msgid "Rejudging selected submissions for %s..."
-msgstr "Повторная проверка выбранных решений для %s..."
+msgstr "Повторная проверка выбранных посылок: %s..."
 
 #: judge/views/problem_manage.py:111
 #, python-format
 msgid "Rescoring all submissions for %s..."
-msgstr "Пересчёт баллов всех решений для %s..."
+msgstr "Пересчёт баллов всех посылок: %s..."
 
 #: judge/views/problem_manage.py:120
 #, python-format
 msgid "Successfully scheduled %d submission for rejudging."
 msgid_plural "Successfully scheduled %d submissions for rejudging."
-msgstr[0] "%d решение поставлено на повторную проверку."
-msgstr[1] "%d решения поставлены на повторную проверку."
-msgstr[2] "%d решений поставлено на повторную проверку."
-msgstr[3] "%d решения поставлены на повторную проверку."
+msgstr[0] "%d посылка поставлена на повторную проверку."
+msgstr[1] "%d посылки поставлены на повторную проверку."
+msgstr[2] "%d посылок поставлено на повторную проверку."
+msgstr[3] "%d посылки поставлены на повторную проверку."
 
 #: judge/views/ranked_submission.py:67 judge/views/ranked_submission.py:70
 #, python-format
 msgid "Best solutions for %s"
-msgstr "Лучшие решения для %s"
+msgstr "Лучшие посылки: %s"
 
 #: judge/views/ranked_submission.py:84 judge/views/ranked_submission.py:93
 #, python-format
 msgid "Best solutions for %(problem)s in %(contest)s"
-msgstr "Лучшие решения задачи %(problem)s в олимпиаде %(contest)s"
+msgstr "Лучшие посылки задачи %(problem)s в олимпиаде %(contest)s"
 
 #: judge/views/ranked_submission.py:87 judge/views/ranked_submission.py:99
 #, python-format
 msgid "Best solutions for problem %(number)s in %(contest)s"
-msgstr "Лучшие решения задачи %(number)s в олимпиаде %(contest)s"
+msgstr "Лучшие посылки задачи %(number)s в олимпиаде %(contest)s"
 
 #: judge/views/register.py:23
 msgid "A username must contain letters, numbers, or underscores."
@@ -3567,7 +3567,7 @@ msgstr "Нет доступа. Сначала решите задачу %(proble
 
 #: judge/views/submission.py:76 judge/views/submission.py:78
 msgid "Can't access submission"
-msgstr "Нет доступа к решению"
+msgstr "Нет доступа к посылке"
 
 #: judge/views/submission.py:78
 msgid "Permission denied."
@@ -3576,56 +3576,56 @@ msgstr "Нет доступа."
 #: judge/views/submission.py:82 judge/views/submission.py:89
 #, python-format
 msgid "Submission of %(problem)s by %(user)s"
-msgstr "Решение %(problem)s от %(user)s"
+msgstr "Посылка %(problem)s от %(user)s"
 
 #: judge/views/submission.py:233 judge/views/submission.py:234
 #: templates/problem/problem.html:132
 msgid "All submissions"
-msgstr "Все решения"
+msgstr "Все посылки"
 
 #: judge/views/submission.py:400 judge/views/submission.py:405
 msgid "All my submissions"
-msgstr "Мои решения"
+msgstr "Мои посылки"
 
 #: judge/views/submission.py:401 judge/views/submission.py:406
 #, python-format
 msgid "All submissions by %s"
-msgstr "Все решения %s"
+msgstr "Все посылки %s"
 
 #: judge/views/submission.py:434 judge/views/submission.py:437
 #, python-format
 msgid "All submissions for %s"
-msgstr "Все решения в %s"
+msgstr "Все посылки в %s"
 
 #: judge/views/submission.py:498 judge/views/submission.py:505
 #, python-format
 msgid "My submissions for %(problem)s"
-msgstr "Мои решения задачи %(problem)s"
+msgstr "Мои посылки задачи %(problem)s"
 
 #: judge/views/submission.py:499 judge/views/submission.py:509
 #, python-format
 msgid "%(user)s's submissions for %(problem)s"
-msgstr "Решения %(user)s по задаче %(problem)s"
+msgstr "Посылки %(user)s по задаче %(problem)s"
 
 #: judge/views/submission.py:609 judge/views/submission.py:624
 #, python-format
 msgid "My submissions in %(contest)s"
-msgstr "Мои решения в %(contest)s"
+msgstr "Мои посылки в %(contest)s"
 
 #: judge/views/submission.py:610 judge/views/submission.py:628
 #, python-format
 msgid "%(user)s's submissions in %(contest)s"
-msgstr "Решения %(user)s в %(contest)s"
+msgstr "Посылки %(user)s в %(contest)s"
 
 #: judge/views/submission.py:646 judge/views/submission.py:664
 #, python-brace-format
 msgid "{user}'s submissions for {problem} in {contest}"
-msgstr "Решения {user} по задаче {problem} в олимпиаде {contest}"
+msgstr "Посылки {user} по задаче {problem} в олимпиаде {contest}"
 
 #: judge/views/submission.py:651 judge/views/submission.py:672
 #, python-brace-format
 msgid "{user}'s submissions for problem {number} in {contest}"
-msgstr "Решения {user} по задаче {number} в олимпиаде {contest}"
+msgstr "Посылки {user} по задаче {number} в олимпиаде {contest}"
 
 #: judge/views/ticket.py:33 judge/views/ticket.py:39
 msgid "Ticket title"
@@ -4395,11 +4395,11 @@ msgstr "Система предварительных тестов **не буд
 
 #: templates/contest/contest.html:146
 msgid "Some or all of these problems **have a submission limit**."
-msgstr "В некоторых задачах **ограничено число решений**."
+msgstr "В некоторых задачах **ограничено число посылок**."
 
 #: templates/contest/contest.html:148
 msgid "There is **no submission limit** for any of these problems."
-msgstr "Число решений **не ограничено**."
+msgstr "Число посылок **не ограничено**."
 
 #: templates/contest/contest.html:154
 #, python-format
@@ -4540,14 +4540,14 @@ msgstr "Удалить результаты MOSS?"
 #, python-format
 msgid "%(count)s submission"
 msgid_plural "%(count)s submissions"
-msgstr[0] "%(count)s подача"
-msgstr[1] "%(count)s подачи"
-msgstr[2] "%(count)s подач"
-msgstr[3] "%(count)s подач"
+msgstr[0] "%(count)s посылка"
+msgstr[1] "%(count)s посылки"
+msgstr[2] "%(count)s посылок"
+msgstr[3] "%(count)s посылки"
 
 #: templates/contest/moss.html:62
 msgid "No submissions"
-msgstr "Решений нет"
+msgstr "Посылок нет"
 
 #: templates/contest/moss.html:76
 msgid "Re-MOSS contest"
@@ -4633,7 +4633,7 @@ msgstr "Процент AC по задачам"
 
 #: templates/contest/stats.html:48 templates/stats/language.html:16
 msgid "Submissions by Language"
-msgstr "Решения по языкам"
+msgstr "Посылки по языкам"
 
 #: templates/contest/stats.html:54 templates/stats/language.html:26
 msgid "Language AC Rate"
@@ -4974,15 +4974,15 @@ msgstr "Конечный ID должен быть больше начально�
 #: templates/problem/manage_submission.html:92
 #, python-brace-format
 msgid "You are about to rejudge {count} submissions. Are you sure you want to do this?"
-msgstr "Вы собираетесь перепроверить {count} решений. Вы уверены?"
+msgstr "Перепроверить посылки ({count})?"
 
 #: templates/problem/manage_submission.html:98
 msgid "You are about to rejudge a few submissions. Are you sure you want to do this?"
-msgstr "Вы собираетесь перепроверить несколько решений. Вы уверены?"
+msgstr "Перепроверить несколько посылок?"
 
 #: templates/problem/manage_submission.html:117
 msgid "Rejudge Submissions"
-msgstr "Повторная проверка"
+msgstr "Повторная проверка посылок"
 
 #: templates/problem/manage_submission.html:122
 msgid "Filter by ID:"
@@ -5006,7 +5006,7 @@ msgstr "Фильтр по языку:"
 
 #: templates/problem/manage_submission.html:152
 msgid "Rejudge selected submissions"
-msgstr "Повторно проверить выбранные решения"
+msgstr "Повторно проверить выбранные посылки"
 
 #: templates/problem/manage_submission.html:159
 msgid "Rescore Everything"
@@ -5016,23 +5016,23 @@ msgstr "Пересчитать всё"
 #, python-format
 msgid "This will rescore %(count)s submission."
 msgid_plural "This will rescore %(count)s submissions."
-msgstr[0] "Это пересчитает баллы %(count)s решения."
-msgstr[1] "Это пересчитает баллы %(count)s решений."
-msgstr[2] "Это пересчитает баллы %(count)s решений."
-msgstr[3] "Это пересчитает баллы %(count)s решений."
+msgstr[0] "Будут пересчитаны баллы %(count)s посылки."
+msgstr[1] "Будут пересчитаны баллы %(count)s посылок."
+msgstr[2] "Будут пересчитаны баллы %(count)s посылок."
+msgstr[3] "Будут пересчитаны баллы %(count)s посылки."
 
 #: templates/problem/manage_submission.html:168
 #, python-format
 msgid "Are you sure you want to rescore %(count)s submission?"
 msgid_plural "Are you sure you want to rescore %(count)s submissions?"
-msgstr[0] "Вы уверены, что хотите пересчитать баллы %(count)s решения?"
-msgstr[1] "Вы уверены, что хотите пересчитать баллы %(count)s решений?"
-msgstr[2] "Вы уверены, что хотите пересчитать баллы %(count)s решений?"
-msgstr[3] "Вы уверены, что хотите пересчитать баллы %(count)s решений?"
+msgstr[0] "Пересчитать баллы %(count)s посылки?"
+msgstr[1] "Пересчитать баллы %(count)s посылок?"
+msgstr[2] "Пересчитать баллы %(count)s посылок?"
+msgstr[3] "Пересчитать баллы %(count)s посылки?"
 
 #: templates/problem/manage_submission.html:173
 msgid "Rescore all submissions"
-msgstr "Пересчитать баллы всех решений"
+msgstr "Пересчитать баллы всех посылок"
 
 #: templates/problem/problem.html:96
 msgid "View as PDF"
@@ -5047,22 +5047,22 @@ msgstr "Отправить решение"
 #, python-format
 msgid "%(counter)s submission left"
 msgid_plural "%(counter)s submissions left"
-msgstr[0] "Осталось %(counter)s решение"
-msgstr[1] "Осталось %(counter)s решения"
-msgstr[2] "Осталось %(counter)s решений"
-msgstr[3] "Осталось %(counter)s решения"
+msgstr[0] "Осталась %(counter)s посылка"
+msgstr[1] "Осталось %(counter)s посылки"
+msgstr[2] "Осталось %(counter)s посылок"
+msgstr[3] "Осталось %(counter)s посылки"
 
 #: templates/problem/problem.html:117
 msgid "0 submissions left"
-msgstr "Попыток не осталось"
+msgstr "Посылок не осталось"
 
 #: templates/problem/problem.html:129
 msgid "My submissions"
-msgstr "Мои решения"
+msgstr "Мои посылки"
 
 #: templates/problem/problem.html:133
 msgid "Best submissions"
-msgstr "Лучшие решения"
+msgstr "Лучшие посылки"
 
 #: templates/problem/problem.html:140
 msgid "Vote on problem points"
@@ -5099,7 +5099,7 @@ msgstr "Мои тикеты"
 
 #: templates/problem/problem.html:175
 msgid "Manage submissions"
-msgstr "Управление решениями"
+msgstr "Управление посылками"
 
 #: templates/problem/problem.html:188 templates/problem/vote-ajax.html:20
 msgid "Points:"
@@ -5132,7 +5132,7 @@ msgstr "Разрешённые языки"
 #: templates/problem/problem.html:267
 #, python-format
 msgid "No %(lang)s judge online"
-msgstr "Сейчас нельзя проверить решения на %(lang)s"
+msgstr "Сейчас нельзя проверить посылки на %(lang)s"
 
 #: templates/problem/problem.html:278
 msgid "Judge:"
@@ -5230,14 +5230,14 @@ msgstr "Язык %(language)s в этой задаче недоступен."
 #, python-format
 msgid "You have %(left)s submission left"
 msgid_plural "You have %(left)s submissions left"
-msgstr[0] "У Вас осталось %(left)s решение"
-msgstr[1] "У Вас осталось %(left)s решения"
-msgstr[2] "У Вас осталось %(left)s решений"
-msgstr[3] "У Вас осталось %(left)s решения"
+msgstr[0] "У вас осталась %(left)s посылка"
+msgstr[1] "У вас осталось %(left)s посылки"
+msgstr[2] "У вас осталось %(left)s посылок"
+msgstr[3] "У вас осталось %(left)s посылки"
 
 #: templates/problem/submit.html:152
 msgid "You have 0 submissions left"
-msgstr "Попыток не осталось"
+msgstr "Посылок не осталось"
 
 #: templates/problem/submit.html:186
 msgid "No judge is available for this problem."
@@ -5670,11 +5670,11 @@ msgstr "Если Вы потеряли устройство для аутент�
 
 #: templates/stats/language.html:11
 msgid "Submission Statistics"
-msgstr "Статистика решений"
+msgstr "Статистика посылок"
 
 #: templates/stats/language.html:21
 msgid "AC Submissions by Language"
-msgstr "Принятые решения по языкам"
+msgstr "Принятые посылки по языкам"
 
 #: templates/status/judge-status-table.html:3
 msgid "Judge"
@@ -5755,7 +5755,7 @@ msgstr "Фильтр по языку..."
 
 #: templates/submission/list.html:306
 msgid "Filter submissions"
-msgstr "Фильтр решений"
+msgstr "Фильтр посылок"
 
 #: templates/submission/list.html:342
 msgid "Total:"
@@ -5780,7 +5780,7 @@ msgstr "перепроверить"
 
 #: templates/submission/row.html:64
 msgid "This submission has been locked, and cannot be rejudged."
-msgstr "Это решение заблокировано, его нельзя перепроверить."
+msgstr "Эта посылка заблокирована, её нельзя перепроверить."
 
 #: templates/submission/row.html:65
 msgid "locked"
@@ -6181,7 +6181,7 @@ msgstr "Когда данные будут готовы, на этой стра�
 
 #: templates/user/prepare-data.html:104
 msgid "Submissions"
-msgstr "Решения"
+msgstr "Посылки"
 
 #: templates/user/prepare-data.html:121
 msgid "Prepare new download"
@@ -7028,7 +7028,7 @@ msgid "You are disqualified"
 msgstr "Вы дисквалифицированы"
 
 msgid "You left the contest page too many times. Your solutions no longer count."
-msgstr "Вы слишком часто покидали страницу олимпиады. Решения больше не учитываются."
+msgstr "Вы слишком часто покидали страницу олимпиады. Посылки больше не учитываются."
 
 msgid "OK"
 msgstr "Понятно"
@@ -8013,10 +8013,10 @@ msgid "problem hints"
 msgstr "подсказки к задачам"
 
 msgid "opens after unsuccessful submissions"
-msgstr "открывается после неудачных решений"
+msgstr "открывается после неудачных посылок"
 
 msgid "or this many minutes after the first submission"
-msgstr "или через столько минут после первого решения"
+msgstr "или через столько минут после первой посылки"
 
 msgid "opened hint"
 msgstr "открытая подсказка"

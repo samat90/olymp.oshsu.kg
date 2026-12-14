@@ -41,7 +41,7 @@
         {% if record %}
             <p>{{ _('Тестов сейчас:') }} <b>{{ tests_count }}</b>
                 {% if has_archive %} · <a href="{{ url('my_problem_tests', record.problem.code) }}">{{ _('скачать архив') }}</a>{% endif %}
-                <br><small class="st-muted">{{ _('Новый архив заменит все тесты. Старые решения сами не перепроверяются.') }}</small></p>
+                <br><small class="st-muted">{{ _('Новый архив заменит все тесты. Старые посылки сами не перепроверяются.') }}</small></p>
         {% endif %}
         {{ field(form['archive']) }}
         {{ field(form['statement_pdf']) }}
