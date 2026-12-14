@@ -1,3 +1,5 @@
+import hashlib
+
 from django.contrib.auth.models import AbstractUser
 from django.urls import reverse
 
@@ -21,5 +23,8 @@ def gravatar(email, size=80, default=None):
             return avatar_url(profile.avatar)
         seed = email.username
     else:
+        # A bare string may be an e-mail address: only its hash goes into the address of the picture.
         seed = (email or '').strip().lower()
+        if '@' in seed:
+            seed = hashlib.sha256(seed.encode()).hexdigest()[:16]
     return reverse('default_avatar', args=[seed or '_']) + '?v=2'

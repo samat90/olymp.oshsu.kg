@@ -10,6 +10,10 @@ map "$request_method:$cookie_csrftoken" $auth_client_key {
 limit_req_zone $auth_network_key zone=auth_network:10m rate=10r/s;
 limit_req_zone $auth_client_key zone=auth_client:10m rate=30r/m;
 
+# The code runner: connections and requests per address, generous enough for a class behind one address.
+limit_conn_zone $binary_remote_addr zone=runner_conn:10m;
+limit_req_zone $binary_remote_addr zone=runner_req:10m rate=10r/s;
+
 # Outside visitors come through the university proxy. Its X-Forwarded-For gives their own address, so that
 # limits count each visitor separately; the header is believed from that proxy only.
 set_real_ip_from 10.10.8.178;
@@ -55,6 +59,10 @@ server {
     }
 
     location /runner/ {
+        limit_conn runner_conn 60;
+        limit_req zone=runner_req burst=200 nodelay;
+        limit_conn_status 429;
+        limit_req_status 429;
         proxy_pass http://10.10.8.227:9910/;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_http_version 1.1;
@@ -108,7 +116,7 @@ server {
         proxy_set_header Host $host;
     }
 
-    location ~ ^/(accounts/login|accounts/register)/ {
+    location ~ ^/accounts/(login|register|2fa|password/reset)/ {
         limit_req zone=auth_network burst=200 nodelay;
         limit_req zone=auth_client burst=10 nodelay;
         limit_req_status 429;

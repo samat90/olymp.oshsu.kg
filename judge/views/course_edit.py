@@ -606,6 +606,9 @@ def grade(request, key, work_id):
 @require_POST
 def copy_course(request, key):
     course = get_course(request, key, edit=True)
+    if not can_teach(request.user):
+        return message(request, _('Создавать курсы могут только преподаватели.'),
+                       reverse('course_catalog'), 403)
     blocked = guard_write(request)
     if blocked:
         return blocked

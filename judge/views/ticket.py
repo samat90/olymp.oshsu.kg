@@ -188,6 +188,14 @@ class TicketNotesEditView(TicketMixin, SingleObjectFormView):
     form_class = TicketNotesForm
     context_object_name = 'ticket'
 
+    def get_object(self, queryset=None):
+        ticket = super().get_object(queryset)
+        # Notes are for the people handling the ticket, the same ones the ticket page shows them to.
+        if not self.request.user.has_perm('judge.change_ticket') and \
+                not ticket.assignees.filter(id=self.request.profile.id).exists():
+            raise PermissionDenied()
+        return ticket
+
     def get_initial(self):
         return {'notes': self.get_object().notes}
 

@@ -44,6 +44,7 @@ from judge.utils.mail import send_mail
 from judge.utils.problems import contest_completed_ids, user_completed_ids
 from judge.utils import profile_card, site_secrets, study_profile, teacher_request
 from judge.utils.ranker import ranker
+from judge.utils.strings import script_json
 from judge.utils.subscription import Subscription
 from judge.utils.views import DiggPaginatorMixin, QueryStringSortMixin, TitleMixin, add_file_response, generic_message
 from . import quiz as quiz_views
@@ -168,7 +169,7 @@ class UserAboutPage(UserPage):
         ratings = context['ratings'] = self.object.ratings.order_by('-contest__end_time').select_related('contest') \
             .defer('contest__description')
 
-        context['rating_data'] = mark_safe(json.dumps([{
+        context['rating_data'] = script_json([{
             'label': rating.contest.name,
             'rating': rating.rating,
             'ranking': rating.rank,
@@ -177,7 +178,7 @@ class UserAboutPage(UserPage):
             'date': date_format(timezone.localtime(rating.contest.end_time), _('M j, Y, G:i')),
             'class': rating_class(rating.rating),
             'height': '%.3fem' % rating_progress(rating.rating),
-        } for rating in ratings]))
+        } for rating in ratings])
 
         submissions = (
             self.object.submission_set
@@ -185,22 +186,22 @@ class UserAboutPage(UserPage):
             .values('date_only').annotate(cnt=Count('id'))
         )
 
-        context['submission_data'] = mark_safe(json.dumps({
+        context['submission_data'] = script_json({
             date_counts['date_only'].isoformat(): date_counts['cnt'] for date_counts in submissions
-        }))
+        })
         context['study'] = study_profile.build(self.request, self.object)
         context['card'] = profile_card.build(self.object, self.request.user)
         if self.object.user_id == self.request.user.id:
             context['teacher_request'] = teacher_request.request_to_show(self.object)
             context['can_ask_teacher'] = teacher_request.can_ask(self.object)
             teacher_request.clear_news(self.object)
-        context['submission_metadata'] = mark_safe(json.dumps({
+        context['submission_metadata'] = script_json({
             'min_year': (
                 self.object.submission_set
                 .annotate(year_only=ExtractYear('date'))
                 .aggregate(min_year=Min('year_only'))['min_year']
             ),
-        }))
+        })
         return context
 
 

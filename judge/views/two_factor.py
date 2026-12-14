@@ -150,7 +150,7 @@ class WebAuthnAttestationView(WebAuthnView):
             username=request.user.username,
             display_name=request.user.username,
             user_verification='discouraged',
-            icon_url=gravatar(request.user.email),
+            icon_url=gravatar(request.user),
             attestation='none',
         ).registration_dict
         data['excludeCredentials'] = [{

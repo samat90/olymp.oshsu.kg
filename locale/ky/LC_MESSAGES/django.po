@@ -11242,3 +11242,12 @@ msgstr "Сүрөттөн жерди белгилеңиз"
 
 msgid "Отправить ответы?"
 msgstr "Жоопторду жөнөтөсүзбү?"
+
+msgid "Too many failed attempts. Try again in 15 minutes."
+msgstr "Ийгиликсиз аракет өтө көп. 15 мүнөттөн кийин кайталаңыз."
+
+msgid "Confirm that you are not a robot."
+msgstr "Робот эмес экениңизди ырастаңыз."
+
+msgid "I'm not a robot"
+msgstr "Мен робот эмесмин"

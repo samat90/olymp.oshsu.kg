@@ -28,6 +28,7 @@ from judge.utils.test_files import natural_key, pair_test_files
 
 STATEMENT_EXTENSIONS = ('.md', '.txt', '.markdown')
 MAX_TEST_BYTES = 64 * 1024 * 1024
+MAX_STATEMENT_SIZE = 2 * 1024 * 1024
 
 TIME_RE = re.compile(r'^\s*(?:ограничение\s+)?(?:по\s+)?(?:времени|время|time(?:\s+limit)?|убакыт)\s*[:=—-]\s*'
                      r'([\d.,]+)\s*(мс|ms|миллисекунд\w*|с|сек\w*|s|sec\w*|секунд\w*)?\s*\.?\s*$', re.I)
@@ -166,6 +167,10 @@ def read_upload(statement_name: str, statement_data: Optional[bytes], zip_data: 
                                        re.search(r'(input|output)\d*\.txt$', n, re.I) is not None, len(n)))
         if candidates:
             statement_name = candidates[0]
+            if archive.getinfo(statement_name).file_size > MAX_STATEMENT_SIZE:
+                result = ParsedProblem()
+                result.warnings.append('Файл с условием больше 2 МБ.')
+                return result
             statement_data = archive.read(candidates[0])
 
     if statement_data is None:

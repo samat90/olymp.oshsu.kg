@@ -140,6 +140,8 @@ class Limiter:
     def acquire(self, user, parallel=1):
         now = time.monotonic()
         with self.lock:
+            if len(self.history) > 2000:
+                self._forget(now)
             if self.active[user] >= parallel:
                 return 'Подождите, предыдущий запуск ещё не закончился.'
             hist = self.history[user]
@@ -156,6 +158,20 @@ class Limiter:
             self.active[user] -= 1
             if self.active[user] <= 0:
                 del self.active[user]
+
+    def _forget(self, now):
+        """Drops users with no run in the last minute, so a stream of one-off guests does not fill memory."""
+        for user in [user for user, hist in self.history.items() if not hist or now - hist[-1] > 60]:
+            del self.history[user]
+
+
+def is_guest(user):
+    return str(user).startswith('guest-')
+
+
+def guest_slots(server):
+    """Guests together may take at most half of the runner: signed-in users (an olympiad) keep the rest."""
+    return max(1, (server.workers + server.queue) // 2)
 
 
 def check_token(secret, token):
@@ -221,7 +237,7 @@ def serve_session(server, sock):
     user = payload.get('u')
     # A terminal waits for input for a long time and there are only so many: they are for signed-in users.
     # Guests run code with the input typed in advance (/run).
-    if str(user).startswith('guest-'):
+    if is_guest(user):
         ws.send_json(sock, {'type': 'compile_error',
                             'output': 'Интерактивная консоль доступна после входа. Введите данные в поле «Текст».'})
         return ws.close(sock)
@@ -512,14 +528,17 @@ class Handler(BaseHTTPRequestHandler):
             time_limit, memory_limit = DEFAULT_TIME, DEFAULT_MEMORY
 
         user = payload.get('u')
+        guest = is_guest(user)
         error = self.server.limiter.acquire(user)
         if error:
             return self.reply(429, {'status': 'error', 'message': error})
         try:
             with self.server.busy_lock:
-                if self.server.busy >= self.server.workers + self.server.queue:
+                if self.server.busy >= self.server.workers + self.server.queue or \
+                        guest and self.server.guest_busy >= guest_slots(self.server):
                     return self.reply(503, {'status': 'error', 'message': 'Сервер занят, попробуйте через минуту.'})
                 self.server.busy += 1
+                self.server.guest_busy += guest
             try:
                 key = language + '\0' + source + '\0' + json.dumps(sorted(extra))
                 result = self.server.workers_set.run(key, run_job, language, source, extra, stdins, args,
@@ -534,6 +553,7 @@ class Handler(BaseHTTPRequestHandler):
             finally:
                 with self.server.busy_lock:
                     self.server.busy -= 1
+                    self.server.guest_busy -= guest
         finally:
             self.server.limiter.release(user)
         self.reply(200, result)
@@ -553,7 +573,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.flush()
         sock = self.connection
-        sock.settimeout(30)
+        # The first message (the token) comes right after the connection; a silent one is let go soon.
+        sock.settimeout(10)
         self.close_connection = True
 
         serve_session(self.server, sock)
@@ -565,8 +586,12 @@ class Handler(BaseHTTPRequestHandler):
         if data is None:
             return
         # The token is checked here too, so strangers cannot fill the session table.
-        if check_token(self.server.secret, str(data.get('token', ''))) is None:
+        payload = check_token(self.server.secret, str(data.get('token', '')))
+        if payload is None:
             return self.reply(403, {'status': 'error', 'message': 'Сессия запуска устарела. Обновите страницу.'})
+        if is_guest(payload.get('u')):
+            return self.reply(403, {'status': 'error', 'message': 'Интерактивная консоль доступна после входа. '
+                                                                  'Введите данные в поле «Текст».'})
         with self.server.poll_lock:
             if len(self.server.poll_sessions) >= self.server.max_sessions * 2:
                 return self.reply(503, {'status': 'error', 'message': 'Сервер занят, попробуйте через минуту.'})
@@ -603,12 +628,23 @@ class Handler(BaseHTTPRequestHandler):
         data = self.read_json(MAX_SOURCE + 4096)
         if data is None:
             return
-        if check_token(self.server.secret, str(data.get('token', ''))) is None:
+        payload = check_token(self.server.secret, str(data.get('token', '')))
+        if payload is None:
             return self.reply(403, {'status': 'error', 'message': 'Сессия устарела. Обновите страницу.'})
         lang = CLANG_FORMAT_LANGS.get(str(data.get('language', '')))
         tool = shutil.which('clang-format')
         if lang is None or tool is None:
             return self.reply(200, {'status': 'unsupported'})
+        user = 'format:%s' % payload.get('u')
+        error = self.server.limiter.acquire(user)
+        if error:
+            return self.reply(429, {'status': 'error', 'message': error})
+        try:
+            return self._format(tool, lang, data)
+        finally:
+            self.server.limiter.release(user)
+
+    def _format(self, tool, lang, data):
         source = str(data.get('source', ''))[:MAX_SOURCE]
         style = '{BasedOnStyle: Google, IndentWidth: %d, ColumnLimit: 110}' % (
             4 if int(data.get('indent') or 4) == 4 else 2)
@@ -659,6 +695,7 @@ def main():
     server.queue = args.queue
     server.max_sessions = args.max_sessions
     server.busy = 0
+    server.guest_busy = 0
     server.sessions = 0
     server.busy_lock = threading.Lock()
     server.compile_gate = threading.BoundedSemaphore(args.workers)

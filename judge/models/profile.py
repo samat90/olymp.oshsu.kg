@@ -439,7 +439,7 @@ class WebAuthnCredential(models.Model):
             user_id=self.user.webauthn_id,
             username=self.user.username,
             display_name=self.user.username,
-            icon_url=gravatar(self.user.user.email),
+            icon_url=gravatar(self.user.user),
             credential_id=webauthn_decode(self.cred_id),
             public_key=self.public_key,
             sign_count=self.counter,

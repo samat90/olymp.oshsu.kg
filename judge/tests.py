@@ -1,3 +1,4 @@
+import re
 from unittest.mock import patch
 from concurrent.futures import ThreadPoolExecutor
 
@@ -8,6 +9,7 @@ from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from judge.models import Language, Profile
+from judge.utils import captcha
 from judge.views.register import CustomRegistrationForm
 
 
@@ -21,6 +23,7 @@ class RegistrationTests(TestCase):
             'username': 'registration_test_user', 'email': 'registration@example.org',
             'password1': 'Strong-registration-482!', 'password2': 'Strong-registration-482!',
             'timezone': settings.DEFAULT_USER_TIME_ZONE, 'language': self.language.pk,
+            'captcha': captcha.answer(captcha.issue()),
         }
 
     def test_login_offers_registration_only_when_open(self):
@@ -83,6 +86,7 @@ class RegistrationBurstTests(TransactionTestCase):
                 data = {'username': username, 'email': 'burst%02d@example.org' % index,
                         'password1': password, 'password2': password,
                         'timezone': settings.DEFAULT_USER_TIME_ZONE, 'language': language.pk,
+                        'captcha': captcha.answer(re.search(r'data-challenge="([^"]+)"', response.content.decode())[1]),
                         'csrfmiddlewaretoken': client.cookies['csrftoken'].value}
                 response = client.post(reverse('registration_register'), data)
                 return response.status_code, client.login(username=username, password=password)

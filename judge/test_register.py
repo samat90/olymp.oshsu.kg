@@ -3,6 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from judge.models import Language
+from judge.utils import captcha
 
 
 class RegisterWithoutEmailTest(TestCase):
@@ -16,6 +17,7 @@ class RegisterWithoutEmailTest(TestCase):
             'password2': 'Sx7-unusual-pass',
             'timezone': 'Asia/Bishkek',
             'language': Language.objects.first().id,
+            'captcha': captcha.answer(captcha.issue()),
         })
         self.assertEqual(response.status_code, 302, getattr(response, 'context', None) and
                          response.context['form'].errors)

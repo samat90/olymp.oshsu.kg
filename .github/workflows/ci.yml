@@ -66,6 +66,8 @@ jobs:
         run: node scripts/dev/test_messages_dialog.js
       - name: Counts on the envelope and the bell
         run: node scripts/dev/test_notice_badges.js
+      - name: «I'm not a robot» on the registration form
+        run: node scripts/dev/test_captcha.js
       - name: Django system check
         run: python manage.py check
       - name: Every model change has a migration

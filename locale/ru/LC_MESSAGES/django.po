@@ -8827,3 +8827,12 @@ msgstr "критерии"
 
 msgid "Excel"
 msgstr "Excel"
+
+msgid "Too many failed attempts. Try again in 15 minutes."
+msgstr "Слишком много неудачных попыток. Попробуйте через 15 минут."
+
+msgid "Confirm that you are not a robot."
+msgstr "Подтвердите, что вы не робот."
+
+msgid "I'm not a robot"
+msgstr "Я не робот"

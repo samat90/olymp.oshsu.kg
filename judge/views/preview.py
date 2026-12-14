@@ -1,3 +1,4 @@
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseBadRequest
 from django.views.generic.base import ContextMixin, TemplateResponseMixin, View
 
@@ -32,6 +33,12 @@ class CommentMarkdownPreviewView(MarkdownPreviewView):
 
 class FlatPageMarkdownPreviewView(MarkdownPreviewView):
     template_name = 'flatpage-preview.html'
+
+    def post(self, request, *args, **kwargs):
+        # Pages of the site may hold any HTML: only those who edit them see it rendered.
+        if not request.user.is_staff:
+            raise PermissionDenied()
+        return super().post(request, *args, **kwargs)
 
 
 class ProfileMarkdownPreviewView(MarkdownPreviewView):

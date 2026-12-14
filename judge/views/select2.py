@@ -107,7 +107,7 @@ class UserSearchSelect2View(BaseListView):
         self.gravatar_default = request.GET.get('gravatar_default', None)
 
         self.object_list = _ordered(self.get_queryset()).values_list(
-            'pk', 'user__username', 'user__email', 'display_rank', 'username_display_override', 'avatar', 'mute')
+            'pk', 'user__username', 'display_rank', 'username_display_override', 'avatar', 'mute')
 
         context = self.get_context_data()
 
@@ -117,9 +117,9 @@ class UserSearchSelect2View(BaseListView):
                     'text': username_override or username,
                     'id': username,
                     'gravatar_url': avatar_url(avatar) if avatar and not mute else
-                    gravatar(email, self.gravatar_size, self.gravatar_default),
+                    gravatar(username, self.gravatar_size, self.gravatar_default),
                     'display_rank': display_rank,
-                } for pk, username, email, display_rank, username_override, avatar, mute
+                } for pk, username, display_rank, username_override, avatar, mute
                 in context['object_list']],
             'more': context['page_obj'].has_next(),
         })

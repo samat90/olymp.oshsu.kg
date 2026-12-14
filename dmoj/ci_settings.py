@@ -31,6 +31,9 @@ LANGUAGE_CODE = 'en'
 DMOJ_NUMERIC_PROBLEM_CODES = False
 
 EVENT_DAEMON_USE = False
+# «Я не робот» stays on, but cheap: the tests solve it many times (judge/utils/captcha.py).
+OLYMP_CAPTCHA_BITS = 8
+OLYMP_CAPTCHA_MIN_AGE = 0
 CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
 EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'

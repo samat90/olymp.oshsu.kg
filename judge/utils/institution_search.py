@@ -159,7 +159,7 @@ def search_institutions(query, limit=20):
     """Schools, colleges and universities on the site that best match the query, best first."""
     from judge.models import Organization
 
-    rows = Organization.objects.filter(kind__in=Organization.INSTITUTION_KINDS) \
+    rows = Organization.objects.filter(kind__in=Organization.INSTITUTION_KINDS, is_open=True) \
         .values_list('id', 'name', 'aliases', 'city', 'kind')
     entries = [Entry(pk, name, aliases.split(','), city, kind) for pk, name, aliases, city, kind in rows]
     keys = [entry.key for entry in search(entries, query, limit)]

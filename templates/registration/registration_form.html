@@ -3,6 +3,7 @@
 {% block media %}
     {% include "timezone/media-css.html" %}
     {{ form.media.css }}
+    <link rel="stylesheet" href="{{ static('captcha.css') }}?v={{ STATIC_VERSION }}">
     <style>
         .sortedm2m-container, .sortedm2m-container p.selector-filter {
             width: 300px;
@@ -126,9 +127,7 @@
             } catch (e) {}
         });
     </script>
-    {% if form.captcha %}
-        {{ recaptcha_init(LANGUAGE_CODE) }}
-    {% endif %}
+    <script src="{{ static('captcha.js') }}?v={{ STATIC_VERSION }}"></script>
 {% endblock %}
 
 {% block body %}
@@ -204,11 +203,17 @@
                 </div>
             {% endif %}
 
-            {% if form.captcha %}
-                <div style="margin-top: 0.5em">{{ form.captcha }}</div>
-                {% if form.captcha.errors %}
-                    <div class="form-field-error">{{ form.captcha.errors }}</div>
-                {% endif %}
+            <div class="captcha-trap" aria-hidden="true">{{ form.homepage }}</div>
+            <input type="hidden" name="captcha" id="id_captcha"
+                   value="{{ form.captcha.value() or '' if not form.captcha.errors else '' }}">
+            <div class="captcha-box{% if form.captcha.errors %} captcha-error{% endif %}"
+                 data-challenge="{{ form.captcha_challenge }}" data-input="id_captcha">
+                <span class="captcha-check" role="checkbox" tabindex="0" aria-checked="false"
+                      aria-labelledby="captcha-label"></span>
+                <label class="captcha-label" id="captcha-label">{{ _("I'm not a robot") }}</label>
+            </div>
+            {% if form.captcha.errors %}
+                <div class="form-field-error">{{ form.captcha.errors }}</div>
             {% endif %}
 
             <hr>

@@ -19,12 +19,14 @@ from django.utils.translation import gettext_lazy as _, ngettext_lazy
 from judge.models import Contest, InstitutionRequest, Language, Organization, Problem, ProblemPointsVote, Profile, \
     Submission, WebAuthnCredential
 from judge.utils.languages import FILE_LANGUAGES, MAX_PROJECT, MAX_SOURCE
-from judge.utils import profile_card, site_secrets
+from judge.utils import login_guard, profile_card, site_secrets
+from judge.utils.client_ip import real_ip
 from judge.utils.mail import validate_email_domain
 from judge.utils.subscription import newsletter_id
 from judge.widgets import AceWidget, HeavySelect2Widget, MartorWidget, Select2MultipleWidget, Select2Widget
 
 TOTP_CODE_LENGTH = 6
+TOO_MANY_ATTEMPTS = _('Too many failed attempts. Try again in 15 minutes.')
 
 two_factor_validators_by_length = {
     TOTP_CODE_LENGTH: {
@@ -189,6 +191,9 @@ class ProfileForm(ModelForm):
         self.fields['last_name'].initial = user.last_name
         self.fields['first_name'].initial = user.first_name
         self.fields['institution'].label = _('Название')
+        # A closed place of study is joined only through its admins; the one the user already has stays.
+        self.fields['school'].queryset = self.fields['school'].queryset.filter(
+            Q(is_open=True) | Q(id__in=user.profile.organizations.all()))
         self._init_school()
         for key in profile_card.KEYS:
             self.fields['show_' + key] = BooleanField(
@@ -352,6 +357,21 @@ class CustomAuthenticationForm(AuthenticationForm):
         return (getattr(settings, 'SOCIAL_AUTH_%s_KEY' % key, None) and
                 getattr(settings, 'SOCIAL_AUTH_%s_SECRET' % key, None))
 
+    def clean(self):
+        username = self.cleaned_data.get('username')
+        address = real_ip(self.request.META) if self.request is not None else ''
+        if username and login_guard.login_blocked(username, address):
+            raise ValidationError(TOO_MANY_ATTEMPTS, code='too_many_attempts')
+        try:
+            cleaned = super().clean()
+        except ValidationError:
+            if username:
+                login_guard.login_failed(username, address)
+            raise
+        if username:
+            login_guard.login_passed(username, address)
+        return cleaned
+
 
 class NoAutoCompleteCharField(forms.CharField):
     def widget_attrs(self, widget):
@@ -368,6 +388,19 @@ class TOTPForm(Form):
     def __init__(self, *args, **kwargs):
         self.profile = kwargs.pop('profile')
         super().__init__(*args, **kwargs)
+
+    def full_clean(self):
+        if self.is_bound and login_guard.second_step_blocked(self.profile.id):
+            self._errors = forms.utils.ErrorDict()
+            self.cleaned_data = {}
+            self.add_error(None, ValidationError(TOO_MANY_ATTEMPTS, code='too_many_attempts'))
+            return
+        super().full_clean()
+        if self.is_bound:
+            if self._errors:
+                login_guard.second_step_failed(self.profile.id)
+            else:
+                login_guard.second_step_passed(self.profile.id)
 
     def clean(self):
         totp_or_scratch_code = self.cleaned_data.get('totp_or_scratch_code')

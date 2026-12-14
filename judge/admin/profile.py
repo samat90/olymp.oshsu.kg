@@ -1,6 +1,7 @@
 from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as OldUserAdmin
 from django.contrib.auth.forms import UserChangeForm
+from django.core.exceptions import PermissionDenied
 from django.forms import BooleanField, CheckboxSelectMultiple, ModelForm, MultipleChoiceField
 from django.urls import reverse_lazy
 from django.utils.html import format_html
@@ -261,6 +262,31 @@ class UserAdmin(OldUserAdmin):
     list_filter = ('profile__is_teacher',) + tuple(OldUserAdmin.list_filter)
     list_select_related = ('profile',)
     actions = ['make_teachers', 'remove_teachers']
+
+    # Rights that only a superuser may hand out; otherwise a staff member could raise their own.
+    SUPERUSER_ONLY = ('is_superuser', 'is_staff', 'groups', 'user_permissions')
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = tuple(super().get_readonly_fields(request, obj))
+        if not request.user.is_superuser:
+            fields += self.SUPERUSER_ONLY
+        return fields
+
+    def has_change_permission(self, request, obj=None):
+        if obj is not None and obj.is_superuser and not request.user.is_superuser:
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and obj.is_superuser and not request.user.is_superuser:
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def user_change_password(self, request, id, form_url=''):
+        user = self.get_object(request, id)
+        if user is not None and user.is_superuser and not request.user.is_superuser:
+            raise PermissionDenied
+        return super().user_change_password(request, id, form_url)
 
     @admin.display(description=TEACHER_LABEL, ordering='profile__is_teacher', boolean=True)
     def teacher_flag(self, obj):

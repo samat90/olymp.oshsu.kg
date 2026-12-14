@@ -2,6 +2,7 @@ import itertools
 import json
 from urllib.parse import quote
 
+from jinja2 import pass_context
 from jinja2.ext import Extension
 from mptt.utils import get_cached_trees
 from statici18n.templatetags.statici18n import inlinei18n
@@ -21,6 +22,16 @@ def quiz_type(code):
     """Question type name in the current language; tests keep only the code of each question."""
     from judge.models import QuizQuestion
     return str(dict(QuizQuestion.TYPES).get(code, code))
+
+
+@registry.function
+@pass_context
+def profile_name_visible(context, profile):
+    """The real name is shown where the profile owner made it public, or to those who see private data."""
+    from judge.utils import profile_card
+    request = context.get('request')
+    return profile_card.is_public(profile, 'name') or \
+        profile_card.can_see_private(getattr(request, 'user', None), profile)
 
 
 registry.filter('str', str)

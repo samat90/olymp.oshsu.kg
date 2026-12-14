@@ -1,0 +1,92 @@
+/* «Я не робот» on the registration form (resources/captcha.js). */
+.captcha-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 300px;
+    margin-top: 1em;
+    padding: 12px 14px;
+    border: 1px solid var(--ui-border, #d5dbe3);
+    border-radius: 8px;
+    background: var(--ui-surface-2, #f0f3f7);
+    color: var(--ui-text, #1b2430);
+    box-sizing: border-box;
+}
+
+.captcha-check {
+    flex: none;
+    position: relative;
+    width: 26px;
+    height: 26px;
+    border: 2px solid #8a96a6;
+    border-radius: 4px;
+    background: var(--ui-surface, #fff);
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.captcha-check:focus-visible {
+    outline: 2px solid #2a5a8a;
+    outline-offset: 2px;
+}
+
+.captcha-label {
+    font-size: 15px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.captcha-busy .captcha-check {
+    border-color: transparent;
+    border-top-color: #2a5a8a;
+    border-left-color: #2a5a8a;
+    border-radius: 50%;
+    animation: captcha-spin .8s linear infinite;
+    cursor: default;
+}
+
+.captcha-done .captcha-check {
+    border-color: #3c8e63;
+    background: #3c8e63;
+    cursor: default;
+}
+
+.captcha-done .captcha-check::after {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 2px;
+    width: 7px;
+    height: 13px;
+    border: solid #fff;
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+}
+
+.captcha-error {
+    border-color: #b33a3a;
+}
+
+.captcha-error .captcha-check {
+    border-color: #b33a3a;
+}
+
+.captcha-trap {
+    position: absolute !important;
+    left: -10000px !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+@keyframes captcha-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .captcha-busy .captcha-check {
+        animation-duration: 2.4s;
+    }
+}

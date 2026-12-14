@@ -22,7 +22,7 @@
         <a class="pm-back" href="{{ url('message_inbox') }}" aria-label="{{ _('All messages') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i></a>
         <img class="pm-avatar" src="{{ gravatar(other, 40) }}" alt="">
         <a class="pm-name" href="{{ url('user_page', other.user.username) }}">{{ other.user.username }}
-            {%- if other.user.first_name or other.user.last_name %} <small>{{ other.user.last_name }} {{ other.user.first_name }}</small>{% endif %}</a>
+            {%- if (other.user.first_name or other.user.last_name) and profile_name_visible(other) %} <small>{{ other.user.last_name }} {{ other.user.first_name }}</small>{% endif %}</a>
         <form class="pm-block" method="post" action="{{ url('message_block', other.user.username) }}"
               {% if not i_blocked %}data-confirm="{{ _('Stop receiving messages from this user?') }}"{% endif %}>
             {% csrf_token %}

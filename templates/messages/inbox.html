@@ -15,7 +15,7 @@
                         <img class="pm-avatar" src="{{ gravatar(person, 40) }}" alt="">
                         <span class="pm-who">
                             <span class="pm-name">{{ person.user.username }}
-                                {%- if person.user.first_name or person.user.last_name %}
+                                {%- if (person.user.first_name or person.user.last_name) and profile_name_visible(person) %}
                                     <small>{{ person.user.last_name }} {{ person.user.first_name }}</small>
                                 {%- endif %}</span>
                             <span class="pm-last">{% if message.sender_id == request.profile.id %}{{ _('You:') }} {% endif %}{{ message.text|truncate(90, True) }}</span>
