@@ -60,6 +60,8 @@ jobs:
         run: node scripts/dev/test_touch_select.js
       - name: Fair play rules window before joining a contest
         run: node scripts/dev/test_contest_rules.js
+      - name: Note to the participant when a leave or a paste is recorded
+        run: node scripts/dev/test_anticheat_notice.js
       - name: Django system check
         run: python manage.py check
       - name: Every model change has a migration

@@ -8341,3 +8341,15 @@ msgstr "Виртуально, попытка %d"
 
 msgid "Kind"
 msgstr "Вид"
+
+msgid "Recorded: you left the olympiad page"
+msgstr "Записано: вы уходили со страницы олимпиады"
+
+msgid "Recorded: text pasted from outside"
+msgstr "Записано: вставка текста извне"
+
+msgid "The jury sees this record and decides what to do with it. Stay on the olympiad page until the end of the round."
+msgstr "Жюри видит эту запись и само решает, как с ней поступить. Оставайтесь на странице олимпиады до конца тура."
+
+msgid "Understood"
+msgstr "Понятно"

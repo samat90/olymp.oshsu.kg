@@ -8,12 +8,14 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count, Q
 from django.http import Http404, JsonResponse
+from django.urls import reverse
 from django.views.generic import DetailView
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from judge.models import ContestCheatEvent, ContestParticipation
+from judge.models import ContestCheatEvent, ContestParticipation, Notification
+from judge.utils.notifications import admins_with, notify
 from judge.utils.views import TitleMixin
 from judge.views.contests import ContestMixin
 
@@ -41,6 +43,25 @@ def anticheat_state(request):
         'warnings': warnings,
         'max': contest.anticheat_max_warnings,
     }
+
+
+def jury_of(contest):
+    """Profile ids of the people who watch a contest: its authors and curators and the system administrators."""
+    ids = set(contest.authors.values_list('id', flat=True))
+    ids.update(contest.curators.values_list('id', flat=True))
+    ids.update(admins_with('judge.edit_all_contest').values_list('id', flat=True))
+    return ids
+
+
+def tell_jury(participation, kind, detail):
+    """A notification under the bell of the jury; repeats of the same thing within minutes are counted, not added."""
+    contest = participation.contest
+    what = 'paste' if kind == ContestCheatEvent.PASTE else 'leave'
+    recipients = jury_of(contest) - {participation.user_id}
+    notify(recipients, Notification.VIOLATION,
+           data={'user': participation.user.username, 'contest': contest.name, 'what': what, 'detail': detail},
+           url=reverse('contest_violations', args=[contest.key]),
+           group='violation:%d:%s' % (participation.id, what))
 
 
 @login_required
@@ -71,14 +92,18 @@ def report(request, contest):
         counted = kind != ContestCheatEvent.PASTE and not (
             last and (now - last.time).total_seconds() < MERGE_SECONDS)
         # A script posting in a loop must not fill the table; long before this the limit has been reached.
-        if participation.cheat_events.count() < MAX_EVENTS:
+        recorded = participation.cheat_events.count() < MAX_EVENTS
+        if recorded:
             ContestCheatEvent.objects.create(participation=participation, kind=kind, counted=counted,
                                              detail=detail, ip=request.META.get('REMOTE_ADDR'))
         warnings = participation.cheat_events.filter(counted=True).count()
         limit = participation.contest.anticheat_max_warnings
+    if recorded:
+        tell_jury(participation, kind, detail)
     return JsonResponse({
         'ok': True,
         'tracking': True,
+        'recorded': recorded,
         'counted': counted,
         'warnings': warnings,
         'max': limit,

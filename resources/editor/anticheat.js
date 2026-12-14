@@ -38,9 +38,38 @@
         }, Promise.resolve()).catch(function () { writeQueue(readQueue().concat(q)); });
     }
 
+    // The participant sees at once that the record was made and that the jury sees it.
+    var notice = null;
+    function showNotice(kind) {
+        var t = cfg.t || {};
+        var title = kind === 'paste' ? t.recordedPaste : t.recordedLeave;
+        if (!title) return;
+        if (!notice) {
+            notice = document.createElement('div');
+            notice.className = 'ac-backdrop';
+            notice.setAttribute('role', 'alertdialog');
+            notice.setAttribute('aria-live', 'assertive');
+            notice.innerHTML = '<div class="ac-modal ac-danger"><div class="ac-icon">!</div>' +
+                '<div class="ac-title"></div><div class="ac-text"></div>' +
+                '<button type="button" class="ac-btn"></button></div>';
+            notice.querySelector('.ac-btn').addEventListener('click', function () {
+                if (notice && notice.parentNode) notice.parentNode.removeChild(notice);
+                notice = null;
+            });
+            document.body.appendChild(notice);
+        }
+        notice.querySelector('.ac-title').textContent = title;
+        notice.querySelector('.ac-text').textContent = t.juryNote || '';
+        var ok = notice.querySelector('.ac-btn');
+        ok.textContent = t.understood || 'OK';
+        try { ok.focus(); } catch (e) { /* ignore */ }
+    }
+
     function report(kind, detail) {
         var event = {kind: kind, detail: detail || ''};
-        send(event).catch(function () { writeQueue(readQueue().concat([event])); });
+        send(event).then(function (res) {
+            if (res && res.tracking && res.recorded) showNotice(kind);
+        }).catch(function () { writeQueue(readQueue().concat([event])); });
     }
 
     // Another tab of this site (the Compiler, the problem list) announces itself in localStorage.
@@ -117,6 +146,7 @@
         onPaste: function (text) {
             report('paste', 'вставлено ' + text.length + ' символов');
         },
-        warnings: function () { return cfg.warnings; }
+        warnings: function () { return cfg.warnings; },
+        showNotice: showNotice
     };
 })(window, document);

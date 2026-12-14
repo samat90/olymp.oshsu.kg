@@ -8540,3 +8540,15 @@ msgstr "Билдирмелер"
 
 msgid "Уход со страницы олимпиады: %(detail)s."
 msgstr "Олимпиада барагынан чыгып кетти: %(detail)s."
+
+msgid "Recorded: you left the olympiad page"
+msgstr "Жазылды: сиз олимпиаданын барагынан чыгып кеттиңиз"
+
+msgid "Recorded: text pasted from outside"
+msgstr "Жазылды: сырттан текст коюлду"
+
+msgid "The jury sees this record and decides what to do with it. Stay on the olympiad page until the end of the round."
+msgstr "Калыстар бул жазууну көрүп, аны эмне кылууну өздөрү чечишет. Тур бүткөнгө чейин олимпиаданын барагында калыңыз."
+
+msgid "Understood"
+msgstr "Түшүнүктүү"
