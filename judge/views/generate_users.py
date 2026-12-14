@@ -118,7 +118,7 @@ class GenerateUsersForm(forms.Form):
     count = forms.IntegerField(
         min_value=1, max_value=1000, required=False,
         label=_('Количество пользователей'),
-        help_text=_('Сколько новых пользователей создать (от 1 до 1000).'),
+        help_text=_('От 1 до 1000.'),
     )
     prefix = forms.CharField(
         max_length=20, initial='user', required=True,
@@ -133,7 +133,7 @@ class GenerateUsersForm(forms.Form):
     start_number = forms.IntegerField(
         min_value=1, initial=1,
         label=_('Начальный номер'),
-        help_text=_('С какого номера начинать (1 = начать с 001).'),
+        help_text=_('1 — начать с 001.'),
     )
     contest = forms.ModelChoiceField(
         queryset=Contest.objects.none(), required=False,

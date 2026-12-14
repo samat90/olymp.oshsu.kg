@@ -9,8 +9,8 @@
 {% endblock %}
 
 {% set mode_help = {
-    'screen': _('Ведущий управляет игрой с компьютера или телефона, на его экране PIN и QR-код. Вопросы и варианты каждый видит на своём телефоне, проектор не обязателен.'),
-    'auto': _('Игра идёт сама: разбор и таблица сменяются по таймеру.'),
+    'screen': _('Ведущий переключает вопросы.'),
+    'auto': _('Вопросы сменяются по таймеру.'),
 } %}
 
 {% block body %}
@@ -83,12 +83,12 @@
                         <input type="hidden" name="guests" value="off">
                         <label><input type="checkbox" name="guests" value="on" checked> {{ _('Гости без аккаунта') }}</label>
                     </div>
-                    <p class="qz-muted qz-small">{{ _('До %(n)s игроков. Игроки входят по PIN или QR-коду.', n=max_players) }}</p>
+                    <p class="qz-muted qz-small">{{ _('До %(n)s игроков.', n=max_players) }}</p>
                     <button type="submit" class="qz-btn qz-btn-primary qz-btn-lg"{% if disabled and not request.user.is_superuser %} disabled{% endif %}>
                         <i class="fa fa-play"></i> {{ _('Начать игру') }}</button>
                 </form>
             {% else %}
-                <p><a href="{{ url('auth_login') }}?next={{ request.get_full_path()|urlencode }}">{{ _('Войдите') }}</a>{{ _(', чтобы провести игру для класса.') }}</p>
+                <p><a href="{{ url('auth_login') }}?next={{ request.get_full_path()|urlencode }}">{{ _('Войдите') }}</a>{{ _(', чтобы провести игру.') }}</p>
             {% endif %}
         </section>
 
@@ -133,7 +133,6 @@
             {% if quiz.last_played %}<div><dt>{{ _('Последняя игра') }}</dt><dd>{{ quiz.last_played|date('d.m.Y') }}</dd></div>{% endif %}
             {% if stats.best %}<div><dt>{{ _('Лучший результат') }}</dt><dd>{{ stats.best.score }} <small>{{ stats.best.nickname }}</small></dd></div>{% endif %}
         </dl>
-        {% if stats.questions %}<p class="qz-muted qz-small">{{ _('Сложность вопросов — в списке ниже: доля верных ответов за все игры.') }}</p>{% endif %}
     </section>
     {% endif %}
 

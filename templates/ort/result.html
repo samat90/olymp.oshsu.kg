@@ -7,7 +7,7 @@
         <b>{{ attempt.score }} / {{ attempt.total }}</b>
         {% if approximate %}
             <p>{{ _('Примерный балл:') }} <strong>{{ approximate }}</strong></p>
-            <p class="st-small st-muted">{{ _('Оценка сайта по доле верных ответов. Официальный балл ОРТ считается иначе.') }}</p>
+            <p class="st-small st-muted">{{ _('Примерная оценка, не официальный балл ОРТ.') }}</p>
         {% endif %}
     </div>
     {% if sections|length > 1 %}
@@ -38,7 +38,7 @@
             {% if row.question.explanation %}<p class="st-pre st-small st-muted">{{ row.question.explanation }}</p>{% endif %}
         </div>
     {% else %}
-        <div class="st-panel st-empty">{{ _('Ошибок нет. Отличная работа!') }}</div>
+        <div class="st-panel st-empty">{{ _('Ошибок нет.') }}</div>
     {% endfor %}
 </div>
 {% endblock %}

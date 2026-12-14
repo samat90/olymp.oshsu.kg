@@ -18,7 +18,7 @@
             <a class="{% if show == 'all' %}co-on{% endif %}" href="?show=all">{{ _('Все') }}</a>
         </div>
     </div>
-    {% if course.ai_check and not ai_available %}<div class="co-banner">{{ _('ИИ не подключён: оценки ставит учитель.') }}</div>{% endif %}
+    {% if course.ai_check and not ai_available %}<div class="co-banner">{{ _('ИИ не подключён.') }}</div>{% endif %}
     {% if page.object_list %}
         <div id="co-works">
             {% for work in page.object_list %}

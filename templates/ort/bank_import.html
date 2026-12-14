@@ -7,14 +7,13 @@
     {% if result %}
         <div class="st-panel" role="status">
             {% if result.errors %}
-                <p class="st-bad"><b>{{ _('В файле есть ошибки, поэтому не добавлено ничего. Исправьте строки и загрузите файл снова.') }}</b></p>
+                <p class="st-bad"><b>{{ _('В файле есть ошибки, ничего не добавлено.') }}</b></p>
                 <ul class="st-list">{% for row, text in result.errors %}<li><span class="st-tag">{{ _('Строка') }} {{ row }}</span> <span>{{ text }}</span></li>{% endfor %}</ul>
             {% elif result.written %}
                 <p class="st-ok"><b>{{ _('Добавлено вопросов:') }} {{ result.added }}</b></p>
                 <p><a class="st-btn" href="{{ url('ort_bank') }}?mine=1&amp;checked=no">{{ _('Открыть и проверить добавленные') }}</a></p>
             {% else %}
                 <p class="st-ok"><b>{{ _('Проверка пройдена. Можно добавить вопросов:') }} {{ result.added }}</b></p>
-                <p>{{ _('Чтобы добавить их, загрузите файл ещё раз без отметки «Только проверить».') }}</p>
             {% endif %}
             {% if result.skipped %}<p class="st-small st-muted">{{ _('Уже есть в банке и пропущено:') }} {{ result.skipped }}</p>{% endif %}
             {% if result.passages and not result.errors %}<p class="st-small st-muted">{{ _('Новых текстов для чтения:') }} {{ result.passages }}</p>{% endif %}

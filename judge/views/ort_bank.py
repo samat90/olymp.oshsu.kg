@@ -244,7 +244,7 @@ def change_sections(post):
         row = get_object_or_404(OrtSection, id=as_id(post.get('id', '')))
     if action == 'delete':
         if OrtQuestion.objects.filter(section=row.key, is_deleted=False).exists():
-            raise BankError(_('В разделе есть вопросы. Удалите или перенесите их, либо скройте раздел.'))
+            raise BankError(_('В разделе есть вопросы, удалить его нельзя.'))
         row.is_deleted = True
     elif action == 'restore':
         row.is_deleted = False

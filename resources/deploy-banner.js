@@ -2,9 +2,9 @@
  * scripts/deploy.sh writes /static/deploy.json, which nginx gives out even while the site restarts. */
 (function () {
     var TEXT = {
-        ru: ['Идёт обновление сайта', 'Осталось примерно {t}', 'Почти готово', 'Извините за неудобства.'],
-        ky: ['Сайт жаңыртылып жатат', 'Болжол менен {t} калды', 'Дээрлик даяр', 'Ыңгайсыздык үчүн кечирим сурайбыз.'],
-        en: ['The site is being updated', 'About {t} left', 'Almost done', 'Sorry for the inconvenience.']
+        ru: ['Идёт обновление сайта', 'Осталось примерно {t}', 'Почти готово'],
+        ky: ['Сайт жаңыртылып жатат', 'Болжол менен {t} калды', 'Дээрлик даяр'],
+        en: ['The site is being updated', 'About {t} left', 'Almost done']
     };
     var text = TEXT[document.documentElement.lang] || TEXT.ru;
     var until = 0, box = null, line = null;
@@ -31,7 +31,7 @@
             document.body.appendChild(box);
         }
         var time = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
-        line.textContent = (left > 0 ? text[1].replace('{t}', time) : text[2]) + '. ' + text[3];
+        line.textContent = left > 0 ? text[1].replace('{t}', time) : text[2];
     }
 
     function ask() {

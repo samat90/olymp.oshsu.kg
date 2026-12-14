@@ -134,7 +134,7 @@
                 unread: {{ notices.unread }},
                 messages: {{ notices.messages }},
                 inbox: '{{ url('message_inbox') }}',
-                t: {{ {'close': _('Close'), 'newMessage': _('New message'), 'openMessages': _('Open your messages to read it.')}|tojson }}
+                t: {{ {'close': _('Close'), 'newMessage': _('New message')}|tojson }}
             };
         </script>
         <script src="{{ static('notifications/notifications.js') }}?v={{ STATIC_VERSION }}" defer></script>
@@ -163,11 +163,11 @@
                     'badge': _('Warnings:'),
                     'recordedLeave': _('Recorded: you left the olympiad page'),
                     'recordedPaste': _('Recorded: text pasted from outside'),
-                    'juryNote': _('The jury sees this record and decides what to do with it. Stay on the olympiad page until the end of the round.'),
+                    'juryNote': _('The jury will see this record. Stay on the olympiad page until the end of the round.'),
                     'understood': _('Understood'),
                     'remindLeave': _('You left the olympiad page'),
                     'remindPaste': _('Text copied elsewhere was pasted'),
-                    'remindNote': _('This is a training, so nothing was recorded. At a real olympiad the jury would see this record.')
+                    'remindNote': _('This is a training: nothing was recorded.')
                 }|tojson }}
             };
         </script>

@@ -10,7 +10,7 @@
         </div>
     </div>
     {% if not history and not mistakes and not topics %}
-        <div class="st-panel st-empty">{{ _('Здесь появятся график балла, слабые темы и ошибки после первой тренировки или пробного теста.') }}</div>
+        <div class="st-panel st-empty">{{ _('Пока пусто.') }}</div>
     {% else %}
         {% if last_mock %}
             <div class="st-stats">
@@ -18,7 +18,7 @@
                 {% if change is not none %}<div class="st-stat"><b class="{{ 'st-ok' if change > 0 else ('st-bad' if change < 0 else '') }}">{{ '+' if change > 0 else '' }}{{ change }}</b><span>{{ _('К прошлому тесту') }}</span></div>{% endif %}
                 <div class="st-stat"><b>≈ {{ best_mock }}</b><span>{{ _('Лучший балл') }}</span></div>
             </div>
-            <p class="st-small st-muted">{{ _('Оценка сайта по доле верных ответов. Официальный балл ОРТ считается иначе.') }}</p>
+            <p class="st-small st-muted">{{ _('Примерная оценка, не официальный балл ОРТ.') }}</p>
         {% endif %}
         {% if chart %}
             <div class="st-panel">
@@ -40,10 +40,10 @@
         <div class="st-panel">
             <h2 class="st-h3">{{ _('Работа над ошибками') }}</h2>
             {% if mistakes %}
-                <p>{{ _('Вопросов, на которые в последний раз был неверный ответ или не было ответа:') }} <b>{{ mistakes }}</b></p>
+                <p>{{ _('Вопросов с ошибками:') }} <b>{{ mistakes }}</b></p>
                 <form method="post" action="{{ url('ort_start') }}" class="st-inline">{% csrf_token %}<input type="hidden" name="kind" value="fix"><input type="hidden" name="lang" value="{{ language }}"><button class="st-btn st-btn-primary">{{ _('Повторить ошибки') }}</button></form>
             {% else %}
-                <p class="st-ok">{{ _('Ошибок для повторения нет. Отличная работа!') }}</p>
+                <p class="st-ok">{{ _('Ошибок нет.') }}</p>
             {% endif %}
         </div>
 
@@ -59,7 +59,6 @@
         {% if topics %}
             <div class="st-panel">
                 <h2 class="st-h3">{{ _('Темы: от слабых к сильным') }}</h2>
-                <p class="st-small st-muted">{{ _('Считается последний ответ на каждый вопрос. Слабая тема: решено хотя бы три вопроса и верных меньше семи из десяти.') }}</p>
                 {% if weak %}
                     <form method="post" action="{{ url('ort_start') }}" class="st-actions">{% csrf_token %}<input type="hidden" name="kind" value="weak"><input type="hidden" name="lang" value="{{ language }}"><button class="st-btn st-btn-primary">{{ _('Тренировка по слабым темам') }}</button></form>
                 {% endif %}

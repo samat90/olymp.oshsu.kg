@@ -150,7 +150,7 @@ class ProblemAdmin(NoBatchDeleteMixin, VersionAdmin):
 
     def test_data_link(self, obj):
         if not obj or not obj.pk:
-            return _('Сохраните задачу, затем вернитесь — появится ссылка на загрузку тестов.')
+            return _('Ссылка на тесты появится после сохранения.')
         url = reverse('problem_data', args=[obj.code])
         return format_html(
             '<a href="{0}" target="_blank" style="display:inline-block;padding:8px 16px;background:#1e3a5f;'

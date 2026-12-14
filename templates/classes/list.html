@@ -33,7 +33,7 @@
         <div class="st-tiles">{% for group in everything %}{{ tile(group, true) }}{% endfor %}</div>
     {% endif %}
     {% if not teaching and not joined %}
-        <div class="st-panel st-empty">{{ _('Вы пока не состоите ни в одном классе. Код класса даёт преподаватель.') }}</div>
+        <div class="st-panel st-empty">{{ _('Классов пока нет.') }}</div>
     {% endif %}
 </div>
 {% endblock %}

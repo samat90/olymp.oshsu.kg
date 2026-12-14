@@ -83,8 +83,6 @@
             <div class="alert alert-warning">
                 {% set duration=ratelimit|timedelta %}
                 {{ _('You may only prepare a new data download once every %(duration)s.', duration=duration) }}
-                <br>
-                {{ _('Once your data is ready, you will find a download link on this page.') }}
             </div>
             <form id="download-data-form" action="" method="post" class="form-area">
                 {% if form.non_field_errors() %}

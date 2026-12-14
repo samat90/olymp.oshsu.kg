@@ -150,5 +150,5 @@ def report(request, pk):
         notify(admins_with('judge.change_privatemessage'), Notification.MESSAGE_REPORT,
                data={'reporter': profile.user.username, 'user': message.sender.user.username},
                url=reverse('admin:judge_privatemessage_change', args=[message.id]))
-    flash.success(request, _('Thank you. The administrators will look at this message.'))
+    flash.success(request, _('Complaint sent.'))
     return HttpResponseRedirect(reverse('message_dialog', args=[message.sender.user.username]))

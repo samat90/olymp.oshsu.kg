@@ -300,9 +300,9 @@ def ai_check(request, key, work_id):
     work = get_object_or_404(CourseWork, id=work_id, block__lesson__course=course, status=CourseWork.PENDING)
     back = reverse('course_grading', args=[key])
     if not course_grader.is_available():
-        return message(request, _('ИИ не подключён. Оцените работу вручную.'), back)
+        return message(request, _('ИИ не подключён.'), back)
     course_grader.launch(work.id)
-    return message(request, _('Работа отправлена на проверку ИИ. Обновите страницу через минуту.'), back)
+    return message(request, _('Работа отправлена на проверку ИИ.'), back)
 
 
 # ---------------------------------------------------------------- the learner's marks

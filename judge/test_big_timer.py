@@ -89,7 +89,7 @@ class BigTimerPageTest(TestCase):
         create_contest(key='bt_always', start_time=now - timedelta(days=3), end_time=now + timedelta(days=1800),
                        time_limit=timedelta(hours=2), is_visible=True)
         response = self.client.get(reverse('contest_view', args=('bt_always',)), HTTP_ACCEPT_LANGUAGE='ru')
-        self.assertContains(response, 'Открыта всегда: начать можно в любой момент')
+        self.assertContains(response, 'Открыта всегда')
         self.assertNotContains(response, 'class="big-timer"')
         self.assertNotContains(response, 'Contest ends in')
 

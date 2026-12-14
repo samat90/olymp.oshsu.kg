@@ -229,7 +229,7 @@
         list.innerHTML = '';
         $('#qe-count').textContent = questions.length + ' / ' + C.maxQuestions;
         if (!questions.length) {
-            list.appendChild(el('li', {'class': 'qe-empty-list', text: L('Вопросов пока нет. Нажмите «+ Вопрос» или загрузите Excel.')}));
+            list.appendChild(el('li', {'class': 'qe-empty-list', text: L('Вопросов пока нет.')}));
         }
         questions.forEach(function (q, i) {
             var text = excerpt(q);
@@ -465,7 +465,7 @@
         var q = byId(currentId);
         if (!q) {
             form.appendChild(el('div', {'class': 'qe-panel'}, [
-                el('p', {text: L('Добавьте первый вопрос: нажмите «+ Вопрос» слева или импортируйте вопросы из Excel.')}),
+                el('p', {text: L('Вопросов пока нет.')}),
                 el('button', {type: 'button', 'class': 'qe-btn qe-primary', onclick: openPicker}, [icon('fa-plus'), L(' Вопрос')])
             ]));
             return;
@@ -610,7 +610,7 @@
             }}, [icon('fa-times'), L(' Убрать')]));
         }
         box.appendChild(row);
-        box.appendChild(el('div', {'class': 'qe-hint', text: L('JPEG, PNG, GIF или WebP до 5 МБ. Картинка уменьшится до 1280 пикселей.')}));
+        box.appendChild(el('div', {'class': 'qe-hint', text: L('JPEG, PNG, GIF или WebP до 5 МБ.')}));
         return box;
     }
 
@@ -698,7 +698,7 @@
             el('span', {'class': 'qe-label', text: L('Видео с YouTube')}),
             el('div', {'class': 'qe-row'}, [el('div', {'class': 'qe-video-input'}, [entry]), remove]),
             error, frameBox,
-            el('div', {'class': 'qe-hint', text: L('Видео каждый смотрит прямо с YouTube. Начало задаёт параметр t= в ссылке. Время на ответ должно включать просмотр; название ролика видно игрокам.')})
+            el('div', {'class': 'qe-hint', text: L('Начало видео задаёт параметр t= в ссылке. Время на ответ должно включать просмотр.')})
         ]);
     }
 
@@ -727,7 +727,7 @@
         if (t === 'word') {
             panel.appendChild(field(L('Слово'), input(q, {maxLength: 24, 'data-field': 'word', style: 'text-transform:uppercase;font-weight:700;letter-spacing:.08em',
                 placeholder: L('Например: АЛГОРИТМ')}, function () { return q.data.word || ''; }, function (v) { q.data.word = v; }),
-                L('Игроки получат буквы вперемешку. До 24 букв, регистр не важен.')));
+                L('До 24 букв.')));
             return panel;
         }
         if (t === 'text') {
@@ -737,8 +737,8 @@
         if (t === 'slider') return sliderEditor(q, panel);
         if (t === 'pin') return pinEditor(q, panel);
         var notes = {
-            cloud: L('Игроки пишут слово или короткую фразу (до 30 символов). Ответы складываются в облако слов. Очков нет.'),
-            open: L('Игроки пишут свободный ответ (до 300 символов). Ведущий показывает выбранные ответы на экране. Очков нет.')
+            cloud: L('Ответ до 30 символов, без очков.'),
+            open: L('Ответ до 300 символов, без очков.')
         };
         panel.appendChild(el('p', {style: 'margin:0', text: notes[t] || ''}));
         return panel;
@@ -765,10 +765,10 @@
         var box = el('div');
         var titles = {order: L('Пункты в верном порядке'), poll: L('Варианты (без верного)'), truefalse: L('Верный ответ')};
         var hints = {
-            order: L('Запишите пункты сверху вниз в правильном порядке. Игроки получат их перемешанными.'),
+            order: '',
             single: L('Отметьте один верный вариант.'), code: L('Отметьте один верный вариант.'),
-            multi: L('Отметьте все верные варианты. Очки — за долю верно отмеченных.'),
-            poll: L('Опрос без очков: игроки увидят, как распределились голоса.')
+            multi: L('Отметьте все верные варианты.'),
+            poll: L('Опрос без очков.')
         };
         box.appendChild(el('div', {'class': 'qe-label', text: titles[t] || L('Варианты ответа')}));
         var list = el('div', {'class': 'qe-options', 'data-field': 'options'});
@@ -879,7 +879,7 @@
         box.appendChild(field(label, el('div', {}, [chips, el('div', {'class': 'qe-row'}, [
             el('div', {style: 'flex:1;min-width:160px'}, [entry]),
             el('button', {type: 'button', 'class': 'qe-btn', onclick: add}, [icon('fa-plus'), L(' Добавить')])
-        ])]), L('Регистр, «ё/е» и лишние пробелы не важны. Числа сравниваются как числа.')));
+        ])]), L('Регистр, «ё/е» и лишние пробелы не важны.')));
         box.appendChild(el('div', {style: 'max-width:220px'}, [numberInput(q, 'tolerance', L('Допуск для чисел'), {min: 0})]));
         return box;
     }
@@ -909,7 +909,7 @@
 
     function pinEditor(q, panel) {
         if (!q.image) {
-            panel.appendChild(el('p', {style: 'margin:0', text: L('Загрузите картинку выше, затем нажмите на неё, чтобы отметить верное место.')}));
+            panel.appendChild(el('p', {style: 'margin:0', text: L('Сначала загрузите картинку.')}));
             return panel;
         }
         var area = el('div', {'class': 'qe-pin-area'});
@@ -936,7 +936,7 @@
         var label = el('span', {text: q.data.r + '%'});
         var range = el('input', {type: 'range', 'class': 'qe-range', min: 1, max: 50, step: 1, value: q.data.r, 'data-field': 'r',
             oninput: function (e) { q.data.r = Number(e.target.value); label.textContent = q.data.r + '%'; draw(); changed(q); }});
-        panel.appendChild(field(L('Верное место'), wrap, L('Нажмите на картинку, чтобы перенести точку. Ответ засчитывается внутри зелёной области.')));
+        panel.appendChild(field(L('Верное место'), wrap, L('Нажмите на картинку, чтобы перенести точку.')));
         panel.appendChild(field(L('Размер области'), el('div', {'class': 'qe-row'}, [range, label])));
         return panel;
     }

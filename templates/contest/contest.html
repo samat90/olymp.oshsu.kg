@@ -60,9 +60,9 @@
                         {% endif %}
                     {%- elif always_open -%}
                         {% if contest.time_limit %}
-                            {{- _('Открыта всегда: начать можно в любой момент, на решение %(time_limit)s.', time_limit=contest.time_limit|timedelta('localized-no-seconds')) -}}
+                            {{- _('Открыта всегда, на решение %(time_limit)s.', time_limit=contest.time_limit|timedelta('localized-no-seconds')) -}}
                         {% else %}
-                            {{- _('Открыта всегда: начать можно в любой момент.') -}}
+                            {{- _('Открыта всегда.') -}}
                         {% endif %}
                     {%- else -%}
                         {{ _('Contest ends in %(countdown)s.', countdown=as_countdown(contest.time_before_end)) }}

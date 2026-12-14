@@ -14,7 +14,7 @@ from judge.widgets import AdminAceWidget, AdminMartorWidget, AdminSelect2Widget
 
 
 TEACHER_LABEL = 'Преподаватель'
-TEACHER_HELP = 'Может создавать курсы и проверять работы слушателей. Отметьте и сохраните.'
+TEACHER_HELP = 'Может создавать курсы и проверять работы слушателей.'
 RIGHT_KEYS = [key for key, label in TEACHER_RIGHTS]
 
 

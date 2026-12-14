@@ -4,14 +4,6 @@
 {% block content %}
 <div id="content-main">
     <h1>{{ title }}</h1>
-    <p style="max-width:60em">
-        {% trans "Форма создаёт N новых пользователей с логинами вида" %} <code>prefix001, prefix002, ...</code>
-        {% trans "и случайными паролями. После создания учётные данные можно скачать как CSV или скопировать в буфер." %}
-    </p>
-    <p style="max-width:60em">
-        {% trans "Вставьте список пользователей, чтобы сразу записать ФИО и организацию. Организации, которых ещё нет на сайте, создадутся сами и будут видны в рейтинге." %}
-    </p>
-
     <form method="post" style="max-width:40em; padding:1em; background:var(--body-bg, #fff); color:var(--body-fg, inherit); border:1px solid var(--border-color, #ccc); border-radius:6px;">
         {% csrf_token %}
         <table>

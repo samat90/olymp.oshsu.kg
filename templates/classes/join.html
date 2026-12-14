@@ -8,7 +8,6 @@
         {% csrf_token %}
         <label class="st-field">{{ _('Код класса') }}
             <input class="st-input st-code" name="code" value="{{ code }}" maxlength="12" required autocomplete="off" autocapitalize="characters"></label>
-        <p class="st-small st-muted">{{ _('Преподаватель увидит ваше имя и результаты по заданиям этого класса.') }}</p>
         <div class="st-actions"><button type="submit" class="st-btn st-btn-primary">{{ _('Вступить') }}</button></div>
     </form>
 </div>

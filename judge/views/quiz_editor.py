@@ -562,7 +562,7 @@ def ai_start(request):
     language = body.get('language') if body.get('language') in AI_LANGUAGES else 'ru'
     level = body.get('level') if body.get('level') in AI_LEVELS else 'medium'
     if not quiz_ai.is_configured():
-        return json_error(_('ИИ пока не подключён. Обратитесь к администратору.'), 503)
+        return json_error(_('ИИ не подключён.'), 503)
     if quiz_limit_reached(request):
         return json_error(_('У вас уже %d викторин. Удалите ненужные, чтобы создать новую.') % MAX_QUIZZES)
     busy = 'qz:ai:busy:%d' % request.profile.id

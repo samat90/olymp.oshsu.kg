@@ -5,7 +5,7 @@
     <h1 class="st-h1">{{ title }}</h1>
     {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
     {% if saved %}<div class="st-banner st-ok" role="status">{{ _('Сохранено.') }}</div>{% endif %}
-    {% if used %}<div class="st-banner st-small">{{ _('Этот вопрос уже был в тестах:') }} {{ used }}. {{ _('Разбор старых попыток покажет новую редакцию. Если меняется смысл, лучше скрыть этот вопрос и добавить новый.') }}</div>{% endif %}
+    {% if used %}<div class="st-banner st-small">{{ _('Этот вопрос уже был в тестах:') }} {{ used }}. {{ _('Если меняется смысл, лучше скрыть вопрос и добавить новый.') }}</div>{% endif %}
     <form method="post" autocomplete="off">
         {% csrf_token %}
         <div class="st-panel">
@@ -32,7 +32,7 @@
         </div>
         <div class="st-panel">
             <h2 class="st-h3">{{ _('Варианты ответа') }}</h2>
-            <p class="st-small st-muted">{{ _('От двух до шести. Отметьте кружком верный. Пустые строки не сохраняются.') }}</p>
+            <p class="st-small st-muted">{{ _('От двух до шести, отметьте верный.') }}</p>
             {% for option in values.options %}
                 <div class="st-opt-row">
                     <label class="st-check"><input type="radio" name="correct" value="{{ loop.index0 }}"{% if values.correct == loop.index0 %} checked{% endif %} aria-label="{{ _('Верный') }} {{ letters[loop.index0] }}"> <b>{{ letters[loop.index0] }}</b></label>
@@ -42,8 +42,8 @@
             <label class="st-field">{{ _('Пояснение (показывается после теста)') }}<textarea class="st-area" name="explanation" rows="3" maxlength="3000">{{ values.explanation }}</textarea></label>
         </div>
         <div class="st-panel">
-            <p><label class="st-check"><input type="checkbox" name="active" value="1"{% if values.active %} checked{% endif %}> {{ _('Использовать в тестах (без отметки вопрос скрыт)') }}</label></p>
-            <p><label class="st-check"><input type="checkbox" name="checked" value="1"{% if values.checked %} checked{% endif %}> {{ _('Проверено преподавателем: я проверил вопрос, ответ и язык') }}</label></p>
+            <p><label class="st-check"><input type="checkbox" name="active" value="1"{% if values.active %} checked{% endif %}> {{ _('Использовать в тестах') }}</label></p>
+            <p><label class="st-check"><input type="checkbox" name="checked" value="1"{% if values.checked %} checked{% endif %}> {{ _('Проверено преподавателем') }}</label></p>
             {% if row and row.verified_at and row.verified_by %}<p class="st-small st-muted">{{ _('Проверил:') }} {{ row.verified_by.user.username }}, {{ row.verified_at|date('d.m.Y') }}</p>{% endif %}
         </div>
         <div class="st-actions st-sticky">

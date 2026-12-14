@@ -58,7 +58,7 @@
         <a class="co-btn co-btn-primary" href="{{ url('course_system', course.key) }}"><i class="fa fa-cog"></i> {{ _('Настройки курса') }}</a>
         <a class="co-btn" href="{{ url('course_grading', course.key) }}"><i class="fa fa-check-square-o"></i> {{ _('Проверка работ') }}{% if pending %} ({{ pending }}){% endif %}</a>
         {% if can_delete %}
-            <form class="co-inline" method="post" action="{{ url('course_delete', course.key) }}" data-confirm="{{ _('Удалить курс? Он пропадёт с сайта.') }}">{% csrf_token %}<button class="co-btn co-btn-danger" type="submit"><i class="fa fa-trash"></i> {{ _('Удалить курс') }}</button></form>
+            <form class="co-inline" method="post" action="{{ url('course_delete', course.key) }}" data-confirm="{{ _('Удалить курс?') }}">{% csrf_token %}<button class="co-btn co-btn-danger" type="submit"><i class="fa fa-trash"></i> {{ _('Удалить курс') }}</button></form>
         {% endif %}
     </div>
 
@@ -85,7 +85,7 @@
                 {{ add_lesson(module.id) }}
             </div>
         {% endfor %}
-        {% if not flat and not modules %}<div class="co-empty">{{ _('Добавьте первый урок. Модули не обязательны.') }}</div>{% endif %}
+        {% if not flat and not modules %}<div class="co-empty">{{ _('В курсе пока нет уроков.') }}</div>{% endif %}
         <div class="co-addbar" style="margin-top:12px">
             <div style="flex:1 1 320px">{{ add_lesson(0) }}</div>
             <form class="co-row" method="post" action="{{ url('course_edit_do', course.key) }}" style="margin-top:8px">{% csrf_token %}

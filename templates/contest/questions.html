@@ -49,8 +49,8 @@
         <form method="post" class="cq-form">
             {% csrf_token %}
             <input type="hidden" name="action" value="announce">
-            <b>{{ _('Объявление для всех участников') }}</b>
-            <textarea name="text" maxlength="2000" placeholder="{{ _('Например: в задаче B ограничение n ≤ 10^5') }}"></textarea>
+            <b>{{ _('Объявление для всех') }}</b>
+            <textarea name="text" maxlength="2000"></textarea>
             <div class="cq-row">
                 <select name="problem">
                     <option value="">{{ _('Вся олимпиада') }}</option>
@@ -66,7 +66,7 @@
             {% csrf_token %}
             <input type="hidden" name="action" value="ask">
             <b>{{ _('Вопрос жюри') }}</b>
-            <div class="cq-meta">{{ _('Спрашивайте об условии. Жюри не подсказывает решение. Ответ появится на этой странице.') }}</div>
+            <div class="cq-meta">{{ _('Только по условию: жюри не подсказывает решение.') }}</div>
             <textarea name="text" maxlength="2000"></textarea>
             <div class="cq-row">
                 <select name="problem">
@@ -80,7 +80,7 @@
             </div>
         </form>
     {% elif request.user.is_authenticated and not contest.ended %}
-        <p class="cq-meta">{{ _('Задать вопрос можно, когда вы участвуете в олимпиаде.') }}</p>
+        <p class="cq-meta">{{ _('Вопрос можно задать только во время участия.') }}</p>
     {% endif %}
 
     {% for q in questions %}
@@ -93,7 +93,7 @@
                 {% elif q.author_id == request.profile.id %}
                     {{ _('Ваш вопрос') }}
                 {% else %}
-                    {{ _('Вопрос участника') }}
+                    {{ _('Вопрос') }}
                 {% endif %}
                 {% if q.problem %}· {{ _('задача') }} {{ q.problem.problem.name }}{% endif %}
                 · {{ relative_time(q.time) }}
@@ -115,16 +115,16 @@
                     {% csrf_token %}
                     <input type="hidden" name="action" value="answer">
                     <input type="hidden" name="question" value="{{ q.id }}">
-                    <textarea name="answer" maxlength="4000" placeholder="{{ _('Ответ, например: «Да», «Нет», «Читайте условие»') }}">{{ q.answer }}</textarea>
+                    <textarea name="answer" maxlength="4000">{{ q.answer }}</textarea>
                     <div class="cq-row">
                         <label><input type="checkbox" name="public" value="1" {% if q.is_public %}checked{% endif %}>
-                            {{ _('Показать вопрос и ответ всем участникам') }}</label>
+                            {{ _('Показать всем') }}</label>
                         <button type="submit" class="button">{{ _('Ответить') if not q.answer else _('Изменить ответ') }}</button>
                     </div>
                 </form>
             {% endif %}
         </div>
     {% else %}
-        <p class="cq-meta">{{ _('Вопросов и объявлений пока нет.') }}</p>
+        <p class="cq-meta">{{ _('Вопросов нет.') }}</p>
     {% endfor %}
 {% endblock %}

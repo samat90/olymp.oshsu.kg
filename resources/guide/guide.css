@@ -2,7 +2,6 @@
 .gd { --gd-line: var(--ui-border, #e1e6ed); --gd-soft: var(--ui-surface-2, #f0f3f7); --gd-muted: var(--ui-muted, #667085); --gd-accent: #f97316;
     max-width: 880px; margin: 0 auto; padding: 0 0 3em; color: var(--ui-text, #1b2430); line-height: 1.65; font-size: 1.02em; }
 .gd h1 { font-size: 1.9em; line-height: 1.25; margin: .3em 0 .3em; }
-.gd-lead { margin: 0 0 1.2em; color: var(--gd-muted); font-size: 1.05em; }
 .gd-toc { display: flex; flex-wrap: wrap; gap: .4em; margin: 0 0 1.6em; }
 .gd-toc a { padding: .35em .85em; border: 1px solid var(--gd-line); border-radius: 999px; color: inherit; text-decoration: none; font-size: .92em; }
 .gd-toc a:hover { border-color: var(--gd-accent); }

@@ -40,7 +40,7 @@
             <div class="co-field"><label for="l-dead">{{ _('Срок сдачи тестов и заданий') }}</label><input id="l-dead" class="co-input" type="datetime-local" name="deadline" value="{{ deadline }}"></div>
         </div>
         <div class="co-row">
-            <label class="co-check"><input type="checkbox" name="is_draft" value="1" {% if lesson.is_draft %}checked{% endif %}> {{ _('Черновик (слушатели не видят)') }}</label>
+            <label class="co-check"><input type="checkbox" name="is_draft" value="1" {% if lesson.is_draft %}checked{% endif %}> {{ _('Черновик') }}</label>
             <label class="co-check"><input type="checkbox" name="is_required" value="1" {% if lesson.is_required %}checked{% endif %}> {{ _('Обязательный') }}</label>
             <label class="co-check"><input type="checkbox" name="mark_required" value="1" {% if lesson.mark_required %}checked{% endif %}> {{ _('Нужна отметка «Изучено»') }}</label>
         </div>
@@ -159,7 +159,7 @@
             {% endif %}
         </section>
     {% else %}
-        <div class="co-empty">{{ _('Блоков пока нет. Добавьте любые, в любом порядке.') }}</div>
+        <div class="co-empty">{{ _('Блоков пока нет.') }}</div>
     {% endfor %}
 
     <div class="co-panel">

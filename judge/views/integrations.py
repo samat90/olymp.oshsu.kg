@@ -80,7 +80,7 @@ def send_test(request, recipient):
     except Exception as error:  # the administrator needs to see whatever the mail server answered
         messages.error(request, _('Письмо не отправлено: %s') % str(error)[:500])
     else:
-        messages.success(request, _('Письмо отправлено на %s. Проверьте ящик и папку «Спам».') % recipient)
+        messages.success(request, _('Письмо отправлено на %s.') % recipient)
 
 
 @sensitive_post_parameters(*SECRET_FIELDS)

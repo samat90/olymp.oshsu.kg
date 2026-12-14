@@ -93,7 +93,7 @@ class TrainingRulesTest(TestCase):
         response = self.client.post(reverse('contest_join', args=(contest.key,)))
         self.assertTemplateUsed(response, 'contest/rules.html')
         self.assertContains(response, 'This is a training: nothing is recorded')
-        self.assertNotContains(response, 'it is recorded and shown to the jury')
+        self.assertNotContains(response, 'is recorded for the jury')
 
     def test_contest_page_has_the_training_window_and_rules(self):
         contest = training('tr_page')
@@ -103,7 +103,7 @@ class TrainingRulesTest(TestCase):
         self.assertContains(response, 'id="integrity-rules-template"')
         self.assertContains(response, 'class="integrity-rules-box"')
         self.assertContains(response, 'This is a training: nothing is recorded')
-        self.assertNotContains(response, 'it is recorded and shown to the jury')
+        self.assertNotContains(response, 'is recorded for the jury')
 
     def test_contest_list_has_both_windows(self):
         training('tr_list')

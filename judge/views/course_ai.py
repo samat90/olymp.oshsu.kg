@@ -29,7 +29,7 @@ MAX_RUNNING = 3     # drafts being written at the same time
 def blocked(request):
     """The reply when the generator may not be used by this user right now, else None."""
     if not can_teach(request.user):
-        return message(request, _('Создавать курсы могут преподаватели. Статус даёт администратор сайта.'),
+        return message(request, _('Создавать курсы могут только преподаватели.'),
                        reverse('course_catalog'), 403)
     note = study.disabled_note('course_ai')
     if note and not Course.is_admin(request.user):
@@ -85,7 +85,7 @@ def start_page(request):
         if not values['topic']:
             error = _('Напишите тему')
         elif not quiz_ai.is_configured():
-            error = _('ИИ пока не подключён. Обратитесь к администратору.')
+            error = _('ИИ не подключён.')
         else:
             # Two quick presses of the button must not pass the limits together.
             lock = 'course:ai:start:%d' % request.profile.id

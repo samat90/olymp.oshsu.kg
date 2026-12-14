@@ -313,7 +313,7 @@ def complain(request, key):
         QuizReport.objects.create(quiz=quiz, author=request.profile if request.user.is_authenticated else None,
                                   reason=reason)
     return render(request, 'quiz/message.html', {
-        'title': quiz.title, 'message': _('Спасибо, жалоба отправлена администраторам.'),
+        'title': quiz.title, 'message': _('Жалоба отправлена.'),
         'back': reverse('quiz_detail', args=[quiz.key])})
 
 

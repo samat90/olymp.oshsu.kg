@@ -524,7 +524,7 @@ msgstr ""
 
 #: judge/comments.py:47 judge/views/comment.py:41 judge/views/ticket.py:46
 #: judge/views/user.py:353
-msgid "Your part is silent, little toad."
+msgid "Your account is muted."
 msgstr ""
 
 #: judge/comments.py:49 templates/comments/list.html:146
@@ -1269,7 +1269,7 @@ msgstr "Clone olympiad"
 
 #: judge/models/contest.py:483 templates/contest/moss.html:76
 msgid "MOSS contest"
-msgstr "MOSS olympiad"
+msgstr "Run MOSS"
 
 #: judge/models/contest.py:484
 msgid "Rate contests"
@@ -3007,11 +3007,11 @@ msgstr ""
 
 #: judge/utils/problem_data.py:172
 msgid "How did you corrupt the zip path?"
-msgstr ""
+msgstr "Invalid zip path."
 
 #: judge/utils/problem_data.py:178
 msgid "How did you corrupt the generator path?"
-msgstr ""
+msgstr "Invalid generator path."
 
 #: judge/utils/problems.py:67
 msgid "Wrong"
@@ -3070,7 +3070,7 @@ msgid "Page %d of Posts"
 msgstr ""
 
 #: judge/views/comment.py:28
-msgid "Messing around, are we?"
+msgid "Invalid request."
 msgstr ""
 
 #: judge/views/comment.py:37
@@ -3143,10 +3143,8 @@ msgid "Banned from joining"
 msgstr ""
 
 #: judge/views/contests.py:379
-msgid ""
-"You have been declared persona non grata for this contest. You are "
-"permanently barred from joining this contest."
-msgstr "You have been declared persona non grata for this olympiad. You are permanently barred from joining this olympiad."
+msgid "You are barred from joining this olympiad."
+msgstr ""
 
 #: judge/views/contests.py:409
 msgid "Cannot enter"
@@ -3430,16 +3428,14 @@ msgstr ""
 
 #: judge/views/problem.py:703
 msgid "You submitted too many submissions."
-msgstr "You submitted too many solutions."
+msgstr "Too many submissions. Wait a little."
 
 #: judge/views/problem.py:707
 msgid "Banned from submitting"
 msgstr ""
 
 #: judge/views/problem.py:708
-msgid ""
-"You have been declared persona non grata for this problem. You are "
-"permanently barred from submitting to this problem."
+msgid "You are barred from submitting to this problem."
 msgstr ""
 
 #: judge/views/problem.py:712
@@ -3451,7 +3447,7 @@ msgid "You have exceeded the submission limit for this problem."
 msgstr "You have exceeded the solution limit for this problem."
 
 #: judge/views/problem.py:763
-msgid "Do you want me to ban you?"
+msgid "You cannot submit to this problem."
 msgstr ""
 
 #: judge/views/problem.py:781
@@ -3473,7 +3469,7 @@ msgstr ""
 
 #: judge/views/problem_data.py:47
 msgid "Your zip file is invalid!"
-msgstr ""
+msgstr "Invalid zip file."
 
 #: judge/views/problem_data.py:51
 msgid "Zip files must end in '.zip'"
@@ -3486,7 +3482,7 @@ msgstr ""
 #: judge/views/problem_data.py:119 judge/views/problem_data.py:122
 #, python-brace-format
 msgid "Comparing submissions for {0}"
-msgstr "Comparing solutions for {0}"
+msgstr "Comparing submissions: {0}"
 
 #: judge/views/problem_data.py:158
 #, python-brace-format
@@ -4037,7 +4033,7 @@ msgstr ""
 #: templates/comments/edit-ajax.html:16 templates/comments/list.html:163
 #: templates/ticket/ticket.html:181
 msgid "Post!"
-msgstr ""
+msgstr "Post"
 
 #: templates/comments/list.html:2 templates/user/prepare-data.html:98
 msgid "Comments"
@@ -4175,7 +4171,7 @@ msgstr ""
 
 #: templates/contest/access_code.html:29
 msgid "Please enter your access code:"
-msgstr ""
+msgstr "Access code:"
 
 #: templates/contest/access_code.html:32
 msgid "Join Contest"
@@ -4211,11 +4207,11 @@ msgstr ""
 
 #: templates/contest/clone.html:37
 msgid "Enter a new key for the cloned contest:"
-msgstr "Enter a new key for the cloned olympiad:"
+msgstr "Key of the new olympiad:"
 
 #: templates/contest/clone.html:40 templates/problem/clone.html:40
 msgid "Clone!"
-msgstr ""
+msgstr "Clone"
 
 #: templates/contest/contest-list-tabs.html:7
 msgid "Prev"
@@ -4440,11 +4436,11 @@ msgstr "The pretest system **will not be used** for this olympiad."
 
 #: templates/contest/contest.html:146
 msgid "Some or all of these problems **have a submission limit**."
-msgstr "Some or all of these problems **have a solution limit**."
+msgstr "Some problems **have a submission limit**."
 
 #: templates/contest/contest.html:148
 msgid "There is **no submission limit** for any of these problems."
-msgstr "There is **no solution limit** for any of these problems."
+msgstr "There is **no submission limit**."
 
 #: templates/contest/contest.html:154
 #, python-format
@@ -4553,7 +4549,7 @@ msgstr ""
 
 #: templates/contest/list.html:254
 msgid "There are no scheduled contests at this time."
-msgstr "There are no scheduled olympiads at this time."
+msgstr "No olympiads scheduled."
 
 #: templates/contest/list.html:260
 msgid "Past contests"
@@ -4581,11 +4577,11 @@ msgstr "Joining this olympiad will leave %(contest)s."
 
 #: templates/contest/moss.html:28
 msgid "Are you sure you want to MOSS the contest?"
-msgstr "Are you sure you want to MOSS the olympiad?"
+msgstr "Run MOSS for this olympiad?"
 
 #: templates/contest/moss.html:31
 msgid "Are you sure you want to delete the MOSS results?"
-msgstr ""
+msgstr "Delete the MOSS results?"
 
 #: templates/contest/moss.html:56
 #, python-format
@@ -4596,11 +4592,11 @@ msgstr[1] "%(count)s solutions"
 
 #: templates/contest/moss.html:62
 msgid "No submissions"
-msgstr "No solutions"
+msgstr "No submissions"
 
 #: templates/contest/moss.html:76
 msgid "Re-MOSS contest"
-msgstr "Re-MOSS olympiad"
+msgstr "Run MOSS again"
 
 #: templates/contest/moss.html:84
 msgid "Delete MOSS results"
@@ -4612,23 +4608,23 @@ msgstr "This olympiad is private to specific users."
 
 #: templates/contest/private.html:11
 msgid "Additionally, only the following organizations may access this contest:"
-msgstr "Additionally, only the following organizations may access this olympiad:"
+msgstr "In addition, only to these organizations:"
 
 #: templates/contest/private.html:13
 msgid "Only the following organizations may access this contest:"
-msgstr "Only the following organizations may access this olympiad:"
+msgstr "The olympiad is open only to these organizations:"
 
 #: templates/contest/private.html:24
 msgid "Additionally, only the following classes may access this contest:"
-msgstr "Additionally, only the following classes may access this olympiad:"
+msgstr "In addition, only to these classes:"
 
 #: templates/contest/private.html:26
 msgid "Only the following classes may access this contest:"
-msgstr "Only the following classes may access this olympiad:"
+msgstr "The olympiad is open only to these classes:"
 
 #: templates/contest/private.html:28
 msgid "Alternatively, the following classes may access this contest:"
-msgstr "Alternatively, the following classes may access this olympiad:"
+msgstr "The olympiad is also open to these classes:"
 
 #: templates/contest/ranking-table.html:7
 msgid "Organization"
@@ -4658,11 +4654,11 @@ msgstr ""
 
 #: templates/contest/ranking.html:46
 msgid "Are you sure you want to disqualify this participation?"
-msgstr ""
+msgstr "Disqualify?"
 
 #: templates/contest/ranking.html:51
 msgid "Are you sure you want to un-disqualify this participation?"
-msgstr ""
+msgstr "Undo the disqualification?"
 
 #: templates/contest/ranking.html:124
 msgid "View user participation"
@@ -4674,19 +4670,19 @@ msgstr ""
 
 #: templates/contest/stats.html:38
 msgid "Problem Status Distribution"
-msgstr ""
+msgstr "Results by problem"
 
 #: templates/contest/stats.html:43
 msgid "Problem AC Rate"
-msgstr ""
+msgstr "AC rate by problem"
 
 #: templates/contest/stats.html:48 templates/stats/language.html:16
 msgid "Submissions by Language"
-msgstr "Solutions by Language"
+msgstr "Submissions by language"
 
 #: templates/contest/stats.html:54 templates/stats/language.html:26
 msgid "Language AC Rate"
-msgstr ""
+msgstr "AC rate by language"
 
 #: templates/license.html:12
 msgid "Visit source"
@@ -4888,7 +4884,7 @@ msgstr ""
 
 #: templates/organization/requests/request.html:29
 msgid "Request!"
-msgstr ""
+msgstr "Send request"
 
 #: templates/organization/requests/tabs.html:7
 msgid "Log"
@@ -4908,7 +4904,7 @@ msgstr ""
 
 #: templates/problem/clone.html:37
 msgid "Enter a new code for the cloned problem:"
-msgstr ""
+msgstr "Code of the new problem:"
 
 #: templates/problem/data.html:71
 msgid "precision (decimal digits)"
@@ -5110,7 +5106,7 @@ msgstr[1] "%(counter)s solutions left"
 
 #: templates/problem/problem.html:117
 msgid "0 submissions left"
-msgstr "0 solutions left"
+msgstr "No submissions left"
 
 #: templates/problem/problem.html:129
 msgid "My submissions"
@@ -5289,7 +5285,7 @@ msgstr[1] "You have %(left)s solutions left"
 
 #: templates/problem/submit.html:152
 msgid "You have 0 submissions left"
-msgstr "You have 0 solutions left"
+msgstr "No submissions left"
 
 #: templates/problem/submit.html:186
 msgid "No judge is available for this problem."
@@ -5315,11 +5311,11 @@ msgstr ""
 #: templates/problem/vote-ajax.html:27
 msgid ""
 "A short justification for your vote to this problem's point value (optional)."
-msgstr ""
+msgstr "Optional"
 
 #: templates/problem/vote-ajax.html:33
 msgid "Vote!"
-msgstr ""
+msgstr "Vote"
 
 #: templates/problem/vote-ajax.html:35
 msgid "Delete vote"
@@ -5327,7 +5323,7 @@ msgstr ""
 
 #: templates/problem/vote-stats-ajax.html:7
 msgid "No votes available!"
-msgstr ""
+msgstr "No votes"
 
 #: templates/problem/vote-stats-ajax.html:16
 #, python-format
@@ -5493,7 +5489,7 @@ msgstr ""
 #: templates/registration/login.html:53
 #: templates/registration/two_factor_auth.html:92
 msgid "Login!"
-msgstr ""
+msgstr "Log in"
 
 #: templates/registration/login.html:56
 msgid "Forgot your password?"
@@ -5604,7 +5600,7 @@ msgstr ""
 #: templates/registration/profile_creation.html:38
 #: templates/registration/username_select.html:7
 msgid "Continue >"
-msgstr ""
+msgstr "Continue"
 
 #: templates/registration/registration_closed.html:3
 msgid "Registration is currently closed. Please contact an administrator."
@@ -5651,7 +5647,7 @@ msgstr ""
 
 #: templates/registration/registration_form.html:212
 msgid "Register!"
-msgstr ""
+msgstr "Sign up"
 
 #: templates/registration/totp_disable.html:31
 msgid ""
@@ -5985,7 +5981,7 @@ msgstr ""
 
 #: templates/submission/status-testcases.html:164
 msgid "Submission aborted!"
-msgstr "Solution aborted!"
+msgstr "Submission aborted."
 
 #: templates/submission/status.html:73
 msgid "View source"
@@ -6797,8 +6793,8 @@ msgstr "Quiz"
 msgid "Мои викторины"
 msgstr "My quizzes"
 
-msgid "Спасибо, жалоба отправлена администраторам."
-msgstr "Thank you, the report was sent to the administrators."
+msgid "Жалоба отправлена."
+msgstr "Report sent."
 
 msgid "Войти в игру"
 msgstr "Join a game"
@@ -7019,14 +7015,14 @@ msgstr "Pages"
 msgid "Ничего не нашлось."
 msgstr "Nothing found."
 
-msgid "Открытых викторин пока нет."
-msgstr "No public quizzes yet."
+msgid "Викторин пока нет."
+msgstr "No quizzes yet."
 
-msgid "Ведущий управляет игрой с компьютера или телефона, на его экране PIN и QR-код. Вопросы и варианты каждый видит на своём телефоне, проектор не обязателен."
-msgstr "The host runs the game from a computer or phone that shows the PIN and QR code. Everyone sees the questions and options on their own phone, no projector needed."
+msgid "Ведущий переключает вопросы."
+msgstr "The host moves through the questions."
 
-msgid "Игра идёт сама: разбор и таблица сменяются по таймеру."
-msgstr "The game runs by itself: the review and the leaderboard change on a timer."
+msgid "Вопросы сменяются по таймеру."
+msgstr "Questions change on a timer."
 
 #, python-format
 msgid "%(n)s вопр."
@@ -7077,8 +7073,8 @@ msgid "Гости без аккаунта"
 msgstr "Guests without an account"
 
 #, python-format
-msgid "До %(n)s игроков. Игроки входят по PIN или QR-коду."
-msgstr "Up to %(n)s players. Players join with the PIN or QR code."
+msgid "До %(n)s игроков."
+msgstr "Up to %(n)s players."
 
 msgid "Начать игру"
 msgstr "Start the game"
@@ -7086,8 +7082,8 @@ msgstr "Start the game"
 msgid "Войдите"
 msgstr "Sign in"
 
-msgid ", чтобы провести игру для класса."
-msgstr " to host a game for your class."
+msgid ", чтобы провести игру."
+msgstr " to host a game."
 
 msgid "Играть одному"
 msgstr "Play solo"
@@ -7138,8 +7134,8 @@ msgstr "Import from Excel"
 msgid "Играть"
 msgstr "Play"
 
-msgid "Викторина скрыта администратором: другие пользователи её не видят."
-msgstr "The quiz is hidden by an administrator: other users cannot see it."
+msgid "Викторина скрыта администратором."
+msgstr "The quiz is hidden by an administrator."
 
 msgid "Настройки викторины"
 msgstr "Quiz settings"
@@ -7253,8 +7249,8 @@ msgstr "Compact view for a phone"
 msgid "Телефон"
 msgstr "Phone"
 
-msgid "Большой экран: компьютер или проектор"
-msgstr "Big screen: computer or projector"
+msgid "Вид для большого экрана"
+msgstr "Big screen view"
 
 msgid "Завершить игру"
 msgstr "End the game"
@@ -7338,9 +7334,6 @@ msgstr "The game needs JavaScript."
 msgid "Лучшие результаты одиночной игры: по одной строке на игрока."
 msgstr "Best solo results: one row per player."
 
-msgid "Рекордов пока нет. Сыграйте первым!"
-msgstr "No records yet. Be the first to play!"
-
 msgid "Отчёт об игре"
 msgstr "Game report"
 
@@ -7351,8 +7344,8 @@ msgstr "%(n)s players"
 msgid "Среднее время"
 msgstr "Average time"
 
-msgid "✓ верно, ≈ частично, ✗ неверно, — нет ответа, • вопрос без очков. Числа — очки."
-msgstr "✓ correct, ≈ partly, ✗ wrong, — no answer, • question without points. Numbers are points."
+msgid "✓ верно, ≈ частично, ✗ неверно, — нет ответа, • без очков."
+msgstr "✓ correct, ≈ partly, ✗ wrong, — no answer, • no points."
 
 msgid "В игре не было игроков."
 msgstr "There were no players in the game."
@@ -7561,8 +7554,8 @@ msgstr "(image)"
 msgid "(код)"
 msgstr "(code)"
 
-msgid "Вопросов пока нет. Нажмите «+ Вопрос» или загрузите Excel."
-msgstr "No questions yet. Press «+ Question» or upload an Excel file."
+msgid "Вопросов пока нет."
+msgstr "No questions yet."
 
 msgid "Без текста"
 msgstr "No text"
@@ -7666,8 +7659,8 @@ msgstr " Upload"
 msgid " Убрать"
 msgstr " Remove"
 
-msgid "JPEG, PNG, GIF или WebP до 5 МБ. Картинка уменьшится до 1280 пикселей."
-msgstr "JPEG, PNG, GIF or WebP up to 5 MB. The image is reduced to 1280 pixels."
+msgid "JPEG, PNG, GIF или WebP до 5 МБ."
+msgstr "JPEG, PNG, GIF or WebP up to 5 MB."
 
 msgid "Варианты ответа"
 msgstr "Answer options"
@@ -7687,17 +7680,17 @@ msgstr "Word"
 msgid "Например: АЛГОРИТМ"
 msgstr "For example: ALGORITHM"
 
-msgid "Игроки получат буквы вперемешку. До 24 букв, регистр не важен."
-msgstr "Players get the letters shuffled. Up to 24 letters, case does not matter."
+msgid "До 24 букв."
+msgstr "Up to 24 letters."
 
 msgid "Допустимые ответы"
 msgstr "Accepted answers"
 
-msgid "Игроки пишут слово или короткую фразу (до 30 символов). Ответы складываются в облако слов. Очков нет."
-msgstr "Players type a word or a short phrase (up to 30 characters). The answers form a word cloud. No points."
+msgid "Ответ до 30 символов, без очков."
+msgstr "Answers up to 30 characters, no points."
 
-msgid "Игроки пишут свободный ответ (до 300 символов). Ведущий показывает выбранные ответы на экране. Очков нет."
-msgstr "Players type a free answer (up to 300 characters). The host shows selected answers on the screen. No points."
+msgid "Ответ до 300 символов, без очков."
+msgstr "Answers up to 300 characters, no points."
 
 msgid "Пункты в верном порядке"
 msgstr "Items in the correct order"
@@ -7714,11 +7707,11 @@ msgstr "Write the items top to bottom in the correct order. Players get them shu
 msgid "Отметьте один верный вариант."
 msgstr "Mark one correct option."
 
-msgid "Отметьте все верные варианты. Очки — за долю верно отмеченных."
-msgstr "Mark all correct options. Points depend on the share marked correctly."
+msgid "Отметьте все верные варианты."
+msgstr "Mark all correct options."
 
-msgid "Опрос без очков: игроки увидят, как распределились голоса."
-msgstr "A poll without points: players see how the votes split."
+msgid "Опрос без очков."
+msgstr "A poll without points."
 
 msgid " Пункт"
 msgstr " Item"
@@ -7762,8 +7755,8 @@ msgstr "Answer and Enter"
 msgid " Добавить"
 msgstr " Add"
 
-msgid "Регистр, «ё/е» и лишние пробелы не важны. Числа сравниваются как числа."
-msgstr "Case, «ё/е» and extra spaces do not matter. Numbers are compared as numbers."
+msgid "Регистр, «ё/е» и лишние пробелы не важны."
+msgstr "Case, «ё/е» and extra spaces do not matter."
 
 msgid "Допуск для чисел"
 msgstr "Tolerance for numbers"
@@ -7792,14 +7785,14 @@ msgstr ", fewer further away."
 msgid "Минимум должен быть меньше максимума, шаг больше 0."
 msgstr "The minimum must be less than the maximum, the step above 0."
 
-msgid "Загрузите картинку выше, затем нажмите на неё, чтобы отметить верное место."
-msgstr "Upload an image above, then click it to mark the correct spot."
+msgid "Сначала загрузите картинку."
+msgstr "Upload an image first."
 
 msgid "Верное место"
 msgstr "Correct spot"
 
-msgid "Нажмите на картинку, чтобы перенести точку. Ответ засчитывается внутри зелёной области."
-msgstr "Click the image to move the point. Answers inside the green area count."
+msgid "Нажмите на картинку, чтобы перенести точку."
+msgstr "Click the image to move the point."
 
 msgid "Размер области"
 msgstr "Area size"
@@ -7930,8 +7923,8 @@ msgstr "You are in!"
 msgid "Начать"
 msgstr "Start"
 
-msgid "Ждём начала игры. Смотрите на экран ведущего."
-msgstr "Waiting for the game to start. Watch the host's screen."
+msgid "Ждём начала игры…"
+msgstr "Waiting for the game to start…"
 
 msgid "Не получилось"
 msgstr "Something went wrong"
@@ -8159,8 +8152,8 @@ msgstr "Details"
 msgid "(необязательно)"
 msgstr "(optional)"
 
-msgid "Опишите викторину своими словами или вставьте свои вопросы — ИИ допишет варианты ответов"
-msgstr "Describe the quiz in your own words or paste your own questions — the AI will add the answer options"
+msgid "Опишите викторину или вставьте свои вопросы"
+msgstr "Describe the quiz or paste your own questions"
 
 msgid "Вопросов"
 msgstr "Questions"
@@ -8186,8 +8179,8 @@ msgstr "Cancel"
 msgid "Сгенерировать"
 msgstr "Generate"
 
-msgid "ИИ сочиняет вопросы… Обычно это занимает до минуты."
-msgstr "The AI is writing the questions… This usually takes up to a minute."
+msgid "ИИ сочиняет вопросы…"
+msgstr "The AI is writing the questions…"
 
 msgid "Напишите тему"
 msgstr "Enter a topic"
@@ -8363,8 +8356,7 @@ msgstr "Delete the module? Its lessons stay in the course without a module."
 msgid "Удалить модуль"
 msgstr "Delete the module"
 
-msgid "Добавьте первый урок. Модули не обязательны."
-msgstr "Add the first lesson. Modules are optional."
+
 
 msgid "Добавить модуль"
 msgstr "Add a module"
@@ -8423,8 +8415,8 @@ msgstr "Copy and delete"
 msgid "Копировать курс"
 msgstr "Copy the course"
 
-msgid "Удалить курс? Он пропадёт с сайта."
-msgstr "Delete the course? It will disappear from the site."
+msgid "Удалить курс?"
+msgstr "Delete the course?"
 
 msgid "Удалить курс"
 msgstr "Delete the course"
@@ -8459,8 +8451,8 @@ msgstr "No work to review."
 msgid "Удалить комментарий?"
 msgstr "Delete the comment?"
 
-msgid "Предпросмотр: так урок видит слушатель. Ответы не сохраняются."
-msgstr "Preview: this is how a learner sees the lesson. Answers are not saved."
+msgid "Предпросмотр: ответы не сохраняются."
+msgstr "Preview: answers are not saved."
 
 msgid "Урок в черновике: слушатели его не видят."
 msgstr "The lesson is a draft: learners do not see it."
@@ -8588,8 +8580,7 @@ msgstr "Open at"
 msgid "Срок сдачи тестов и заданий"
 msgstr "Deadline for tests and assignments"
 
-msgid "Черновик (слушатели не видят)"
-msgstr "Draft (learners do not see it)"
+
 
 msgid "Обязательный"
 msgstr "Required"
@@ -8684,8 +8675,8 @@ msgstr "Save the question"
 msgid "Добавить вопрос"
 msgstr "Add a question"
 
-msgid "Блоков пока нет. Добавьте любые, в любом порядке."
-msgstr "No blocks yet. Add any, in any order."
+msgid "Блоков пока нет."
+msgstr "No blocks yet."
 
 msgid "Добавить блок"
 msgstr "Add a block"
@@ -8768,8 +8759,8 @@ msgstr "Invalid date."
 msgid "Файл больше 25 МБ."
 msgstr "The file is larger than 25 MB."
 
-msgid "Создавать курсы могут преподаватели. Статус даёт администратор сайта."
-msgstr "Teachers can create courses. The status is given by a site administrator."
+msgid "Создавать курсы могут только преподаватели."
+msgstr "Only teachers can create courses."
 
 msgid "Назовите курс."
 msgstr "Give the course a title."
@@ -8925,8 +8916,8 @@ msgstr "YouTube video"
 msgid "Ссылка: youtube.com/watch?v=…, youtu.be/… или Shorts"
 msgstr "Link: youtube.com/watch?v=…, youtu.be/… or Shorts"
 
-msgid "Видео каждый смотрит прямо с YouTube. Начало задаёт параметр t= в ссылке. Время на ответ должно включать просмотр; название ролика видно игрокам."
-msgstr "Everyone watches the video straight from YouTube. The t= part of the link sets where it starts. The answer time must include watching; players can see the title of the video."
+msgid "Начало видео задаёт параметр t= в ссылке. Время на ответ должно включать просмотр."
+msgstr "The t= part of the link sets where the video starts. The answer time must include watching."
 
 msgid "Нужна ссылка на видео YouTube"
 msgstr "A YouTube video link is needed"
@@ -9024,8 +9015,7 @@ msgstr "Previous days"
 msgid "День зачтён"
 msgstr "The day counts"
 
-msgid "Здесь появятся прошлые задачи дня."
-msgstr "Previous daily problems will appear here."
+
 
 msgid "Первая задача"
 msgstr "First problem"
@@ -9153,14 +9143,12 @@ msgstr "There are no decks yet."
 msgid "Я учу"
 msgstr "I am learning"
 
-msgid "Откройте набор в каталоге и нажмите «Учить»."
-msgstr "Open a deck in the catalog and press “Learn”."
+
 
 msgid "Мои наборы"
 msgstr "My decks"
 
-msgid "Вы ещё не создавали наборы."
-msgstr "You have not made any decks yet."
+
 
 msgid "Повторить:"
 msgstr "To review:"
@@ -9207,11 +9195,11 @@ msgstr "Again"
 msgid "Пройти тест"
 msgstr "Take the test"
 
-msgid "Войдите, чтобы сайт запоминал, что повторять."
-msgstr "Sign in so that the site remembers what to review."
+msgid "Войдите, чтобы сохранять прогресс."
+msgstr "Sign in to save your progress."
 
-msgid "На сегодня всё повторено. Возвращайтесь позже или пройдите тест."
-msgstr "Everything is reviewed for now. Come back later or take the test."
+msgid "На сегодня всё повторено."
+msgstr "Everything is reviewed for today."
 
 msgid "Математика, английский, история…"
 msgstr "Maths, English, history…"
@@ -9252,8 +9240,8 @@ msgstr "Enter a title."
 msgid "Слишком много новых наборов за день. Попробуйте завтра."
 msgstr "Too many new decks in one day. Try again tomorrow."
 
-msgid "Эти строки не разделены на две стороны, они остались в поле ниже."
-msgstr "These lines could not be split into two sides; they are left in the field below."
+msgid "Строки без « - » остались в поле ниже."
+msgstr "Lines without “ - ” were left in the field below."
 
 msgid "Викторина не найдена."
 msgstr "Quiz not found."
@@ -9348,8 +9336,8 @@ msgstr "Finish and check"
 msgid "Примерный балл:"
 msgstr "Approximate score:"
 
-msgid "Оценка сайта по доле верных ответов. Официальный балл ОРТ считается иначе."
-msgstr "The site’s estimate from the share of right answers. The official ORT score is computed differently."
+msgid "Примерная оценка, не официальный балл ОРТ."
+msgstr "An estimate, not the official ORT score."
 
 msgid "Все вопросы"
 msgstr "All questions"
@@ -9360,8 +9348,7 @@ msgstr "Mistakes only"
 msgid "ваш ответ"
 msgstr "your answer"
 
-msgid "Ошибок нет. Отличная работа!"
-msgstr "No mistakes. Great work!"
+
 
 msgid "На сегодня слишком много попыток."
 msgstr "Too many attempts today."
@@ -9429,8 +9416,8 @@ msgstr "Archived"
 msgid "Классы других преподавателей"
 msgstr "Classes of other teachers"
 
-msgid "Вы пока не состоите ни в одном классе. Код класса даёт преподаватель."
-msgstr "You are not in any class yet. Your teacher gives you the class code."
+msgid "Классов пока нет."
+msgstr "No classes yet."
 
 msgid "Новый класс"
 msgstr "New class"
@@ -9483,8 +9470,7 @@ msgstr "Remove from the class?"
 msgid "Исключить"
 msgstr "Remove"
 
-msgid "Дайте ученикам код класса или ссылку."
-msgstr "Give your students the class code or the link."
+
 
 msgid "Закрыть набор"
 msgstr "Close joining"
@@ -9543,8 +9529,8 @@ msgstr "Delete the homework?"
 msgid "Удалить задание"
 msgstr "Delete homework"
 
-msgid "Срок (по Бишкеку, можно не указывать)"
-msgstr "Due (Bishkek time, optional)"
+msgid "Срок (по Бишкеку)"
+msgstr "Due (Bishkek time)"
 
 msgid "В задании"
 msgstr "In this homework"
@@ -9573,8 +9559,7 @@ msgstr "Student"
 msgid "Жёлтым отмечены работы, сделанные позже срока."
 msgstr "Yellow marks work done after the due date."
 
-msgid "Журнал появится, когда в классе будут ученики и задания."
-msgstr "The gradebook appears once the class has students and homework."
+
 
 msgid "Журнал: %s"
 msgstr "Gradebook: %s"
@@ -9681,8 +9666,8 @@ msgstr "A test after every lesson"
 msgid "Практическое задание"
 msgstr "A practical assignment"
 
-msgid "Не больше 16 уроков. Получится черновик: проверьте факты и ответы тестов, исправьте и опубликуйте сами. Не вставляйте личные данные: текст отправляется внешнему сервису ИИ."
-msgstr "At most 16 lessons. You get a draft: check the facts and the test answers, correct them and publish it yourself. Do not include personal data: the text is sent to an external AI service."
+msgid "Не больше 16 уроков. Курс сохранится черновиком. Не вставляйте личные данные."
+msgstr "Up to 16 lessons. The course is saved as a draft. Do not include personal data."
 
 msgid "Недавние"
 msgstr "Recent"
@@ -9693,8 +9678,8 @@ msgstr "Writing lessons:"
 msgid "Составляю план курса…"
 msgstr "Planning the course…"
 
-msgid "Обычно это несколько минут. Страницу можно закрыть и вернуться позже."
-msgstr "This usually takes a few minutes. You may close the page and come back later."
+msgid "Обычно несколько минут."
+msgstr "Usually a few minutes."
 
 msgid "Черновик готов."
 msgstr "The draft is ready."
@@ -9744,14 +9729,14 @@ msgstr "Avatar"
 msgid "Слишком много игр подряд. Подождите или войдите на сайт."
 msgstr "Too many games in a row. Wait a little or sign in."
 
-msgid "Проверьте внимательно: после сохранения имя в сертификате сможет изменить только администратор."
-msgstr "Check carefully: after saving, only an administrator can change the name on the certificate."
+msgid "После сохранения ФИО сможет изменить только администратор."
+msgstr "Once saved, only an administrator can change the name."
 
 msgid "Считается первая попытка"
 msgstr "The first attempt counts"
 
-msgid "Контрольная: у тестов по карточкам и разделов ОРТ засчитывается только первая попытка"
-msgstr "Control work: for card tests and ORT sections only the first attempt counts"
+msgid "Контрольная: засчитывается только первая попытка"
+msgstr "Test mode: only the first attempt counts"
 
 msgid "Сейчас по этой викторине идёт игра. Скопировать её можно после окончания."
 msgstr "A game of this quiz is on right now. You can copy it after the game ends."
@@ -9780,8 +9765,8 @@ msgstr "Hidden:"
 msgid "Изменено вопросов:"
 msgstr "Questions changed:"
 
-msgid "Пропущено чужих (удалять и восстанавливать можно только свои):"
-msgstr "Left alone (you can delete and restore only your own):"
+msgid "Пропущено чужих:"
+msgstr "Skipped (not yours):"
 
 msgid "Поиск по тексту и теме"
 msgstr "Search the text and the topic"
@@ -9864,8 +9849,8 @@ msgstr "Nothing found."
 msgid "Импорт вопросов"
 msgstr "Import questions"
 
-msgid "В файле есть ошибки, поэтому не добавлено ничего. Исправьте строки и загрузите файл снова."
-msgstr "The file has errors, so nothing was added. Correct the rows and send the file again."
+msgid "В файле есть ошибки, ничего не добавлено."
+msgstr "The file has errors; nothing was added."
 
 msgid "Строка"
 msgstr "Row"
@@ -9909,23 +9894,23 @@ msgstr "Rows at a time, at most:"
 msgid "Этот вопрос уже был в тестах:"
 msgstr "Tests that already had this question:"
 
-msgid "Разбор старых попыток покажет новую редакцию. Если меняется смысл, лучше скрыть этот вопрос и добавить новый."
-msgstr "Reviews of old attempts will show the new wording. If the meaning changes, hide this question and add a new one."
+msgid "Если меняется смысл, лучше скрыть вопрос и добавить новый."
+msgstr "If the meaning changes, hide the question and add a new one."
 
 msgid "Текст для чтения (если вопрос по тексту)"
 msgstr "Reading text (for a reading question)"
 
-msgid "От двух до шести. Отметьте кружком верный. Пустые строки не сохраняются."
-msgstr "Two to six. Mark the right one. Empty lines are not saved."
+msgid "От двух до шести, отметьте верный."
+msgstr "Two to six; mark the right one."
 
 msgid "Пояснение (показывается после теста)"
 msgstr "Explanation (shown after the test)"
 
-msgid "Использовать в тестах (без отметки вопрос скрыт)"
-msgstr "Use in tests (hidden when unticked)"
+msgid "Использовать в тестах"
+msgstr "Use in tests"
 
-msgid "Проверено преподавателем: я проверил вопрос, ответ и язык"
-msgstr "Checked by a teacher: I have checked the question, the answer and the language"
+msgid "Проверено преподавателем"
+msgstr "Checked by a teacher"
 
 msgid "Проверил:"
 msgstr "Checked by:"
@@ -10008,8 +9993,7 @@ msgstr "Weak topics"
 msgid "Продолжить:"
 msgstr "Continue:"
 
-msgid "Здесь появятся график балла, слабые темы и ошибки после первой тренировки или пробного теста."
-msgstr "The score chart, weak topics and mistakes appear here after the first practice or mock test."
+
 
 msgid "Последний пробный балл"
 msgstr "Latest mock score"
@@ -10029,14 +10013,14 @@ msgstr "mock test"
 msgid "тренировка"
 msgstr "practice"
 
-msgid "Вопросов, на которые в последний раз был неверный ответ или не было ответа:"
-msgstr "Questions answered wrong or left blank the last time:"
+msgid "Вопросов с ошибками:"
+msgstr "Questions with mistakes:"
 
 msgid "Повторить ошибки"
 msgstr "Repeat the mistakes"
 
-msgid "Ошибок для повторения нет. Отличная работа!"
-msgstr "No mistakes to repeat. Great work!"
+msgid "Ошибок нет."
+msgstr "No mistakes."
 
 msgid "По разделам"
 msgstr "By section"
@@ -10173,8 +10157,8 @@ msgstr "Unknown section: “%s”."
 msgid "Язык: напишите ru или ky."
 msgstr "Language: write ru or ky."
 
-msgid "Слабых тем пока нет: пройдите ещё несколько тренировок."
-msgstr "No weak topics yet: practise a few more times."
+msgid "Слабых тем пока нет."
+msgstr "No weak topics yet."
 
 msgid "Выбранный текст для чтения удалён."
 msgstr "The chosen reading text was deleted."
@@ -10197,8 +10181,8 @@ msgstr "Reading text"
 msgid "Время пробного теста — от 5 до 300 минут."
 msgstr "The mock test lasts 5 to 300 minutes."
 
-msgid "В разделе есть вопросы. Удалите или перенесите их, либо скройте раздел."
-msgstr "The section has questions. Delete or move them, or hide the section."
+msgid "В разделе есть вопросы, удалить его нельзя."
+msgstr "The section has questions, so it cannot be deleted."
 
 msgid "Выберите файл."
 msgstr "Choose a file."
@@ -10230,11 +10214,11 @@ msgstr "Public"
 msgid "Решений:"
 msgstr "Solutions:"
 
-msgid "Здесь будут задачи, которые вы создадите."
-msgstr "The problems you create will appear here."
+msgid "Задач пока нет."
+msgstr "No problems yet."
 
-msgid "Задача стоит в незаконченной олимпиаде. Пока олимпиада не закончится, изменить её нельзя."
-msgstr "The problem is in an olympiad that has not ended. It cannot be changed until the olympiad ends."
+msgid "Задача в незаконченной олимпиаде, изменить её пока нельзя."
+msgstr "The problem is in an olympiad that has not ended, so it cannot be changed yet."
 
 msgid "Проверьте отмеченные поля. Архив нужно выбрать ещё раз."
 msgstr "Check the marked fields. Choose the archive again."
@@ -10257,14 +10241,14 @@ msgstr "Open the problem"
 msgid "Удаление задачи"
 msgstr "Delete a problem"
 
-msgid "Задача стоит в незаконченной олимпиаде, поэтому удалить её сейчас нельзя."
-msgstr "The problem is in an olympiad that has not ended, so it cannot be deleted now."
+msgid "Задача в незаконченной олимпиаде, удалить её пока нельзя."
+msgstr "The problem is in an olympiad that has not ended, so it cannot be deleted yet."
 
-msgid "Задачей уже пользуются другие (решения, олимпиада, задание или курс). Она будет скрыта, а решения и баллы сохранятся."
-msgstr "Others already use the problem (submissions, an olympiad, homework or a course). It will be hidden; solutions and points stay."
+msgid "Задача уже используется. Она будет скрыта, решения и баллы сохранятся."
+msgstr "The problem is already in use. It will be hidden; submissions and points stay."
 
-msgid "Задача и её тесты будут удалены навсегда, вместе с вашими пробными решениями."
-msgstr "The problem and its tests will be deleted for good, together with your trial solutions."
+msgid "Задача, её тесты и ваши решения будут удалены навсегда."
+msgstr "The problem, its tests and your submissions will be deleted for good."
 
 msgid "Скрыть задачу"
 msgstr "Hide the problem"
@@ -10272,8 +10256,8 @@ msgstr "Hide the problem"
 msgid "Удалить навсегда"
 msgstr "Delete for good"
 
-msgid "Укажите email из своего профиля. Мы пришлём ссылку для нового пароля и напомним логин."
-msgstr "Enter the email from your profile. We will send a link for a new password and remind you of your username."
+msgid "Укажите email из профиля."
+msgstr "Enter the email from your profile."
 
 msgid "Отправить письмо"
 msgstr "Send the letter"
@@ -10287,8 +10271,8 @@ msgstr "Recovery by email is not set up yet. Ask your teacher or the administrat
 msgid "Если этот email есть на сайте, мы отправили на него письмо со ссылкой."
 msgstr "If this email is on the site, we have sent a letter with a link to it."
 
-msgid "Письма нет? Проверьте папку «Спам» и правильность адреса."
-msgstr "No letter? Check the Spam folder and the address."
+msgid "Письма нет? Проверьте папку «Спам»."
+msgstr "No email? Check the Spam folder."
 
 msgid "Здравствуйте!"
 msgstr "Hello!"
@@ -10344,8 +10328,8 @@ msgstr "Real numbers (6 digits precision)"
 msgid "Условие"
 msgstr "Statement"
 
-msgid "Markdown. Формулы: ~n \\le 10^5~. Опишите вход, выход и приведите пример."
-msgstr "Markdown. Formulas: ~n \\le 10^5~. Describe the input and output and give an example."
+msgid "Markdown, формулы: ~n \\le 10^5~."
+msgstr "Markdown, formulas: ~n \\le 10^5~."
 
 msgid "Категория"
 msgstr "Category"
@@ -10368,8 +10352,8 @@ msgstr "Answer comparison"
 msgid "Архив с тестами (.zip)"
 msgstr "Archive with tests (.zip)"
 
-msgid "Файлы 1.in и 1.out, 2.in и 2.out… До 200 тестов и 64 МБ. Все тесты равноценны."
-msgstr "Files 1.in and 1.out, 2.in and 2.out… Up to 200 tests and 64 MB. All tests count equally."
+msgid "Файлы 1.in и 1.out, 2.in и 2.out… До 200 тестов и 64 МБ."
+msgstr "Files 1.in and 1.out, 2.in and 2.out… Up to 200 tests and 64 MB."
 
 msgid "Видна всем в архиве задач"
 msgstr "Public in the problem archive"
@@ -10527,8 +10511,8 @@ msgstr "This is a test letter from the site. If you see it, mail works."
 msgid "Письмо не отправлено: %s"
 msgstr "The letter was not sent: %s"
 
-msgid "Письмо отправлено на %s. Проверьте ящик и папку «Спам»."
-msgstr "The letter was sent to %s. Check the inbox and Spam."
+msgid "Письмо отправлено на %s."
+msgstr "Email sent to %s."
 
 msgid "Не удалось сохранить файл настроек: %s"
 msgstr "The settings file could not be saved: %s"
@@ -10617,8 +10601,8 @@ msgstr "Social networks and website"
 msgid "Видимость данных анкеты"
 msgstr "Visibility of the questionnaire"
 
-msgid "Проверьте поля формы, ошибки отмечены красным."
-msgstr "Check the form fields, errors are marked in red."
+msgid "Проверьте поля формы."
+msgstr "Check the form fields."
 
 msgid "Укажите имя пользователя без пробелов (можно вставить ссылку на профиль)."
 msgstr "Enter the username without spaces (a link to the profile also works)."
@@ -10833,8 +10817,8 @@ msgstr "My marks"
 msgid "Оценки и приглашение"
 msgstr "Marks and invitation"
 
-msgid "ИИ не подключён: оценки ставит учитель."
-msgstr "AI is not connected: the teacher gives the marks."
+msgid "ИИ не подключён."
+msgstr "AI is not connected."
 
 msgid "Проверено ИИ"
 msgstr "Checked by AI"
@@ -10863,11 +10847,10 @@ msgstr "Year"
 msgid "Класс"
 msgstr "Class"
 
-msgid "ИИ не подключён. Оцените работу вручную."
-msgstr "AI is not connected. Grade the work yourself."
 
-msgid "Работа отправлена на проверку ИИ. Обновите страницу через минуту."
-msgstr "The work was sent to the AI. Reload the page in a minute."
+
+msgid "Работа отправлена на проверку ИИ."
+msgstr "The work was sent to the AI for checking."
 
 msgid "Уроки"
 msgstr "Lessons"
@@ -10875,8 +10858,8 @@ msgstr "Lessons"
 msgid "Класс или группа"
 msgstr "Class or group"
 
-msgid "Укажите фамилию и имя в профиле, чтобы учитель узнал вас в журнале."
-msgstr "Add your name to the profile so the teacher recognises you."
+msgid "Укажите фамилию и имя в профиле."
+msgstr "Add your name to your profile."
 
 msgid "Присоединиться"
 msgstr "Join"
@@ -10884,8 +10867,7 @@ msgstr "Join"
 msgid "Поставить оценку"
 msgstr "Give a mark"
 
-msgid "Пригласите класс по ссылке"
-msgstr "Invite the class by a link"
+
 
 msgid "Оценка учителя"
 msgstr "Teacher's mark"
@@ -11842,7 +11824,7 @@ msgid "Leave it off for olympiad problems: they open automatically after the con
 msgstr "Leave it off for olympiad problems: they open automatically after the olympiad if the olympiad says so."
 
 msgid "Tab tracking is off for this contest."
-msgstr "Tab tracking is off for this olympiad."
+msgstr "Anti-cheating protection is off for this olympiad."
 
 msgid "The contest cannot end before it starts."
 msgstr "The olympiad cannot end before it starts."
@@ -11889,7 +11871,7 @@ msgid "Search contests..."
 msgstr "Search olympiads..."
 
 msgid "There are no past contests."
-msgstr "There are no past olympiads."
+msgstr "No past olympiads."
 
 msgid "These users will be able to edit the contest, "
 msgstr "These users will be able to edit the olympiad, "
@@ -11982,7 +11964,7 @@ msgid "Весь рейтинг"
 msgstr "Full ranking"
 
 msgid "идёт"
-msgstr "now"
+msgstr "in progress"
 
 msgid "новая"
 msgstr "new"
@@ -11995,11 +11977,11 @@ msgid "Тренировки"
 msgstr "Trainings"
 
 #, python-format
-msgid "Открыта всегда: начать можно в любой момент, на решение %(time_limit)s."
-msgstr "Always open: start any time, %(time_limit)s to solve."
+msgid "Открыта всегда, на решение %(time_limit)s."
+msgstr "Always open, %(time_limit)s to solve."
 
-msgid "Открыта всегда: начать можно в любой момент."
-msgstr "Always open: start any time."
+msgid "Открыта всегда."
+msgstr "Always open."
 
 msgid "ежемесячная"
 msgstr "monthly"
@@ -12076,14 +12058,14 @@ msgstr "Teacher request decision"
 msgid "Старее"
 msgstr "Older"
 
-msgid "Теперь вы преподаватель: можно добавлять задачи и вести курсы."
-msgstr "You are a teacher now: you can add problems and run courses."
+msgid "Теперь вы преподаватель."
+msgstr "You are a teacher now."
 
 msgid "Уведомление"
 msgstr "Notification"
 
-msgid "Уведомлений пока нет."
-msgstr "No notifications yet."
+msgid "Уведомлений нет"
+msgstr "No notifications"
 
 msgid "Уведомления"
 msgstr "Notifications"
@@ -12123,3 +12105,177 @@ msgstr "The statement of this problem is also given as a PDF file."
 
 msgid "Open the file"
 msgstr "Open"
+
+msgid "От 1 до 1000."
+msgstr "From 1 to 1000."
+
+msgid "1 — начать с 001."
+msgstr "1 means start from 001."
+
+msgid "Проверьте данные задачи."
+msgstr "Check the problem data."
+
+msgid "Условие в Markdown (.md или .txt) и zip-архив с тестами, или всё в одном zip."
+msgstr "Statement in Markdown (.md or .txt) and a zip archive with tests, or everything in one zip."
+
+msgid "Все посылки"
+msgstr "All submissions"
+
+msgid "No co-organizers yet."
+msgstr "No co-organizers."
+
+msgid "No violations so far."
+msgstr "No violations."
+
+msgid "Поиск по коду или названию"
+msgstr "Search by code or name"
+
+msgid "Текущее PDF-условие"
+msgstr "Current PDF statement"
+
+msgid "Объявление для всех"
+msgstr "Announcement for everyone"
+
+msgid "Вся олимпиада"
+msgstr "Whole olympiad"
+
+msgid "Опубликовать"
+msgstr "Publish"
+
+msgid "Вопрос жюри"
+msgstr "Question to the jury"
+
+msgid "Только по условию: жюри не подсказывает решение."
+msgstr "About the statement only: the jury does not give hints on the solution."
+
+msgid "Общий вопрос"
+msgstr "General question"
+
+msgid "Отправить вопрос"
+msgstr "Send question"
+
+msgid "Вопрос можно задать только во время участия."
+msgstr "You can ask a question only while taking part."
+
+msgid "Объявление жюри"
+msgstr "Jury announcement"
+
+msgid "Ваш вопрос"
+msgstr "Your question"
+
+msgid "задача"
+msgstr "problem"
+
+msgid "ждёт ответа"
+msgstr "awaiting answer"
+
+msgid "ответ для всех"
+msgstr "answer for everyone"
+
+msgid "ответ только автору"
+msgstr "answer to the author only"
+
+msgid "Ответ жюри"
+msgstr "Jury answer"
+
+msgid "Изменить ответ"
+msgstr "Change the answer"
+
+msgid "Вопросов нет."
+msgstr "No questions."
+
+msgid "Вопросы жюри: %s"
+msgstr "Questions to the jury: %s"
+
+msgid "Без ответа уже %d вопросов. Дождитесь ответа жюри."
+msgstr "%d questions are already waiting for an answer. Wait for the jury."
+
+msgid "Вопрос отправлен."
+msgstr "Question sent."
+
+msgid "Напишите ответ."
+msgstr "Write the answer."
+
+msgid "Ответ сохранён."
+msgstr "Answer saved."
+
+msgid "Напишите объявление."
+msgstr "Write the announcement."
+
+msgid "Объявление опубликовано."
+msgstr "Announcement published."
+
+msgid "Заявка ждёт проверки."
+msgstr "The request is awaiting review."
+
+msgid "School or university"
+msgstr "School or university"
+
+msgid "Show schools and universities"
+msgstr "Show schools and universities"
+
+msgid "Посылки"
+msgstr "Submissions"
+
+msgid "Олимпиады"
+msgstr "Olympiads"
+
+msgid "Идёт сейчас"
+msgstr "Running now"
+
+msgid "Ближайшая открытая олимпиада"
+msgstr "Next open olympiad"
+
+msgid "До конца"
+msgstr "Until the end"
+
+msgid "До начала"
+msgstr "Starts in"
+
+msgid "дн."
+msgstr "d"
+
+msgid "Перейти к олимпиаде"
+msgstr "Go to the olympiad"
+
+msgid "Страница олимпиады"
+msgstr "Olympiad page"
+
+msgid "Зарегистрироваться"
+msgstr "Sign up"
+
+msgid "Каждый месяц 14 числа, 18:00–21:00 по времени Оша. Участвовать может любой. 7 задач, баллы за каждый тест."
+msgstr "Every month on the 14th, 18:00–21:00 Osh time. Anyone can take part. 7 problems, points for every test."
+
+msgid "Тренировки: открыты всегда"
+msgstr "Trainings: always open"
+
+msgid "мин."
+msgstr "min"
+
+msgid "пройдено"
+msgstr "done"
+
+msgid "Тренировок пока нет."
+msgstr "No trainings yet."
+
+msgid "Расписание"
+msgstr "Schedule"
+
+msgid "Прошедшие олимпиады"
+msgstr "Past olympiads"
+
+msgid "Прошедших олимпиад пока нет."
+msgstr "No past olympiads yet."
+
+msgid "Все олимпиады"
+msgstr "All olympiads"
+
+msgid "Ссылка на тесты появится после сохранения."
+msgstr "The tests link appears after saving."
+
+msgid "Существующая организация для объединения."
+msgstr "Existing organization to merge into."
+
+msgid "До 10 МБ."
+msgstr "Up to 10 MB."

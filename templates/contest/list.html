@@ -251,9 +251,9 @@
                                 <br>
                                 <div class="time time-left training-time">
                                     {% if contest.time_limit %}
-                                        {{ _('Открыта всегда: начать можно в любой момент, на решение %(time_limit)s.', time_limit=contest.time_limit|timedelta('localized-no-seconds')) }}
+                                        {{ _('Открыта всегда, на решение %(time_limit)s.', time_limit=contest.time_limit|timedelta('localized-no-seconds')) }}
                                     {% else %}
-                                        {{ _('Открыта всегда: начать можно в любой момент.') }}
+                                        {{ _('Открыта всегда.') }}
                                     {% endif %}
                                 </div>
                             </div>

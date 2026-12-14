@@ -134,7 +134,7 @@ def describe(row):
     elif row.kind == Notification.TEACHER_DECISION:
         if d.get('status') == 'approved':
             title = _('Заявка одобрена')
-            text = _('Теперь вы преподаватель: можно добавлять задачи и вести курсы.')
+            text = _('Теперь вы преподаватель.')
         else:
             title = _('Заявка отклонена')
             text = d.get('reason') or _('Причина указана в профиле.')

@@ -18,7 +18,7 @@
                 {% csrf_token %}
                 <div class="co-field"><label for="j-group">{{ _('Класс или группа') }}</label>
                     <input id="j-group" class="co-input" name="group" maxlength="30" value="{{ group }}"></div>
-                {% if not name %}<p class="co-small co-muted" style="margin:0"><a href="{{ url('user_edit_profile') }}">{{ _('Укажите фамилию и имя в профиле, чтобы учитель узнал вас в журнале.') }}</a></p>{% endif %}
+                {% if not name %}<p class="co-small co-muted" style="margin:0"><a href="{{ url('user_edit_profile') }}">{{ _('Укажите фамилию и имя в профиле.') }}</a></p>{% endif %}
                 <button class="co-btn co-btn-primary co-btn-lg" type="submit">{{ _('Присоединиться') }}</button>
             </form>
         {% endif %}

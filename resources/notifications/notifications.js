@@ -99,7 +99,7 @@
                 if ((data.messages || 0) > lastMessages && !window.OLYMP_DIALOG && cfg.t.newMessage &&
                         !shownBefore('msg:' + data.messages + ':' + Math.floor((data.now || 0) / 600))) {
                     toast({kind: 'message', icon: 'fa-envelope', title: cfg.t.newMessage,
-                           text: cfg.t.openMessages, url: cfg.inbox});
+                           text: '', url: cfg.inbox});
                 }
                 lastMessages = data.messages || 0;
                 (data.items || []).forEach(function (item) {

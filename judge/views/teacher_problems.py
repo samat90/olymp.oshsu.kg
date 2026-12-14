@@ -41,28 +41,27 @@ class TeacherProblemForm(forms.Form):
     description = forms.CharField(
         label=gettext_lazy('Условие'), max_length=MAX_STATEMENT, validators=[disallowed_characters_validator],
         widget=forms.Textarea(attrs={'rows': 18}),
-        help_text=gettext_lazy('Markdown. Формулы: ~n \\le 10^5~. Опишите вход, выход и приведите пример.'))
+        help_text=gettext_lazy('Markdown, формулы: ~n \\le 10^5~.'))
     category = forms.ChoiceField(label=gettext_lazy('Категория'), choices=CATEGORY_CHOICES)
     topics = forms.MultipleChoiceField(label=gettext_lazy('Темы'), widget=forms.CheckboxSelectMultiple)
     time_limit = forms.FloatField(label=gettext_lazy('Лимит времени, секунд'), min_value=0.1, max_value=10,
-                                  initial=1, help_text=gettext_lazy('Один для всех языков.'))
+                                  initial=1)
     memory_mb = forms.IntegerField(label=gettext_lazy('Лимит памяти, МБ'), min_value=16, max_value=512,
                                    initial=256)
     checker = forms.ChoiceField(label=gettext_lazy('Сравнение ответов'), choices=CHECKER_CHOICES)
     archive = forms.FileField(
         label=gettext_lazy('Архив с тестами (.zip)'), required=False,
         widget=forms.FileInput(attrs={'accept': '.zip'}),
-        help_text=gettext_lazy('Файлы 1.in и 1.out, 2.in и 2.out… До 200 тестов и 64 МБ. Все тесты равноценны.'))
+        help_text=gettext_lazy('Файлы 1.in и 1.out, 2.in и 2.out… До 200 тестов и 64 МБ.'))
     statement_pdf = forms.FileField(
         label=gettext_lazy('Условие в PDF'), required=False, validators=[validate_pdf],
         widget=forms.FileInput(attrs={'accept': '.pdf,application/pdf'}),
-        help_text=gettext_lazy('Необязательно. Например, скан условия с бумажной олимпиады. До 10 МБ.'))
+        help_text=gettext_lazy('До 10 МБ.'))
     remove_pdf = forms.BooleanField(label=gettext_lazy('Убрать PDF-условие'), required=False)
     is_public = forms.BooleanField(label=gettext_lazy('Видна всем в архиве задач'), required=False)
     editorial = forms.CharField(
         label=gettext_lazy('Разбор'), max_length=MAX_STATEMENT, required=False,
-        validators=[disallowed_characters_validator], widget=forms.Textarea(attrs={'rows': 10}),
-        help_text=gettext_lazy('Как решать задачу. Можно оставить пустым.'))
+        validators=[disallowed_characters_validator], widget=forms.Textarea(attrs={'rows': 10}))
     editorial_public = forms.BooleanField(label=gettext_lazy('Показывать разбор всем'), required=False)
 
     def __init__(self, *args, record=None, **kwargs):

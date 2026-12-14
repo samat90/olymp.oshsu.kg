@@ -12,13 +12,13 @@
     {% if studied %}
         <div class="st-tiles">{% for row in studied %}{{ deck_card(row.deck, row.progress) }}{% endfor %}</div>
     {% else %}
-        <p class="st-muted">{{ _('Откройте набор в каталоге и нажмите «Учить».') }}</p>
+        <p class="st-muted">{{ _('Пока пусто.') }}</p>
     {% endif %}
     <h2 class="st-h2">{{ _('Мои наборы') }}</h2>
     {% if mine %}
         <div class="st-tiles">{% for deck in mine %}{{ deck_card(deck) }}{% endfor %}</div>
     {% else %}
-        <p class="st-muted">{{ _('Вы ещё не создавали наборы.') }}</p>
+        <p class="st-muted">{{ _('Наборов пока нет.') }}</p>
     {% endif %}
 </div>
 {% endblock %}

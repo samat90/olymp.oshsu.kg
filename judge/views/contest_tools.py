@@ -76,7 +76,7 @@ def contest_ranking_xlsx(request, contest):
     ws.append(['%s %s' % (_('Date:'), when.strftime('%d.%m.%Y %H:%M'))])
     ws.append([])
 
-    header = [_('Place'), _('Login'), _('Full name'), _('University / school')]
+    header = [_('Place'), _('Username'), _('Full name'), _('University / school')]
     header += [cp.problem.name for cp in problems]
     header += [_('Total'), _('Time, min'), _('Note')]
     ws.append(header)

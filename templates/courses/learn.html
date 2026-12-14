@@ -47,7 +47,7 @@
 <div class="co">
     <a class="co-back" href="{{ url('course_detail', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
     {% if disabled %}<div class="co-banner"><i class="fa fa-pause"></i> {{ disabled }}</div>{% endif %}
-    {% if preview %}<div class="co-banner">{{ _('Предпросмотр: так урок видит слушатель. Ответы не сохраняются.') }}</div>{% endif %}
+    {% if preview %}<div class="co-banner">{{ _('Предпросмотр: ответы не сохраняются.') }}</div>{% endif %}
     {% if draft %}<div class="co-banner">{{ _('Урок в черновике: слушатели его не видят.') }}</div>{% endif %}
     <div class="co-player">
         {{ tree() }}

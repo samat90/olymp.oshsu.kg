@@ -95,12 +95,8 @@
             {% if scratch_codes %}
                 <div class="scratch-codes">
                     <label class="inline-header grayed">
-                        {{ _('Below is a list of one-time use scratch codes.') }}
-                        {{ _('These codes can only be used once and are for emergency use.') }}
-                        {{ _('You can use these codes to login to your account or disable two-factor authentication.') }}
-                        {{ _('If you ever need more scratch codes, you can regenerate them on the edit profile tab.') }}
-                        {{ _('Please write these down and keep them in a secure location.') }}
-                        {{ _('These codes will never be shown again after you enable two-factor authentication.') }}</label>
+                        {{ _('One-time scratch codes, in case you cannot use the app.') }}
+                        {{ _('Write them down: they will not be shown again.') }}</label>
                     <pre><code><span class="fullwidth">{{ scratch_codes|join('\n') }}</span></code></pre>
                 </div>
                 {% if is_hardcore %}

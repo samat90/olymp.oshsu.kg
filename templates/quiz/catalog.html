@@ -17,7 +17,6 @@
     <div class="qz-hero page-head">
         <div class="qz-hero-text">
             <h1 class="qz-h1 page-title">{{ _('Викторины') }}</h1>
-            <p class="qz-muted">{{ _('Игры с вопросами для класса: ведущий показывает, игроки отвечают с телефонов.') }}</p>
         </div>
         <form class="qz-pin-box" action="{{ url('quiz_join') }}" method="get">
             <label for="qz-cat-pin" class="qz-pin-label">{{ _('PIN игры') }}</label>
@@ -102,7 +101,7 @@
         {% endif %}
     {% else %}
         <div class="qz-empty">
-            {% if query or subject %}{{ _('Ничего не нашлось.') }}{% else %}{{ _('Открытых викторин пока нет.') }}{% endif %}
+            {% if query or subject %}{{ _('Ничего не нашлось.') }}{% else %}{{ _('Викторин пока нет.') }}{% endif %}
         </div>
     {% endif %}
 </div>

@@ -253,7 +253,7 @@
                     <a href="#" class="close">x</a>
                     {{ form.non_field_errors() }}
                     {{ form.about.errors }}
-                    {% if not form.non_field_errors() and not form.about.errors %}{{ _('Проверьте поля формы, ошибки отмечены красным.') }}{% endif %}
+                    {% if not form.non_field_errors() and not form.about.errors %}{{ _('Проверьте поля формы.') }}{% endif %}
                 </div>
             {% endif %}
 
@@ -264,7 +264,7 @@
             <div class="pf">
                 <section class="pf-section" id="settings-about">
                     <h3>{{ _('О себе') }}</h3>
-                    <p class="pf-note">{{ _('Пара слов о себе: что любите решать, чем занимаетесь. Видно всем на странице профиля.') }}</p>
+                    <p class="pf-note">{{ _('Видно всем') }}</p>
                     {% if not profile.has_any_solves %}<p class="pf-note pf-warn">{{ _('Написать о себе можно после первой решённой задачи.') }}</p>{% endif %}
                     {{ form.about }}
                 </section>
@@ -332,7 +332,6 @@
                     </div>
                     <div class="pf-field">
                         <div class="pf-title">{{ _('API-токен') }}</div>
-                        <p class="pf-note">{{ _('Нужен только для программ, которые работают с сайтом от вашего имени.') }}</p>
                         <span id="api-token-td" class="pf-actions">
                             {% if profile.api_token %}
                                 <a id="generate-api-token-button" href="{{ url('generate_api_token') }}" class="pf-btn">{{ _('Regenerate') }}</a>
@@ -351,7 +350,6 @@
                     {% endif %}
                     <div class="pf-field">
                         <div class="pf-title">{{ _('Свой скрипт для страниц') }}</div>
-                        <p class="pf-note">{{ _('JavaScript, который выполняется на каждой странице сайта только у вас.') }}</p>
                         {{ form.user_script }}
                     </div>
                 </details>

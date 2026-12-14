@@ -31,7 +31,7 @@
     </div>
 
     {% if quiz.is_hidden %}
-        <div class="qe-banner">{{ _('Викторина скрыта администратором: другие пользователи её не видят.') }}</div>
+        <div class="qe-banner">{{ _('Викторина скрыта администратором.') }}</div>
     {% endif %}
 
     <section class="qe-panel" id="qe-settings" hidden>
@@ -52,7 +52,6 @@
                         <button type="button" data-access="public">{{ _('Открытая') }}</button>
                         <button type="button" data-access="link">{{ _('По ссылке') }}</button>
                     </div>
-                    <div class="qe-hint">{{ _('Открытая видна в каталоге, её можно скопировать. По ссылке — только у кого есть ссылка или PIN.') }}</div>
                 </div>
             </div>
             <div>
@@ -85,7 +84,6 @@
 
     <section class="qe-panel" id="qe-import" hidden>
         <h3>{{ _('Импорт вопросов из Excel') }}</h3>
-        <p style="margin:0 0 10px">{{ _('Скачайте шаблон, заполните его и загрузите. Вопросы добавятся в конец викторины.') }}</p>
         <div class="qe-row">
             <a class="qe-btn" href="{{ url('quiz_import_template') }}"><i class="fa fa-download"></i> {{ _('Шаблон .xlsx') }}</a>
             <button type="button" class="qe-btn qe-primary" id="qe-import-file"><i class="fa fa-upload"></i> {{ _('Загрузить файл') }}</button>

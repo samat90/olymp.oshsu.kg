@@ -35,8 +35,7 @@
 
     {% if review %}
         <div class="ip-box">
-            <p><b>{% trans "Проверьте, что система поняла файл правильно, и нажмите «Создать задачу»." %}</b>
-                {% trans "Номер задачи присвоится автоматически." %}</p>
+            <p><b>{% trans "Проверьте данные задачи." %}</b></p>
             {% for warning in parsed.warnings %}<div class="ip-warn">{{ warning }}</div>{% endfor %}
             <p>
                 {% trans "Тестов найдено" %}: <b>{{ tests_count }}</b>
@@ -63,8 +62,6 @@
         </form>
     {% else %}
         <div class="ip-box">
-            <p>{% trans "Прикрепите файл с условием в формате Markdown (.md или .txt) и архив с тестами. Можно прислать всё одним zip-архивом: условие и тесты внутри." %}</p>
-            <p>{% trans "Система сама найдёт название, ограничения времени и памяти, примеры и тесты. На следующем шаге всё можно поправить." %}</p>
             <p><a href="{% static 'problem-template.md' %}" download>⬇ {% trans "Скачать шаблон условия" %}</a></p>
         </div>
         <form method="post" enctype="multipart/form-data" class="ip-box">

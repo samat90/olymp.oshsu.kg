@@ -32,7 +32,7 @@
             <label class="st-check"><input type="checkbox" name="tests" value="1"{% if values.tests %} checked{% endif %}> {{ _('Тест после каждого урока') }}</label>
             <label class="st-check"><input type="checkbox" name="assignments" value="1"{% if values.assignments %} checked{% endif %}> {{ _('Практическое задание') }}</label>
         </p>
-        <p class="st-small st-muted">{{ _('Не больше 16 уроков. Получится черновик: проверьте факты и ответы тестов, исправьте и опубликуйте сами. Не вставляйте личные данные: текст отправляется внешнему сервису ИИ.') }}</p>
+        <p class="st-small st-muted">{{ _('Не больше 16 уроков. Курс сохранится черновиком. Не вставляйте личные данные.') }}</p>
         <div class="st-actions"><button type="submit" class="st-btn st-btn-primary"><i class="fa fa-magic" aria-hidden="true"></i> {{ _('Сгенерировать') }}</button></div>
     </form>
     {% if jobs %}

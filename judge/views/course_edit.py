@@ -117,7 +117,7 @@ def new_order(queryset):
 @login_required
 def new_course(request):
     if not can_teach(request.user):
-        return message(request, _('Создавать курсы могут преподаватели. Статус даёт администратор сайта.'),
+        return message(request, _('Создавать курсы могут только преподаватели.'),
                        reverse('course_catalog'), 403)
     if request.method == 'POST':
         blocked = guard_write(request)

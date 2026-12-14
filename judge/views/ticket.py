@@ -44,7 +44,7 @@ class TicketForm(forms.Form):
         if self.request is not None and self.request.user.is_authenticated:
             profile = self.request.profile
             if profile.mute:
-                raise ValidationError(_('Your part is silent, little toad.'))
+                raise ValidationError(_('Your account is muted.'))
             if not self.request.in_contest and not profile.has_any_solves:
                 raise ValidationError(_('You must solve at least one problem before you can create a ticket.'))
         return super(TicketForm, self).clean()

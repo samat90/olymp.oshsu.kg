@@ -3,7 +3,6 @@
 <div class="st st-study tr-page">
     <a class="st-back" href="{{ url('user_page', request.user.username) }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Профиль') }}</a>
     <h1 class="st-h1">{{ _('Запросить статус преподавателя') }}</h1>
-    <p class="st-muted">{{ _('Преподаватель создаёт курсы, задачи, классы и викторины. Документы не нужны.') }}</p>
     {% if missing %}<div class="st-banner st-bad" role="alert">{{ _('Заполните обязательные поля.') }}</div>{% endif %}
     <form method="post" class="st-panel tr-form">
         {% csrf_token %}

@@ -14,7 +14,7 @@
     </div>
     <p class="st-muted">{{ _('Всего вопросов:') }} {{ counts.all }} · {{ _('Проверено преподавателем:') }} {{ counts.checked }} · {{ _('Скрыто:') }} {{ counts.hidden }}</p>
     {% if acted %}
-        <div class="st-banner" role="status">{{ _('Изменено вопросов:') }} {{ done }}{% if skipped %}. {{ _('Пропущено чужих (удалять и восстанавливать можно только свои):') }} {{ skipped }}{% endif %}</div>
+        <div class="st-banner" role="status">{{ _('Изменено вопросов:') }} {{ done }}{% if skipped %}. {{ _('Пропущено чужих:') }} {{ skipped }}{% endif %}</div>
     {% endif %}
 
     <form class="st-panel st-filters" method="get" action="{{ url('ort_bank') }}">

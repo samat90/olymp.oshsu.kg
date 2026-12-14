@@ -35,7 +35,7 @@
         </form>
     </div>
     {% include "messages.html" %}
-    {% if i_blocked %}<p class="pm-note st-muted">{{ _('You blocked this user: their new messages do not reach you.') }}</p>{% endif %}
+    {% if i_blocked %}<p class="pm-note st-muted">{{ _('You blocked this user.') }}</p>{% endif %}
 
     <div class="pm-chat" id="pm-chat" aria-live="polite">
         {% if has_older %}
@@ -62,7 +62,7 @@
                 </div>
             </div>
         {% else %}
-            <p class="pm-empty st-muted" id="pm-empty">{{ _('No messages yet. Text only: files cannot be sent.') }}</p>
+            <p class="pm-empty st-muted" id="pm-empty">{{ _('No messages yet') }}</p>
         {% endfor %}
     </div>
 

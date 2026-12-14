@@ -38,12 +38,12 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     // The bare programs stay recognisable as templates in files created before the welcome.
     var PLAIN_HELLO = Object.keys(HELLO).map(function (k) { return HELLO[k].trim(); });
-    // Starter code: a short welcome in the language's own comments, then Hello World.
-    var WELCOME = ['Добро пожаловать в компилятор olymp.oshsu.kg!',
-                   'Напишите программу, нажмите «Запустить» — результат появится в консоли.'];
+    // Files made earlier start with a welcome comment above Hello World; they still count as templates.
+    var OLD_WELCOME = ['Добро пожаловать в компилятор olymp.oshsu.kg!',
+                       'Напишите программу, нажмите «Запустить» — результат появится в консоли.'];
     Object.keys(HELLO).forEach(function (k) {
         var mark = k === 'PY3' ? '# ' : '// ';
-        HELLO[k] = WELCOME.map(function (line) { return mark + line + '\n'; }).join('') + '\n' + HELLO[k];
+        PLAIN_HELLO.push((OLD_WELCOME.map(function (line) { return mark + line + '\n'; }).join('') + '\n' + HELLO[k]).trim());
     });
     HELLO.SB3 = E.SCRATCH_HELLO;
     var MAIN_NAME = {JAVA8: 'Main.java', JAVA: 'Main.java'};

@@ -21,13 +21,9 @@
 {% endblock %}
 
 {% block body %}
-    <p class="violations-note">
-        {% if contest.anticheat_enabled %}
-            {{ _('Nobody is removed automatically. These are only notes: a long absence from the page or a big paste. The decision is yours.') }}
-        {% else %}
-            {{ _('Tab tracking is off for this contest.') }}
-        {% endif %}
-    </p>
+    {% if not contest.anticheat_enabled %}
+        <p class="violations-note">{{ _('Tab tracking is off for this contest.') }}</p>
+    {% endif %}
     {% if rows %}
         <table class="table striped violations">
             <thead>

@@ -156,8 +156,8 @@ def start(request):
     logic.finish_expired(request.profile)
     attempt = logic.start(request.profile, kind, language, section, request.POST.get('topic', '')[:60])
     if attempt is None:
-        note = {OrtAttempt.FIX: _('Ошибок для повторения нет. Отличная работа!'),
-                OrtAttempt.WEAK: _('Слабых тем пока нет: пройдите ещё несколько тренировок.')}.get(
+        note = {OrtAttempt.FIX: _('Ошибок нет.'),
+                OrtAttempt.WEAK: _('Слабых тем пока нет.')}.get(
             kind, _('Вопросов по этому разделу пока нет.'))
         return study.closed_page(request, _('Подготовка к ОРТ'), note, status=200)
     cache.add(counter, 0, 86400)

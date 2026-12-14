@@ -20,7 +20,6 @@
         <label class="st-field">{{ _('Минут на весь пробный тест') }}<input class="st-input" type="number" name="minutes" min="5" max="300" value="{{ minutes }}" required></label>
         <button class="st-btn">{{ _('Сохранить') }}</button>
     </form>
-    <p class="st-small st-muted">{{ _('Разделы идут в пробном тесте по порядку. Скрытый раздел ученики не видят; удалить можно только раздел без вопросов.') }}</p>
     {% for s in rows %}
         <details class="st-panel">
             <summary><b>{{ s.name }}</b> <span class="st-muted st-small">{{ _('вопросов:') }} {{ s.size }} · {{ _('в пробном тесте:') }} {{ s.mock_count }}</span>{% if s.is_hidden %} <span class="st-tag st-tag-warn">{{ _('скрыт') }}</span>{% endif %}</summary>

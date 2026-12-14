@@ -8,7 +8,7 @@
                placeholder="{{ _('Например: эпос «Манас», дроби, циклы в Python') }}">
         <label class="qz-ai-label" for="qz-ai-details"><span>{{ _('Подробности') }} <span class="qz-muted">{{ _('(необязательно)') }}</span></span></label>
         <textarea class="qz-input" id="qz-ai-details" name="details" rows="5" maxlength="5000"
-                  placeholder="{{ _('Опишите викторину своими словами или вставьте свои вопросы — ИИ допишет варианты ответов') }}"></textarea>
+                  placeholder="{{ _('Опишите викторину или вставьте свои вопросы') }}"></textarea>
         <div class="qz-ai-grid">
             <label class="qz-ai-label">{{ _('Вопросов') }}
                 <select class="qz-input" name="count">
@@ -30,7 +30,6 @@
                 </select>
             </label>
         </div>
-        <p class="qz-muted qz-small">{{ _('Викторина откроется в редакторе с доступом «По ссылке». Проверьте ответы, добавьте картинки и откройте её для всех.') }}</p>
         <p class="qz-ai-status" id="qz-ai-status" role="status" hidden></p>
         <div class="qz-actions">
             <button type="button" class="qz-btn" value="cancel" id="qz-ai-cancel">{{ _('Отмена') }}</button>
@@ -42,7 +41,7 @@
 (function () {
     var dialog = document.getElementById('qz-ai'), form = dialog.querySelector('form'),
         status = document.getElementById('qz-ai-status'), go = document.getElementById('qz-ai-go'), working = false;
-    var T = {wait: {{ _('ИИ сочиняет вопросы… Обычно это занимает до минуты.')|tojson }},
+    var T = {wait: {{ _('ИИ сочиняет вопросы…')|tojson }},
              topic: {{ _('Напишите тему')|tojson }}, net: {{ _('Нет связи с сайтом. Попробуйте ещё раз.')|tojson }},
              slow: {{ _('Генерация прервалась. Попробуйте ещё раз.')|tojson }}};
     function csrf() {

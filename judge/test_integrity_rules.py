@@ -201,7 +201,7 @@ class RussianRulesTest(TestCase):
         login(self.client, 'fr_ru_user')
         response = self.client.post(reverse('contest_join', args=(contest.key,)), HTTP_ACCEPT_LANGUAGE='ru')
         for text in ('Перед началом: правила честной игры', 'на 30 секунд и дольше', 'Компилятор',
-                     '40 и более символов', 'Жюри просматривает их', 'Я прочитал(а) правила',
+                     '40 и более символов', 'жюри может дисквалифицировать', 'Я прочитал(а) правила',
                      'Войти в олимпиаду', 'Не сейчас'):
             self.assertContains(response, text)
 

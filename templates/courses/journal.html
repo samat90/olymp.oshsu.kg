@@ -54,7 +54,7 @@
             </div>
         {% endif %}
     {% else %}
-        <div class="co-empty">{{ _('Слушателей пока нет.') }} <a href="{{ url('course_system', course.key) }}?s=access">{{ _('Пригласите класс по ссылке') }}</a></div>
+        <div class="co-empty">{{ _('Слушателей пока нет.') }} <a href="{{ url('course_system', course.key) }}?s=access">{{ _('Ссылка-приглашение') }}</a></div>
     {% endif %}
 </div>
 <script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>

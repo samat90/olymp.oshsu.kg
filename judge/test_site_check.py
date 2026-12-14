@@ -109,7 +109,7 @@ class RussianWordingTest(SimpleTestCase):
     expected = {
         'Starting in %(countdown)s.': 'Начнётся через %(countdown)s.',
         'Ends in %(countdown)s.': 'Закончится через %(countdown)s.',
-        'Window ends in %(countdown)s': 'Окно закончится через %(countdown)s',
+        'Window ends in %(countdown)s': 'Ваше время закончится через %(countdown)s',
         'posted on %(time)s': 'опубликовано %(time)s',
         'posted on {time}': 'опубликовано {time}',
         'Started on {time}': 'Начато {time}',

@@ -17,7 +17,7 @@
         <div class="st-banner {% if message.tags == 'error' %}st-bad{% else %}st-ok{% endif %}" role="status">{{ message }}</div>
     {% endfor %}
     {% if feedback %}<div class="st-banner st-bad" role="alert">{{ feedback }}</div>{% endif %}
-    {% if locked %}<div class="st-banner st-bad">{{ _('Задача стоит в незаконченной олимпиаде. Пока олимпиада не закончится, изменить её нельзя.') }}</div>{% endif %}
+    {% if locked %}<div class="st-banner st-bad">{{ _('Задача в незаконченной олимпиаде, изменить её пока нельзя.') }}</div>{% endif %}
     {% if form.errors %}<div class="st-banner st-bad" role="alert">{{ _('Проверьте отмеченные поля. Архив нужно выбрать ещё раз.') }}
         {% for error in form.non_field_errors() %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
 
@@ -52,7 +52,6 @@
         <label class="tp-check">{{ form['is_public'] }} {{ form['is_public'].label }}</label>
         {{ field(form['editorial']) }}
         <label class="tp-check">{{ form['editorial_public'] }} {{ form['editorial_public'].label }}</label>
-        <p class="st-muted st-small">{{ _('Каждая задача стоит 100 баллов: за каждый пройденный тест начисляется часть баллов.') }}</p>
         <div class="st-actions">
             <button type="submit" class="st-btn st-btn-primary" {% if locked %}disabled{% endif %}>{{ _('Сохранить') }}</button>
             {% if record %}<a class="st-btn" href="{{ url('problem_detail', record.problem.code) }}">{{ _('Открыть задачу') }}</a>{% endif %}

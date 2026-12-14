@@ -62,7 +62,7 @@
             <button type="button" class="qz-ctl" data-act="fullscreen" title="{{ _('Полный экран (F)') }}"><i class="fa fa-expand"></i> <span>{{ _('Экран') }}</span></button>
             <a class="qz-ctl" href="{{ url('quiz_host', pin) }}?view=remote" title="{{ _('Компактный вид для телефона') }}"><i class="fa fa-mobile"></i> <span>{{ _('Телефон') }}</span></a>
         {% else %}
-            <a class="qz-ctl" href="{{ url('quiz_host', pin) }}?view=screen" title="{{ _('Большой экран: компьютер или проектор') }}"><i class="fa fa-desktop"></i> <span>{{ _('Экран') }}</span></a>
+            <a class="qz-ctl" href="{{ url('quiz_host', pin) }}?view=screen" title="{{ _('Вид для большого экрана') }}"><i class="fa fa-desktop"></i> <span>{{ _('Экран') }}</span></a>
         {% endif %}
         <button type="button" class="qz-ctl qz-ctl-end" data-act="end" title="{{ _('Завершить игру') }}"><i class="fa fa-stop"></i> <span>{{ _('Завершить') }}</span></button>
     </div>

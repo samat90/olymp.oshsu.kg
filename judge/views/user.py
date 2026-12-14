@@ -341,7 +341,7 @@ class UserDownloadData(LoginRequiredMixin, UserDataMixin, View):
 @login_required
 def edit_profile(request):
     if request.profile.mute:
-        return generic_message(request, _("Can't edit profile"), _('Your part is silent, little toad.'), status=403)
+        return generic_message(request, _("Can't edit profile"), _('Your account is muted.'), status=403)
     if request.method == 'POST':
         form = ProfileForm(request.POST, instance=request.profile, user=request.user)
         if form.is_valid():
@@ -394,7 +394,7 @@ def edit_profile(request):
 @login_required
 def upload_avatar(request):
     if request.profile.mute:
-        return generic_message(request, _("Can't edit profile"), _('Your part is silent, little toad.'), status=403)
+        return generic_message(request, _("Can't edit profile"), _('Your account is muted.'), status=403)
     upload = request.FILES.get('avatar')
     if upload is None:
         return HttpResponseRedirect(reverse('user_edit_profile'))
@@ -409,7 +409,7 @@ def upload_avatar(request):
 @login_required
 def delete_avatar(request):
     if request.profile.mute:
-        return generic_message(request, _("Can't edit profile"), _('Your part is silent, little toad.'), status=403)
+        return generic_message(request, _("Can't edit profile"), _('Your account is muted.'), status=403)
     remove_avatar(request.profile)
     return HttpResponseRedirect(reverse('user_edit_profile'))
 

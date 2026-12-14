@@ -209,9 +209,9 @@ def read_upload(statement_name: str, statement_data: Optional[bytes], zip_data: 
     if not result.tests and result.samples:
         result.tests = [(s['input'].encode(), s['output'].encode()) for s in result.samples]
         result.tests_source = 'samples'
-        result.warnings.append('Тестов нет, поэтому тестами стали примеры из условия. Лучше добавить настоящие тесты.')
+        result.warnings.append('Тестов нет: тестами стали примеры из условия.')
     if not result.tests:
-        result.warnings.append('Тесты не найдены. Задачу можно сохранить и загрузить тесты потом.')
+        result.warnings.append('Тесты не найдены.')
     return result
 
 

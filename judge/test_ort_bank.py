@@ -376,9 +376,9 @@ class ProgressTests(Roles):
 
     def test_nothing_to_repeat(self):
         client = self.client_of(self.student)
-        self.assertContains(client.post(reverse('ort_start'), {'kind': 'fix', 'lang': 'ru'}), 'Ошибок для повторения')
+        self.assertContains(client.post(reverse('ort_start'), {'kind': 'fix', 'lang': 'ru'}), 'Ошибок нет')
         self.assertContains(client.post(reverse('ort_start'), {'kind': 'weak', 'lang': 'ru'}), 'Слабых тем пока нет')
-        self.assertContains(client.get(reverse('ort_progress')), 'Здесь появятся')
+        self.assertContains(client.get(reverse('ort_progress')), 'Пока пусто')
         self.assertEqual(self.client_of().get(reverse('ort_progress')).status_code, 302)
 
     def test_progress_page_shows_the_chart_and_the_score_change(self):

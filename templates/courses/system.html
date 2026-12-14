@@ -71,7 +71,7 @@
                 <div class="co-actions" style="margin:0">
                     <form class="co-inline" method="post" action="{{ url('course_copy', course.key) }}" data-confirm="{{ _('Создать копию курса?') }}">{% csrf_token %}<button class="co-btn" type="submit"><i class="fa fa-clone"></i> {{ _('Копировать курс') }}</button></form>
                     {% if can_delete %}
-                        <form class="co-inline" method="post" action="{{ url('course_delete', course.key) }}" data-confirm="{{ _('Удалить курс? Он пропадёт с сайта.') }}">{% csrf_token %}<button class="co-btn co-btn-danger" type="submit"><i class="fa fa-trash"></i> {{ _('Удалить курс') }}</button></form>
+                        <form class="co-inline" method="post" action="{{ url('course_delete', course.key) }}" data-confirm="{{ _('Удалить курс?') }}">{% csrf_token %}<button class="co-btn co-btn-danger" type="submit"><i class="fa fa-trash"></i> {{ _('Удалить курс') }}</button></form>
                     {% endif %}
                 </div>
             </section>
@@ -158,7 +158,7 @@
                 <h2 class="co-h3">{{ _('Проверка заданий') }}</h2>
                 {{ check('auto_mode', course.auto_mode and not (course.ai_check and ai_available), _('Засчитывать задания без проверки'), 'ai_check') }}
                 {{ check('ai_check', course.ai_check, _('Проверять письменные работы с помощью ИИ'), 'auto_mode') }}
-                {% if not ai_available %}<p class="co-small co-muted" style="margin:0">{{ _('ИИ не подключён: оценки ставит учитель.') }}</p>{% endif %}
+                {% if not ai_available %}<p class="co-small co-muted" style="margin:0">{{ _('ИИ не подключён.') }}</p>{% endif %}
                 <div class="co-grid2">
                     <div class="co-field"><label for="s-ai-penalty">{{ _('Штраф за ответ, похожий на ИИ, в процентах (0 — выключен)') }}</label>
                         <input id="s-ai-penalty" class="co-input" type="number" min="0" max="100" name="ai_penalty" value="{{ course.ai_penalty }}"></div>
@@ -254,7 +254,6 @@
                         <button class="co-btn co-btn-primary" type="submit"><i class="fa fa-user-plus"></i> {{ _('Добавить соавтора') }}</button>
                     </form>
                 {% endif %}
-                <p class="co-small co-muted" style="margin:10px 0 0">{{ _('Соавтор редактирует уроки и настройки, видит журнал и проверяет работы. Удалить курс может только автор.') }}</p>
             </section>
         {% endif %}
         </div>

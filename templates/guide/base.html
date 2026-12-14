@@ -16,7 +16,6 @@
 {% block body %}
 <div class="gd">
     <h1>{{ title }}</h1>
-    <p class="gd-lead">{% block lead %}{% endblock %}</p>
     <div class="gd-toc" role="navigation" aria-label="{{ title }}">{% block toc %}{% endblock %}</div>
     {% block guide %}{% endblock %}
     <p class="gd-note">{% block shots_note %}{% endblock %}</p>

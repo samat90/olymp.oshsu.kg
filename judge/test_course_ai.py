@@ -152,7 +152,7 @@ class CourseAITests(TestCase):
     @override_settings(QUIZ_AI_GEMINI_KEY=None)
     def test_without_a_key_nothing_starts(self):
         with patch.dict('os.environ', {}, clear=True):
-            self.assertContains(self.create()[0], 'ИИ пока не подключён')
+            self.assertContains(self.create()[0], 'ИИ не подключён')
         self.assertFalse(CourseAIJob.objects.exists())
 
     def test_failed_lesson_can_be_written_later(self):

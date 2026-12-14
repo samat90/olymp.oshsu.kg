@@ -1035,7 +1035,7 @@
                     onclick: function () { soloNext(this); }}));
             } else {
                 box.appendChild(h('div', {cls: 'qz-wait'}, h('i'), h('i'), h('i')));
-                box.appendChild(h('p', {cls: 'qz-wait-text', text: L('Ждём начала игры. Смотрите на экран ведущего.')}));
+                box.appendChild(h('p', {cls: 'qz-wait-text', text: L('Ждём начала игры…')}));
             }
             show(box);
         }

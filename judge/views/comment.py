@@ -26,7 +26,7 @@ __all__ = ['upvote_comment', 'downvote_comment', 'CommentEditAjax', 'CommentCont
 @login_required
 def vote_comment(request, delta):
     if abs(delta) != 1:
-        return HttpResponseBadRequest(_('Messing around, are we?'), content_type='text/plain')
+        return HttpResponseBadRequest(_('Invalid request.'), content_type='text/plain')
 
     if request.method != 'POST':
         return HttpResponseForbidden()
@@ -39,7 +39,7 @@ def vote_comment(request, delta):
                                       content_type='text/plain')
 
     if request.profile.mute:
-        return HttpResponseBadRequest(_('Your part is silent, little toad.'), content_type='text/plain')
+        return HttpResponseBadRequest(_('Your account is muted.'), content_type='text/plain')
 
     try:
         comment_id = int(request.POST['id'])

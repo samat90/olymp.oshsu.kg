@@ -251,7 +251,7 @@ def edit(request, key):
             added = logic.add_cards(deck, pairs)
             bulk = '\n'.join(bad)
             if bad:
-                error = _('Эти строки не разделены на две стороны, они остались в поле ниже.')
+                error = _('Строки без « - » остались в поле ниже.')
             wanted = request.POST.get('quiz', '').strip()[:200]
             if wanted:
                 quiz = Quiz.objects.filter(key=quiz_key(wanted), is_deleted=False).first()

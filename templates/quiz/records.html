@@ -11,7 +11,6 @@
 <div class="qz qz-records">
     <a class="qz-back" href="{{ url('quiz_detail', quiz.key) }}"><i class="fa fa-angle-left"></i> {{ quiz.title }}</a>
     <h1 class="qz-h1"><i class="fa fa-trophy"></i> {{ _('Рекорды') }}</h1>
-    <p class="qz-muted">{{ _('Лучшие результаты одиночной игры: по одной строке на игрока.') }}</p>
     {% if records %}
         <table class="qz-table qz-records-table">
             <thead><tr><th class="qz-num">{{ _('Место') }}</th><th>{{ _('Игрок') }}</th><th class="qz-num">{{ _('Очки') }}</th></tr></thead>
@@ -26,7 +25,7 @@
             </tbody>
         </table>
     {% else %}
-        <div class="qz-empty">{{ _('Рекордов пока нет. Сыграйте первым!') }}</div>
+        <div class="qz-empty">{{ _('Рекордов пока нет.') }}</div>
     {% endif %}
     <form method="post" action="{{ url('quiz_solo', quiz.key) }}" class="qz-solo qz-actions">
         {% csrf_token %}

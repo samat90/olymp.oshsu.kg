@@ -82,7 +82,7 @@ class ContestQuestions(TitleMixin, ContestMixin, DetailView):
 
     def ask(self):
         if not self.can_ask():
-            messages.error(self.request, _('Задавать вопросы можно только во время олимпиады её участникам.'))
+            messages.error(self.request, _('Вопрос можно задать только во время участия.'))
             return
         text = self.request.POST.get('text', '').strip()[:2000]
         if not text:
@@ -92,11 +92,11 @@ class ContestQuestions(TitleMixin, ContestMixin, DetailView):
         open_count = ContestQuestion.objects.filter(contest=self.object, author=profile, is_announcement=False,
                                                     answer='').count()
         if open_count >= MAX_OPEN_QUESTIONS:
-            messages.error(self.request, _('У вас уже %d вопросов без ответа. Дождитесь ответа жюри.') % open_count)
+            messages.error(self.request, _('Без ответа уже %d вопросов. Дождитесь ответа жюри.') % open_count)
             return
         problem = self.object.contest_problems.filter(problem__code=self.request.POST.get('problem', '')).first()
         ContestQuestion.objects.create(contest=self.object, author=profile, problem=problem, text=text)
-        messages.success(self.request, _('Вопрос отправлен жюри. Ответ появится на этой странице.'))
+        messages.success(self.request, _('Вопрос отправлен.'))
 
     def answer(self):
         try:
@@ -123,4 +123,4 @@ class ContestQuestions(TitleMixin, ContestMixin, DetailView):
         problem = self.object.contest_problems.filter(problem__code=self.request.POST.get('problem', '')).first()
         ContestQuestion.objects.create(contest=self.object, author=self.request.profile, problem=problem, text=text,
                                        is_announcement=True, is_public=True)
-        messages.success(self.request, _('Объявление опубликовано для всех участников.'))
+        messages.success(self.request, _('Объявление опубликовано.'))

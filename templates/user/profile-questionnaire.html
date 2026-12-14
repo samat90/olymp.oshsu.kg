@@ -60,13 +60,7 @@
             <div class="pf-school-pick">{{ form.school }}</div>
             <label class="pf-check pf-school-missing">{{ form.school_missing }} {{ _('Моей школы или вуза нет в списке') }}</label>
             <div class="pf-school-new" id="pf-school-new">
-                <p class="pf-note">
-                    {% if form.pending_school_request %}
-                        {{ _('Заявка ждёт проверки. Пока в профиле видно название, которое вы написали.') }}
-                    {% else %}
-                        {{ _('Напишите название и город. Мы проверим и добавим его в список, а вас сразу отметим там.') }}
-                    {% endif %}
-                </p>
+                {% if form.pending_school_request %}<p class="pf-note">{{ _('Заявка ждёт проверки.') }}</p>{% endif %}
                 <div class="pf-inputs">
                     <label class="pf-input pf-input-wide"><span class="pf-sub">{{ _('Название') }}</span>{{ form.institution }}</label>
                     <label class="pf-input"><span class="pf-sub">{{ _('Город') }}</span>{{ form.school_city }}</label>
