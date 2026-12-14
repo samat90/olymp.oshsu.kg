@@ -5,6 +5,8 @@ from django.test import SimpleTestCase
 from django.utils import translation
 from django.utils.translation import gettext, ngettext
 
+from judge.user_translations import gettext as menu_gettext
+
 ROOT = Path(__file__).resolve().parent.parent
 ENTRY = re.compile(r'(?m)^msgid "(.*)"\r?\n(?:msgid_plural ".*"\r?\n)?((?:msgstr(?:\[\d\])? ".*"\r?\n?)+)')
 # Russian texts where «решение» means solving a problem, not a submission.
@@ -17,8 +19,10 @@ class SubmissionTermTest(SimpleTestCase):
     """A sent solution is called «посылка» everywhere, as in docs/GLOSSARY.md."""
 
     def test_menu_item(self):
+        # The top menu takes its labels from the dmoj-user catalog.
         for lang, text in (('ru', 'Посылки'), ('ky', 'Жөнөтүүлөр'), ('en', 'Submissions')):
             with translation.override(lang):
+                self.assertEqual(menu_gettext('Submissions'), text, lang)
                 self.assertEqual(gettext('Submissions'), text, lang)
 
     def test_list_titles(self):
