@@ -93,29 +93,39 @@ def site_name(request):
             'SITE_ADMIN_EMAIL': settings.SITE_ADMIN_EMAIL}
 
 
+# Folders under resources/ that are copies of outside libraries: they change only with the library itself.
+_STATIC_VERSION_SKIP = {'libs', 'ace', 'icons', 'select2', 'admin', 'wpadmin'}
+
+
+def _own_static_paths(root):
+    """Every CSS and JS file of the site's own under `root`: the files at the top and everything in its folders
+    (notifications, messages, contest rules, editor, quiz and the rest), apart from the outside libraries."""
+    import os
+    paths = []
+    for name in os.listdir(root):
+        path = os.path.join(root, name)
+        if os.path.isfile(path):
+            if name.endswith(('.css', '.js')):
+                paths.append(path)
+        elif os.path.isdir(path) and name not in _STATIC_VERSION_SKIP:
+            for folder, _dirs, files in os.walk(path):
+                paths += [os.path.join(folder, f) for f in files if f.endswith(('.css', '.js'))]
+    return paths
+
+
 def _compute_static_version():
     """OshSU: cache-buster for our CSS/JS (?v=). nginx serves static with max-age=30d.
-    The newest mtime among the site's own styles and the editor, quiz and typing files, read
-    once per process: collectstatic touches only changed files, and a restart after each deploy
-    picks the new value up."""
+    The newest mtime among the site's own styles and scripts, read once per process: collectstatic
+    touches only changed files, and a restart after each deploy picks the new value up. A folder that
+    was left out of this list once kept its old styles in browsers for a month, so all of them count."""
     import os
     newest = 0
     for root in (settings.STATIC_ROOT, os.path.join(settings.BASE_DIR, 'sass_processed'),
                  os.path.join(settings.BASE_DIR, 'resources')):
         if not root or not os.path.isdir(root):
             continue
-        own = ('style.css', 'modern.css', 'common.js', 'compose.js', 'deploy-banner.js',
-               'infinite-scroll.js', 'user_profile.js')
-        paths = [os.path.join(root, name) for name in own]
-        for folder in ('editor', 'quiz', 'typing', 'courses', 'legal', 'guide', 'attendance', 'study', 'profile',
-                       'home',
-                       os.path.join('games', 'pyland')):
-            folder = os.path.join(root, folder)
-            if os.path.isdir(folder):
-                paths += [os.path.join(folder, name) for name in os.listdir(folder)]
-        for path in paths:
-            if os.path.isfile(path):
-                newest = max(newest, int(os.path.getmtime(path)))
+        for path in _own_static_paths(root):
+            newest = max(newest, int(os.path.getmtime(path)))
     return str(newest)
 
 
