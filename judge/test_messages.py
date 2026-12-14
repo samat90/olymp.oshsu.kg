@@ -112,6 +112,22 @@ class MessagesTest(TestCase):
         # The envelope in the header counts the same two unread messages.
         self.assertContains(page, 'data-badge="messages">2</b>')
 
+    def test_big_dialog_count_is_short(self):
+        PrivateMessage.objects.bulk_create([
+            PrivateMessage(sender=self.bob.profile, recipient=self.ann.profile, text='сообщение %d' % i)
+            for i in range(12)
+        ])
+        page = self.client.get(reverse('message_inbox'))
+        self.assertContains(page, '<span class="pm-count">9+</span>', html=True)
+
+    def test_dialog_count_is_round(self):
+        with open('resources/messages/messages.css', encoding='utf-8') as f:
+            css = f.read()
+        rule = css[css.index('.pm-count {'):]
+        rule = rule[:rule.index('}')]
+        for part in ('height: 20px', 'border-radius: 10px', 'box-sizing: border-box'):
+            self.assertIn(part, rule)
+
     def test_empty_inbox_card(self):
         page = self.client.get(reverse('message_inbox'))
         self.assertContains(page, 'class="nt-empty"')

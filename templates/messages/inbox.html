@@ -22,7 +22,7 @@
                         </span>
                         <span class="pm-meta">
                             <span class="pm-time st-muted">{{ relative_time(message.created) }}</span>
-                            {% if unread %}<span class="pm-count">{{ unread }}</span>{% endif %}
+                            {% if unread %}<span class="pm-count">{{ '9+' if unread > 9 else unread }}</span>{% endif %}
                         </span>
                     </a>
                 </li>
