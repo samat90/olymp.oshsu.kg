@@ -162,6 +162,11 @@ def teacher_request_news(request):
     return {'teacher_request_news': news}
 
 
+def notifications(request):
+    from judge.utils.notifications import badge
+    return {'notification_badge': partial(badge, request)}
+
+
 def anticheat(request):
     from judge.views.anticheat import anticheat_state
     return {'anticheat_config': partial(anticheat_state, request)}

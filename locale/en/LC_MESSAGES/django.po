@@ -12009,3 +12009,84 @@ msgstr "Your time"
 
 msgid "До конца олимпиады"
 msgstr "Until the olympiad ends"
+
+msgid "%(name)s (%(user)s) просит статус преподавателя."
+msgstr "%(name)s (%(user)s) asks for the teacher status."
+
+msgid "Жалоба от %(reporter)s на сообщение от %(user)s."
+msgstr "%(reporter)s reported a message from %(user)s."
+
+msgid "Вас добавили в организаторы олимпиады «%(contest)s» (%(user)s)."
+msgstr "You were added to the organizers of the olympiad “%(contest)s” (%(user)s)."
+
+msgid "Вид"
+msgstr "Kind"
+
+msgid "Время"
+msgstr "Time"
+
+msgid "Вставка текста в редактор: %(detail)s."
+msgstr "Text pasted into the editor: %(detail)s."
+
+msgid "Вы организатор олимпиады"
+msgstr "You are an organizer of an olympiad"
+
+msgid "Данные"
+msgstr "Data"
+
+msgid "Жалоба на сообщение"
+msgstr "Message report"
+
+msgid "Заявка одобрена"
+msgstr "Request approved"
+
+msgid "Заявка отклонена"
+msgstr "Request rejected"
+
+msgid "Кому"
+msgstr "To"
+
+msgid "Нарушение на олимпиаде"
+msgstr "Violation in an olympiad"
+
+msgid "Нарушение: %(user)s"
+msgstr "Violation: %(user)s"
+
+msgid "Новая заявка преподавателя"
+msgstr "New teacher request"
+
+msgid "Новее"
+msgstr "Newer"
+
+msgid "Организатор олимпиады"
+msgstr "Olympiad organizer"
+
+msgid "Повторов: %(count)d."
+msgstr "Times: %(count)d."
+
+msgid "Причина указана в профиле."
+msgstr "The reason is in your profile."
+
+msgid "Прочитано"
+msgstr "Read"
+
+msgid "Решение по заявке преподавателя"
+msgstr "Teacher request decision"
+
+msgid "Старее"
+msgstr "Older"
+
+msgid "Теперь вы преподаватель: можно добавлять задачи и вести курсы."
+msgstr "You are a teacher now: you can add problems and run courses."
+
+msgid "Уведомление"
+msgstr "Notification"
+
+msgid "Уведомлений пока нет."
+msgstr "No notifications yet."
+
+msgid "Уведомления"
+msgstr "Notifications"
+
+msgid "Уход со страницы олимпиады: %(detail)s."
+msgstr "Left the olympiad page: %(detail)s."

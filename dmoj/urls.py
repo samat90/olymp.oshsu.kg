@@ -22,7 +22,7 @@ from judge.views import classroom as class_views, course_ai as course_ai_views, 
     course_settings, hints as hint_views
 from judge.views import games as game_views, ort_bank as ort_bank_views, question_insert as question_insert_views
 from judge.views import teacher_problems as teacher_views, teacher_request as teacher_request_views
-from judge.views import contest_questions, olympiads as olympiad_views
+from judge.views import contest_questions, notifications as notification_views, olympiads as olympiad_views
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
@@ -331,6 +331,12 @@ urlpatterns = [
     path('sandbox/share/<str:key>/', lambda request, key: HttpResponsePermanentRedirect('/compiler/share/%s/' % key)),
 
     path('teacher-request/', teacher_request_views.ask, name='teacher_request'),
+    path('notifications/', include([
+        path('', notification_views.notification_list, name='notification_list'),
+        path('poll', notification_views.notification_poll, name='notification_poll'),
+        path('read', notification_views.notification_read_all, name='notification_read_all'),
+        path('<int:pk>/open', notification_views.notification_open, name='notification_open'),
+    ])),
     path('my-problems/', include([
         path('', teacher_views.my_problems, name='my_problems'),
         path('new/', teacher_views.new_problem, name='my_problem_new'),

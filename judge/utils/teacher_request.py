@@ -76,7 +76,19 @@ def submit(profile, data):
         Profile.objects.select_for_update().filter(id=profile.id).first()
         if not can_ask(Profile.objects.get(id=profile.id)):
             raise RequestError(['state'])
-        return TeacherRequest.objects.create(user=profile, **values)
+        row = TeacherRequest.objects.create(user=profile, **values)
+        transaction.on_commit(lambda: tell_admins(row))
+        return row
+
+
+def tell_admins(row):
+    """Administrators who decide on teacher requests see the new one under the bell."""
+    from django.urls import reverse
+    from judge.models import Notification
+    from judge.utils.notifications import admins_with, notify
+    notify(admins_with('judge.change_teacherrequest'), Notification.TEACHER_REQUEST,
+           {'name': row.full_name, 'user': row.user.user.username},
+           url=reverse('admin:judge_teacherrequest_change', args=[row.id]))
 
 
 def approve(request_row, admin_profile, rights, link=''):
@@ -122,6 +134,11 @@ def clear_news(profile):
 def notify(row, link=''):
     """`link` is the full address of the applicant's profile for the letter."""
     cache.set(NEWS_KEY % row.user_id, row.status, NEWS_TTL)
+    from django.urls import reverse
+    from judge.models import Notification
+    from judge.utils.notifications import notify as send_notification
+    send_notification([row.user_id], Notification.TEACHER_DECISION, {'status': row.status, 'reason': row.reason},
+                      url=reverse('user_page', args=[row.user.user.username]))
     user = row.user.user
     if not user.email:
         return

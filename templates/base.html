@@ -122,6 +122,22 @@
             })();
         </script>
     {% endif %}
+    {% set notices = notification_badge() if request.user.is_authenticated and not tfa_in_progress else None %}
+    {% if notices %}
+        <link rel="stylesheet" href="{{ static('notifications/notifications.css') }}?v={{ STATIC_VERSION }}">
+        <script>
+            window.OLYMP_NOTICES = {
+                url: '{{ url('notification_poll') }}',
+                page: '{{ url('notification_list') }}',
+                now: {{ notices.now }},
+                interval: {{ notices.interval }},
+                unread: {{ notices.unread }},
+                messages: {{ notices.messages }},
+                t: {{ {'close': _('Close')}|tojson }}
+            };
+        </script>
+        <script src="{{ static('notifications/notifications.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    {% endif %}
     {% set anticheat = anticheat_config() if request.user.is_authenticated else None %}
     {% if anticheat %}
         <link rel="stylesheet" href="{{ static('editor/anticheat.css') }}?v={{ STATIC_VERSION }}">
@@ -296,6 +312,15 @@
         <span id="user-links">
             {% if request.user.is_authenticated %}
                 <ul>
+                    {% if notices %}
+                        <li class="nav-notice-item">
+                            <a class="nav-notice" href="{{ url('notification_list') }}" title="{{ _('Уведомления') }}"
+                               aria-label="{{ _('Уведомления') }}">
+                                <i class="fa fa-bell" aria-hidden="true"></i>
+                                <span class="nav-badge" data-badge="notices"{% if not notices.unread %} hidden{% endif %}>{{ notices.unread }}</span>
+                            </a>
+                        </li>
+                    {% endif %}
                     <li>
                         <a href="{{ url('user_page') }}">
                             <span>
@@ -310,6 +335,7 @@
                             {% if request.profile.has_teacher_right('problems') or request.user.is_superuser %}
                                 <li><a href="{{ url('my_problems') }}">{{ _('Мои задачи') }}</a></li>
                             {% endif %}
+                            <li><a href="{{ url('notification_list') }}">{{ _('Уведомления') }}</a></li>
                             <li><a href="{{ url('user_edit_profile') }}">{{ _('Edit profile') }}</a></li>
                             {% if request.user.is_impersonate %}
                                 <li><a href="{{ url('impersonate-stop') }}">{{ _('Stop impersonating') }}</a></li>
@@ -554,7 +580,7 @@
         <a href="{{ url('olympiads') }}"{% if request.path.startswith(('/olympiads', '/contest')) %} class="active"{% endif %}><i class="fa fa-trophy" aria-hidden="true"></i>{{ _('Олимпиады') }}</a>
         <a href="{{ url('workspace') }}" target="_blank" rel="noopener"><i class="fa fa-code" aria-hidden="true"></i>{{ _('Компилятор') }}</a>
         {% if request.user.is_authenticated %}
-            <a href="{{ url('user_page') }}"{% if request.path.startswith('/user') %} class="active"{% endif %}><i class="fa fa-user" aria-hidden="true"></i>{{ _('Профиль') }}</a>
+            <a href="{{ url('user_page') }}"{% if request.path.startswith('/user') %} class="active"{% endif %}><i class="fa fa-user" aria-hidden="true"></i>{{ _('Профиль') }}{% if notices %}<span class="nav-badge" data-badge="total"{% if not (notices.unread + notices.messages) %} hidden{% endif %}>{{ notices.unread + notices.messages }}</span>{% endif %}</a>
         {% else %}
             <a href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}"><i class="fa fa-sign-in" aria-hidden="true"></i>{{ _('Log in') }}</a>
         {% endif %}

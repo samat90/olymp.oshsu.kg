@@ -1,0 +1,46 @@
+/* Notifications: the page, the badges in the header and the pop-ups in the corner. */
+.nt-page { max-width: 760px; }
+.nt-list { list-style: none; margin: 0; padding: 0; }
+.nt-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 14px; margin-bottom: 8px;
+    border: 1px solid var(--ui-border, #e3e7ee); border-radius: 12px;
+    background: var(--ui-surface, #fff);
+}
+.nt-item.nt-new { border-color: var(--ui-primary, #1e3a5f); box-shadow: inset 3px 0 0 var(--ui-primary, #1e3a5f); }
+.nt-icon { font-size: 18px; width: 22px; text-align: center; color: var(--ui-primary, #1e3a5f); margin-top: 2px; }
+.nt-body { flex: 1; min-width: 0; }
+.nt-title { font-weight: 700; display: block; }
+.nt-text { margin-top: 2px; overflow-wrap: anywhere; }
+.nt-time { font-size: 13px; margin-top: 4px; }
+.nt-pages { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+.nt-empty { margin-top: 12px; }
+
+/* Header */
+.nav-notice { position: relative; display: inline-flex !important; align-items: center; justify-content: center;
+              width: 34px; height: 34px; padding: 0 !important; font-size: 17px; }
+.nav-badge {
+    position: absolute; top: 1px; right: -2px; min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 9px; background: #d92d20; color: #fff; font-size: 11px; font-weight: 700;
+    line-height: 17px; text-align: center; box-sizing: border-box;
+}
+.nav-badge[hidden] { display: none; }
+#bottom-nav a { position: relative; }
+#bottom-nav .nav-badge { top: 2px; right: calc(50% - 22px); }
+
+/* Pop-ups */
+#nt-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 100000; display: flex; flex-direction: column;
+             gap: 8px; max-width: min(380px, calc(100vw - 32px)); }
+.nt-toast {
+    display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px;
+    background: var(--ui-surface, #fff); color: var(--ui-text, #1b2430);
+    border: 1px solid var(--ui-border, #e3e7ee); box-shadow: 0 8px 28px rgba(16, 24, 40, .18);
+    cursor: pointer; animation: nt-in .2s ease-out;
+}
+.nt-toast.nt-alert { border-color: #d92d20; box-shadow: inset 4px 0 0 #d92d20, 0 8px 28px rgba(16, 24, 40, .18); }
+.nt-toast .nt-close { background: none; border: 0; color: inherit; opacity: .6; font-size: 18px; cursor: pointer;
+                      padding: 0 2px; line-height: 1; }
+@keyframes nt-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 799px) {
+    #nt-toasts { bottom: 74px; right: 8px; left: 8px; max-width: none; }
+}

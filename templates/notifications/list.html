@@ -1,0 +1,38 @@
+{% extends "cards/base.html" %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('notifications/notifications.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="st st-study nt-page">
+    <div class="nt-head">
+        <h1 class="st-h1">{{ _('Уведомления') }}</h1>
+    </div>
+    {% if items %}
+        <ul class="nt-list">
+            {% for row, info in items %}
+                <li class="nt-item{% if not row.is_read %} nt-new{% endif %}">
+                    <i class="fa {{ info.icon }} nt-icon" aria-hidden="true"></i>
+                    <div class="nt-body">
+                        {% if row.url %}
+                            <a class="nt-title" href="{{ url('notification_open', row.id) }}">{{ info.title }}</a>
+                        {% else %}
+                            <span class="nt-title">{{ info.title }}</span>
+                        {% endif %}
+                        <div class="nt-text">{{ info.text }}</div>
+                        <div class="nt-time st-muted">{{ relative_time(row.created) }}</div>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+        {% if page_obj.has_previous() or page_obj.has_next() %}
+            <div class="nt-pages">
+                {% if page_obj.has_previous() %}<a class="st-btn" href="?page={{ page_obj.previous_page_number() }}">« {{ _('Новее') }}</a>{% endif %}
+                {% if page_obj.has_next() %}<a class="st-btn" href="?page={{ page_obj.next_page_number() }}">{{ _('Старее') }} »</a>{% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <p class="st-muted nt-empty">{{ _('Уведомлений пока нет.') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

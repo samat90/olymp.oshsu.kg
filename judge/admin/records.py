@@ -90,6 +90,15 @@ class RatingAdmin(SiteRecordAdmin):
             Profile.objects.filter(id=user_id).update(rating=latest)
 
 
+class NotificationAdmin(SiteRecordAdmin):
+    list_display = (username('recipient', 'получатель'), 'kind', 'created', 'is_read')
+    list_filter = ('kind', 'is_read')
+    list_select_related = ('recipient__user',)
+    search_fields = ('recipient__user__username',)
+    fields = ('kind', 'url', 'data', 'is_read', 'created')
+    readonly_fields = ('created',)
+
+
 class ContestCheatEventAdmin(RecordAdmin):
     list_display = (username('participation__user'), 'contest', 'kind', 'time', 'counted', 'detail')
     list_filter = ('kind', 'counted')

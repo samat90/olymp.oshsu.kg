@@ -16,7 +16,8 @@ from judge.admin.quiz import GameSessionAdmin, QuizAdmin, QuizReportAdmin
 from judge.admin.records import CardStateAdmin, CommentVoteAdmin, ContestCheatEventAdmin, ContestMossAdmin, \
     ContestQuestionAdmin, \
     CourseAIJobAdmin, CourseAttemptAdmin, CourseMarkAdmin, CourseProgressAdmin, DeckResultAdmin, HintViewAdmin, \
-    HomeworkAdmin, LanguageLimitAdmin, OrtAttemptAdmin, OrtDayAnswerAdmin, OrtSectionAdmin, PlayerAdmin, \
+    HomeworkAdmin, LanguageLimitAdmin, NotificationAdmin, OrtAttemptAdmin, OrtDayAnswerAdmin, OrtSectionAdmin, \
+    PlayerAdmin, \
     ProblemClarificationAdmin, ProblemCodeAliasAdmin, QuestionAdmin, RatingAdmin, RuntimeVersionAdmin, \
     StudyStatsAdmin, TeacherProblemAdmin
 from judge.admin.records import AIUsageAdmin
@@ -38,6 +39,7 @@ from judge.models import TeacherRequest
 from judge.models import AIUsage, CourseMaterial
 from judge.models import PyLandProgress, PyLandProject
 from judge.models import InstitutionRequest
+from judge.models import Notification
 from judge.models import CardState, CommentVote, ContestCheatEvent, ContestMoss, ContestQuestion, CourseAIJob, \
     CourseAttempt, \
     CourseMark, CourseProgress, DeckResult, HintView, Homework, LanguageLimit, OrtAttempt, OrtDayAnswer, OrtSection, \
@@ -101,7 +103,8 @@ for _model, _model_admin in (
         (HintView, HintViewAdmin), (CardState, CardStateAdmin), (DeckResult, DeckResultAdmin),
         (OrtSection, OrtSectionAdmin), (OrtAttempt, OrtAttemptAdmin), (OrtDayAnswer, OrtDayAnswerAdmin),
         (Homework, HomeworkAdmin), (StudyStats, StudyStatsAdmin), (TeacherProblem, TeacherProblemAdmin),
-        (PyLandProgress, PyLandProgressAdmin), (PyLandProject, PyLandProjectAdmin)):
+        (PyLandProgress, PyLandProgressAdmin), (PyLandProject, PyLandProjectAdmin),
+        (Notification, NotificationAdmin)):
     admin.site.register(_model, _model_admin)
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
