@@ -1,8 +1,21 @@
-{# What the contest integrity watch (resources/editor/anticheat.js, judge/views/anticheat.py) really does. #}
+{# What the contest integrity watch (resources/editor/anticheat.js, judge/views/anticheat.py) really does.
+   With training set, the version for a training olympiad: the same rules, only reminded, nothing recorded. #}
+{% if training %}
+<ul class="integrity-rules">
+    <li>{{ _('This is a training: nothing is recorded and the jury sees nothing. The rules are those of a real olympiad, so you get used to them.') }}</li>
+    <li>{{ _('Solve the problems yourself, without help from other people and without ready-made solutions.') }}</li>
+    <li>{{ _('Stay on the olympiad page. If you switch to another tab, window or app for 30 seconds or longer, a reminder appears.') }}</li>
+    <li>{{ _('Other pages of this site, such as the Compiler, can be opened: that does not count as leaving.') }}</li>
+    <li>{{ _('If you paste 40 or more characters into the solution editor that were copied anywhere other than that page, a reminder appears too.') }}</li>
+    <li>{{ _('At a real olympiad the same actions are recorded for the jury, and private messages are closed until the end of the round.') }}</li>
+</ul>
+{% else %}
 <ul class="integrity-rules">
     <li>{{ _('Solve the problems yourself, without help from other people and without ready-made solutions.') }}</li>
     <li>{{ _('Stay on the olympiad page. If you switch to another tab, window or app for 30 seconds or longer, it is recorded and shown to the jury.') }}</li>
     <li>{{ _('Other pages of this site, such as the Compiler, can be opened: that does not count as leaving.') }}</li>
     <li>{{ _('If you paste 40 or more characters into the solution editor that were copied anywhere other than that page, even in the Compiler, the paste is recorded too.') }}</li>
     <li>{{ _('The records do not block you and do not take points away by themselves. The jury looks at them and may disqualify a participant, and then their solutions do not count.') }}</li>
+    <li>{{ _('Private messages are closed until the end of your round.') }}</li>
 </ul>
+{% endif %}

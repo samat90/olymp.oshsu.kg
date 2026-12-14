@@ -8723,3 +8723,33 @@ msgstr "Азырынча билдирүүлөр жок."
 
 msgid "Open the profile of a user and press «Write» to start a dialog."
 msgstr "Колдонуучунун профилин ачып, кат алышууну баштоо үчүн «Жазуу» баскычын басыңыз."
+
+msgid "This is a training: nothing is recorded and the jury sees nothing. The rules are those of a real olympiad, so you get used to them."
+msgstr "Бул машыгуу: эч нерсе жазылбайт жана калыстар эч нерсе көрбөйт. Эрежелер чыныгы олимпиададагыдай, ага көнүп алыңыз."
+
+msgid "Stay on the olympiad page. If you switch to another tab, window or app for 30 seconds or longer, a reminder appears."
+msgstr "Олимпиаданын барагында калыңыз. Башка өтмөккө, терезеге же колдонмого 30 секунд же андан көп убакытка өтсөңүз, эскертме чыгат."
+
+msgid "If you paste 40 or more characters into the solution editor that were copied anywhere other than that page, a reminder appears too."
+msgstr "Чечим редакторуна башка жерден көчүрүлгөн 40 же андан көп белгини чапташтырсаңыз, эскертме дагы чыгат."
+
+msgid "At a real olympiad the same actions are recorded for the jury, and private messages are closed until the end of the round."
+msgstr "Чыныгы олимпиадада ушул эле аракеттер калыстар үчүн жазылат, ал эми жеке билдирүүлөр тур бүткөнгө чейин жабык."
+
+msgid "Private messages are closed until the end of your round."
+msgstr "Жеке билдирүүлөр туруңуз бүткөнгө чейин жабык."
+
+msgid "You left the olympiad page"
+msgstr "Сиз олимпиаданын барагынан чыгып кеттиңиз"
+
+msgid "Text copied elsewhere was pasted"
+msgstr "Башка жерден көчүрүлгөн текст чапташтырылды"
+
+msgid "This is a training, so nothing was recorded. At a real olympiad the jury would see this record."
+msgstr "Бул машыгуу, ошондуктан эч нерсе жазылган жок. Чыныгы олимпиадада калыстар бул жазууну көрмөк."
+
+msgid "Leaving the olympiad page for 30 seconds or longer and pasting code copied elsewhere only bring up a reminder here."
+msgstr "Бул жерде олимпиаданын барагынан 30 секунд же андан көп убакытка чыгуу жана сырттан код чапташтыруу эскертме гана чыгарат."
+
+msgid "Training: reminders only, nothing is recorded"
+msgstr "Машыгуу: эскертмелер гана, эч нерсе жазылбайт"

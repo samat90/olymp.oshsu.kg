@@ -8512,3 +8512,33 @@ msgstr "Сообщений пока нет."
 
 msgid "Open the profile of a user and press «Write» to start a dialog."
 msgstr "Откройте профиль пользователя и нажмите «Написать», чтобы начать переписку."
+
+msgid "This is a training: nothing is recorded and the jury sees nothing. The rules are those of a real olympiad, so you get used to them."
+msgstr "Это тренировка: ничего не записывается, и жюри ничего не видит. Правила здесь те же, что на настоящей олимпиаде, чтобы вы к ним привыкли."
+
+msgid "Stay on the olympiad page. If you switch to another tab, window or app for 30 seconds or longer, a reminder appears."
+msgstr "Оставайтесь на странице олимпиады. Если вы перейдёте на другую вкладку, в другое окно или приложение на 30 секунд и дольше, появится напоминание."
+
+msgid "If you paste 40 or more characters into the solution editor that were copied anywhere other than that page, a reminder appears too."
+msgstr "Если вы вставите в редактор решения 40 и более символов, скопированных не на этой странице, тоже появится напоминание."
+
+msgid "At a real olympiad the same actions are recorded for the jury, and private messages are closed until the end of the round."
+msgstr "На настоящей олимпиаде те же действия записываются для жюри, а личные сообщения закрыты до конца тура."
+
+msgid "Private messages are closed until the end of your round."
+msgstr "Личные сообщения закрыты до конца вашего тура."
+
+msgid "You left the olympiad page"
+msgstr "Вы ушли со страницы олимпиады"
+
+msgid "Text copied elsewhere was pasted"
+msgstr "Вставлен текст, скопированный в другом месте"
+
+msgid "This is a training, so nothing was recorded. At a real olympiad the jury would see this record."
+msgstr "Это тренировка, поэтому ничего не записано. На настоящей олимпиаде жюри увидело бы эту запись."
+
+msgid "Leaving the olympiad page for 30 seconds or longer and pasting code copied elsewhere only bring up a reminder here."
+msgstr "Уход со страницы олимпиады на 30 секунд и дольше и вставка кода со стороны здесь вызывают только напоминание."
+
+msgid "Training: reminders only, nothing is recorded"
+msgstr "Тренировка: только напоминания, ничего не записывается"

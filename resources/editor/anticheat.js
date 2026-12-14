@@ -1,7 +1,8 @@
 /* Contest integrity, soft mode. Nothing here blocks or punishes a participant:
  * a long absence from the contest page and a big paste are only noted for the organizers,
  * who decide by hand. Short switches, copying inside the site and working in another
- * tab of this site (the Compiler) are never reported. */
+ * tab of this site (the Compiler) are never reported. In a training (cfg.remind) nothing is sent at all:
+ * the same moments only bring up a reminder of the rules of a real olympiad. */
 (function (window, document) {
     'use strict';
 
@@ -30,6 +31,7 @@
     }
 
     function flushQueue() {
+        if (cfg.remind) return;
         var q = readQueue();
         if (!q.length) return;
         writeQueue([]);
@@ -42,7 +44,8 @@
     var notice = null;
     function showNotice(kind) {
         var t = cfg.t || {};
-        var title = kind === 'paste' ? t.recordedPaste : t.recordedLeave;
+        var title = cfg.remind ? (kind === 'paste' ? t.remindPaste : t.remindLeave)
+            : (kind === 'paste' ? t.recordedPaste : t.recordedLeave);
         if (!title) return;
         if (!notice) {
             notice = document.createElement('div');
@@ -59,13 +62,14 @@
             document.body.appendChild(notice);
         }
         notice.querySelector('.ac-title').textContent = title;
-        notice.querySelector('.ac-text').textContent = t.juryNote || '';
+        notice.querySelector('.ac-text').textContent = (cfg.remind ? t.remindNote : t.juryNote) || '';
         var ok = notice.querySelector('.ac-btn');
         ok.textContent = t.understood || 'OK';
         try { ok.focus(); } catch (e) { /* ignore */ }
     }
 
     function report(kind, detail) {
+        if (cfg.remind) { showNotice(kind); return; }
         var event = {kind: kind, detail: detail || ''};
         send(event).then(function (res) {
             if (res && res.tracking && res.recorded) showNotice(kind);

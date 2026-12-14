@@ -1,6 +1,7 @@
 /* The fair play rules before joining a watched contest. A join form with data-integrity-rules
  * does not go straight to the server: a window shows the rules (template #integrity-rules-template)
- * and the "Join" button works only after the participant ticks "I have read the rules".
+ * (or the one the form names in data-integrity-template) and the "Join" button works only after
+ * the participant ticks "I have read the rules".
  * The server checks the same tick (rules_accepted=1), so without scripts it shows its own rules page. */
 (function (root, factory) {
     var api = factory();
@@ -66,7 +67,9 @@
             var form = e.target;
             if (!form || !form.hasAttribute || !form.hasAttribute(ATTR)) return;
             if (form.querySelector('input[name="rules_accepted"]')) return;
-            var template = doc.getElementById('integrity-rules-template');
+            // A training names its own window, which says that nothing is recorded there.
+            var template = doc.getElementById(form.getAttribute('data-integrity-template') ||
+                                              'integrity-rules-template');
             if (!template) return;  // the server shows its own rules page
             e.preventDefault();
             open(doc, form, template);

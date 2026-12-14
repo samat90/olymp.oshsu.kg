@@ -1,6 +1,7 @@
 """Soft tab-leave and paste notes during a contest.
 
 Nothing here punishes anyone: events are only shown to the organizers, who decide by hand.
+A training olympiad records nothing: the page only reminds the participant of the rules.
 """
 import json
 
@@ -30,18 +31,23 @@ def anticheat_state(request):
     if participation is None or not participation.live or participation.ended:
         return None
     contest = participation.contest
-    if not contest.anticheat_enabled or participation.is_disqualified:
+    training = contest.is_training
+    if not (training or contest.anticheat_enabled) or participation.is_disqualified:
         return None
     if contest.is_editable_by(request.user) or contest.testers.filter(id=request.profile.id).exists():
         return None
     now = timezone.now()
     if participation.start > now:
         return None
+    if training:
+        # A training only reminds: the page shows the note, nothing is sent or recorded.
+        return {'contest': contest.key, 'warnings': 0, 'max': contest.anticheat_max_warnings, 'remind': True}
     warnings = participation.cheat_events.filter(counted=True).count()
     return {
         'contest': contest.key,
         'warnings': warnings,
         'max': contest.anticheat_max_warnings,
+        'remind': False,
     }
 
 
@@ -71,7 +77,7 @@ def report(request, contest):
     if participation is None or participation.contest.key != contest:
         return JsonResponse({'ok': False, 'tracking': False})
     state = anticheat_state(request)
-    if state is None:
+    if state is None or state['remind']:
         return JsonResponse({'ok': True, 'tracking': False, 'disqualified': participation.is_disqualified})
 
     try:

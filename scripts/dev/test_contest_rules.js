@@ -72,7 +72,13 @@ function makeDoc(withTemplate) {
         addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); },
         removeEventListener(type, fn) { this.listeners[type] = (this.listeners[type] || []).filter((f) => f !== fn); },
         createElement(tag) { return new El(doc, tag); },
-        getElementById(id) { return id === 'integrity-rules-template' && withTemplate ? doc.template : null; },
+        asked: [],
+        getElementById(id) {
+            this.asked.push(id);
+            if (!withTemplate) return null;
+            if (id === 'integrity-rules-template') return doc.template;
+            return id === 'integrity-rules-template-training' ? doc.trainingTemplate : null;
+        },
         buildModal(wrap) {
             const modal = wrap.appendChild(new El(doc, 'div', {className: 'cr-modal'}));
             modal.appendChild(new El(doc, 'p', {className: 'cr-note', hidden: true}));
@@ -89,6 +95,7 @@ function makeDoc(withTemplate) {
     };
     doc.body = new El(doc, 'body');
     doc.template = new El(doc, 'template', {html: TEMPLATE_HTML});
+    doc.trainingTemplate = new El(doc, 'template', {html: TEMPLATE_HTML});
     return doc;
 }
 
@@ -201,4 +208,18 @@ test('init twice does not open two windows', () => {
     Rules.init(doc);
     submit();
     assert.strictEqual(doc.body.children.filter((c) => c.className === 'cr-backdrop').length, 1);
+});
+
+test('a training join form opens the training window', () => {
+    const {doc, form, submit} = setup();
+    form.setAttribute('data-integrity-template', 'integrity-rules-template-training');
+    assert.ok(submit().defaultPrevented);
+    assert.ok(backdrop(doc));
+    assert.deepStrictEqual(doc.asked, ['integrity-rules-template-training']);
+});
+
+test('an ordinary join form opens the ordinary window', () => {
+    const {doc, submit} = setup();
+    submit();
+    assert.deepStrictEqual(doc.asked, ['integrity-rules-template']);
 });

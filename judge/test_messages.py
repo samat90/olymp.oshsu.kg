@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from judge.models import Notification, PrivateMessage, UserBlock
+from judge.models import ContestTag, Notification, PrivateMessage, UserBlock
 from judge.models.tests.util import create_contest, create_contest_participation, create_user
 from judge.utils import messages as logic
 
@@ -178,11 +178,18 @@ class OlympiadLockTest(TestCase):
         cache.clear()
         self.assertEqual(self.client.get(reverse('message_inbox')).status_code, 200)
 
-    def test_unwatched_contest_does_not_lock(self):
+    def test_olympiad_without_the_tab_watch_locks_too(self):
         self.contest.anticheat_enabled = False
         self.contest.save()
         cache.clear()
+        self.assertEqual(self.client.get(reverse('message_inbox')).status_code, 403)
+
+    def test_training_does_not_lock(self):
+        self.contest.tags.add(ContestTag.objects.get_or_create(name='training', defaults={'color': '#1d8a5c'})[0])
+        cache.clear()
         self.assertEqual(self.client.get(reverse('message_inbox')).status_code, 200)
+        self.assertEqual(self.client.post(reverse('message_send', args=('lk_friend',)), {'text': 'привет'})
+                         .status_code, 200)
 
     def test_jury_is_not_locked(self):
         jury = create_user(username='lk_jury')

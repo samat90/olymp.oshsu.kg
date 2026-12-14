@@ -1,6 +1,6 @@
 /* Tests of the note a participant sees when a leave or a paste was recorded (resources/editor/anticheat.js):
  * the note shows only when the server says it recorded the event, a second event reuses the open note,
- * and the button closes it.
+ * and the button closes it. In a training nothing is sent and the note is a reminder.
  *
  *     node scripts/dev/test_anticheat_notice.js
  */
@@ -53,7 +53,7 @@ class El {
     click() { (this.listeners.click || []).forEach((fn) => fn({type: 'click', target: this})); }
 }
 
-function setup(answer) {
+function setup(answer, remind) {
     const doc = {
         visibilityState: 'visible',
         listeners: {},
@@ -68,7 +68,9 @@ function setup(answer) {
     const win = {
         OLYMP_ANTICHEAT: {
             contest: 'c1', user: 7, warnings: 0, max: 3, url: '/contest/c1/anticheat', csrf: 't',
-            t: {recordedLeave: 'LEAVE', recordedPaste: 'PASTE', juryNote: 'JURY SEES', understood: 'GOT IT'},
+            remind: !!remind,
+            t: {recordedLeave: 'LEAVE', recordedPaste: 'PASTE', juryNote: 'JURY SEES', understood: 'GOT IT',
+                remindLeave: 'YOU LEFT', remindPaste: 'YOU PASTED', remindNote: 'TRAINING, NOTHING RECORDED'},
         },
         addEventListener() {},
     };
@@ -117,4 +119,16 @@ test('nothing is shown when the server did not record it', async () => {
         await tick(); await tick();
         assert.strictEqual(notes(doc).length, 0);
     }
+});
+
+test('in a training a paste only brings up the reminder, nothing is sent', async () => {
+    const {win, doc, sent} = setup({ok: true, tracking: true, recorded: true}, true);
+    win.OlympAnticheat.onPaste('x'.repeat(50));
+    await tick(); await tick();
+    assert.strictEqual(sent.length, 0);
+    assert.strictEqual(notes(doc).length, 1);
+    assert.strictEqual(notes(doc)[0].querySelector('.ac-title').textContent, 'YOU PASTED');
+    assert.strictEqual(notes(doc)[0].querySelector('.ac-text').textContent, 'TRAINING, NOTHING RECORDED');
+    win.OlympAnticheat.showNotice('hidden');
+    assert.strictEqual(notes(doc)[0].querySelector('.ac-title').textContent, 'YOU LEFT');
 });

@@ -219,10 +219,10 @@
         {% endif %}
     </div>
 
-    {% if contest.anticheat_enabled and not contest.ended %}
+    {% if contest.shows_integrity_rules and not contest.ended %}
         <div class="integrity-rules-box">
             <h3><i class="fa fa-fw fa-shield"></i> {{ _('Fair play rules') }}</h3>
-            {% include "contest/integrity-rules.html" %}
+            {% with training=contest.is_training %}{% include "contest/integrity-rules.html" %}{% endwith %}
         </div>
     {% endif %}
 

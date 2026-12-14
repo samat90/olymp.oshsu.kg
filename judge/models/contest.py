@@ -505,12 +505,29 @@ class Contest(models.Model):
 
         return False
 
+    @cached_property
+    def is_training(self):
+        """A training olympiad (judge/utils/olympiads.py marks it with a tag): open for years, nobody is watched,
+        private messages stay open; a participant only gets reminders of the rules of a real olympiad."""
+        from judge.utils.olympiads import TRAINING_TAG
+        return any(tag.name == TRAINING_TAG for tag in self.tags.all())
+
+    @property
+    def watches_integrity(self):
+        """Leaves and pastes are recorded for the jury. Never in a training."""
+        return self.anticheat_enabled and not self.is_training
+
+    @property
+    def shows_integrity_rules(self):
+        """The fair play rules stand on the page: a watched olympiad or a training, which reminds of them."""
+        return self.watches_integrity or self.is_training
+
     def asks_integrity_rules(self, user):
-        """Whether joining live first shows the fair play rules: the contest watches its participants
-        and the user is not one of its organizers, who are never watched."""
-        return (self.anticheat_enabled and not self.ended and user.is_authenticated
-                and not self.is_editable_by(user)
-                and user.profile.id not in self.editor_ids and user.profile.id not in self.tester_ids)
+        """Whether joining live first shows the fair play rules: the contest watches its participants or is a
+        training, and the user is not one of its organizers, who are never watched."""
+        return (self.shows_integrity_rules and not self.ended and user.is_authenticated and
+                not self.is_editable_by(user) and
+                user.profile.id not in self.editor_ids and user.profile.id not in self.tester_ids)
 
     @classmethod
     def get_visible_contests(cls, user):

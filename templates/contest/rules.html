@@ -16,7 +16,7 @@
         {% if not_ticked %}
             <p class="cr-error">{{ _('Tick the box to confirm that you have read the rules.') }}</p>
         {% endif %}
-        {% include "contest/integrity-rules.html" %}
+        {% with training=contest.is_training %}{% include "contest/integrity-rules.html" %}{% endwith %}
         {% if contest.time_limit %}
             <p class="cr-note">{{ _('Your time starts when you join and the timer cannot be stopped.') }}</p>
         {% endif %}

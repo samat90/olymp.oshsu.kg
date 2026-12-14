@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from judge.models import ContestParticipation, PrivateMessage, UserBlock
+from judge.utils.olympiads import TRAINING_TAG
 
 LOCK_KEY = 'msg-lock:%d'
 LOCK_TTL = 30
@@ -24,16 +25,16 @@ class MessageError(Exception):
 
 
 def running_olympiad(profile):
-    """The watched olympiad the person takes part in right now, or None. Its participants neither write nor read
-    messages until their own round ends, so nobody passes solutions by message."""
+    """The olympiad the person takes part in right now, or None. Participants of every olympiad except a training
+    neither write nor read messages until their own round ends, so nobody passes solutions by message."""
     key = LOCK_KEY % profile.id
     contest_id = cache.get(key)
     if contest_id is None:
         now = timezone.now()
         contest_id = 0
         live = (ContestParticipation.objects.filter(user=profile, virtual=ContestParticipation.LIVE,
-                                                    contest__anticheat_enabled=True,
                                                     contest__start_time__lte=now, contest__end_time__gt=now)
+                .exclude(contest__tags__name=TRAINING_TAG)
                 .select_related('contest'))
         for participation in live:
             if not participation.ended:

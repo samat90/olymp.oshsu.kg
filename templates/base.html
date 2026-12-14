@@ -148,6 +148,7 @@
                 user: {{ request.user.id or 0 }},
                 warnings: {{ anticheat.warnings }},
                 max: {{ anticheat.max }},
+                remind: {{ anticheat.remind|tojson }},
                 url: '{{ url('contest_anticheat_report', anticheat.contest) }}',
                 csrf: '{{ csrf_token }}',
                 t: {{ {
@@ -163,7 +164,10 @@
                     'recordedLeave': _('Recorded: you left the olympiad page'),
                     'recordedPaste': _('Recorded: text pasted from outside'),
                     'juryNote': _('The jury sees this record and decides what to do with it. Stay on the olympiad page until the end of the round.'),
-                    'understood': _('Understood')
+                    'understood': _('Understood'),
+                    'remindLeave': _('You left the olympiad page'),
+                    'remindPaste': _('Text copied elsewhere was pasted'),
+                    'remindNote': _('This is a training, so nothing was recorded. At a real olympiad the jury would see this record.')
                 }|tojson }}
             };
         </script>
@@ -531,7 +535,12 @@
                 {{ _('virtual') }}
             {% endif %}
         </a>
-        {% if anticheat %}
+        {% if anticheat and anticheat.remind %}
+            <div class="contest-integrity-note"
+                 title="{{ _('Leaving the olympiad page for 30 seconds or longer and pasting code copied elsewhere only bring up a reminder here.') }}">
+                <i class="fa fa-shield"></i> {{ _('Training: reminders only, nothing is recorded') }}
+            </div>
+        {% elif anticheat %}
             <div class="contest-integrity-note"
                  title="{{ _('Leaving the olympiad page for 30 seconds or longer and pasting code copied elsewhere are recorded for the jury.') }}">
                 <i class="fa fa-shield"></i> {{ _('Anti-cheating protection is on') }}

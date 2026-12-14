@@ -99,7 +99,9 @@ def is_watching_jury(user):
     if value is None:
         from judge.models import Contest
         now = timezone.now()
-        running = Contest.objects.filter(start_time__lte=now, end_time__gt=now, anticheat_enabled=True)
+        from judge.utils.olympiads import TRAINING_TAG
+        running = (Contest.objects.filter(start_time__lte=now, end_time__gt=now, anticheat_enabled=True)
+                   .exclude(tags__name=TRAINING_TAG))
         if not user.has_perm('judge.edit_all_contest'):
             profile = user.profile
             running = running.filter(Q(authors=profile) | Q(curators=profile))
