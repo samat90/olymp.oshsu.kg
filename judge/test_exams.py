@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from judge.models import AICheckAllowance, AICheckUsage, Exam, ExamAnswer, ExamAppeal, ExamAttempt, ExamBlock, \
     ExamDecision, ExamEvent, GroupMember, Homework, HomeworkItem, Quiz, QuizOption, QuizQuestion, StudyGroup
+from judge.models.exam import CODE_ALPHABET, CODE_LENGTH
 from judge.models.tests.util import create_user
 from judge.utils import exam_ai, exam_params, exams
 from judge.utils import quiz_scoring as scoring
@@ -32,8 +33,8 @@ def walk_keys(value):
 
 
 def code_of(n):
-    letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-    return ''.join(letters[(n // len(letters) ** k) % len(letters)] for k in range(6))
+    letters = CODE_ALPHABET
+    return ''.join(letters[(n // len(letters) ** k) % len(letters)] for k in range(CODE_LENGTH))
 
 
 def make_exam(author, kind='control', **settings):
@@ -74,6 +75,14 @@ def post_json(client, url, data):
 
 
 # ---------------------------------------------------------------- parameters and new question types
+
+class ExamCodesTest(TestCase):
+    def test_codes_of_the_tests_are_valid(self):
+        for n in range(100, 100000, 7):
+            code = code_of(n)
+            self.assertEqual(len(code), CODE_LENGTH)
+            self.assertTrue(set(code) <= set(CODE_ALPHABET), code)
+
 
 class ExamParamsTest(TestCase):
     def test_formula(self):
