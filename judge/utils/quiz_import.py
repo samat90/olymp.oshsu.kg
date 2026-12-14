@@ -111,7 +111,77 @@ def clean_data(type, data):
         y = min(max(number(data.get('y'), 'y', 'Y', 50), 0), 100)
         r = min(max(number(data.get('r'), 'r', _('Радиус'), 10), 1), 50)
         return {'x': round(x, 2), 'y': round(y, 2), 'r': round(r, 2)}
+    if type == Question.MATCH:
+        pairs = []
+        for pair in data.get('pairs') or []:
+            if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                continue
+            pairs.append([text_value(pair[0], 200, 'pairs', _('Пара')), text_value(pair[1], 200, 'pairs', _('Пара'))])
+        if len(pairs) > MAX_PAIRS:
+            raise QuestionError(_('Не больше %d пар') % MAX_PAIRS, 'pairs')
+        return {'pairs': pairs}
+    if type == Question.FILL:
+        template = text_value(data.get('template'), 2000, 'template', _('Текст с пропусками'))
+        if template.count('[[') > MAX_BLANKS:
+            raise QuestionError(_('Не больше %d пропусков') % MAX_BLANKS, 'template')
+        return {'template': template}
+    if type == Question.NUMBER:
+        from judge.utils import exam_params
+        params = exam_params.clean_params(data.get('params'))
+        formula = str(data.get('formula') or '').strip()[:300]
+        if formula:
+            error = exam_params.formula_error(formula, params)
+            if error:
+                raise QuestionError(error, 'formula')
+        return {'answer': number(data.get('answer'), 'answer', _('Ответ'), 0),
+                'tolerance': abs(number(data.get('tolerance'), 'tolerance', _('Допуск'), 0)),
+                'unit': str(data.get('unit') or '').strip()[:12], 'params': params, 'formula': formula}
     return {}
+
+
+DIFFICULTY_CODES = [code for code, _name in Question.DIFFICULTIES]
+MAX_PAIRS = 8
+MAX_BLANKS = 10
+MAX_CRITERIA = 8
+MAX_POINTS = 100
+
+
+def clean_rubric(raw):
+    """{'reference': text, 'criteria': [{'text', 'points'}]} of an open question."""
+    raw = raw if isinstance(raw, dict) else {}
+    reference = text_value(raw.get('reference'), 2000, 'rubric', _('Эталонный ответ'))
+    criteria = []
+    for item in raw.get('criteria') or []:
+        if not isinstance(item, dict):
+            continue
+        text = text_value(item.get('text'), 300, 'rubric', _('Критерий'))
+        if not text:
+            continue
+        points = number(item.get('points'), 'rubric', _('Баллы за критерий'), 1)
+        if not 0 <= points <= MAX_POINTS:
+            raise QuestionError(_('Баллы за критерий: от 0 до %d') % MAX_POINTS, 'rubric')
+        criteria.append({'text': text, 'points': points})
+    if len(criteria) > MAX_CRITERIA:
+        raise QuestionError(_('Не больше %d критериев') % MAX_CRITERIA, 'rubric')
+    return {'reference': reference, 'criteria': criteria} if reference or criteria else {}
+
+
+def clean_exam_fields(payload, type):
+    """Fields of a question in a test or the bank: points, topic, difficulty, required, criteria."""
+    topic = ' '.join(str(payload.get('topic') or '').split())
+    if len(topic) > 60:
+        raise QuestionError(_('Тема: не больше 60 символов'), 'topic')
+    difficulty = str(payload.get('difficulty') or '')
+    if difficulty not in DIFFICULTY_CODES:
+        difficulty = ''
+    points = number(payload.get('points'), 'points', _('Баллы'), 1)
+    if not 0 <= points <= MAX_POINTS:
+        raise QuestionError(_('Баллы: от 0 до %d') % MAX_POINTS, 'points')
+    rubric = clean_rubric(payload.get('rubric')) if type in (Question.OPEN, Question.TEXT) else {}
+    if rubric.get('criteria'):
+        points = sum(c['points'] for c in rubric['criteria'])
+    return {'topic': topic, 'difficulty': difficulty, 'points': points, 'required': bool(payload.get('required')),
+            'rubric': rubric}
 
 
 def clean_options(type, data, options):
@@ -192,6 +262,8 @@ def clean_question(payload):
         'youtube_id': youtube_id, 'youtube_start': youtube_start,
         'explanation': text_value(payload.get('explanation'), 2000, 'explanation', _('Пояснение')),
     }
+    if 'points' in payload or 'topic' in payload or 'rubric' in payload:
+        fields.update(clean_exam_fields(payload, type))
     return fields, clean_options(type, data, payload.get('options'))
 
 
@@ -219,6 +291,16 @@ def problems(fields, options, has_image):
         found.append(_('Добавьте хотя бы один ответ'))
     if type == Question.PIN and not has_image:
         found.append(_('Загрузите картинку'))
+    if type == Question.MATCH:
+        pairs = data.get('pairs') or []
+        if len(pairs) < 2:
+            found.append(_('Нужно минимум 2 пары'))
+        if any(not left or not right for left, right in pairs):
+            found.append(_('Есть пустая пара'))
+    if type == Question.FILL and '[[' not in data.get('template', ''):
+        found.append(_('Отметьте пропуски так: [[ответ]]'))
+    if fields.get('rubric') is not None and type == Question.OPEN and not (fields.get('rubric') or {}).get('criteria'):
+        found.append(_('Без критериев ИИ этот ответ не проверит: его проверите вы'))
     return found
 
 

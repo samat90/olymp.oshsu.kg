@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone, translation
 
-from judge.models import Profile, TEACHER_RIGHTS, TeacherRequest
+from judge.models import IMPLICIT_RIGHTS, Profile, TEACHER_RIGHTS, TeacherRequest
 from judge.utils.mail import send_mail
 
 logger = logging.getLogger('judge.teacher_request')
@@ -100,9 +100,9 @@ def approve(request_row, admin_profile, rights, link=''):
         row.status, row.rights, row.reason = TeacherRequest.APPROVED, rights, ''
         row.decided, row.decided_by = timezone.now(), admin_profile
         row.save()
-        # All rights are stored as None, so rights added to the site later reach this teacher too.
+        # Every ordinary right is stored as None, so rights added to the site later reach this teacher too.
         Profile.objects.filter(id=row.user_id).update(
-            is_teacher=True, teacher_rights=None if len(rights) == len(RIGHT_KEYS) else rights)
+            is_teacher=True, teacher_rights=None if rights == list(IMPLICIT_RIGHTS) else rights)
     notify(row, link)
     return row
 

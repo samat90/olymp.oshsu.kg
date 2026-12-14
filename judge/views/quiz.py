@@ -106,7 +106,7 @@ def is_host(request, state):
 # ---------------------------------------------------------------- catalog and quiz pages
 
 def visible_quizzes():
-    return Quiz.objects.filter(access=Quiz.PUBLIC, is_hidden=False, is_deleted=False) \
+    return Quiz.objects.filter(access=Quiz.PUBLIC, is_hidden=False, is_deleted=False, purpose=Quiz.QUIZ) \
         .annotate(question_count=Count('questions')) \
         .filter(question_count__gt=0).select_related('author__user')
 
@@ -143,7 +143,7 @@ QUIZZES_PER_PAGE = 20
 def profile_quizzes(request, profile, own):
     """The quiz tab of a profile: the author's quizzes (others see only open ones with questions) and, for the owner,
     the games they hosted and played. A page of quizzes is 20 long; the next one comes by infinite scroll."""
-    quizzes = Quiz.objects.filter(author=profile, is_deleted=False)
+    quizzes = Quiz.objects.filter(author=profile, is_deleted=False, purpose=Quiz.QUIZ)
     if not own:
         quizzes = quizzes.filter(access=Quiz.PUBLIC, is_hidden=False)
     quizzes = quizzes.annotate(question_count=Count('questions')).order_by('-updated', '-id')
@@ -166,7 +166,7 @@ def profile_quizzes(request, profile, own):
 
 
 def get_quiz(request, key):
-    quiz = get_object_or_404(Quiz.objects.select_related('author__user'), key=key)
+    quiz = get_object_or_404(Quiz.objects.select_related('author__user'), key=key, purpose=Quiz.QUIZ)
     if not quiz.can_view(request.user):
         raise Http404()
     return quiz
@@ -197,6 +197,10 @@ def photo_credit(explanation):
 
 
 def quiz_detail(request, key):
+    pool = Quiz.objects.filter(key=key).exclude(purpose=Quiz.QUIZ).first()
+    if pool is not None and pool.can_edit(request.user):
+        # The questions of a test or the bank (an admin's link from the quiz list) open in the test editor.
+        return redirect('quiz_edit', key=key)
     quiz = get_quiz(request, key)
     questions = list(quiz.questions.all())
     for q in questions:
@@ -322,7 +326,12 @@ def complain(request, key):
 @ensure_csrf_cookie
 def join(request):
     """Step 1: PIN (the QR code opens this page with ?pin=). Step 2: nickname for guests."""
-    pin = ''.join(ch for ch in (request.POST.get('pin') or request.GET.get('pin') or '') if ch.isdigit())[:6]
+    raw = request.POST.get('pin') or request.GET.get('pin') or ''
+    letters = ''.join(ch for ch in raw.upper() if ch.isalnum())
+    if len(letters) == 6 and letters.isalpha():
+        # A test's code (letters) typed where a game PIN (digits) goes.
+        return redirect(reverse('exam_enter') + '?code=' + letters)
+    pin = ''.join(ch for ch in raw if ch.isdigit())[:6]
     context = {'title': _('Войти в игру'), 'pin': pin, 'error': '', 'step': 'pin', 'nickname': ''}
     if not pin or (request.method != 'POST' and not request.GET.get('pin')):
         return render(request, 'quiz/join.html', context)

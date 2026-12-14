@@ -8596,3 +8596,234 @@ msgstr "Ссылка на тесты появится после сохране�
 
 msgid "Существующая организация для объединения."
 msgstr "Существующая организация для объединения."
+
+msgid "test"
+msgstr "тест"
+
+msgid "room code"
+msgstr "код комнаты"
+
+msgid "questions"
+msgstr "вопросы"
+
+msgid "kind"
+msgstr "вид"
+
+msgid "accepting answers"
+msgstr "принимает ответы"
+
+msgid "opens"
+msgstr "открывается"
+
+msgid "closes"
+msgstr "закрывается"
+
+msgid "live state"
+msgstr "состояние живого режима"
+
+msgid "closing reminder sent"
+msgstr "напоминание о закрытии отправлено"
+
+msgid "tests"
+msgstr "тесты"
+
+msgid "difficulty"
+msgstr "сложность"
+
+msgid "points for a question"
+msgstr "баллы за вопрос"
+
+msgid "test block"
+msgstr "блок теста"
+
+msgid "test blocks"
+msgstr "блоки теста"
+
+msgid "guest name"
+msgstr "имя гостя"
+
+msgid "guest group"
+msgstr "группа гостя"
+
+msgid "attempt number"
+msgstr "номер попытки"
+
+msgid "variant"
+msgstr "вариант"
+
+msgid "deadline"
+msgstr "срок"
+
+msgid "handed in"
+msgstr "сдана"
+
+msgid "points by automatic checking"
+msgstr "баллы автопроверки"
+
+msgid "maximum points"
+msgstr "максимум баллов"
+
+msgid "percent"
+msgstr "процент"
+
+msgid "points taken off"
+msgstr "снято баллов"
+
+msgid "recorded events"
+msgstr "записанные события"
+
+msgid "device"
+msgstr "устройство"
+
+msgid "IP"
+msgstr "IP"
+
+msgid "retake allowed"
+msgstr "пересдача разрешена"
+
+msgid "attempt"
+msgstr "попытка"
+
+msgid "question number"
+msgstr "номер вопроса"
+
+msgid "answer"
+msgstr "ответ"
+
+msgid "needs the teacher"
+msgstr "нужен учитель"
+
+msgid "AI check"
+msgstr "проверка ИИ"
+
+msgid "points by AI"
+msgstr "баллы ИИ"
+
+msgid "AI comment"
+msgstr "комментарий ИИ"
+
+msgid "AI confidence"
+msgstr "уверенность ИИ"
+
+msgid "AI points by criteria"
+msgstr "баллы ИИ по критериям"
+
+msgid "looks written by a machine"
+msgstr "похоже на текст ИИ"
+
+msgid "teacher comment"
+msgstr "комментарий учителя"
+
+msgid "suspiciously fast"
+msgstr "подозрительно быстро"
+
+msgid "answered"
+msgstr "отвечено"
+
+msgid "test answer"
+msgstr "ответ теста"
+
+msgid "test answers"
+msgstr "ответы теста"
+
+msgid "counted"
+msgstr "засчитана"
+
+msgid "test event"
+msgstr "событие теста"
+
+msgid "test events"
+msgstr "события теста"
+
+msgid "decision"
+msgstr "решение"
+
+msgid "teacher decision"
+msgstr "решение учителя"
+
+msgid "teacher decisions"
+msgstr "решения учителя"
+
+msgid "reply"
+msgstr "ответ"
+
+msgid "replied"
+msgstr "ответ дан"
+
+msgid "appeal"
+msgstr "апелляция"
+
+msgid "appeals"
+msgstr "апелляции"
+
+msgid "similar answer"
+msgstr "похожий ответ"
+
+msgid "similarity"
+msgstr "сходство"
+
+msgid "similar answers"
+msgstr "похожие ответы"
+
+msgid "provider"
+msgstr "провайдер"
+
+msgid "model"
+msgstr "модель"
+
+msgid "requests a day"
+msgstr "запросов в день"
+
+msgid "used today"
+msgstr "использовано сегодня"
+
+msgid "day of the count"
+msgstr "день подсчёта"
+
+msgid "priority"
+msgstr "приоритет"
+
+msgid "active"
+msgstr "активна"
+
+msgid "last error"
+msgstr "последняя ошибка"
+
+msgid "AI key"
+msgstr "ключ ИИ"
+
+msgid "AI keys"
+msgstr "ключи ИИ"
+
+msgid "day"
+msgstr "день"
+
+msgid "checks"
+msgstr "проверки"
+
+msgid "AI checks of a day"
+msgstr "проверки ИИ за день"
+
+msgid "checks a day"
+msgstr "проверок в день"
+
+msgid "AI limit of a teacher"
+msgstr "лимит ИИ учителя"
+
+msgid "AI limits of teachers"
+msgstr "лимиты ИИ учителей"
+
+msgid "purpose"
+msgstr "назначение"
+
+msgid "points in a test"
+msgstr "баллы в тесте"
+
+msgid "answer required"
+msgstr "ответ обязателен"
+
+msgid "criteria"
+msgstr "критерии"
+
+msgid "Excel"
+msgstr "Excel"

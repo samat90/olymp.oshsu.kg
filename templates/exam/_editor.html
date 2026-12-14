@@ -1,0 +1,45 @@
+<div class="qe" id="qe">
+    <div class="qe-top">
+        <button type="button" class="qe-btn" id="qe-import-btn" title="{{ _('Импорт из Excel') }}"><i class="fa fa-file-excel-o"></i><span> {{ _('Импорт из Excel') }}</span></button>
+        {% block editor_buttons %}{% endblock %}
+        <span class="qe-status" id="qe-status" role="status" style="margin-left:auto;text-align:right"></span>
+    </div>
+
+    <section class="qe-panel" id="qe-import" hidden>
+        <h3>{{ _('Импорт вопросов из Excel') }}</h3>
+        <div class="qe-row">
+            <a class="qe-btn" href="{{ url('quiz_import_template') }}"><i class="fa fa-download"></i> {{ _('Шаблон .xlsx') }}</a>
+            <button type="button" class="qe-btn qe-primary" id="qe-import-file"><i class="fa fa-upload"></i> {{ _('Загрузить файл') }}</button>
+            <span class="qe-hint" style="margin:0">{{ _('До 2 МБ и 100 строк.') }}</span>
+        </div>
+        <div class="qe-import-result" id="qe-import-result" aria-live="polite"></div>
+    </section>
+
+    <div class="qe-main" id="qe-main">
+        <aside class="qe-side">
+            <div class="qe-side-head"><span>{{ _('Вопросы') }}</span><span id="qe-count"></span></div>
+            <ol class="qe-list" id="qe-list"></ol>
+            <button type="button" class="qe-btn qe-primary qe-add" id="qe-add"><i class="fa fa-plus"></i> {{ _('Вопрос') }}</button>
+        </aside>
+        <div class="qe-form" id="qe-form"></div>
+        <div class="qe-preview" id="qe-preview" hidden>
+            <div class="qe-preview-head">
+                <span>{{ _('Так видит ученик') }}</span>
+                <button type="button" class="qe-btn qe-small qe-icon" id="qe-preview-close" title="{{ _('Закрыть') }}" aria-label="{{ _('Закрыть') }}"><i class="fa fa-times"></i></button>
+            </div>
+            <div class="qe-phone" id="qe-phone"></div>
+        </div>
+    </div>
+
+    <div class="qe-modal" id="qe-picker" hidden role="dialog" aria-modal="true" aria-labelledby="qe-picker-title">
+        <div class="qe-modal-box">
+            <div class="qe-modal-head">
+                <h3 id="qe-picker-title">{{ _('Тип вопроса') }}</h3>
+                <button type="button" class="qe-btn qe-icon" id="qe-picker-close" aria-label="{{ _('Закрыть') }}"><i class="fa fa-times"></i></button>
+            </div>
+            <div class="qe-types" id="qe-types"></div>
+        </div>
+    </div>
+
+    <input type="file" id="qe-file" hidden>
+</div>

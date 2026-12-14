@@ -14,6 +14,15 @@ from . import (camo, datetime, filesize, format, gravatar, language, markdown, r
 from . import registry
 
 registry.function('str', str)
+
+
+@registry.filter
+def quiz_type(code):
+    """Question type name in the current language; tests keep only the code of each question."""
+    from judge.models import QuizQuestion
+    return str(dict(QuizQuestion.TYPES).get(code, code))
+
+
 registry.filter('str', str)
 registry.filter('json', json.dumps)
 registry.filter('highlight', highlight_code)

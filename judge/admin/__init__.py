@@ -12,6 +12,7 @@ from judge.admin.interface import BlogPostAdmin, FlatPageAdmin, LicenseAdmin, Lo
 from judge.admin.organization import ClassAdmin, InstitutionRequestAdmin, OrganizationAdmin, OrganizationRequestAdmin
 from judge.admin.problem import ProblemAdmin, ProblemPointsVoteAdmin
 from judge.admin.profile import ProfileAdmin, UserAdmin
+from judge.admin.exam import EXAM_ADMINS
 from judge.admin.quiz import GameSessionAdmin, QuizAdmin, QuizReportAdmin
 from judge.admin.records import CardStateAdmin, CommentVoteAdmin, ContestCheatEventAdmin, ContestMossAdmin, \
     ContestQuestionAdmin, \
@@ -108,6 +109,8 @@ for _model, _model_admin in (
         (PyLandProgress, PyLandProgressAdmin), (PyLandProject, PyLandProjectAdmin),
         (Notification, NotificationAdmin), (PrivateMessage, PrivateMessageAdmin), (UserBlock, UserBlockAdmin)):
     admin.site.register(_model, _model_admin)
+for _model, _model_admin in EXAM_ADMINS:
+    admin.site.register(_model, _model_admin)
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
 
@@ -120,6 +123,8 @@ COURSE_MODELS = {'Course', 'CourseLesson', 'CourseBlock', 'CourseQuestion', 'Cou
 STUDY_MODELS = {'DailyProblem', 'DailyActivity', 'UserAchievement', 'Deck', 'OrtQuestion', 'OrtPassage', 'StudyGroup',
                 'CardState', 'DeckResult', 'OrtSection', 'OrtAttempt', 'OrtDayAnswer', 'Homework', 'StudyStats',
                 'HintView', 'TeacherProblem', 'PyLandProgress', 'PyLandProject'}
+EXAM_MODELS = {'Exam', 'ExamAttempt', 'ExamAnswer', 'ExamEvent', 'ExamDecision', 'ExamAppeal', 'ExamSimilarity',
+               'AIKey', 'AICheckUsage', 'AICheckAllowance'}
 _judge_app_list = admin.site.get_app_list
 
 
@@ -132,8 +137,9 @@ def get_app_list(request, app_label=None):
         quiz = [m for m in app['models'] if m['object_name'] in QUIZ_MODELS]
         courses = [m for m in app['models'] if m['object_name'] in COURSE_MODELS]
         study = [m for m in app['models'] if m['object_name'] in STUDY_MODELS]
+        tests = [m for m in app['models'] if m['object_name'] in EXAM_MODELS]
         rest = [m for m in app['models']
-                if m['object_name'] not in QUIZ_MODELS | COURSE_MODELS | STUDY_MODELS]
+                if m['object_name'] not in QUIZ_MODELS | COURSE_MODELS | STUDY_MODELS | EXAM_MODELS]
         if rest:
             apps.append(dict(app, name='Олимпиады и задачи', models=rest))
         if quiz:
@@ -143,6 +149,8 @@ def get_app_list(request, app_label=None):
                              app_url=courses[0].get('admin_url') or app['app_url']))
         if study:
             apps.append(dict(app, name='Обучение', models=study, app_url=study[0].get('admin_url') or app['app_url']))
+        if tests:
+            apps.append(dict(app, name='Тесты', models=tests, app_url=tests[0].get('admin_url') or app['app_url']))
     return apps
 
 

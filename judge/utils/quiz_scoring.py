@@ -10,6 +10,9 @@ Answer values sent by players, by question type:
     word, text, code (typed), cloud, open         -> string
     slider                                        -> number
     pin                                           -> {"x": 0..100, "y": 0..100}, percent of the image
+    match (tests)                                 -> list: for each left item, the index of the right item
+    fill (tests)                                  -> list of strings, one per blank
+    number (tests)                                -> number
 """
 import math
 import re
@@ -64,7 +67,37 @@ def build_key(question):
     elif t == Question.PIN:
         key.update({'x': parse_number(data.get('x', 50)) or 0, 'y': parse_number(data.get('y', 50)) or 0,
                     'r': max(parse_number(data.get('r', 10)) or 10, 1)})
+    elif t == Question.MATCH:
+        key['pairs'] = len(data.get('pairs') or [])
+    elif t == Question.FILL:
+        key['blanks'] = [[normalize_text(a) for a in alternatives] for alternatives in fill_blanks(data)]
+    elif t == Question.NUMBER:
+        key['answer'] = parse_number(data.get('answer', 0)) or 0
+        key['tolerance'] = abs(parse_number(data.get('tolerance', 0)) or 0)
     return key
+
+
+FILL_BLANK = re.compile(r'\[\[(.*?)\]\]', re.S)
+
+
+def fill_parts(data):
+    """The text of a "fill the gaps" question: [str or None for a blank, ...]."""
+    template = str(data.get('template') or '')
+    parts, last = [], 0
+    for match in FILL_BLANK.finditer(template):
+        parts.append(template[last:match.start()])
+        parts.append(None)
+        last = match.end()
+    parts.append(template[last:])
+    return parts
+
+
+def fill_blanks(data):
+    """The accepted answers of every blank: [[answer, other form], ...]."""
+    result = []
+    for match in FILL_BLANK.finditer(str(data.get('template') or '')):
+        result.append([a.strip() for a in match.group(1).split('|') if a.strip()])
+    return result
 
 
 def clean_value(key, value):
@@ -89,6 +122,20 @@ def clean_value(key, value):
             if x is None or y is None:
                 return None
             return {'x': round(min(max(x, 0), 100), 2), 'y': round(min(max(y, 0), 100), 2)}
+        if t == Question.MATCH:
+            if not isinstance(value, list) or len(value) != key['pairs']:
+                return None
+            picks = [None if v is None or v == '' else int(v) for v in value]
+            if any(p is not None and not 0 <= p < key['pairs'] for p in picks):
+                return None
+            return picks if any(p is not None for p in picks) else None
+        if t == Question.FILL:
+            if not isinstance(value, list) or len(value) != len(key['blanks']):
+                return None
+            texts = [str(v if v is not None else '').strip()[:DEFAULT_MAX_TEXT] for v in value]
+            return texts if any(texts) else None
+        if t == Question.NUMBER:
+            return parse_number(value)
         if isinstance(value, (list, dict)):
             return None
         text = str(value).strip()
@@ -144,6 +191,20 @@ def check(key, value):
         return max(0.0, 1 - (distance - key['tolerance']) / spread), False
     if t == Question.PIN:
         ok = math.hypot(value['x'] - key['x'], value['y'] - key['y']) <= key['r']
+        return float(ok), ok
+    if t == Question.MATCH:
+        # The right items are shown shuffled, but their indexes are the original ones: item i goes with i.
+        if not key['pairs']:
+            return 0.0, False
+        right = sum(1 for i, pick in enumerate(value) if pick == i)
+        return right / key['pairs'], right == key['pairs']
+    if t == Question.FILL:
+        if not key['blanks']:
+            return 0.0, False
+        right = sum(1 for text, accepted in zip(value, key['blanks']) if text and text_matches(text, accepted, 0))
+        return right / len(key['blanks']), right == len(key['blanks'])
+    if t == Question.NUMBER:
+        ok = abs(value - key['answer']) <= key['tolerance'] + 1e-9 * max(1, abs(key['answer']))
         return float(ok), ok
     return 0.0, False
 

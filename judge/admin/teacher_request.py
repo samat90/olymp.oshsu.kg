@@ -6,7 +6,7 @@ from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.html import format_html
 
-from judge.models import TEACHER_RIGHTS, TeacherRequest
+from judge.models import EXPLICIT_RIGHTS, TEACHER_RIGHTS, TeacherRequest
 from judge.utils import teacher_request as logic
 
 STATUS_COLORS = {TeacherRequest.PENDING: '#b9770e', TeacherRequest.APPROVED: '#0b7a72',
@@ -52,7 +52,7 @@ class TeacherRequestAdmin(admin.ModelAdmin):
         context = dict(
             self.admin_site.each_context(request),
             title=row.full_name, opts=self.model._meta, row=row, applicant=profile,
-            rights=TEACHER_RIGHTS, can_decide=can_decide,
+            rights=TEACHER_RIGHTS, explicit_rights=EXPLICIT_RIGHTS, can_decide=can_decide,
             granted=[label for key, label in TEACHER_RIGHTS if key in row.rights],
             already_teacher=profile.is_teacher and row.status == TeacherRequest.PENDING,
             earlier=TeacherRequest.objects.filter(user=profile).exclude(id=row.id)[:10],

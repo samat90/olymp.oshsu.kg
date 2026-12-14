@@ -239,6 +239,21 @@ else:
                     ],
                 },
                 {
+                    'model': 'judge.Exam',
+                    'icon': 'fa-check-square-o',
+                    'children': [
+                        'judge.ExamAttempt',
+                        'judge.ExamAnswer',
+                        'judge.ExamEvent',
+                        'judge.ExamDecision',
+                        'judge.ExamAppeal',
+                        'judge.ExamSimilarity',
+                        'judge.AIKey',
+                        'judge.AICheckAllowance',
+                        'judge.AICheckUsage',
+                    ],
+                },
+                {
                     'model': 'auth.User',
                     'icon': 'fa-user',
                     'children': [

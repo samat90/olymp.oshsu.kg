@@ -1,0 +1,86 @@
+{% extends "exam/base.html" %}
+
+{% block body %}
+<div class="ex">
+    {% include "exam/_tabs.html" %}
+    <div class="ex-head" style="margin-top:0">
+        <div>
+            <div class="ex-crumb"><a href="{{ url('exam_answers', exam.key) }}"><i class="fa fa-angle-left"></i> {{ _('Все ответы') }}</a></div>
+            <h2 style="margin:4px 0">{{ attempt.name }}{% if attempt.guest_group %} <span class="ex-muted">· {{ attempt.guest_group }}</span>{% endif %}</h2>
+            <div class="ex-item-meta">
+                {% include "exam/_status.html" %}
+                <span>{{ _('Попытка %(n)s', n=attempt.number) }}</span>
+                <span>{{ _('Начало: %(t)s', t=attempt.started|date('d.m.Y H:i')) }}</span>
+                {% if attempt.submitted %}<span>{{ _('Сдано: %(t)s', t=attempt.submitted|date('d.m.Y H:i')) }}</span>{% endif %}
+                {% if attempt.profile_id %}<span>{{ attempt.profile.user.username }}</span>{% else %}<span class="ex-badge">{{ _('гость') }}</span>{% endif %}
+            </div>
+        </div>
+        {% if attempt.status != 'active' and attempt.max_score %}
+            <div class="ex-stats" style="margin:0;grid-template-columns:repeat(3,minmax(100px,1fr))">
+                <div class="ex-stat"><b>{{ attempt.score|floatformat(-1) }}</b><span>{{ _('из %(m)s', m=attempt.max_score|floatformat(-1)) }}</span></div>
+                <div class="ex-stat"><b>{{ attempt.percent|floatformat(0) }}%</b><span>{{ _('результат') }}</span></div>
+                <div class="ex-stat"><b>{{ attempt.grade or '—' }}</b><span>{{ _('оценка') }}</span></div>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if attempt.status == 'active' %}
+        <div class="ex-msg ex-msg-info ex-inline" style="justify-content:space-between">
+            <span>{{ _('Ученик ещё пишет.') }}{% if attempt.deadline %} {{ _('Время до %(t)s.', t=attempt.deadline|date('H:i')) }}{% endif %}</span>
+            <form method="post" action="{{ url('exam_finish_attempt', exam.key, attempt.id) }}" data-confirm="{{ _('Сдать работу? Сохранённые ответы будут проверены.') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm">{{ _('Сдать работу') }}</button></form>
+        </div>
+    {% endif %}
+
+    <div class="ex-cols">
+        <div>
+            {% for row in rows %}
+                {% with teacher=true, show_correct=true %}{% include "exam/_answer_view.html" %}{% endwith %}
+            {% endfor %}
+        </div>
+        <aside>
+            <div class="ex-card" id="events">
+                <h3>{{ _('События') }} {% if attempt.events %}<span class="ex-badge ex-badge-warn">{{ attempt.events }}</span>{% endif %}</h3>
+                {% if events %}
+                    <ul class="ex-events">
+                        {% for event in events %}
+                            <li><time>{{ event.time|date('H:i:s') }}</time><span>{{ event_names.get(event.kind, event.kind) }}{% if event.detail %} <span class="ex-muted ex-small">{{ event.detail }}</span>{% endif %}{% if not event.counted %} <span class="ex-muted ex-small">({{ _('повтор') }})</span>{% endif %}</span></li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="ex-muted" style="margin:0">{{ _('Ничего не записано.') }}</p>
+                {% endif %}
+                {% if attempt.ip %}<p class="ex-hint" style="margin-top:8px">IP: {{ attempt.ip }} · {{ attempt.device }}</p>{% endif %}
+            </div>
+            {% if attempt.status != 'active' %}
+                <div class="ex-card">
+                    <h3>{{ _('Решение') }}</h3>
+                    <form method="post" action="{{ url('exam_decide', exam.key, attempt.id) }}" class="ex-form">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                        <div class="ex-field">
+                            <select name="action" aria-label="{{ _('Решение') }}">
+                                {% for code, name in actions %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="ex-field"><label for="d-points">{{ _('Сколько баллов снять') }}</label><input type="number" id="d-points" name="points" min="0" step="0.5" value="0"></div>
+                        <div class="ex-field"><label for="d-reason">{{ _('Причина') }}</label><input type="text" id="d-reason" name="reason" maxlength="500"></div>
+                        <button type="submit" class="ex-btn ex-btn-sm ex-btn-primary">{{ _('Применить') }}</button>
+                    </form>
+                    {% if decisions %}
+                        <ul class="ex-events" style="margin-top:10px">
+                            {% for d in decisions %}<li><time>{{ d.time|date('d.m H:i') }}</time><span>{{ d.get_action_display() }}{% if d.points %} −{{ d.points|floatformat(-1) }}{% endif %}{% if d.reason %} · {{ d.reason }}{% endif %}</span></li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endif %}
+            {% if others %}
+                <div class="ex-card">
+                    <h3>{{ _('Другие попытки') }}</h3>
+                    <ul class="ex-events">{% for other in others %}<li><a href="{{ url('exam_attempt', exam.key, other.id) }}">{{ _('Попытка %(n)s', n=other.number) }}</a><span class="ex-muted">{{ other.percent|floatformat(0) }}%</span></li>{% endfor %}</ul>
+                </div>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block js_media %}{% include "exam/_page_js.html" %}{% endblock %}

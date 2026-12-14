@@ -11,7 +11,7 @@ from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, gettext_lazy as _l
 
 from judge.models import Notification, Profile
 
@@ -120,6 +120,18 @@ KIND_ICONS = {
     Notification.VIOLATION: 'fa-eye',
     Notification.CO_ORGANIZER: 'fa-users',
     Notification.MESSAGE_REPORT: 'fa-flag',
+    Notification.EXAM: 'fa-check-square-o',
+}
+
+EXAM_TEXTS = {
+    # what: (title, line); %(test)s is the title of the test
+    'open': (_l('Открыт тест'), _l('Тест «%(test)s» открыт, можно начинать.')),
+    'closing': (_l('Тест скоро закроется'), _l('Тест «%(test)s» закроется %(when)s.')),
+    'graded': (_l('Оценка выставлена'), _l('Тест «%(test)s»: %(grade)s.')),
+    'appeal_reply': (_l('Ответ на апелляцию'), _l('Тест «%(test)s»: преподаватель ответил на апелляцию.')),
+    'all_done': (_l('Все сдали тест'), _l('Тест «%(test)s» сдали все участники класса.')),
+    'appeal': (_l('Новая апелляция'), _l('%(user)s подал(а) апелляцию по тесту «%(test)s».')),
+    'ai_done': (_l('Проверка ИИ закончена'), _l('Тест «%(test)s»: ИИ проверил открытые ответы, их можно утвердить.')),
 }
 
 
@@ -155,6 +167,11 @@ def describe(row):
         title = _('Жалоба на сообщение')
         text = _('Жалоба от %(reporter)s на сообщение от %(user)s.') % {
             'reporter': d.get('reporter', ''), 'user': d.get('user', '')}
+    elif row.kind == Notification.EXAM and d.get('what') in EXAM_TEXTS:
+        title, line = EXAM_TEXTS[d['what']]
+        title = str(title)
+        text = str(line) % {'test': d.get('test', ''), 'when': d.get('when', ''), 'grade': d.get('grade', ''),
+                            'user': d.get('user', '')}
     else:
         title, text = _('Уведомление'), ''
     return {'title': title, 'text': text, 'icon': KIND_ICONS.get(row.kind, 'fa-bell')}

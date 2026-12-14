@@ -128,7 +128,8 @@ class UserPage(TitleMixin, UserMixin, DetailView):
         # Other people see the quiz tab only when the author has open quizzes.
         if self.request.user != self.object.user:
             context['public_quiz_count'] = Quiz.objects.filter(author=self.object, is_deleted=False, is_hidden=False,
-                                                               access=Quiz.PUBLIC, questions__isnull=False) \
+                                                               access=Quiz.PUBLIC, questions__isnull=False,
+                                                               purpose=Quiz.QUIZ) \
                 .distinct().count()
         return context
 

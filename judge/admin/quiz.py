@@ -14,9 +14,9 @@ DISABLE_NOTE = ('Чтобы временно запретить новые иг�
 
 
 class QuizAdmin(admin.ModelAdmin):
-    list_display = ('title', 'author_link', 'access', 'is_hidden', 'is_deleted', 'question_count', 'plays',
+    list_display = ('title', 'author_link', 'purpose', 'access', 'is_hidden', 'is_deleted', 'question_count', 'plays',
                     'unique_players', 'last_played', 'updated')
-    list_filter = ('access', 'is_hidden', 'is_deleted', 'theme')
+    list_filter = ('purpose', 'access', 'is_hidden', 'is_deleted', 'theme')
     search_fields = ('title', 'description', 'subject', 'key', 'author__user__username')
     list_select_related = ('author__user',)
     date_hierarchy = 'updated'

@@ -237,3 +237,27 @@
 .qe-ph-video img { width: 100%; height: 100%; object-fit: cover; }
 .qe-ph-video i { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 46px; color: #fff;
     text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
+
+/* ---------- tests: points, topics, new question types, criteria ---------- */
+.qe-check-row { display: flex; align-items: center; gap: 6px; font-weight: 500 !important; min-height: 38px; cursor: pointer; }
+.qe-check-row input { width: 18px; height: 18px; margin: 0; }
+.qe-pairs, .qe-criteria, .qe-params { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.qe-pair { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; align-items: center; }
+.qe-pair-arrow { color: var(--qe-muted); font-size: 18px; }
+.qe-criterion { display: grid; grid-template-columns: 1fr 84px auto; gap: 8px; align-items: center; }
+.qe-param { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.qe-param input[type=number] { width: 84px; }
+.qe-param b { min-width: 34px; font-family: var(--ui-mono, monospace); }
+.qe-params-box { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--qe-border); border-radius: 10px; }
+.qe-params-box summary { cursor: pointer; font-weight: 600; }
+.qe-fill-view { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: var(--qe-soft); line-height: 1.9; white-space: pre-wrap; }
+.qe-blank {
+    display: inline-block; min-width: 46px; padding: 0 8px; margin: 0 2px; border-bottom: 2px solid var(--qe-accent);
+    color: var(--qe-accent); font-weight: 700; text-align: center; line-height: 1.5;
+}
+@media (max-width: 560px) {
+    .qe-pair { grid-template-columns: 1fr 1fr auto; gap: 6px; }
+    .qe-pair-arrow { display: none; }
+    .qe-criterion { grid-template-columns: 1fr 70px auto; }
+}
+.qe-fill-view:empty { display: none; }

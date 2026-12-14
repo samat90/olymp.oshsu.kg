@@ -1,0 +1,248 @@
+{% extends "exam/base.html" %}
+
+{% macro check(name, label, hint='') %}
+    <label class="ex-check"><input type="checkbox" name="{{ name }}"{% if cfg[name] %} checked{% endif %}><span>{{ label }}{% if hint %}<span class="ex-hint" style="display:block">{{ hint }}</span>{% endif %}</span></label>
+{% endmacro %}
+
+{% macro select(name, label, options, hint='') %}
+    <div class="ex-field">
+        <label for="f-{{ name }}">{{ label }}</label>
+        <select id="f-{{ name }}" name="{{ name }}">
+            {% for value, text in options %}<option value="{{ value }}"{% if cfg[name] == value %} selected{% endif %}>{{ text }}</option>{% endfor %}
+        </select>
+        {% if hint %}<div class="ex-hint">{{ hint }}</div>{% endif %}
+    </div>
+{% endmacro %}
+
+{% block body %}
+<div class="ex">
+    {% include "exam/_tabs.html" %}
+    {% if error %}<div class="ex-msg ex-msg-bad" role="alert">{{ error }}</div>{% endif %}
+    {% if saved %}<div class="ex-msg ex-msg-good" role="status">{{ _('Сохранено') }}</div>{% endif %}
+
+    <form method="post" class="ex-form" id="ex-settings">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+        <fieldset>
+            <legend>{{ _('Основное') }}</legend>
+            <div class="ex-field">
+                <label for="f-title">{{ _('Название') }}</label>
+                <input type="text" id="f-title" name="title" maxlength="160" value="{{ exam.title }}" required>
+            </div>
+            <div class="ex-field">
+                <label for="f-description">{{ _('Описание для учеников') }}</label>
+                <textarea id="f-description" name="description" maxlength="3000" rows="3" >{{ exam.description }}</textarea>
+            </div>
+            <div class="ex-three">
+                <div class="ex-field">
+                    <label for="f-kind">{{ _('Тип') }}</label>
+                    <select id="f-kind" name="kind">
+                        {% for code, name in kinds %}<option value="{{ code }}"{% if exam.kind == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+                    </select>
+                    <label class="ex-check" style="margin-top:6px"><input type="checkbox" name="apply_preset"><span class="ex-small">{{ _('Взять настройки этого типа') }}</span></label>
+                </div>
+                <div class="ex-field">
+                    <label for="f-mode">{{ _('Как проходит') }}</label>
+                    <select id="f-mode" name="mode">
+                        <option value="self"{% if exam.mode == 'self' %} selected{% endif %}>{{ _('Каждый в своём темпе') }}</option>
+                        <option value="live"{% if exam.mode == 'live' %} selected{% endif %}>{{ _('Вживую: учитель листает вопросы') }}</option>
+                    </select>
+                </div>
+                <div class="ex-field">
+                    <label for="f-group">{{ _('Класс') }}</label>
+                    <select id="f-group" name="group">
+                        <option value="">{{ _('Без класса') }}</option>
+                        {% for group in groups %}<option value="{{ group.id }}"{% if exam.group_id == group.id %} selected{% endif %}>{{ group.title }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>{{ _('Доступ и время') }}</legend>
+            <div class="ex-two">
+                {{ select('access', _('Кто может писать'), [('link', _('Все, у кого есть код или ссылка')), ('group', _('Только ученики класса')), ('list', _('Только ученики из списка'))]) }}
+                <div class="ex-field">
+                    <label for="f-password">{{ _('Пароль на вход') }}</label>
+                    <input type="text" id="f-password" name="password" maxlength="60" value="{{ cfg.password }}" autocomplete="off" placeholder="{{ _('не нужен') }}">
+                </div>
+            </div>
+            <div class="ex-field" id="f-allowed-box"{% if cfg.access != 'list' %} hidden{% endif %}>
+                <label for="f-allowed">{{ _('Логины учеников') }}</label>
+                <textarea id="f-allowed" name="allowed" rows="3" placeholder="{{ _('По одному в строке или через запятую') }}">{{ cfg.allowed|join('\n') }}</textarea>
+            </div>
+            {{ check('guests', _('Можно без входа на сайт')) }}
+            <div class="ex-two">
+                <div class="ex-field">
+                    <label for="f-opens">{{ _('Открыть в') }}</label>
+                    <input type="datetime-local" id="f-opens" name="opens_at" value="{{ opens }}">
+                </div>
+                <div class="ex-field">
+                    <label for="f-closes">{{ _('Закрыть в') }}</label>
+                    <input type="datetime-local" id="f-closes" name="closes_at" value="{{ closes }}">
+                    <div class="ex-hint">{{ _('Время: %(tz)s', tz='Asia/Bishkek') }}</div>
+                </div>
+            </div>
+            <div class="ex-three">
+                <div class="ex-field">
+                    <label for="f-duration">{{ _('Время на работу, мин') }}</label>
+                    <input type="number" id="f-duration" name="duration" min="0" max="600" value="{{ cfg.duration }}">
+                    <div class="ex-hint">{{ _('0 — без ограничения') }}</div>
+                </div>
+                <div class="ex-field">
+                    <label for="f-attempts">{{ _('Попыток') }}</label>
+                    <input type="number" id="f-attempts" name="attempts" min="0" max="20" value="{{ cfg.attempts }}">
+                    <div class="ex-hint">{{ _('0 — сколько угодно') }}</div>
+                </div>
+                {{ select('policy', _('Какая попытка идёт в оценку'), [('best', _('Лучшая')), ('last', _('Последняя')), ('first', _('Первая'))]) }}
+            </div>
+            <div class="ex-field">
+                <label for="f-closed">{{ _('Текст, когда тест закрыт') }}</label>
+                <input type="text" id="f-closed" name="closed_text" maxlength="500" value="{{ cfg.closed_text }}">
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>{{ _('Как ученик видит вопросы') }}</legend>
+            <div class="ex-two">
+                <div>
+                    {{ check('shuffle_questions', _('Перемешивать вопросы')) }}
+                    {{ check('shuffle_options', _('Перемешивать варианты ответов')) }}
+                    {{ check('one_per_page', _('По одному вопросу на экране')) }}
+                    {{ check('progress', _('Показывать, сколько осталось')) }}
+                    {{ check('required_all', _('Все вопросы обязательны')) }}
+                </div>
+                <div>
+                    {{ select('navigation', _('Переход между вопросами'), [('free', _('Свободно, можно вернуться')), ('forward', _('Только вперёд'))]) }}
+                    {{ select('theme', _('Оформление'), [('plain', _('Обычное')), ('steppe', _('Степь')), ('lake', _('Иссык-Куль')), ('night', _('Ночь')), ('felt', _('Шырдак'))]) }}
+                </div>
+            </div>
+            <div class="ex-field">
+                <label for="f-after">{{ _('Сообщение после сдачи') }}</label>
+                <textarea id="f-after" name="after_message" maxlength="1000" rows="2">{{ cfg.after_message }}</textarea>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>{{ _('Оценивание') }}</legend>
+            {{ check('graded', _('Ставить оценку')) }}
+            <div class="ex-two">
+                {{ select('scale', _('Шкала'), [('five', _('Пятибалльная')), ('hundred', _('100 баллов')), ('points', _('Сумма баллов'))]) }}
+                <div class="ex-field" id="f-thresholds">
+                    <span class="ex-label">{{ _('Пороги оценок, %%') }}</span>
+                    <div class="ex-inline">
+                        <label>5: <input type="number" name="t5" min="1" max="100" value="{{ cfg.thresholds['5'] }}" style="width:76px"></label>
+                        <label>4: <input type="number" name="t4" min="1" max="100" value="{{ cfg.thresholds['4'] }}" style="width:76px"></label>
+                        <label>3: <input type="number" name="t3" min="1" max="100" value="{{ cfg.thresholds['3'] }}" style="width:76px"></label>
+                    </div>
+                </div>
+            </div>
+            {{ check('partial', _('Частичные баллы')) }}
+            <div class="ex-two">
+                {{ select('ai_check', _('Проверка открытых ответов ИИ'), [('off', _('Выключена')), ('hint', _('ИИ подсказывает, баллы ставлю я')), ('score', _('ИИ ставит баллы, я могу изменить'))], _('Осталось сегодня: %(left)s из %(limit)s', left=ai_left if ai_left is not none else '∞', limit=ai_limit if ai_limit is not none else '∞')) }}
+                {{ select('ai_overflow', _('Если лимит проверок закончился'), [('manual', _('Проверю сам')), ('tomorrow', _('Проверить ИИ завтра'))]) }}
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>{{ _('Результат для ученика') }}</legend>
+            <div class="ex-two">
+                {{ select('show_result', _('Что показать'), [('none', _('Ничего, только «работа сдана»')), ('score', _('Баллы и оценку')), ('answers', _('Баллы и его ответы')), ('full', _('Всё: ответы, верные ответы, пояснения'))]) }}
+                {{ select('show_when', _('Когда показать'), [('submit', _('Сразу после сдачи')), ('close', _('После закрытия теста')), ('checked', _('Когда всё проверено'))]) }}
+            </div>
+            {{ check('notify_graded', _('Уведомить ученика, когда работа проверена')) }}
+            <div class="ex-two">
+                {{ check('appeals', _('Разрешить апелляции')) }}
+                <div class="ex-field">
+                    <label for="f-appeal-days">{{ _('Дней на апелляцию') }}</label>
+                    <input type="number" id="f-appeal-days" name="appeal_days" min="1" max="30" value="{{ cfg.appeal_days }}">
+                </div>
+            </div>
+            {{ select('journal', _('Журнал класса'), [('button', _('Добавлю в журнал сам')), ('auto', _('Добавить при открытии теста'))]) }}
+            {{ check('notify_open', _('Уведомить класс, когда тест открыт')) }}
+        </fieldset>
+
+        <fieldset>
+            <legend>{{ _('Честная работа') }}</legend>
+            {{ select('protection', _('Уровень'), [('off', _('Выключено')), ('soft', _('Мягкий')), ('strict', _('Строгий'))]) }}
+            <div class="ex-two" id="f-protect-items">
+                <div>
+                    {{ check('track_leave', _('Записывать уход со вкладки и потерю фокуса')) }}
+                    {{ check('no_copy', _('Без выделения, копирования и правой кнопки')) }}
+                    {{ check('printscreen', _('Записывать снимок экрана (PrintScreen)')) }}
+                    {{ check('watermark', _('Водяной знак с именем ученика')) }}
+                </div>
+                <div>
+                    {{ check('fullscreen', _('Просить полноэкранный режим')) }}
+                    {{ check('fast_answers', _('Отмечать слишком быстрые ответы')) }}
+                    {{ check('similarity', _('Искать похожие открытые ответы')) }}
+                    {{ check('show_violations', _('Показывать ученику, сколько событий записано')) }}
+                    <div class="ex-field">
+                        <label for="f-fast">{{ _('Быстрый ответ, секунд') }}</label>
+                        <input type="number" id="f-fast" name="fast_seconds" min="1" max="30" value="{{ cfg.fast_seconds }}" style="width:90px">
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset id="blocks">
+            <legend>{{ _('Варианты из блоков') }}</legend>
+            <datalist id="ex-topics">{% for topic in topics %}<option value="{{ topic }}">{% endfor %}</datalist>
+            <div class="ex-table-wrap" id="ex-blocks-wrap"{% if not block_rows %} hidden{% endif %}>
+                <table class="ex-table ex-blocks">
+                    <thead><tr><th>{{ _('Откуда') }}</th><th>{{ _('Тема') }}</th><th>{{ _('Сложность') }}</th><th>{{ _('Сколько') }}</th><th>{{ _('Баллов за вопрос') }}</th><th class="ex-num">{{ _('Есть') }}</th><th></th></tr></thead>
+                    <tbody id="ex-block-rows">
+                        {% for block, found in block_rows %}
+                            {% with row_source=block.source, row_topic=block.topic, row_level=block.difficulty, row_count=block.count, row_points=block.points if block.points is not none else '', row_found=found %}
+                                {% include "exam/_block_row.html" %}
+                            {% endwith %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <template id="ex-block-template">
+                {% with row_source='pool', row_topic='', row_level='', row_count=1, row_points='', row_found='' %}
+                    {% include "exam/_block_row.html" %}
+                {% endwith %}
+            </template>
+            <button type="button" class="ex-btn ex-btn-sm" id="ex-add-block" style="margin:10px 0"><i class="fa fa-plus"></i> {{ _('Блок') }}</button>
+            {% for block, found in block_rows %}{% if found < block.count %}<div class="ex-msg ex-msg-bad ex-small">{{ _('В блоке %(n)s просят %(want)s вопросов, а подходит только %(found)s.', n=loop.index, want=block.count, found=found) }}</div>{% endif %}{% endfor %}
+        </fieldset>
+
+        <div class="ex-save-bar">
+            <button type="submit" class="ex-btn ex-btn-primary ex-btn-lg">{{ _('Сохранить') }}</button>
+            <a class="ex-btn" href="{{ url('exam_dashboard', exam.key) }}">{{ _('К обзору') }}</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block js_media %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var access = document.getElementById('f-access');
+    var allowed = document.getElementById('f-allowed-box');
+    access.addEventListener('change', function () { allowed.hidden = access.value !== 'list'; });
+    var scale = document.getElementById('f-scale');
+    var thresholds = document.getElementById('f-thresholds');
+    function scaleChanged() { thresholds.hidden = scale.value !== 'five'; }
+    scale.addEventListener('change', scaleChanged);
+    scaleChanged();
+    var protection = document.getElementById('f-protection');
+    var items = document.getElementById('f-protect-items');
+    function protectionChanged() { items.hidden = protection.value === 'off'; }
+    protection.addEventListener('change', protectionChanged);
+    protectionChanged();
+    var rows = document.getElementById('ex-block-rows');
+    document.getElementById('ex-add-block').addEventListener('click', function () {
+        rows.appendChild(document.getElementById('ex-block-template').content.cloneNode(true));
+        document.getElementById('ex-blocks-wrap').hidden = false;
+    });
+    rows.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-remove-row]');
+        if (b) b.closest('tr').remove();
+        if (!rows.querySelector('tr')) document.getElementById('ex-blocks-wrap').hidden = true;
+    });
+});
+</script>
+{% endblock %}

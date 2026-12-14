@@ -92,3 +92,6 @@ msgstr "Менин класстарым"
 
 msgid "Games"
 msgstr "Оюндар"
+
+msgid "Tests"
+msgstr "Тесттер"

@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from judge.models import Course, CourseLesson, Deck, GroupMember, Homework, HomeworkItem, HomeworkMark, Problem, \
+from judge.models import Course, CourseLesson, Deck, Exam, GroupMember, Homework, HomeworkItem, HomeworkMark, Problem, \
     StudyGroup
 from judge.models.classroom import new_join_code
 from judge.utils import classroom as logic, ort, study
@@ -242,7 +242,16 @@ def new_items(request, homework, start):
     if wanted:
         for lesson in lesson_choices(request.user).filter(id__in=wanted):
             add(HomeworkItem.LESSON, lesson=lesson)
+    wanted = [int(v) for v in request.POST.getlist('exam') if v.isdecimal()]
+    if wanted:
+        for exam in exam_choices(request.user).filter(id__in=wanted):
+            add(HomeworkItem.EXAM, exam=exam)
     return problems
+
+
+def exam_choices(user):
+    """The teacher's own tests that can go into a homework."""
+    return Exam.objects.filter(author=user.profile, is_deleted=False, is_hidden=False).order_by('-created')
 
 
 def read_due(value):
@@ -286,6 +295,7 @@ def edit_homework(request, group_id, homework_id=None):
         'items': logic.items_of(homework) if homework.id else [],
         'sections': [(s.key, s.name) for s in ort.sections()],
         'lessons': lesson_choices(request.user)[:500],
+        'exams': exam_choices(request.user)[:200],
     })
 
 

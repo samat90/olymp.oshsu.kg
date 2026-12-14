@@ -29,6 +29,14 @@ from judge.utils.quiz_import import LANGUAGES, MAX_QUESTIONS, QuestionError, cle
 from judge.utils.quiz_game import running_game
 
 MAX_QUIZZES = 50
+MAX_BANK_QUESTIONS = 2000
+MAX_EXAM_QUESTIONS = 200
+
+
+def question_limit(quiz):
+    return {Quiz.BANK: MAX_BANK_QUESTIONS, Quiz.EXAM: MAX_EXAM_QUESTIONS}.get(quiz.purpose, MAX_QUESTIONS)
+
+
 KEY_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789'
 RESERVED_KEYS = {'my', 'join', 'new', 'qr', 'g', 'game', 'import-template', 'edit', 'api', 'copy', 'delete',
                  'launch', 'solo', 'records', 'complain', 'static', 'admin', 'ai'}
@@ -53,13 +61,21 @@ TYPE_INFO = {
     QuizQuestion.POLL: ('fa-bar-chart', _l('Мнение, без очков')),
     QuizQuestion.CLOUD: ('fa-cloud', _l('Облако слов, без очков')),
     QuizQuestion.OPEN: ('fa-comment-o', _l('Свободный ответ, без очков')),
+    QuizQuestion.MATCH: ('fa-exchange', _l('Соединить пары')),
+    QuizQuestion.FILL: ('fa-pencil-square-o', _l('Вписать слова в пропуски')),
+    QuizQuestion.NUMBER: ('fa-calculator', _l('Числовой ответ, можно с параметрами')),
 }
+# In a test an open answer is checked by the teacher (or AI) and gives points.
+EXAM_HINTS = {QuizQuestion.OPEN: _l('Свободный ответ, проверяет учитель или ИИ')}
 DEFAULTS = {
     QuizQuestion.SINGLE: ({}, 4), QuizQuestion.MULTI: ({}, 4), QuizQuestion.ORDER: ({}, 4),
     QuizQuestion.POLL: ({}, 3), QuizQuestion.CODE: ({'input': False}, 4), QuizQuestion.TRUEFALSE: ({}, 2),
     QuizQuestion.WORD: ({'word': ''}, 0), QuizQuestion.TEXT: ({'answers': [], 'tolerance': 0}, 0),
     QuizQuestion.SLIDER: ({'min': 0, 'max': 100, 'step': 1, 'answer': 50, 'tolerance': 5, 'unit': ''}, 0),
     QuizQuestion.PIN: ({'x': 50, 'y': 50, 'r': 10}, 0), QuizQuestion.CLOUD: ({}, 0), QuizQuestion.OPEN: ({}, 0),
+    QuizQuestion.MATCH: ({'pairs': [['', ''], ['', ''], ['', '']]}, 0),
+    QuizQuestion.FILL: ({'template': ''}, 0),
+    QuizQuestion.NUMBER: ({'answer': 0, 'tolerance': 0, 'unit': ''}, 0),
 }
 
 
@@ -80,7 +96,7 @@ def touch(quiz):
 
 def quiz_limit_reached(request):
     return not request.user.is_superuser and \
-        Quiz.objects.filter(author=request.profile, is_deleted=False).count() >= MAX_QUIZZES
+        Quiz.objects.filter(author=request.profile, is_deleted=False, purpose=Quiz.QUIZ).count() >= MAX_QUIZZES
 
 
 def message(request, text, status=400, back=None):
@@ -112,6 +128,8 @@ def question_dict(question):
         'time_limit': question.time_limit, 'weight': question.weight, 'explanation': question.explanation,
         'data': question.data or {}, 'options': [option_dict(o) for o in options],
         'video': youtube.link(question.youtube_id, question.youtube_start),
+        'topic': question.topic, 'difficulty': question.difficulty, 'points': question.points,
+        'required': question.required, 'rubric': question.rubric or {},
         'problems': problems(question_fields(question), plain, bool(question.image)),
     }
 
@@ -137,7 +155,7 @@ def renumber(quiz):
 def new_quiz(request):
     """Create an empty quiz and open its editor. An untouched empty draft is reused instead of making another."""
     recent = Quiz.objects.filter(author=request.profile, title__in={NEW_TITLE, _(NEW_TITLE)}, questions__isnull=True,
-                                 is_deleted=False).order_by('-created').first()
+                                 is_deleted=False, purpose=Quiz.QUIZ).order_by('-created').first()
     if recent is not None:
         return redirect('quiz_edit', key=recent.key)
     if quiz_limit_reached(request):
@@ -159,26 +177,50 @@ def own_quiz(request, key):
 @ensure_csrf_cookie
 def edit(request, key):
     quiz = own_quiz(request, key)
+    if quiz.purpose != Quiz.QUIZ:
+        # The questions of a test and the bank open in the test editor (with its points, topics and criteria).
+        exam = getattr(quiz, 'exam', None) if quiz.purpose == Quiz.EXAM else None
+        return redirect('exam_questions', key=exam.key) if exam is not None else redirect('exam_bank_edit')
+    return render(request, 'quiz/editor.html', {'title': _('Редактор: %s') % quiz.title, 'quiz': quiz,
+                                                'config': editor_config(quiz)})
+
+
+def editor_config(quiz, exam=None):
     api = reverse('quiz_api_data', args=[quiz.key])
+    is_exam = quiz.purpose != Quiz.QUIZ
+    unscored = QuizQuestion.EXAM_UNSCORED if is_exam else QuizQuestion.UNSCORED
+    types = [{'code': code, 'name': str(name), 'icon': TYPE_INFO[code][0],
+              'hint': str(EXAM_HINTS.get(code, TYPE_INFO[code][1]) if is_exam else TYPE_INFO[code][1]),
+              'scored': code not in unscored}
+             for code, name in QuizQuestion.TYPES if is_exam or code not in QuizQuestion.EXAM_ONLY]
     config = {
         'quiz': quiz_dict(quiz), 'questions': [question_dict(q) for q in questions_of(quiz)],
-        'types': [{'code': code, 'name': str(name), 'icon': TYPE_INFO[code][0], 'hint': str(TYPE_INFO[code][1]),
-                   'scored': code not in QuizQuestion.UNSCORED} for code, name in QuizQuestion.TYPES],
+        'types': types,
         'languages': LANGUAGES, 'themes': choices(Quiz.THEMES), 'access': choices(Quiz.ACCESS),
         'weights': choices(QuizQuestion.WEIGHTS),
-        'maxQuestions': MAX_QUESTIONS,
+        'maxQuestions': question_limit(quiz),
         'urls': {'api': api, 'play': reverse('quiz_detail', args=[quiz.key]),
                  'template': reverse('quiz_import_template'), 'delete': reverse('quiz_delete', args=[quiz.key]),
                  'my': reverse('quiz_my')},
     }
-    return render(request, 'quiz/editor.html', {'title': _('Редактор: %s') % quiz.title, 'quiz': quiz,
-                                                'config': config})
+    if is_exam:
+        config['exam'] = {
+            'bank': quiz.purpose == Quiz.BANK,
+            'difficulties': choices(QuizQuestion.DIFFICULTIES),
+            'topics': sorted({t for t in quiz.questions.exclude(topic='').values_list('topic', flat=True)})[:200],
+        }
+        if exam is not None:
+            config['urls'].update({'play': reverse('exam_dashboard', args=[exam.key]),
+                                   'my': reverse('exam_dashboard', args=[exam.key]), 'delete': ''})
+        else:
+            config['urls'].update({'play': reverse('exam_bank'), 'my': reverse('exam_bank'), 'delete': ''})
+    return config
 
 
 @login_required
 @require_POST
 def copy_quiz(request, key):
-    source = get_object_or_404(Quiz, key=key, is_deleted=False)
+    source = get_object_or_404(Quiz, key=key, is_deleted=False, purpose=Quiz.QUIZ)
     own = source.can_edit(request.user)
     if not own and (source.is_hidden or source.access != Quiz.PUBLIC):
         raise Http404()
@@ -201,6 +243,8 @@ def copy_quiz(request, key):
 @require_POST
 def delete_quiz(request, key):
     quiz = own_quiz(request, key)
+    if quiz.purpose != Quiz.QUIZ:
+        raise Http404()   # the questions of a test go with the test
     if quiz.games.exists():
         # Games were played: their reports keep the quiz; it only disappears from the site.
         Quiz.objects.filter(id=quiz.id).update(is_deleted=True)
@@ -323,15 +367,19 @@ def api_question_add(request, quiz):
     type = body.get('type')
     if type not in DEFAULTS:
         raise QuestionError(_('Неизвестный тип вопроса'), 'type')
-    if quiz.questions.count() >= MAX_QUESTIONS:
-        raise QuestionError(_('Не больше %d вопросов в викторине') % MAX_QUESTIONS)
+    if type in QuizQuestion.EXAM_ONLY and quiz.purpose == Quiz.QUIZ:
+        raise QuestionError(_('Этот тип вопроса есть только в тестах'), 'type')
+    limit = question_limit(quiz)
+    if quiz.questions.count() >= limit:
+        raise QuestionError(_('Не больше %d вопросов') % limit)
     data, option_count = DEFAULTS[type]
     with transaction.atomic():
         order = new_position(quiz, body.get('after'))
         question = QuizQuestion.objects.create(
             quiz=quiz, order=order, type=type, data=copy.deepcopy(data),
             code_language='python' if type == QuizQuestion.CODE else '',
-            time_limit=60 if type == QuizQuestion.OPEN else 30 if type == QuizQuestion.CODE else 20)
+            time_limit=60 if type == QuizQuestion.OPEN else 30 if type == QuizQuestion.CODE else 20,
+            points=2 if type == QuizQuestion.OPEN and quiz.purpose != Quiz.QUIZ else 1)
         if type == QuizQuestion.TRUEFALSE:
             QuizOption.objects.bulk_create([QuizOption(question=question, order=0, text='Верно', is_correct=True),
                                             QuizOption(question=question, order=1, text='Неверно')])
@@ -362,6 +410,8 @@ def api_question_save(request, quiz, question_id):
     options: [{id|null, text, is_correct}]} → {question} (normalised, with new option ids and problems)."""
     question = get_question(quiz, question_id)
     fields, options = clean_question(read_json(request))
+    if fields['type'] in QuizQuestion.EXAM_ONLY and quiz.purpose == Quiz.QUIZ:
+        raise QuestionError(_('Этот тип вопроса есть только в тестах'), 'type')
     with transaction.atomic():
         for name, value in fields.items():
             setattr(question, name, value)
@@ -386,7 +436,9 @@ def copy_question(source, quiz, order):
         quiz=quiz, order=order, type=source.type, text=source.text, code=source.code,
         code_language=source.code_language, time_limit=source.time_limit, weight=source.weight,
         explanation=source.explanation, data=copy.deepcopy(source.data), image=images.copy_file(source.image),
-        youtube_id=source.youtube_id, youtube_start=source.youtube_start)
+        youtube_id=source.youtube_id, youtube_start=source.youtube_start, topic=source.topic,
+        difficulty=source.difficulty, points=source.points, required=source.required,
+        rubric=copy.deepcopy(source.rubric))
     QuizOption.objects.bulk_create([
         QuizOption(question=question, order=o.order, text=o.text, is_correct=o.is_correct,
                    image=images.copy_file(o.image)) for o in source.options.all()])
@@ -396,8 +448,8 @@ def copy_question(source, quiz, order):
 @editor_api('POST')
 def api_question_duplicate(request, quiz, question_id):
     source = get_question(quiz, question_id)
-    if quiz.questions.count() >= MAX_QUESTIONS:
-        raise QuestionError(_('Не больше %d вопросов в викторине') % MAX_QUESTIONS)
+    if quiz.questions.count() >= question_limit(quiz):
+        raise QuestionError(_('Не больше %d вопросов') % question_limit(quiz))
     with transaction.atomic():
         question = copy_question(source, quiz, new_position(quiz, source.id))
         renumber(quiz)
@@ -458,7 +510,7 @@ def api_import(request, quiz):
     if upload is None:
         raise QuestionError(_('Выберите файл'))
     rows = read_rows(upload)
-    room = MAX_QUESTIONS - quiz.questions.count()
+    room = question_limit(quiz) - quiz.questions.count()
     added, errors = 0, []
     with transaction.atomic():
         order = (quiz.questions.aggregate(m=Max('order'))['m'] or 0) + 1
@@ -467,7 +519,7 @@ def api_import(request, quiz):
                 errors.append({'row': row, 'error': str(result)})
                 continue
             if added >= room:
-                errors.append({'row': row, 'error': _('Не больше %d вопросов в викторине') % MAX_QUESTIONS})
+                errors.append({'row': row, 'error': _('Не больше %d вопросов') % question_limit(quiz)})
                 continue
             fields, options = result
             question = QuizQuestion.objects.create(quiz=quiz, order=order, **fields)

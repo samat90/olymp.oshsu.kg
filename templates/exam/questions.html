@@ -1,0 +1,25 @@
+{% extends "exam/base.html" %}
+
+{% block exam_media %}
+    <link rel="stylesheet" href="{{ static('quiz/editor.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('quiz/theme.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block js_media %}{% include "exam/_editor_js.html" %}{% endblock %}
+
+{% block body %}
+<div class="ex" style="max-width:1400px">
+    {% include "exam/_tabs.html" %}
+    {% if has_attempts %}
+        <div class="ex-msg ex-msg-info">{{ _('Изменения войдут только в новые попытки.') }}</div>
+    {% endif %}
+    {% if blocks %}
+        <div class="ex-msg ex-msg-info"><a href="{{ url('exam_settings', exam.key) }}#blocks">{{ _('Варианты из блоков') }}</a></div>
+    {% endif %}
+    {% include "exam/_editor.html" %}
+    <div class="ex-actions" style="margin-top:12px">
+        <a class="ex-btn" href="{{ url('exam_bank') }}"><i class="fa fa-database"></i> {{ _('Взять вопросы из банка') }}</a>
+        <a class="ex-btn ex-btn-primary" href="{{ url('exam_settings', exam.key) }}">{{ _('Дальше: настройки') }} <i class="fa fa-angle-right"></i></a>
+    </div>
+</div>
+{% endblock %}

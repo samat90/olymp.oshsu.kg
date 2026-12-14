@@ -1,0 +1,75 @@
+{% extends "exam/base.html" %}
+
+{% block body %}
+<div class="ex">
+    {% include "exam/_tabs.html" %}
+    <div class="ex-card ex-live" id="ex-live">
+        <div class="ex-muted">{{ join_url }}</div>
+        <div class="ex-code ex-live-code">{{ exam.code }}</div>
+        <img src="{{ qr }}" alt="{{ _('QR-код теста') }}" width="150" height="150" style="background:#fff;border-radius:10px;padding:6px">
+        <div class="ex-live-nums">
+            <div><b id="lv-joined">0</b>{{ _('подключились') }}</div>
+            <div><b id="lv-answered">0</b>{{ _('ответили') }}</div>
+            <div><b id="lv-pos">—</b>{{ _('вопрос') }}</div>
+        </div>
+        <div class="ex-live-q" id="lv-question"></div>
+        <div class="ex-actions" style="justify-content:center">
+            <button type="button" class="ex-btn ex-btn-primary ex-btn-lg" data-act="start" id="lv-start">{{ _('Начать') }}</button>
+            <button type="button" class="ex-btn ex-btn-lg" data-act="prev" id="lv-prev"><i class="fa fa-angle-left"></i> {{ _('Назад') }}</button>
+            <button type="button" class="ex-btn ex-btn-primary ex-btn-lg" data-act="next" id="lv-next">{{ _('Следующий вопрос') }} <i class="fa fa-angle-right"></i></button>
+            <button type="button" class="ex-btn ex-btn-danger" data-act="finish" id="lv-finish">{{ _('Завершить и собрать работы') }}</button>
+        </div>
+        <p class="ex-msg ex-msg-bad ex-hidden" id="lv-error" role="alert"></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block js_media %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var stateUrl = {{ state_url|tojson }}, actionUrl = {{ action_url|tojson }}, csrf = '{{ csrf_token }}';
+    var confirmFinish = {{ _('Завершить тест? Все работы будут сданы.')|tojson }};
+    var finishedText = {{ _('Тест завершён')|tojson }};
+    var waitingText = {{ _('Ученики подключаются')|tojson }};
+    function $(id) { return document.getElementById(id); }
+    function show(data) {
+        $('lv-joined').textContent = data.writing != null ? data.joined : 0;
+        $('lv-answered').textContent = data.answered;
+        var q = $('lv-question');
+        $('lv-start').hidden = data.status !== 'lobby';
+        $('lv-prev').hidden = data.status !== 'question' || data.index < 1;
+        $('lv-next').hidden = data.status !== 'question' || data.index + 1 >= data.total;
+        $('lv-finish').hidden = data.status !== 'question';
+        if (data.status === 'question') {
+            $('lv-pos').textContent = (data.index + 1) + ' / ' + data.total;
+            q.innerHTML = data.question ? data.question.text : '';
+        } else if (data.status === 'finished') {
+            $('lv-pos').textContent = '—';
+            q.textContent = finishedText;
+        } else {
+            $('lv-pos').textContent = data.total ? '0 / ' + data.total : '—';
+            q.textContent = waitingText;
+        }
+    }
+    function poll() {
+        fetch(stateUrl, {credentials: 'same-origin', cache: 'no-store'}).then(function (r) { return r.json(); })
+            .then(show).catch(function () {}).then(function () { setTimeout(poll, 2000); });
+    }
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-act]');
+        if (!b) return;
+        var act = b.getAttribute('data-act');
+        if (act === 'finish' && !window.confirm(confirmFinish)) return;
+        b.disabled = true;
+        fetch(actionUrl, {method: 'POST', credentials: 'same-origin',
+                          headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+                          body: JSON.stringify({action: act})})
+            .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); })
+            .then(function (d) { $('lv-error').classList.add('ex-hidden'); show(d); })
+            .catch(function (err) { $('lv-error').textContent = err.message; $('lv-error').classList.remove('ex-hidden'); })
+            .then(function () { b.disabled = false; });
+    });
+    poll();
+});
+</script>
+{% endblock %}

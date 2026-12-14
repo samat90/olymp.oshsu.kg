@@ -1,0 +1,107 @@
+{% extends "exam/base.html" %}
+
+{% block body %}
+<div class="ex">
+    <div class="ex-head">
+        <div>
+            <div class="ex-crumb"><a href="{{ url('exam_home') }}"><i class="fa fa-angle-left"></i> {{ _('Мои тесты') }}</a></div>
+            <h1>{{ _('Банк вопросов') }}</h1>
+            <p class="ex-muted">{{ _('Вопросов: %(n)s', n=total) }}</p>
+        </div>
+        <div class="ex-actions">
+            <a class="ex-btn ex-btn-primary" href="{{ url('exam_bank_edit') }}"><i class="fa fa-pencil"></i> {{ _('Редактировать банк') }}</a>
+        </div>
+    </div>
+    {% if done is not none %}<div class="ex-msg ex-msg-good">{{ _('Добавлено вопросов: %(n)s', n=done) }}</div>{% endif %}
+
+    <div class="ex-cols">
+        <div>
+            <form method="get" class="ex-card ex-card-tight ex-inline">
+                <input type="search" name="q" value="{{ query }}" placeholder="{{ _('Поиск по тексту') }}" aria-label="{{ _('Поиск по тексту') }}" style="flex:1 1 180px;width:auto">
+                <select name="topic" aria-label="{{ _('Тема') }}" style="width:auto">
+                    <option value="">{{ _('Все темы') }}</option>
+                    {% for row in topics %}<option value="{{ row.topic }}"{% if row.topic == topic %} selected{% endif %}>{{ row.topic }} ({{ row.c }})</option>{% endfor %}
+                </select>
+                <select name="difficulty" aria-label="{{ _('Сложность') }}" style="width:auto">
+                    <option value="">{{ _('Любая сложность') }}</option>
+                    {% for code, name in difficulties %}<option value="{{ code }}"{% if code == level %} selected{% endif %}>{{ name }}</option>{% endfor %}
+                </select>
+                <select name="type" aria-label="{{ _('Тип') }}" style="width:auto">
+                    <option value="">{{ _('Все типы') }}</option>
+                    {% for code, name in types %}<option value="{{ code }}"{% if code == kind %} selected{% endif %}>{{ name }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="ex-btn ex-btn-sm">{{ _('Найти') }}</button>
+            </form>
+
+            {% if page.object_list %}
+                <form method="post" id="ex-bank-form">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                    <input type="hidden" name="next" value="{{ request.get_full_path() }}">
+                    <div class="ex-card ex-card-tight ex-inline" style="position:sticky;top:0;z-index:3">
+                        <label class="ex-check" style="margin:0"><input type="checkbox" id="ex-all"> <span>{{ _('Все на странице') }}</span></label>
+                        <select name="exam" aria-label="{{ _('Тест') }}" style="flex:1 1 180px;width:auto">
+                            {% for exam in my_exams %}<option value="{{ exam.key }}">{{ exam.title }}</option>{% endfor %}
+                        </select>
+                        <button type="submit" formaction="{{ url('exam_bank_to_exam') }}" class="ex-btn ex-btn-sm ex-btn-primary"{% if not my_exams %} disabled{% endif %}>{{ _('Добавить в тест') }}</button>
+                        <button type="submit" formaction="{{ url('exam_bank_delete') }}" class="ex-btn ex-btn-sm ex-btn-danger" data-confirm-click="{{ _('Удалить отмеченные вопросы из банка?') }}">{{ _('Удалить') }}</button>
+                    </div>
+                    {% for question in page %}
+                        <label class="ex-q" style="display:flex;gap:10px;cursor:pointer">
+                            <input type="checkbox" name="q" value="{{ question.id }}" style="margin-top:4px;width:18px;height:18px;flex:none">
+                            <span style="min-width:0;flex:1">
+                                <span class="ex-q-head">
+                                    <span class="ex-badge">{{ question.get_type_display() }}</span>
+                                    {% if question.topic %}<span class="ex-badge ex-badge-info">{{ question.topic }}</span>{% endif %}
+                                    {% if question.difficulty %}<span class="ex-badge">{{ question.get_difficulty_display() }}</span>{% endif %}
+                                    <span class="ex-muted ex-small">{{ question.points|floatformat(-1) }} {{ _('б.') }}</span>
+                                </span>
+                                <span class="ex-q-text" style="display:block">{{ question.text|truncate(300) }}</span>
+                            </span>
+                        </label>
+                    {% endfor %}
+                </form>
+                {% if page.has_other_pages() %}
+                    <div class="ex-actions">
+                        {% if page.has_previous() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.previous_page_number() }}&q={{ query|urlencode }}&topic={{ topic|urlencode }}&difficulty={{ level }}&type={{ kind }}">←</a>{% endif %}
+                        <span class="ex-muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+                        {% if page.has_next() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.next_page_number() }}&q={{ query|urlencode }}&topic={{ topic|urlencode }}&difficulty={{ level }}&type={{ kind }}">→</a>{% endif %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="ex-card ex-empty">{{ _('Вопросов пока нет') if not total else _('Ничего не нашлось.') }}</div>
+            {% endif %}
+        </div>
+        <aside>
+            <div class="ex-card">
+                <h3>{{ _('Вопросы из теста') }}</h3>
+                <form method="post" action="{{ url('exam_bank_import') }}" class="ex-form">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                    <div class="ex-field">
+                        <select name="quiz" aria-label="{{ _('Откуда') }}" required>
+                            {% if my_quizzes %}<optgroup label="{{ _('Викторины') }}">{% for quiz in my_quizzes %}<option value="{{ quiz.key }}">{{ quiz.title }} ({{ quiz.n }})</option>{% endfor %}</optgroup>{% endif %}
+                            {% if my_exams %}<optgroup label="{{ _('Тесты') }}">{% for exam in my_exams %}<option value="{{ exam.pool.key }}">{{ exam.title }}</option>{% endfor %}</optgroup>{% endif %}
+                        </select>
+                    </div>
+                    <div class="ex-field"><input type="text" name="topic" maxlength="60" placeholder="{{ _('Тема') }}" aria-label="{{ _('Тема') }}"></div>
+                    <button type="submit" class="ex-btn ex-btn-sm"{% if not my_quizzes and not my_exams %} disabled{% endif %}>{{ _('Скопировать в банк') }}</button>
+                </form>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block js_media %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var all = document.getElementById('ex-all');
+    if (all) all.addEventListener('change', function () {
+        document.querySelectorAll('#ex-bank-form input[name="q"]').forEach(function (b) { b.checked = all.checked; });
+    });
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-confirm-click]');
+        if (b && !window.confirm(b.getAttribute('data-confirm-click'))) e.preventDefault();
+    });
+});
+</script>
+{% endblock %}

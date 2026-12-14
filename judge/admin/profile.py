@@ -7,7 +7,7 @@ from django.utils.html import format_html
 from django.utils.translation import gettext, gettext_lazy as _, ngettext
 from reversion.admin import VersionAdmin
 
-from judge.models import Profile, TEACHER_RIGHTS, WebAuthnCredential
+from judge.models import IMPLICIT_RIGHTS, Profile, TEACHER_RIGHTS, WebAuthnCredential
 from judge.utils import profile_card
 from judge.utils.views import NoBatchDeleteMixin
 from judge.widgets import AdminAceWidget, AdminMartorWidget, AdminSelect2Widget
@@ -25,15 +25,15 @@ def rights_field():
 
 def rights_initial(profile):
     if profile is None or profile.teacher_rights is None:
-        return RIGHT_KEYS
+        return list(IMPLICIT_RIGHTS)
     return [key for key in RIGHT_KEYS if key in profile.teacher_rights]
 
 
 def rights_value(selected):
-    """All rights (or none picked: a teacher without rights makes no sense) are kept as None,
-    so rights added to the site later reach the teacher too."""
+    """Every ordinary right (or none picked: a teacher without rights makes no sense) is kept as None,
+    so rights added to the site later reach the teacher too. Rights given by hand («Тесты») make a list."""
     selected = [key for key in RIGHT_KEYS if key in selected]
-    return None if len(selected) in (0, len(RIGHT_KEYS)) else selected
+    return None if not selected or selected == list(IMPLICIT_RIGHTS) else selected
 
 
 class ProfileForm(ModelForm):

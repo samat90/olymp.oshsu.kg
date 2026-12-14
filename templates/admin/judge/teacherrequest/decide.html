@@ -69,7 +69,7 @@
             <h2>{% trans "Одобрить" %}</h2>
             <div class="tq-rights">
                 {% for key, label in rights %}
-                    <label><input type="checkbox" name="rights" value="{{ key }}" checked> <span class="tq-right">{{ label }}</span></label>
+                    <label><input type="checkbox" name="rights" value="{{ key }}"{% if key not in explicit_rights %} checked{% endif %}> <span class="tq-right">{{ label }}</span></label>
                 {% endfor %}
             </div>
             <div class="tq-actions"><button type="submit" name="action" value="approve" class="button default">✓ {% trans "Одобрить" %}</button></div>

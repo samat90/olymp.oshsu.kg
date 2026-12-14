@@ -67,6 +67,9 @@ def source_items(request, source, params, ids=None):
         items = exchange.card_items(deck, ids)
         return items, None if items or ids is not None else _('В наборе нужны хотя бы два разных ответа.')
     quiz = Quiz.objects.filter(key=quiz_key(link), is_deleted=False).first()
+    if quiz is not None and quiz.purpose != Quiz.QUIZ and \
+            (not request.user.is_authenticated or quiz.author_id != request.profile.id):
+        quiz = None
     if quiz is None or not exchange.may_take_quiz(quiz, request.user):
         return [], _('Викторина не найдена или сейчас недоступна для копирования.')
     items = exchange.quiz_items(quiz, ids)

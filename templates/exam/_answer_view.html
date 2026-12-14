@@ -1,0 +1,52 @@
+{# One question of a finished work: row.entry (the variant), row.answer, row.value; `teacher` shows checking tools. #}
+{% set entry = row.entry %}
+{% set answer = row.answer %}
+{% set got = answer.points if answer else 0 %}
+{% if not entry.scored %}{% set tone = '' %}{% elif answer and answer.needs_review %}{% set tone = '' %}{% elif entry.points and got >= entry.points - 0.0001 %}{% set tone = 'ex-answer-good' %}{% elif got > 0 %}{% set tone = 'ex-answer-part' %}{% else %}{% set tone = 'ex-answer-bad' %}{% endif %}
+<div class="ex-q" id="q{{ row.index + 1 }}">
+    <div class="ex-q-head">
+        <b>{{ _('Вопрос %(n)s', n=row.index + 1) }}</b>
+        <span class="ex-badge">{{ entry.type|quiz_type }}</span>
+        {% if entry.scored %}<span class="ex-small">{{ got|floatformat(-1) }} / {{ entry.points|floatformat(-1) }} {{ _('б.') }}</span>{% endif %}
+        {% if answer and answer.needs_review %}<span class="ex-badge ex-badge-warn">{{ _('На проверке') }}</span>{% endif %}
+        {% if teacher and answer and answer.is_fast %}<span class="ex-badge ex-badge-warn" title="{{ _('Ответ дан очень быстро') }}"><i class="fa fa-bolt"></i></span>{% endif %}
+        {% if teacher and answer and answer.time_ms %}<span class="ex-muted ex-small">{{ ((answer.time_ms / 1000)|round(1)|string).replace('.', ',') }} {{ _('с') }}</span>{% endif %}
+    </div>
+    <div class="ex-q-text">{{ entry.text|safe }}</div>
+    {% if entry.code %}<pre>{{ entry.code }}</pre>{% endif %}
+    {% if entry.image %}<img class="ex-qimg" src="{{ entry.image }}" alt="" loading="lazy" style="max-width:100%;max-height:260px">{% endif %}
+    <div class="ex-answer {{ tone }}">{{ row.value or _('нет ответа') }}</div>
+    {% if show_correct and entry.correct %}<div class="ex-correct"><span class="ex-muted">{{ _('Верный ответ:') }}</span> {{ entry.correct }}</div>{% endif %}
+    {% if show_correct and entry.explanation %}<div class="ex-correct ex-q-text"><span class="ex-muted">{{ _('Пояснение:') }}</span> {{ entry.explanation|safe }}</div>{% endif %}
+    {% if answer and answer.teacher_comment %}<div class="ex-ai"><b>{{ _('Учитель:') }}</b> {{ answer.teacher_comment }}</div>{% endif %}
+    {% if teacher and answer and answer.ai_points is not none %}
+        <div class="ex-ai"><b>{{ _('ИИ:') }} {{ answer.ai_points|floatformat(-1) }} {{ _('б.') }}</b>{% if answer.ai_confidence is not none %} <span class="ex-muted">({{ _('уверенность %(c)s%%', c=(answer.ai_confidence * 100)|round|int) }})</span>{% endif %}{% if answer.ai_generated %} <span class="ex-badge ex-badge-warn">{{ _('похоже на текст ИИ') }}</span>{% endif %}{% if answer.ai_comment %}<div>{{ answer.ai_comment }}</div>{% endif %}</div>
+    {% endif %}
+    {% if teacher and answer and entry.scored and attempt.status not in ('active', 'annulled') %}
+        <form method="post" action="{{ url('exam_grade', exam.key, answer.id) }}" class="ex-grade-form">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+            <input type="hidden" name="next" value="{{ url('exam_attempt', exam.key, attempt.id) }}#q{{ row.index + 1 }}">
+            {% set shown = answer.final_points if answer.final_points is not none else (answer.ai_points if answer.needs_review and answer.ai_points is not none else (got if not answer.needs_review else none)) %}
+            <input type="number" name="points" min="0" max="{{ entry.points }}" step="0.25" value="{{ '%g'|format(shown) if shown is not none else '' }}" required aria-label="{{ _('Баллы') }}">
+            <input type="text" name="comment" maxlength="1000" value="{{ answer.teacher_comment }}" placeholder="{{ _('Комментарий ученику') }}" aria-label="{{ _('Комментарий ученику') }}">
+            <button type="submit" class="ex-btn ex-btn-sm{{ ' ex-btn-primary' if answer.needs_review }}">{{ _('Поставить') if answer.needs_review else _('Изменить') }}</button>
+        </form>
+    {% endif %}
+    {% if answer %}
+        {% for appeal in answer.appeals.all() %}
+            <div class="ex-ai"><b>{{ _('Апелляция:') }}</b> {{ appeal.text }}
+                {% if appeal.status == 'open' %}<span class="ex-badge ex-badge-warn">{{ _('Ждёт ответа') }}</span>{% if teacher %} <a href="{{ url('exam_answers', exam.key) }}?tab=appeals">{{ _('Ответить') }}</a>{% endif %}
+                {% else %}<div><b>{{ _('Ответ учителя:') }}</b> {{ appeal.reply }}</div>{% endif %}
+            </div>
+        {% endfor %}
+    {% endif %}
+    {% if not teacher and appeal_open and answer and entry.scored and not answer.needs_review and got < entry.points - 0.0001 and not answer.appeals.exists() %}
+        <details class="ex-appeal-box"><summary class="ex-link ex-small"><i class="fa fa-comment-o"></i> {{ _('Оспорить балл') }}</summary>
+            <form method="post" action="{{ url('exam_appeal', exam.code, answer.id) }}" class="ex-form" style="margin-top:8px">
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                <textarea name="text" rows="3" maxlength="2000" required placeholder="{{ _('Объясните, почему ответ стоит больше баллов') }}" aria-label="{{ _('Текст апелляции') }}"></textarea>
+                <button type="submit" class="ex-btn ex-btn-sm ex-btn-primary" style="margin-top:6px">{{ _('Отправить учителю') }}</button>
+            </form>
+        </details>
+    {% endif %}
+</div>

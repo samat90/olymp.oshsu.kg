@@ -17,7 +17,7 @@ from judge.utils.excel import safe_cell  # noqa: F401
 
 ORT_MIN_QUESTIONS = 5
 DEFAULT_TARGETS = {HomeworkItem.PROBLEM: 100, HomeworkItem.DECK: 80, HomeworkItem.ORT: 70,
-                   HomeworkItem.LESSON: 100}
+                   HomeworkItem.LESSON: 100, HomeworkItem.EXAM: 50}
 
 
 @dataclass
@@ -76,6 +76,10 @@ def item_results(item, ids):
                                              completed_at__isnull=False) \
             .values_list('enrollment__profile_id', 'completed_at')
         rows = [(user, 1.0, date) for user, date in data]
+    elif item.kind == HomeworkItem.EXAM and item.exam_id:
+        # The counted attempt of each student, as the test's own settings choose it (best, last or first).
+        from judge.utils import exams
+        rows = sorted(exams.journal_rows(item.exam, set(ids)), key=lambda row: row[2])
     if item.first_only and item.kind in (HomeworkItem.DECK, HomeworkItem.ORT):
         # The rows are in the order the attempts were finished, and finishing is what shows the answers.
         first = {}
@@ -109,11 +113,14 @@ def item_view(item):
         course = item.lesson.course
         if lesson_is_open_to(item.lesson, item.homework.group.teacher_id):
             return '%s: %s' % (course.title, item.lesson.title), reverse('course_detail', args=(course.key,))
+    elif item.kind == HomeworkItem.EXAM and item.exam_id:
+        if not item.exam.is_deleted and not item.exam.is_hidden:
+            return item.exam.title, reverse('exam_start', args=(item.exam.code,))
     return _('Задание больше не доступно'), None
 
 
 def items_of(homework):
-    items = list(homework.items.select_related('problem', 'deck', 'lesson__course'))
+    items = list(homework.items.select_related('problem', 'deck', 'lesson__course', 'exam'))
     for item in items:
         item.homework = homework
         item.title, item.url = item_view(item)
@@ -151,7 +158,7 @@ def homework_cells(homework, ids, items=None):
     """{profile id: Cell} for the listed users."""
     items = items_of(homework) if items is None else items
     # A task whose thing was deleted can never be done, so it does not count against anybody.
-    counted = [item.kind == HomeworkItem.ORT or bool(item.problem_id or item.deck_id or item.lesson_id)
+    counted = [item.kind == HomeworkItem.ORT or bool(item.problem_id or item.deck_id or item.lesson_id or item.exam_id)
                for item in items]
     per_item = [item_results(item, ids) for item in items]
     marks = {m.profile_id: m for m in HomeworkMark.objects.filter(homework=homework, profile_id__in=ids)}

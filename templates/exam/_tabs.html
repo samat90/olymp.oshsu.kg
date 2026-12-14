@@ -1,0 +1,31 @@
+<div class="ex-head">
+    <div style="min-width:0">
+        <div class="ex-crumb"><a href="{{ url('exam_home') }}"><i class="fa fa-angle-left"></i> {{ _('Мои тесты') }}</a></div>
+        <h1>{{ exam.title }}</h1>
+        <div class="ex-item-meta">
+            <span>{{ kind_name }}</span>
+            {% if exam.mode == 'live' %}<span class="ex-badge ex-badge-info">{{ _('Вживую') }}</span>{% endif %}
+            {% if exam.group %}<span><i class="fa fa-users"></i> {{ exam.group.title }}</span>{% endif %}
+            {% set st = exam.status %}
+            {% if st == 'open' %}<span class="ex-badge ex-badge-good">{{ _('Открыт') }}</span>
+            {% elif st == 'scheduled' %}<span class="ex-badge ex-badge-info">{{ _('Откроется по времени') }}</span>
+            {% elif st == 'ended' %}<span class="ex-badge">{{ _('Время вышло') }}</span>
+            {% else %}<span class="ex-badge">{{ _('Закрыт') }}</span>{% endif %}
+            {% if exam.is_hidden %}<span class="ex-badge ex-badge-bad">{{ _('Скрыт администратором') }}</span>{% endif %}
+        </div>
+    </div>
+    <div class="ex-actions">
+        <span class="ex-muted ex-small">{{ _('Код') }}</span> <span class="ex-code">{{ exam.code }}</span>
+    </div>
+</div>
+<div class="ex-tabs" role="navigation" aria-label="{{ _('Разделы теста') }}">
+    <a href="{{ url('exam_dashboard', exam.key) }}" class="{{ 'ex-on' if tab == 'overview' }}">{{ _('Обзор') }}</a>
+    <a href="{{ url('exam_questions', exam.key) }}" class="{{ 'ex-on' if tab == 'questions' }}">{{ _('Вопросы') }}</a>
+    <a href="{{ url('exam_settings', exam.key) }}" class="{{ 'ex-on' if tab == 'settings' }}">{{ _('Настройки') }}</a>
+    <a href="{{ url('exam_answers', exam.key) }}" class="{{ 'ex-on' if tab == 'answers' }}">{{ _('Ответы') }}{% if counts.review or counts.appeals %}<span class="ex-count">{{ counts.review + counts.appeals }}</span>{% endif %}</a>
+    {% if exam.mode == 'live' %}<a href="{{ url('exam_live', exam.key) }}" class="{{ 'ex-on' if tab == 'live' }}">{{ _('Вживую') }}</a>{% endif %}
+</div>
+<script>(function () {
+    var on = document.querySelector('.ex-tabs .ex-on'), bar = on && on.parentNode;
+    if (bar && on.offsetLeft + on.offsetWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft + on.offsetWidth - bar.clientWidth + 8;
+})();</script>

@@ -173,7 +173,12 @@ TEACHER_RIGHTS = (
     ('problems', _('Мои задачи')),
     ('classes', _('Классы')),
     ('ort', _('Банк вопросов ОРТ для викторин')),
+    ('tests', _('Тесты')),
 )
+# Rights an administrator gives by hand. Teachers with every right (None) do not get them by themselves.
+EXPLICIT_RIGHTS = ('tests',)
+# The rights kept as None: every right except the explicit ones.
+IMPLICIT_RIGHTS = tuple(key for key, label in TEACHER_RIGHTS if key not in EXPLICIT_RIGHTS)
 
 
 class Profile(models.Model):
@@ -208,8 +213,8 @@ class Profile(models.Model):
     )
     is_teacher = models.BooleanField(verbose_name=_('teacher'), default=False, db_index=True,
                                      help_text=_('May create courses.'))
-    # What a teacher may do (keys of TEACHER_RIGHTS). None means everything: teachers made before the
-    # rights existed keep all of them.
+    # What a teacher may do (keys of TEACHER_RIGHTS). None means every right except EXPLICIT_RIGHTS:
+    # teachers made before the rights existed keep all of them.
     teacher_rights = models.JSONField(verbose_name=_('Права преподавателя'), null=True, blank=True)
     is_developer = models.BooleanField(verbose_name=_('Разработчик'), default=False,
                                        help_text=_('Значок разработчика сайта рядом с именем.'))
@@ -389,7 +394,11 @@ class Profile(models.Model):
         return display_rank
 
     def has_teacher_right(self, key):
-        return self.is_teacher and (self.teacher_rights is None or key in self.teacher_rights)
+        if not self.is_teacher:
+            return False
+        if self.teacher_rights is None:
+            return key not in EXPLICIT_RIGHTS
+        return key in self.teacher_rights
 
     @cached_property
     def css_class(self):

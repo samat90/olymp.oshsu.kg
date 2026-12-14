@@ -1,0 +1,7 @@
+<script>
+    window.QUIZ_EDITOR = {{ config|tojson }};
+    window.QUIZ_EDITOR.csrf = '{{ csrf_token }}';
+</script>
+{% include "quiz/i18n.html" %}
+<script src="{{ static('quiz/fx.js') }}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ static('quiz/editor.js') }}?v={{ STATIC_VERSION }}"></script>

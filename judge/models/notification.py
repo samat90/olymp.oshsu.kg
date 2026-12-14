@@ -17,12 +17,14 @@ class Notification(models.Model):
     VIOLATION = 'violation'
     CO_ORGANIZER = 'co_organizer'
     MESSAGE_REPORT = 'message_report'
+    EXAM = 'exam'
     KINDS = (
         (TEACHER_REQUEST, _('Заявка преподавателя')),
         (TEACHER_DECISION, _('Решение по заявке преподавателя')),
         (VIOLATION, _('Нарушение на олимпиаде')),
         (CO_ORGANIZER, _('Организатор олимпиады')),
         (MESSAGE_REPORT, _('Жалоба на сообщение')),
+        (EXAM, _('Тест')),
     )
 
     recipient = models.ForeignKey(Profile, verbose_name=_('Кому'), related_name='notifications', on_delete=CASCADE)

@@ -97,7 +97,8 @@ class TeacherRequestTests(TestCase):
         self.assertContains(admin.get(reverse('admin:judge_teacherrequest_changelist')), 'Асанова')
         page = admin.get(reverse('admin:judge_teacherrequest_change', args=[row.id]))
         self.assertContains(page, 'Школа № 5')
-        self.assertContains(page, 'name="rights"', count=4)
+        self.assertContains(page, 'name="rights"', count=5)
+        self.assertContains(page, 'name="rights" value="tests">')   # «Тесты» is not ticked by itself
         self.assertContains(page, 'value="reject"')
         # Not for ordinary users.
         self.assertNotEqual(self.client_of(self.user).get(
@@ -124,7 +125,16 @@ class TeacherRequestTests(TestCase):
         self.decide(TeacherRequest.objects.get(), action='approve',
                     rights=['courses', 'problems', 'classes', 'ort'])
         self.assertIsNone(self.profile().teacher_rights)
+        self.assertFalse(self.profile().has_teacher_right('tests'))   # given only by hand
         self.assertEqual(self.client_of(self.user).get(reverse('my_problems')).status_code, 200)
+
+    def test_approve_with_tests_keeps_a_list(self):
+        self.send()
+        self.decide(TeacherRequest.objects.get(), action='approve',
+                    rights=['courses', 'problems', 'classes', 'ort', 'tests'])
+        profile = self.profile()
+        self.assertEqual(profile.teacher_rights, ['courses', 'problems', 'classes', 'ort', 'tests'])
+        self.assertTrue(profile.has_teacher_right('tests'))
 
     def test_approve_needs_a_right(self):
         self.send()
@@ -203,6 +213,7 @@ class TeacherRequestTests(TestCase):
         self.assertIsNone(old.teacher_rights)
         for key in ('courses', 'problems', 'classes', 'ort'):
             self.assertTrue(old.has_teacher_right(key))
+        self.assertFalse(old.has_teacher_right('tests'))
         self.assertFalse(self.profile().has_teacher_right('courses'))
 
     def test_rights_take_away_sections(self):

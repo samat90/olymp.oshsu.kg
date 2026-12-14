@@ -1,0 +1,1147 @@
+"""Section "Тесты": the teacher's tests (questions, settings, results, checking, live mode, export) and the
+student's side (entering by code or link, taking a test, the result, appeals)."""
+import json
+import secrets
+from datetime import datetime
+from functools import wraps
+from io import BytesIO
+
+from django.contrib.auth.decorators import login_required
+from django.core import signing
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Count, Max, Q
+from django.http import Http404, HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_POST
+
+from judge.models import (AICheckAllowance, AICheckUsage, AIKey, Exam, ExamAnswer, ExamAppeal, ExamAttempt,
+                          ExamBlock, ExamDecision, ExamEvent, GroupMember, Notification, Quiz, QuizQuestion)
+from judge.models.exam import CODE_ALPHABET, CODE_LENGTH, new_exam_code, new_exam_key
+from judge.models.interface import MiscConfig
+from judge.utils import exam_ai, exams
+from judge.utils.excel import safe_cell
+from judge.utils.exams import ExamError
+from judge.utils.notifications import notify
+from judge.views.quiz_editor import copy_question, editor_config, new_key, renumber
+
+GUEST_COOKIE = 'ex_guest'
+GUEST_SALT = 'exam-guest'
+MAX_EXAMS = 300
+PAGE = 30
+EVENT_KINDS = {ExamEvent.HIDDEN, ExamEvent.BLUR, ExamEvent.FULLSCREEN, ExamEvent.COPY, ExamEvent.PASTE,
+               ExamEvent.PRINTSCREEN, ExamEvent.CONTEXT}
+TABS = ('summary', 'questions', 'students', 'review', 'events', 'appeals', 'similar')
+
+
+def message(request, text, status=400, back=None):
+    return render(request, 'exam/message.html', {'title': _('Тесты'), 'message': text,
+                                                 'back': back or reverse('exam_home')}, status=status)
+
+
+def json_error(text, status=400):
+    return JsonResponse({'error': str(text)}, status=status)
+
+
+def read_json(request):
+    try:
+        body = json.loads(request.body or b'{}')
+    except ValueError:
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
+def teacher_only(view):
+    """Teachers with the right «Тесты» and site admins."""
+    @wraps(view)
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        if not Exam.may_create(request.user):
+            return message(request, _('Создание тестов включает администратор.'),
+                           status=403)
+        return view(request, *args, **kwargs)
+    return wrapper
+
+
+def own_exam(request, key):
+    exam = Exam.objects.select_related('pool', 'group', 'author__user').filter(key=key, is_deleted=False).first()
+    if exam is None or not exam.can_edit(request.user):
+        raise Http404()
+    return exam
+
+
+def exam_view(view):
+    """The author's (or an admin's) page of one test: `exam` instead of the key."""
+    @wraps(view)
+    @login_required
+    def wrapper(request, key, *args, **kwargs):
+        exam = own_exam(request, key)
+        return view(request, exam, *args, **kwargs)
+    return wrapper
+
+
+def safe_next(request, default):
+    target = request.POST.get('next') or ''
+    if target.startswith('?'):   # only a tab of the default page
+        target = default.split('?')[0] + target
+    if target and url_has_allowed_host_and_scheme(target, {request.get_host()}, require_https=request.is_secure()):
+        return target
+    return default
+
+
+def back_to(request, exam, tab=None):
+    default = reverse('exam_answers', args=[exam.key]) + ('?tab=%s' % tab if tab else '')
+    return redirect(safe_next(request, default))
+
+
+# ---------------------------------------------------------------- home: the teacher's tests, the student's works
+
+def home(request):
+    context = {'title': _('Тесты'), 'kinds': exams.KINDS, 'code': ''}
+    user = request.user
+    if user.is_authenticated:
+        context['can_create'] = Exam.may_create(user)
+        context['is_teacher'] = user.profile.is_teacher
+        if context['can_create']:
+            rows = Exam.objects.filter(author=request.profile, is_deleted=False).select_related('group') \
+                .annotate(done=Count('attempts', filter=Q(attempts__status__in=ExamAttempt.DONE)),
+                          active=Count('attempts', filter=Q(attempts__status=ExamAttempt.ACTIVE))) \
+                .order_by('-updated', '-id')
+            query = request.GET.get('q', '').strip()[:100]
+            if query:
+                rows = rows.filter(title__icontains=query)
+            context['query'] = query
+            context['page'] = Paginator(rows, PAGE).get_page(request.GET.get('page'))
+            context['groups'] = exams.teacher_groups(request.profile)
+            context['review'] = dict(ExamAnswer.objects.filter(
+                attempt__exam__author=request.profile, attempt__exam__is_deleted=False, needs_review=True,
+                attempt__status__in=ExamAttempt.DONE).values('attempt__exam_id').annotate(c=Count('id'))
+                .values_list('attempt__exam_id', 'c'))
+        context['works'] = my_works(request.profile)
+        context['is_admin'] = Exam.is_admin(user)
+    return render(request, 'exam/home.html', context)
+
+
+def my_works(profile):
+    """The student's tests: the last attempt of each, newest first."""
+    rows = ExamAttempt.objects.filter(profile=profile, exam__is_deleted=False, exam__is_hidden=False) \
+        .select_related('exam').order_by('-started')[:200]
+    seen, works = set(), []
+    for attempt in rows:
+        if attempt.exam_id in seen:
+            continue
+        seen.add(attempt.exam_id)
+        attempt.shown = exams.result_visible(attempt)
+        works.append(attempt)
+    return works[:50]
+
+
+def enter(request):
+    """A code typed on the home page (or the quiz join page): letters go to a test."""
+    code = ''.join(ch for ch in (request.GET.get('code') or '').upper() if ch.isalnum())[:CODE_LENGTH]
+    if len(code) == CODE_LENGTH and Exam.objects.filter(code=code, is_deleted=False).exists():
+        return redirect('exam_start', code=code)
+    return render(request, 'exam/home.html', {
+        'title': _('Тесты'), 'code': code, 'code_error': _('Тест с таким кодом не найден') if code else '',
+        'works': my_works(request.profile) if request.user.is_authenticated else [],
+        'can_create': request.user.is_authenticated and Exam.may_create(request.user),
+        'kinds': exams.KINDS}, status=404 if code else 200)
+
+
+@teacher_only
+@require_POST
+def create(request):
+    if not request.user.is_superuser and \
+            Exam.objects.filter(author=request.profile, is_deleted=False).count() >= MAX_EXAMS:
+        return message(request, _('Не больше %d тестов.') % MAX_EXAMS)
+    kind = request.POST.get('kind') if request.POST.get('kind') in exams.KIND_NAMES else 'control'
+    title = ' '.join(request.POST.get('title', '').split())[:160] or str(exams.KIND_NAMES[kind])
+    mode = Exam.LIVE if request.POST.get('mode') == Exam.LIVE else Exam.SELF
+    group = exams.teacher_groups(request.profile).filter(id=request.POST.get('group') or 0).first()
+    with transaction.atomic():
+        pool = Quiz.objects.create(author=request.profile, title=title[:120], key=new_key(), purpose=Quiz.EXAM,
+                                   access=Quiz.LINK)
+        cfg = exams.preset(kind)
+        if group is not None:
+            cfg['access'] = 'group'
+            cfg['guests'] = False
+        exam = Exam.objects.create(author=request.profile, title=title, key=new_exam_key(), code=new_exam_code(),
+                                   pool=pool, group=group, kind=kind, mode=mode, settings=cfg)
+    return redirect('exam_questions', key=exam.key)
+
+
+# ---------------------------------------------------------------- the teacher's pages of one test
+
+def dashboard_context(request, exam, tab):
+    cfg = exams.settings_of(exam)
+    return {
+        'exam': exam, 'cfg': cfg, 'tab': tab, 'kind_name': exams.KIND_NAMES.get(exam.kind, exam.kind),
+        'link': request.build_absolute_uri(reverse('exam_start', args=[exam.code])),
+        'questions_count': exam.pool.questions.count(), 'blocks': exam.blocks.exists(),
+        'counts': exams.overview(exam),
+    }
+
+
+@exam_view
+def dashboard(request, exam):
+    exams.close_overdue(exam)
+    exam_ai.resume_waiting(exam)
+    context = dashboard_context(request, exam, 'overview')
+    context['title'] = exam.title
+    context['recent'] = exam.attempts.select_related('profile__user').order_by('-started')[:8]
+    context['length'] = len(exams.build_variant(exam, 'preview', context['cfg'])) if context['questions_count'] or \
+        context['blocks'] else 0
+    context['journal'] = exam.group_id and exam_in_journal(exam)
+    return render(request, 'exam/dashboard.html', context)
+
+
+def exam_in_journal(exam):
+    from judge.models import HomeworkItem
+    return HomeworkItem.objects.filter(exam=exam, homework__is_deleted=False).select_related('homework').first()
+
+
+@exam_view
+@ensure_csrf_cookie
+def questions(request, exam):
+    context = dashboard_context(request, exam, 'questions')
+    config = editor_config(exam.pool, exam)
+    context.update({'title': _('Вопросы: %s') % exam.title, 'quiz': exam.pool, 'config': config,
+                    'has_attempts': exam.attempts.exists()})
+    return render(request, 'exam/questions.html', context)
+
+
+def parse_time(value):
+    value = (value or '').strip()
+    if not value:
+        return None
+    try:
+        moment = datetime.strptime(value, '%Y-%m-%dT%H:%M')
+    except ValueError:
+        return None
+    return timezone.make_aware(moment, timezone.get_current_timezone())
+
+
+@exam_view
+def settings_page(request, exam):
+    error = ''
+    if request.method == 'POST':
+        error = save_settings(request, exam)
+        if not error:
+            return redirect(reverse('exam_settings', args=[exam.key]) + '?saved=1')
+    context = dashboard_context(request, exam, 'settings')
+    context.update({
+        'title': _('Настройки: %s') % exam.title, 'error': error, 'saved': request.GET.get('saved'),
+        'groups': exams.teacher_groups(exam.author), 'kinds': exams.KINDS,
+        'block_rows': exams.block_counts(exam), 'difficulties': QuizQuestion.DIFFICULTIES,
+        'topics': sorted(set(exam.pool.questions.exclude(topic='').values_list('topic', flat=True)) |
+                         set(bank_topics(exam.author))),
+        'ai_left': exam_ai.remaining(exam.author), 'ai_limit': exam_ai.daily_limit(exam.author),
+        'opens': timezone.localtime(exam.opens_at).strftime('%Y-%m-%dT%H:%M') if exam.opens_at else '',
+        'closes': timezone.localtime(exam.closes_at).strftime('%Y-%m-%dT%H:%M') if exam.closes_at else '',
+    })
+    return render(request, 'exam/settings.html', context)
+
+
+def bank_topics(profile):
+    bank = exams.bank_of(profile, create=False)
+    if bank is None:
+        return []
+    return bank.questions.exclude(topic='').values_list('topic', flat=True).distinct()[:200]
+
+
+def save_settings(request, exam):
+    post = request.POST
+    title = ' '.join(post.get('title', '').split())[:160]
+    if not title:
+        return _('Введите название теста')
+    kind = post.get('kind') if post.get('kind') in exams.KIND_NAMES else exam.kind
+    raw = {key: post.get(key) for key in exams.BASE if key in post}
+    for flag in ('guests', 'required_all', 'shuffle_questions', 'shuffle_options', 'one_per_page', 'progress',
+                 'graded', 'partial', 'appeals', 'show_violations', 'notify_open', 'notify_graded') + \
+            exams.PROTECTION_ITEMS:
+        raw[flag] = post.get(flag) == 'on'
+    raw['thresholds'] = {'5': post.get('t5'), '4': post.get('t4'), '3': post.get('t3')}
+    raw['allowed'] = post.get('allowed', '')
+    if kind != exam.kind and post.get('apply_preset') == 'on':
+        cfg = exams.preset(kind)
+    else:
+        cfg = exams.clean_settings(raw, kind, base=exams.settings_of(exam))
+    opens, closes = parse_time(post.get('opens_at')), parse_time(post.get('closes_at'))
+    if opens and closes and closes <= opens:
+        return _('Время закрытия должно быть позже открытия')
+    group = exams.teacher_groups(exam.author).filter(id=post.get('group') or 0).first()
+    if cfg['access'] == 'group' and group is None:
+        return _('Чтобы пускать только учеников класса, выберите класс')
+    mode = Exam.LIVE if post.get('mode') == Exam.LIVE else Exam.SELF
+    if mode != exam.mode and exam.attempts.filter(status=ExamAttempt.ACTIVE).exists():
+        return _('Режим нельзя поменять, пока тест кто-то пишет')
+    exam.title = title
+    exam.description = post.get('description', '').replace('\r\n', '\n').strip()[:3000]
+    exam.kind, exam.mode, exam.group, exam.settings = kind, mode, group, cfg
+    exam.opens_at, exam.closes_at = opens, closes
+    exam.reminded = False
+    with transaction.atomic():
+        exam.save()
+        Quiz.objects.filter(id=exam.pool_id).update(title=title[:120])
+        save_blocks(exam, post)
+    return ''
+
+
+def save_blocks(exam, post):
+    """Rows of the blocks table: source, topic, difficulty, count, points (empty rows are dropped)."""
+    sources = post.getlist('block_source')
+    topics = post.getlist('block_topic')
+    levels = post.getlist('block_difficulty')
+    counts = post.getlist('block_count')
+    points = post.getlist('block_points')
+    rows = []
+    for n, source in enumerate(sources[:20]):
+        try:
+            count = int(counts[n])
+        except (IndexError, ValueError):
+            continue
+        if count <= 0:
+            continue
+        try:
+            value = float(points[n].replace(',', '.')) if n < len(points) and points[n].strip() else None
+        except ValueError:
+            value = None
+        if value is not None and not 0 <= value <= 100:
+            value = None
+        level = levels[n] if n < len(levels) and levels[n] in dict(QuizQuestion.DIFFICULTIES) else ''
+        rows.append(ExamBlock(exam=exam, order=n, source=ExamBlock.BANK if source == 'bank' else ExamBlock.POOL,
+                              topic=' '.join((topics[n] if n < len(topics) else '').split())[:60],
+                              difficulty=level, count=min(count, 100), points=value))
+    exam.blocks.all().delete()
+    ExamBlock.objects.bulk_create(rows)
+
+
+@exam_view
+@require_POST
+def toggle(request, exam):
+    action = request.POST.get('action')
+    if action == 'open':
+        if not exam.pool.questions.exists() and not exam.blocks.exists():
+            return message(request, _('Добавьте вопросы, потом открывайте тест.'),
+                           back=reverse('exam_questions', args=[exam.key]))
+        first = not exam.is_open and not exam.attempts.exists()
+        exam.is_open = True
+        exam.save(update_fields=['is_open', 'updated'])
+        cfg = exams.settings_of(exam)
+        if first and exam.group_id and cfg['notify_open']:
+            members = GroupMember.objects.filter(group_id=exam.group_id, is_removed=False) \
+                .values_list('profile_id', flat=True)
+            notify(list(members), Notification.EXAM, {'what': 'open', 'test': exam.title},
+                   url=reverse('exam_start', args=[exam.code]))
+        if cfg['journal'] == 'auto' and exam.group_id:
+            exams.push_to_journal(exam, request.profile)
+    elif action == 'close':
+        exam.is_open = False
+        exam.save(update_fields=['is_open', 'updated'])
+    return redirect(safe_next(request, reverse('exam_dashboard', args=[exam.key])))
+
+
+@exam_view
+@require_POST
+def delete(request, exam):
+    Exam.objects.filter(id=exam.id).update(is_deleted=True, is_open=False)
+    Quiz.objects.filter(id=exam.pool_id).update(is_deleted=True)
+    return redirect('exam_home')
+
+
+@exam_view
+@require_POST
+def duplicate(request, exam):
+    if not request.user.is_superuser and \
+            Exam.objects.filter(author=request.profile, is_deleted=False).count() >= MAX_EXAMS:
+        return message(request, _('Не больше %d тестов.') % MAX_EXAMS)
+    with transaction.atomic():
+        title = (_('Копия: %s') % exam.title)[:160]
+        pool = Quiz.objects.create(author=request.profile, title=title[:120], key=new_key(), purpose=Quiz.EXAM,
+                                   access=Quiz.LINK)
+        for question in exam.pool.questions.order_by('order', 'id').prefetch_related('options'):
+            copy_question(question, pool, question.order)
+        copy = Exam.objects.create(author=request.profile, title=title, description=exam.description,
+                                   key=new_exam_key(), code=new_exam_code(), pool=pool, group=exam.group,
+                                   kind=exam.kind, mode=exam.mode, settings=exam.settings)
+        ExamBlock.objects.bulk_create([ExamBlock(exam=copy, order=b.order, source=b.source, topic=b.topic,
+                                                 difficulty=b.difficulty, count=b.count, points=b.points)
+                                       for b in exam.blocks.all()])
+    return redirect('exam_dashboard', key=copy.key)
+
+
+@exam_view
+@require_POST
+def journal(request, exam):
+    try:
+        homework = exams.push_to_journal(exam, request.profile)
+    except ExamError as e:
+        return message(request, str(e), back=reverse('exam_settings', args=[exam.key]))
+    return redirect('class_homework', group_id=homework.group_id, homework_id=homework.id)
+
+
+# ---------------------------------------------------------------- results
+
+@exam_view
+def answers(request, exam):
+    exams.close_overdue(exam)
+    exam_ai.resume_waiting(exam)
+    tab = request.GET.get('tab') if request.GET.get('tab') in TABS else 'summary'
+    context = dashboard_context(request, exam, 'answers')
+    context.update({'title': _('Ответы: %s') % exam.title, 'sub': tab})
+    cfg = context['cfg']
+    attempts = exam.attempts.select_related('profile__user').order_by('-started')
+    if tab == 'summary':
+        counted = exams.counted_attempts(exam, cfg)
+        done = list(counted.values())
+        context['counted'] = sorted(done, key=lambda a: a.name.lower())
+        context['active'] = attempts.filter(status=ExamAttempt.ACTIVE)
+        percents = [a.percent for a in done if a.status != ExamAttempt.ANNULLED]
+        context['average'] = round(sum(percents) / len(percents), 1) if percents else None
+        grades = {}
+        for attempt in done:
+            if attempt.grade:
+                grades[attempt.grade] = grades.get(attempt.grade, 0) + 1
+        context['grades'] = sorted(grades.items(), key=lambda kv: kv[0], reverse=True) \
+            if cfg['scale'] == 'five' else []
+        context['histogram'] = histogram(percents)
+    elif tab == 'questions':
+        done = exam.attempts.filter(status__in=ExamAttempt.DONE)
+        context['stats'] = exams.question_stats(exam, done)
+    elif tab == 'students':
+        context['page'] = Paginator(attempts, 50).get_page(request.GET.get('page'))
+    elif tab == 'review':
+        queue = list(exams.review_queue(exam)[:100])
+        for answer in queue:
+            answer.entry = answer.attempt.variant[answer.index]
+        context['queue'] = queue
+        context['ai_failed'] = ExamAnswer.objects.filter(attempt__exam=exam, needs_review=True,
+                                                         ai_status__in=('error', 'limit', 'wait')).count()
+        context['ai_left'] = exam_ai.remaining(exam.author)
+    elif tab == 'events':
+        context['flagged'] = attempts.filter(Q(events__gt=0) | Q(answers__is_fast=True)).distinct()[:300]
+    elif tab == 'appeals':
+        rows = list(ExamAppeal.objects.filter(answer__attempt__exam=exam).select_related(
+            'answer__attempt__profile__user').order_by('status', '-created')[:200])
+        for appeal in rows:
+            appeal.entry = appeal.answer.attempt.variant[appeal.answer.index]
+            appeal.value_text = exams.value_text(appeal.entry, appeal.answer.value)
+        context['appeals'] = rows
+    elif tab == 'similar':
+        rows = list(exam.similar_pairs.select_related('first__attempt__profile__user',
+                                                      'second__attempt__profile__user')[:500])
+        context['groups'] = similar_groups(rows)
+    return render(request, 'exam/answers.html', context)
+
+
+def similar_groups(pairs):
+    """Joins pairs of similar answers into groups, so five equal answers show as one group, not ten pairs."""
+    parent = {}
+
+    def root(answer_id):
+        while parent.setdefault(answer_id, answer_id) != answer_id:
+            parent[answer_id] = parent[parent[answer_id]]
+            answer_id = parent[answer_id]
+        return answer_id
+
+    answers, best = {}, {}
+    for pair in pairs:
+        answers[pair.first_id], answers[pair.second_id] = pair.first, pair.second
+        parent[root(pair.first_id)] = root(pair.second_id)
+    for pair in pairs:
+        key = root(pair.first_id)
+        best[key] = max(best.get(key, 0), pair.score)
+    groups = {}
+    for answer_id, answer in answers.items():
+        groups.setdefault(root(answer_id), []).append(answer)
+    result = []
+    for key, members in groups.items():
+        members.sort(key=lambda answer: answer.attempt.name)
+        texts = []
+        for answer in members:
+            for text in texts:
+                if text['value'] == answer.value:
+                    text['answers'].append(answer)
+                    break
+            else:
+                texts.append({'value': answer.value, 'answers': [answer]})
+        result.append({'score': best[key], 'index': members[0].index, 'answers': members, 'texts': texts})
+    result.sort(key=lambda group: (group['index'], -group['score']))
+    return result
+
+
+def histogram(percents):
+    bins = [0] * 10
+    for value in percents:
+        bins[min(int(value // 10), 9)] += 1
+    top = max(bins) or 1
+    return [{'label': '%d–%d' % (n * 10, n * 10 + 10), 'count': c, 'height': round(100 * c / top)}
+            for n, c in enumerate(bins)]
+
+
+def own_attempt(exam, attempt_id):
+    return get_object_or_404(ExamAttempt.objects.select_related('profile__user'), id=attempt_id, exam=exam)
+
+
+@exam_view
+def attempt_page(request, exam, attempt_id):
+    attempt = own_attempt(exam, attempt_id)
+    if exams.overdue(attempt):
+        attempt = exams.submit(attempt, by_timer=True)
+    by_index = {a.index: a for a in attempt.answers.select_related('graded_by__user').prefetch_related('appeals')}
+    rows = []
+    for index, entry in enumerate(attempt.variant):
+        answer = by_index.get(index)
+        rows.append({'index': index, 'entry': entry, 'answer': answer,
+                     'value': exams.value_text(entry, answer.value) if answer else ''})
+    context = dashboard_context(request, exam, 'answers')
+    context.update({
+        'title': '%s: %s' % (exam.title, attempt.name), 'attempt': attempt, 'rows': rows,
+        'events': attempt.event_log.all()[:500], 'decisions': attempt.decisions.select_related('teacher__user'),
+        'actions': ExamDecision.ACTIONS, 'event_names': dict(ExamEvent.KINDS),
+        'others': exam.attempts.filter(profile=attempt.profile, guest_token=attempt.guest_token)
+        .exclude(id=attempt.id).order_by('started') if attempt.profile_id or attempt.guest_token else [],
+    })
+    return render(request, 'exam/attempt.html', context)
+
+
+@exam_view
+@require_POST
+def grade(request, exam, answer_id):
+    answer = get_object_or_404(ExamAnswer.objects.select_related('attempt'), id=answer_id, attempt__exam=exam)
+    if answer.attempt.status in (ExamAttempt.ACTIVE, ExamAttempt.ANNULLED):
+        return message(request, _('Эту работу сейчас нельзя оценить.'))
+    points = request.POST.get('points')
+    if points in (None, '') and request.POST.get('use_ai') and answer.ai_points is not None:
+        points = answer.ai_points
+    try:
+        exams.grade_answer(answer, request.profile, points, request.POST.get('comment', ''))
+    except ExamError as e:
+        if request.headers.get('x-requested-with') == 'fetch':
+            return json_error(e)
+        return message(request, str(e))
+    if request.headers.get('x-requested-with') == 'fetch':
+        attempt = ExamAttempt.objects.get(id=answer.attempt_id)
+        return JsonResponse({'ok': True, 'score': attempt.score, 'grade': attempt.grade, 'status': attempt.status})
+    return back_to(request, exam, 'review')
+
+
+@exam_view
+@require_POST
+def accept_ai(request, exam):
+    """All AI suggestions of the review queue (or of one question) become the points."""
+    queue = ExamAnswer.objects.filter(attempt__exam=exam, needs_review=True, ai_points__isnull=False,
+                                      ai_status='done').exclude(attempt__status=ExamAttempt.ANNULLED)
+    if request.POST.get('question'):
+        queue = queue.filter(question_key=request.POST.get('question'))
+    for answer in queue.select_related('attempt')[:500]:
+        exams.grade_answer(answer, request.profile, answer.ai_points, answer.teacher_comment)
+    return back_to(request, exam, 'review')
+
+
+@exam_view
+@require_POST
+def ai_recheck(request, exam):
+    cfg = exams.settings_of(exam)
+    if cfg['ai_check'] == 'off':
+        return message(request, _('Проверка ИИ выключена в настройках теста.'),
+                       back=reverse('exam_settings', args=[exam.key]))
+    ids = list(ExamAnswer.objects.filter(attempt__exam=exam, needs_review=True,
+                                         ai_status__in=('error', 'limit', 'wait', 'queued'))
+               .values_list('id', flat=True)[:500])
+    exam_ai.recheck(exam, ids)
+    return back_to(request, exam, 'review')
+
+
+@exam_view
+@require_POST
+def decide(request, exam, attempt_id):
+    attempt = own_attempt(exam, attempt_id)
+    try:
+        exams.decide(attempt, request.profile, request.POST.get('action'), request.POST.get('points'),
+                     request.POST.get('reason'))
+    except ExamError as e:
+        return message(request, str(e), back=reverse('exam_attempt', args=[exam.key, attempt.id]))
+    return redirect('exam_attempt', key=exam.key, attempt_id=attempt.id)
+
+
+@exam_view
+@require_POST
+def finish_attempt(request, exam, attempt_id):
+    """The teacher hands in a student's work (a student who left the room, a frozen phone)."""
+    attempt = own_attempt(exam, attempt_id)
+    exams.submit(attempt)
+    return redirect(safe_next(request, reverse('exam_attempt', args=[exam.key, attempt.id])))
+
+
+@exam_view
+@require_POST
+def reply_appeal(request, exam, appeal_id):
+    appeal = get_object_or_404(ExamAppeal.objects.select_related('answer__attempt'), id=appeal_id,
+                               answer__attempt__exam=exam)
+    try:
+        exams.reply_appeal(appeal, request.profile, request.POST.get('decision') == 'accept',
+                           request.POST.get('reply'), request.POST.get('points'))
+    except ExamError as e:
+        return message(request, str(e), back=reverse('exam_answers', args=[exam.key]) + '?tab=appeals')
+    return back_to(request, exam, 'appeals')
+
+
+@exam_view
+def export(request, exam):
+    """Excel: the results, every answer, the recorded events."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font
+
+    exams.close_overdue(exam)
+    cfg = exams.settings_of(exam)
+    attempts = list(exam.attempts.select_related('profile__user').prefetch_related('answers').order_by('started'))
+    counted = {a.id for a in exams.counted_attempts(exam, cfg).values()}
+    book = Workbook()
+    sheet = book.active
+    sheet.title = _('Итоги')[:31]
+    bold = Font(bold=True)
+    head = [_('Ученик'), _('Логин'), _('Группа'), _('Попытка'), _('Засчитана'), _('Статус'), _('Начало'), _('Сдано'),
+            _('Баллы'), _('Из'), '%', _('Оценка'), _('Снято баллов'), _('Событий')]
+    sheet.append(head)
+    for cell in sheet[1]:
+        cell.font = bold
+    status_names = dict(ExamAttempt.STATUSES)
+    class_title = exam.group.title if exam.group_id else ''
+    for attempt in attempts:
+        sheet.append([safe_cell(attempt.name), safe_cell(attempt.profile.user.username if attempt.profile_id else ''),
+                      safe_cell(attempt.guest_group or (class_title if attempt.profile_id else '')), attempt.number,
+                      _('да') if attempt.id in counted else '',
+                      str(status_names.get(attempt.status, attempt.status)), local(attempt.started),
+                      local(attempt.submitted), attempt.score, attempt.max_score, attempt.percent, attempt.grade,
+                      attempt.penalty, attempt.events])
+    details = book.create_sheet(_('Ответы')[:31])
+    details.append([_('Ученик'), _('Попытка'), _('Вопрос'), _('Текст вопроса'), _('Ответ'), _('Верный ответ'),
+                    _('Баллы'), _('Из'), _('Баллы ИИ'), _('Комментарий'), _('Время, с')])
+    for cell in details[1]:
+        cell.font = bold
+    for attempt in attempts:
+        by_index = {a.index: a for a in attempt.answers.all()}
+        for index, entry in enumerate(attempt.variant):
+            answer = by_index.get(index)
+            details.append([safe_cell(attempt.name), attempt.number, index + 1,
+                            safe_cell((entry.get('source_text') or '')[:500]),
+                            safe_cell(exams.value_text(entry, answer.value) if answer else ''),
+                            safe_cell(entry.get('correct') or ''), answer.points if answer else 0, entry['points'],
+                            answer.ai_points if answer else None,
+                            safe_cell((answer.teacher_comment or answer.ai_comment) if answer else ''),
+                            round(answer.time_ms / 1000, 1) if answer else None])
+    events = book.create_sheet(_('Нарушения')[:31])
+    events.append([_('Ученик'), _('Попытка'), _('Время'), _('Событие'), _('Подробности'), _('Засчитано')])
+    for cell in events[1]:
+        cell.font = bold
+    names = dict(ExamEvent.KINDS)
+    for event in ExamEvent.objects.filter(attempt__exam=exam).select_related('attempt__profile__user') \
+            .order_by('attempt_id', 'time')[:20000]:
+        events.append([safe_cell(event.attempt.name), event.attempt.number, local(event.time),
+                       str(names.get(event.kind, event.kind)), safe_cell(event.detail),
+                       _('да') if event.counted else _('повтор')])
+    for ws in (sheet, details, events):
+        for column in ws.columns:
+            width = max(len(str(c.value or '')) for c in column[:200])
+            ws.column_dimensions[column[0].column_letter].width = min(max(width + 2, 8), 60)
+    buf = BytesIO()
+    book.save(buf)
+    response = HttpResponse(buf.getvalue(),
+                            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    response['Content-Disposition'] = 'attachment; filename="test-%s.xlsx"' % exam.code
+    return response
+
+
+def local(moment):
+    return timezone.localtime(moment).strftime('%d.%m.%Y %H:%M:%S') if moment else ''
+
+
+# ---------------------------------------------------------------- live mode (the teacher's screen)
+
+@exam_view
+@ensure_csrf_cookie
+def live(request, exam):
+    context = dashboard_context(request, exam, 'live')
+    context.update({'title': _('Вживую: %s') % exam.title, 'live': exams.live_state(exam),
+                    'qr': reverse('exam_qr', args=[exam.code]),
+                    'join_url': request.build_absolute_uri(reverse('exam_home')),
+                    'state_url': reverse('exam_live_state', args=[exam.key]),
+                    'action_url': reverse('exam_live_action', args=[exam.key])})
+    return render(request, 'exam/live.html', context)
+
+
+def live_payload(exam):
+    state = exams.live_state(exam)
+    attempts = exam.attempts.exclude(status=ExamAttempt.ANNULLED)
+    joined = attempts.count()
+    index = state.get('index', 0)
+    total = exams.live_length(exam)
+    data = {'status': state['status'], 'index': index, 'total': total, 'joined': joined,
+            'writing': attempts.filter(status=ExamAttempt.ACTIVE).count(),
+            'answered': exams.live_answered(exam, index) if state['status'] == 'question' else 0,
+            'opened': state.get('opened')}
+    sample = attempts.order_by('started').first()
+    if sample is not None and state['status'] == 'question' and index < len(sample.variant):
+        entry = sample.variant[index]
+        type_name = str(dict(QuizQuestion.TYPES).get(entry['type'], entry['type']))
+        data['question'] = {'text': entry['text'], 'type': type_name, 'points': entry['points']}
+    return data
+
+
+@exam_view
+def live_state(request, exam):
+    return JsonResponse(live_payload(exam))
+
+
+@exam_view
+@require_POST
+def live_action(request, exam):
+    action = read_json(request).get('action') or request.POST.get('action')
+    if action not in ('start', 'next', 'prev', 'finish', 'reset'):
+        return json_error(_('Неизвестное действие'))
+    if exam.mode != Exam.LIVE:
+        return json_error(_('Тест не в живом режиме'))
+    if action == 'start' and not exam.pool.questions.exists() and not exam.blocks.exists():
+        return json_error(_('Вопросов нет.'))
+    if action == 'reset' and exam.attempts.exists():
+        return json_error(_('Тест уже писали: начните его копию.'))
+    exams.live_action(exam, action)
+    return JsonResponse(live_payload(Exam.objects.get(id=exam.id)))
+
+
+# ---------------------------------------------------------------- the question bank
+
+@teacher_only
+def bank(request):
+    bank = exams.bank_of(request.profile)
+    rows = bank.questions.order_by('order', 'id').prefetch_related('options')
+    query = request.GET.get('q', '').strip()[:100]
+    topic = request.GET.get('topic', '').strip()[:60]
+    level = request.GET.get('difficulty', '')
+    kind = request.GET.get('type', '')
+    if query:
+        rows = rows.filter(text__icontains=query)
+    if topic:
+        rows = rows.filter(topic__iexact=topic)
+    if level in dict(QuizQuestion.DIFFICULTIES):
+        rows = rows.filter(difficulty=level)
+    if kind in dict(QuizQuestion.TYPES):
+        rows = rows.filter(type=kind)
+    topics = bank.questions.exclude(topic='').values('topic').annotate(c=Count('id')).order_by('topic')
+    return render(request, 'exam/bank.html', {
+        'title': _('Банк вопросов'), 'bank': bank, 'page': Paginator(rows, 50).get_page(request.GET.get('page')),
+        'query': query, 'topic': topic, 'level': level, 'kind': kind, 'topics': topics,
+        'total': bank.questions.count(), 'types': QuizQuestion.TYPES, 'difficulties': QuizQuestion.DIFFICULTIES,
+        'my_exams': Exam.objects.filter(author=request.profile, is_deleted=False).select_related('pool')
+        .order_by('-updated')[:100],
+        'my_quizzes': Quiz.objects.filter(author=request.profile, is_deleted=False, purpose=Quiz.QUIZ)
+        .annotate(n=Count('questions')).filter(n__gt=0).order_by('-updated')[:100],
+        'done': request.GET.get('done'),
+    })
+
+
+@teacher_only
+@ensure_csrf_cookie
+def bank_edit(request):
+    bank = exams.bank_of(request.profile)
+    return render(request, 'exam/bank_edit.html', {'title': _('Банк вопросов: редактор'), 'quiz': bank,
+                                                   'config': editor_config(bank)})
+
+
+def copy_into(questions, target, topic=''):
+    """Copies questions to the end of a test or the bank; returns how many."""
+    from judge.views.quiz_editor import question_limit
+    room = question_limit(target) - target.questions.count()
+    order = (target.questions.aggregate(m=Max('order'))['m'] or 0) + 1
+    added = 0
+    with transaction.atomic():
+        for question in questions[:max(room, 0)]:
+            if question.type in QuizQuestion.EXAM_ONLY and target.purpose == Quiz.QUIZ:
+                continue
+            copy = copy_question(question, target, order)
+            if topic and not copy.topic:
+                QuizQuestion.objects.filter(id=copy.id).update(topic=topic[:60])
+            order += 1
+            added += 1
+        renumber(target)
+    Quiz.objects.filter(id=target.id).update(updated=timezone.now())
+    return added
+
+
+@teacher_only
+@require_POST
+def bank_import(request):
+    """Questions of one of my quizzes or tests go to the bank."""
+    bank = exams.bank_of(request.profile)
+    source = Quiz.objects.filter(key=request.POST.get('quiz'), author=request.profile, is_deleted=False) \
+        .exclude(purpose=Quiz.BANK).first()
+    if source is None:
+        raise Http404()
+    topic = ' '.join(request.POST.get('topic', '').split())[:60]
+    added = copy_into(list(source.questions.order_by('order', 'id').prefetch_related('options')), bank, topic)
+    return redirect(reverse('exam_bank') + '?done=%d' % added)
+
+
+@teacher_only
+@require_POST
+def bank_to_exam(request):
+    """Chosen bank questions are copied into a test."""
+    bank = exams.bank_of(request.profile)
+    exam = Exam.objects.filter(key=request.POST.get('exam'), is_deleted=False).first()
+    if exam is None or not exam.can_edit(request.user):
+        raise Http404()
+    ids = [int(i) for i in request.POST.getlist('q') if i.isdigit()]
+    chosen = list(bank.questions.filter(id__in=ids).order_by('order', 'id').prefetch_related('options'))
+    if not chosen:
+        return message(request, _('Отметьте вопросы, которые нужно добавить.'), back=reverse('exam_bank'))
+    copy_into(chosen, exam.pool)
+    return redirect('exam_questions', key=exam.key)
+
+
+@exam_view
+@require_POST
+def exam_to_bank(request, exam):
+    """All questions of a test are saved to the bank (to build variants from them later)."""
+    bank = exams.bank_of(exam.author)
+    added = copy_into(list(exam.pool.questions.order_by('order', 'id').prefetch_related('options')), bank)
+    return redirect(reverse('exam_bank') + '?done=%d' % added)
+
+
+@teacher_only
+@require_POST
+def bank_delete(request):
+    bank = exams.bank_of(request.profile)
+    ids = [int(i) for i in request.POST.getlist('q') if i.isdigit()]
+    bank.questions.filter(id__in=ids).delete()
+    renumber(bank)
+    return redirect(safe_next(request, reverse('exam_bank')))
+
+
+# ---------------------------------------------------------------- the site admin's page
+
+def admin_only(view):
+    @wraps(view)
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        if not Exam.is_admin(request.user):
+            raise Http404()
+        return view(request, *args, **kwargs)
+    return wrapper
+
+
+@admin_only
+def admin_page(request):
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'limit':
+            try:
+                limit = max(int(request.POST.get('limit', '')), 0)
+            except ValueError:
+                limit = exam_ai.DEFAULT_LIMIT
+            MiscConfig.objects.filter(key='test_ai_check_limit').delete()
+            MiscConfig.objects.create(key='test_ai_check_limit', value=str(limit))
+        elif action in ('hide', 'unhide'):
+            Exam.objects.filter(id=request.POST.get('exam') or 0).update(is_hidden=action == 'hide')
+        elif action == 'allowance':
+            profile_id = request.POST.get('profile') or 0
+            value = request.POST.get('daily_limit', '').strip()
+            if request.POST.get('unlimited') == 'on':
+                AICheckAllowance.objects.update_or_create(profile_id=profile_id, defaults={'daily_limit': None})
+            elif value.isdigit():
+                AICheckAllowance.objects.update_or_create(profile_id=profile_id,
+                                                          defaults={'daily_limit': min(int(value), 100000)})
+            else:   # empty: back to the common limit
+                AICheckAllowance.objects.filter(profile_id=profile_id).delete()
+        return redirect(safe_next(request, reverse('exam_admin')))
+    rows = Exam.objects.select_related('author__user').annotate(n=Count('attempts')).order_by('-updated')
+    query = request.GET.get('q', '').strip()[:100]
+    if query:
+        rows = rows.filter(Q(title__icontains=query) | Q(author__user__username__icontains=query) |
+                           Q(code__iexact=query))
+    today = timezone.localdate()
+    usage = AICheckUsage.objects.filter(day=today).select_related('profile__user').order_by('-count')[:50]
+    for row in usage:
+        row.limit = exam_ai.daily_limit(row.profile)
+    return render(request, 'exam/admin.html', {
+        'title': _('Тесты: администрирование'), 'page': Paginator(rows, 50).get_page(request.GET.get('page')),
+        'query': query, 'limit': exam_ai.daily_limit_default(), 'usage': usage,
+        'allowances': AICheckAllowance.objects.select_related('profile__user').order_by('profile__user__username'),
+        'keys': AIKey.objects.select_related('owner__user'), 'teachers': teachers_with_right(),
+    })
+
+
+def teachers_with_right():
+    from judge.models import Profile
+    rows = Profile.objects.filter(is_teacher=True).select_related('user').order_by('user__username')
+    return [p for p in rows[:500] if p.has_teacher_right('tests')]
+
+
+# ---------------------------------------------------------------- the student's side
+
+def guest_token(request):
+    raw = request.COOKIES.get(GUEST_COOKIE)
+    if raw:
+        try:
+            return signing.loads(raw, salt=GUEST_SALT)
+        except signing.BadSignature:
+            pass
+    return ''
+
+
+def set_guest_cookie(response, token):
+    response.set_cookie(GUEST_COOKIE, signing.dumps(token, salt=GUEST_SALT), max_age=30 * 86400, httponly=True,
+                        samesite='Lax')
+
+
+def open_exam(code):
+    code = (code or '').upper()
+    if len(code) != CODE_LENGTH or any(ch not in CODE_ALPHABET for ch in code):
+        raise Http404()
+    exam = Exam.objects.select_related('pool', 'author__user', 'group').filter(code=code, is_deleted=False).first()
+    if exam is None or exam.is_hidden:
+        raise Http404()
+    return exam
+
+
+def owner_of(request):
+    """(profile, guest token) of the person at the page."""
+    if request.user.is_authenticated:
+        return request.profile, ''
+    return None, guest_token(request)
+
+
+def password_ok(request, exam):
+    return exam.id in request.session.get('exam_pw', [])
+
+
+@ensure_csrf_cookie
+def start_page(request, code):
+    exam = open_exam(code)
+    cfg = exams.settings_of(exam)
+    profile, token = owner_of(request)
+    current = exams.active_attempt(exam, profile, token) if (profile or token) else None
+    if current is not None:
+        return redirect('exam_take', code=exam.code)
+    problem = exams.entry_problem(exam, request.user, cfg, token, password_ok(request, exam))
+    previous = list(exams.attempts_of(exam, profile, token).exclude(status=ExamAttempt.ACTIVE)
+                    .order_by('-started')) if (profile or token) else []
+    for attempt in previous:
+        attempt.shown = exams.result_visible(attempt, cfg)
+    left = exams.attempts_left(exam, cfg, profile, token) if (profile or token) else cfg['attempts'] or None
+    length = exams.live_length(exam) if exam.mode == Exam.LIVE else \
+        (sum(b.count for b in exam.blocks.all()) or exam.pool.questions.count())
+    return render(request, 'exam/start.html', {
+        'title': exam.title, 'exam': exam, 'cfg': cfg, 'kind_name': exams.KIND_NAMES.get(exam.kind, ''),
+        'problem': problem, 'previous': previous, 'left': left,
+        'length': length, 'error': request.GET.get('error', '')[:200], 'is_author': exam.can_edit(request.user),
+        'live': exams.live_state(exam),
+    })
+
+
+@require_POST
+def go(request, code):
+    exam = open_exam(code)
+    cfg = exams.settings_of(exam)
+    profile, token = owner_of(request)
+    back = reverse('exam_start', args=[exam.code])
+    if cfg['password'] and not password_ok(request, exam) and not exam.can_edit(request.user):
+        if request.POST.get('password', '') != cfg['password']:
+            return redirect(back + '?error=' + _('Неверный пароль'))
+        request.session['exam_pw'] = (request.session.get('exam_pw', []) + [exam.id])[-50:]
+    problem = exams.entry_problem(exam, request.user, cfg, token, True)
+    if problem:
+        return redirect(back + '?error=' + problem)
+    new_guest = False
+    name = group = ''
+    if profile is None:
+        name = ' '.join(request.POST.get('name', '').split())[:120]
+        group = ' '.join(request.POST.get('group', '').split())[:60]
+        if len(name) < 3:
+            return redirect(back + '?error=' + _('Напишите фамилию и имя'))
+        if not token:
+            token = secrets.token_urlsafe(18)
+            new_guest = True
+    if exams.active_attempt(exam, profile, token) is None:
+        left = exams.attempts_left(exam, cfg, profile, token)
+        if left is not None and left <= 0:
+            return redirect(back + '?error=' + _('Попытки закончились'))
+        try:
+            exams.start(exam, request, profile=profile, guest_name=name, guest_group=group, token=token)
+        except ExamError as e:
+            return redirect(back + '?error=' + str(e))
+    response = redirect('exam_take', code=exam.code)
+    if new_guest:
+        set_guest_cookie(response, token)
+    return response
+
+
+def my_attempt(request, exam):
+    profile, token = owner_of(request)
+    if profile is None and not token:
+        return None
+    return exams.active_attempt(exam, profile, token)
+
+
+@never_cache
+@ensure_csrf_cookie
+def take(request, code):
+    exam = open_exam(code)
+    attempt = my_attempt(request, exam)
+    if attempt is None:
+        return redirect('exam_start', code=exam.code)
+    exams.check_presence(attempt, request)
+    cfg = exams.settings_of(exam)
+    saved = {a.index: a.value for a in attempt.answers.all()}
+    total = len(attempt.variant)
+    config = {
+        'code': exam.code, 'title': exam.title,
+        'questions': [exams.public_entry(e, i, total) for i, e in enumerate(attempt.variant)],
+        'answers': {str(k): exams.match_to_page(attempt.variant[k], v) for k, v in saved.items()
+                    if 0 <= k < total},
+        'position': attempt.position,
+        'left': max(int((attempt.deadline - timezone.now()).total_seconds()), 0) if attempt.deadline else None,
+        'settings': {k: cfg[k] for k in ('one_per_page', 'navigation', 'progress', 'required_all', 'fullscreen',
+                                         'watermark', 'no_copy', 'track_leave', 'printscreen', 'protection',
+                                         'show_violations', 'theme')},
+        'watermark': watermark_text(request, attempt),
+        'events': attempt.events,
+        'urls': {'answer': reverse('exam_answer', args=[exam.code]), 'event': reverse('exam_event', args=[exam.code]),
+                 'submit': reverse('exam_submit', args=[exam.code]), 'state': reverse('exam_state', args=[exam.code]),
+                 'start': reverse('exam_start', args=[exam.code])},
+        'live': exam.mode == Exam.LIVE, 'liveState': exams.live_state(exam),
+    }
+    return render(request, 'exam/take.html', {'title': exam.title, 'exam': exam, 'config': config,
+                                              'attempt': attempt, 'cfg': cfg})
+
+
+def watermark_text(request, attempt):
+    who = request.user.username if request.user.is_authenticated else attempt.guest_name
+    return '%s · %s' % (who, timezone.localtime().strftime('%d.%m %H:%M'))
+
+
+@require_POST
+def answer_api(request, code):
+    exam = open_exam(code)
+    attempt = my_attempt(request, exam)
+    if attempt is None:
+        return json_error(_('Работа уже сдана или время вышло.'), 409)
+    body = read_json(request)
+    try:
+        index = int(body.get('index'))
+    except (TypeError, ValueError):
+        return json_error(_('Нет такого вопроса.'))
+    try:
+        answer = exams.save_answer(attempt, index, body.get('value'), body.get('time_ms'))
+    except ExamError as e:
+        return json_error(e, 409 if attempt.status != ExamAttempt.ACTIVE else 400)
+    return JsonResponse({'ok': True, 'index': answer.index})
+
+
+@require_POST
+def event_api(request, code):
+    exam = open_exam(code)
+    attempt = my_attempt(request, exam)
+    if attempt is None:
+        return JsonResponse({'ok': False})
+    body = read_json(request)
+    kind = body.get('kind')
+    if kind not in EVENT_KINDS:
+        return json_error(_('Неизвестное событие'))
+    exams.record_event(attempt, kind, str(body.get('detail') or '')[:200], exams.ip_of(request))
+    return JsonResponse({'ok': True, 'events': ExamAttempt.objects.filter(id=attempt.id)
+                        .values_list('events', flat=True).first()})
+
+
+@require_POST
+def submit_api(request, code):
+    exam = open_exam(code)
+    attempt = my_attempt(request, exam)
+    if attempt is None:
+        return JsonResponse({'ok': True, 'url': reverse('exam_start', args=[exam.code])})
+    cfg = exams.settings_of(exam)
+    if cfg['required_all'] or any(e.get('required') for e in attempt.variant):
+        answered = set(attempt.answers.exclude(value=None).values_list('index', flat=True))
+        missing = [i + 1 for i, e in enumerate(attempt.variant)
+                   if (cfg['required_all'] or e.get('required')) and i not in answered and e['type'] != 'poll']
+        if missing and not read_json(request).get('timer'):
+            return json_error(_('Ответьте на обязательные вопросы: %s') % ', '.join(map(str, missing[:20])))
+    attempt = exams.submit(attempt)
+    return JsonResponse({'ok': True, 'url': reverse('exam_result', args=[exam.code, attempt.id])})
+
+
+@never_cache
+def state_api(request, code):
+    exam = open_exam(code)
+    attempt = my_attempt(request, exam)
+    data = {'active': attempt is not None, 'live': exams.live_state(exam)}
+    if attempt is not None:
+        data['left'] = max(int((attempt.deadline - timezone.now()).total_seconds()), 0) if attempt.deadline else None
+        data['events'] = attempt.events
+    else:
+        last = exams.attempts_of(exam, *owner_of(request)).order_by('-started').first() \
+            if any(owner_of(request)) else None
+        data['url'] = reverse('exam_result', args=[exam.code, last.id]) if last else \
+            reverse('exam_start', args=[exam.code])
+    return JsonResponse(data)
+
+
+def result(request, code, attempt_id):
+    exam = open_exam(code)
+    profile, token = owner_of(request)
+    attempt = get_object_or_404(ExamAttempt, id=attempt_id, exam=exam)
+    mine = (profile is not None and attempt.profile_id == profile.id) or \
+        (profile is None and token and attempt.guest_token == token)
+    if not mine:
+        if exam.can_edit(request.user):
+            return redirect('exam_attempt', key=exam.key, attempt_id=attempt.id)
+        raise Http404()
+    if attempt.status == ExamAttempt.ACTIVE:
+        return redirect('exam_take', code=exam.code)
+    cfg = exams.settings_of(exam)
+    shown = exams.result_visible(attempt, cfg)
+    rows = []
+    if shown in ('answers', 'full'):
+        by_index = {a.index: a for a in attempt.answers.prefetch_related('appeals')}
+        for index, entry in enumerate(attempt.variant):
+            answer = by_index.get(index)
+            rows.append({'index': index, 'entry': entry, 'answer': answer,
+                         'value': exams.value_text(entry, answer.value) if answer else ''})
+    left = exams.attempts_left(exam, cfg, profile, token)
+    return render(request, 'exam/result.html', {
+        'title': exam.title, 'exam': exam, 'attempt': attempt, 'cfg': cfg, 'shown': shown, 'rows': rows,
+        'appeal_open': exams.appeal_open(attempt, cfg), 'retry': exam.accepting() and (left is None or left > 0),
+        'violations': attempt.events if cfg['show_violations'] else None,
+    })
+
+
+@login_required
+@require_POST
+def appeal(request, code, answer_id):
+    exam = open_exam(code)
+    answer = get_object_or_404(ExamAnswer.objects.select_related('attempt'), id=answer_id, attempt__exam=exam,
+                               attempt__profile=request.profile)
+    try:
+        exams.create_appeal(answer, request.POST.get('text'))
+    except ExamError as e:
+        return message(request, str(e), back=reverse('exam_result', args=[exam.code, answer.attempt_id]))
+    return redirect(reverse('exam_result', args=[exam.code, answer.attempt_id]) + '#q%d' % (answer.index + 1))
+
+
+def qr_code(request, code):
+    import qrcode
+    import qrcode.image.svg
+    exam = open_exam(code)
+    url = request.build_absolute_uri(reverse('exam_start', args=[exam.code]))
+    image = qrcode.make(url, image_factory=qrcode.image.svg.SvgPathImage, box_size=10, border=1)
+    buf = BytesIO()
+    image.save(buf)
+    response = HttpResponse(buf.getvalue(), content_type='image/svg+xml')
+    response['Cache-Control'] = 'public, max-age=3600'
+    return response

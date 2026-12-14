@@ -11,8 +11,12 @@
     var NEW_OPTIONS = {single: 4, multi: 4, order: 4, poll: 3, code: 4};
     var DATA_DEFAULTS = {
         word: {word: ''}, text: {answers: [], tolerance: 0}, code: {input: false},
-        slider: {min: 0, max: 100, step: 1, answer: 50, tolerance: 5, unit: ''}, pin: {x: 50, y: 50, r: 10}
+        slider: {min: 0, max: 100, step: 1, answer: 50, tolerance: 5, unit: ''}, pin: {x: 50, y: 50, r: 10},
+        match: {pairs: [['', ''], ['', ''], ['', '']]}, fill: {template: ''}, number: {answer: 0, tolerance: 0, unit: ''}
     };
+    // A test or the question bank (points, topics, difficulty, criteria; no game preview or timer).
+    var EX = C.exam || null;
+    var MAX_PAIRS = 8, MAX_CRITERIA = 8, MAX_PARAMS = 6;
     var TIMES = [5, 10, 20, 30, 60, 90, 120, 240];
     var SAVE_DELAY = 800;
     var TYPES = {};
@@ -141,11 +145,19 @@
     }
 
     function payload(q) {
-        return {
+        var body = {
             type: q.type, text: q.text, code: q.code, code_language: q.code_language, time_limit: q.time_limit,
             weight: q.weight, explanation: q.explanation, data: q.data, video: q.video || '',
             options: q.options.map(function (o) { return {id: o.id || null, text: o.text, is_correct: o.is_correct, image: o.image}; })
         };
+        if (EX) {
+            body.topic = q.topic || '';
+            body.difficulty = q.difficulty || '';
+            body.points = q.points;
+            body.required = !!q.required;
+            body.rubric = q.rubric || {};
+        }
+        return body;
     }
 
     function changed(q, now) {
@@ -317,7 +329,7 @@
 
     function openPicker() {
         if (questions.length >= C.maxQuestions) {
-            window.alert(L('Не больше ') + C.maxQuestions + L(' вопросов в викторине'));
+            window.alert(L('Не больше ') + C.maxQuestions + (EX ? L(' вопросов') : L(' вопросов в викторине')));
             return;
         }
         $('#qe-picker').hidden = false;
@@ -476,7 +488,7 @@
             el('span', {'class': 'qe-qnum', text: L('Вопрос ') + (questions.indexOf(q) + 1)}),
             typeSelect,
             el('span', {'class': 'qe-spacer'}),
-            el('button', {type: 'button', 'class': 'qe-btn qe-small' + (showPreview ? ' qe-on' : ''), onclick: togglePreview},
+            EX ? null : el('button', {type: 'button', 'class': 'qe-btn qe-small' + (showPreview ? ' qe-on' : ''), onclick: togglePreview},
                 [icon('fa-mobile'), L(' Предпросмотр')]),
             el('button', {type: 'button', 'class': 'qe-btn qe-small', title: L('Дублировать'), onclick: function () { duplicateQuestion(q); }},
                 [icon('fa-clone'), el('span', {text: L(' Копия')})]),
@@ -498,6 +510,14 @@
         var answer = answerBlock(q);
         if (answer) form.appendChild(answer);
 
+        if (EX) {
+            form.appendChild(examBlock(q));
+            form.appendChild(el('div', {'class': 'qe-panel'}, [
+                field(L('Пояснение после ответа'), textarea(q, {rows: 2, maxLength: 2000,
+                    placeholder: L('Необязательно: почему ответ именно такой')}, 'explanation'))
+            ]));
+            return;
+        }
         var timeInput = el('input', {type: 'number', min: 5, max: 240, step: 1, value: q.time_limit, 'data-field': 'time_limit',
             'aria-label': L('Секунд'),
             oninput: function (e) {
@@ -736,11 +756,185 @@
         }
         if (t === 'slider') return sliderEditor(q, panel);
         if (t === 'pin') return pinEditor(q, panel);
+        if (t === 'match') return matchEditor(q, panel);
+        if (t === 'fill') return fillEditor(q, panel);
+        if (t === 'number') return numberEditor(q, panel);
+        if (EX && t === 'open') return rubricEditor(q, panel);
         var notes = {
             cloud: L('Ответ до 30 символов, без очков.'),
             open: L('Ответ до 300 символов, без очков.')
         };
         panel.appendChild(el('p', {style: 'margin:0', text: notes[t] || ''}));
+        return panel;
+    }
+
+    /* ---------------- tests: points, topic, difficulty; new types; criteria ---------------- */
+
+    function examBlock(q) {
+        var panel = el('div', {'class': 'qe-panel'});
+        var topicId = 'qe-topics-list';
+        var grid = el('div', {'class': 'qe-grid2'});
+        var scored = TYPES[q.type].scored;
+        var fromCriteria = q.type === 'open' && q.rubric && (q.rubric.criteria || []).length;
+        if (scored) {
+            grid.appendChild(field(L('Баллы за вопрос'), input(q, {type: 'number', min: 0, max: 100, step: 'any', 'data-field': 'points',
+                disabled: fromCriteria ? true : null},
+                function () { return q.points; }, function (v) { q.points = v === '' ? 0 : Number(v); }),
+                fromCriteria ? L('Сумма баллов критериев.') : null));
+        }
+        var topic = input(q, {maxLength: 60, list: topicId, 'data-field': 'topic', placeholder: L('Тема')},
+            function () { return q.topic || ''; }, function (v) { q.topic = v; });
+        grid.appendChild(field(L('Тема'), el('div', {}, [topic, el('datalist', {id: topicId}, (EX.topics || []).map(function (t) {
+            return el('option', {value: t});
+        }))])));
+        var diff = el('select', {'data-field': 'difficulty', onchange: function (e) { q.difficulty = e.target.value; changed(q); }},
+            [el('option', {value: '', text: L('Не указана'), selected: !q.difficulty})].concat(EX.difficulties.map(function (d) {
+                return el('option', {value: d[0], text: d[1], selected: q.difficulty === d[0]});
+            })));
+        grid.appendChild(field(L('Сложность'), diff));
+        var req = el('label', {'class': 'qe-check-row'}, [
+            el('input', {type: 'checkbox', checked: !!q.required, onchange: function (e) { q.required = e.target.checked; changed(q); }}),
+            el('span', {text: L(' Обязательный вопрос')})
+        ]);
+        grid.appendChild(field('', req));
+        panel.appendChild(grid);
+        return panel;
+    }
+
+    function matchEditor(q, panel) {
+        var list = el('div', {'class': 'qe-pairs', 'data-field': 'pairs'});
+        function draw() {
+            list.innerHTML = '';
+            q.data.pairs = q.data.pairs || [];
+            q.data.pairs.forEach(function (pair, i) {
+                list.appendChild(el('div', {'class': 'qe-pair'}, [
+                    el('input', {type: 'text', maxLength: 200, value: pair[0], placeholder: L('Левая часть'), 'aria-label': L('Левая часть'),
+                        oninput: function (e) { pair[0] = e.target.value; changed(q); }}),
+                    el('span', {'class': 'qe-pair-arrow', 'aria-hidden': 'true', html: '&harr;'}),
+                    el('input', {type: 'text', maxLength: 200, value: pair[1], placeholder: L('Правая часть'), 'aria-label': L('Правая часть'),
+                        oninput: function (e) { pair[1] = e.target.value; changed(q); }}),
+                    el('button', {type: 'button', 'class': 'qe-btn qe-small qe-icon qe-danger', title: L('Убрать пару'), 'aria-label': L('Убрать пару'),
+                        disabled: q.data.pairs.length <= 2, onclick: function () { q.data.pairs.splice(i, 1); changed(q); draw(); }},
+                        [icon('fa-times')])
+                ]));
+            });
+            add.disabled = q.data.pairs.length >= MAX_PAIRS;
+        }
+        var add = el('button', {type: 'button', 'class': 'qe-btn qe-small', onclick: function () {
+            q.data.pairs.push(['', '']); changed(q); draw();
+        }}, [icon('fa-plus'), L(' Пара')]);
+        panel.appendChild(field(L('Пары (как правильно)'), list));
+        panel.appendChild(add);
+        draw();
+        return panel;
+    }
+
+    function fillEditor(q, panel) {
+        var area = el('textarea', {rows: 4, maxLength: 2000, 'data-field': 'template',
+            placeholder: L('Столица Кыргызстана — [[Бишкек]], а самое большое озеро — [[Иссык-Куль]].'),
+            oninput: function (e) { q.data.template = e.target.value; changed(q); draw(); }});
+        area.value = q.data.template || '';
+        var view = el('div', {'class': 'qe-fill-view'});
+        function draw() {
+            var text = q.data.template || '';
+            var n = 0;
+            view.innerHTML = esc(text).replace(/\[\[(.*?)\]\]/g, function (m, inner) {
+                n += 1;
+                return '<span class="qe-blank" title="' + esc(inner) + '">' + n + '</span>';
+            });
+        }
+        panel.appendChild(field(L('Текст с пропусками'), area,
+            L('Пропуск: [[ответ]], варианты через |: [[пять|5]]')));
+        panel.appendChild(view);
+        draw();
+        return panel;
+    }
+
+    function numberEditor(q, panel) {
+        q.data.params = q.data.params || {};
+        var grid = el('div', {'class': 'qe-grid2'}, [
+            numberInput(q, 'answer', L('Верный ответ')), numberInput(q, 'tolerance', L('Допуск (±)'), {min: 0}),
+            field(L('Единица'), input(q, {maxLength: 12, placeholder: L('см, кг, сом…'), 'data-field': 'unit'},
+                function () { return q.data.unit || ''; }, function (v) { q.data.unit = v; }))
+        ]);
+        panel.appendChild(grid);
+        var params = el('div', {'class': 'qe-params'});
+        var formula = input(q, {maxLength: 300, 'data-field': 'formula', placeholder: 'a * b + 1'},
+            function () { return q.data.formula || ''; }, function (v) { q.data.formula = v; });
+        function draw() {
+            params.innerHTML = '';
+            Object.keys(q.data.params).forEach(function (name) {
+                var spec = q.data.params[name];
+                function num(i, label) {
+                    return el('input', {type: 'number', step: 'any', value: spec[i], 'aria-label': label, title: label,
+                        oninput: function (e) { spec[i] = e.target.value === '' ? 0 : Number(e.target.value); changed(q); }});
+                }
+                params.appendChild(el('div', {'class': 'qe-param'}, [
+                    el('b', {text: '{' + name + '}'}), el('span', {text: L('от')}), num(0, L('от')), el('span', {text: L('до')}), num(1, L('до')),
+                    el('span', {text: L('шаг')}), num(2, L('шаг')),
+                    el('button', {type: 'button', 'class': 'qe-btn qe-small qe-icon qe-danger', title: L('Убрать'), 'aria-label': L('Убрать'),
+                        onclick: function () { delete q.data.params[name]; changed(q); draw(); }}, [icon('fa-times')])
+                ]));
+            });
+            addParam.disabled = Object.keys(q.data.params).length >= MAX_PARAMS;
+        }
+        var addParam = el('button', {type: 'button', 'class': 'qe-btn qe-small', onclick: function () {
+            var letters = 'abcdefghkmnpxyz'.split('');
+            var name = letters.filter(function (l) { return !(l in q.data.params); })[0];
+            if (!name) return;
+            q.data.params[name] = [1, 10, 1];
+            changed(q);
+            draw();
+        }}, [icon('fa-plus'), L(' Параметр')]);
+        var box = el('details', {'class': 'qe-params-box', open: Object.keys(q.data.params).length ? true : null}, [
+            el('summary', {text: L('Свои числа каждому ученику')}),
+            el('p', {'class': 'qe-hint', text: L('В тексте вопроса: {a}, {b}')}),
+            params, addParam,
+            field(L('Формула ответа'), formula, 'sqrt, abs, round, min, max, sin, cos, log, pi')
+        ]);
+        panel.appendChild(box);
+        draw();
+        return panel;
+    }
+
+    function rubricEditor(q, panel) {
+        q.rubric = q.rubric || {};
+        q.rubric.criteria = q.rubric.criteria || [];
+        var ref = el('textarea', {rows: 3, maxLength: 2000, 'data-field': 'rubric', placeholder: L('Как выглядит хороший ответ'),
+            oninput: function (e) { q.rubric.reference = e.target.value; changed(q); }});
+        ref.value = q.rubric.reference || '';
+        panel.appendChild(field(L('Эталонный ответ'), ref));
+        var list = el('div', {'class': 'qe-criteria'});
+        function total() {
+            return q.rubric.criteria.reduce(function (s, c) { return s + (Number(c.points) || 0); }, 0);
+        }
+        function draw() {
+            list.innerHTML = '';
+            q.rubric.criteria.forEach(function (c, i) {
+                list.appendChild(el('div', {'class': 'qe-criterion'}, [
+                    el('input', {type: 'text', maxLength: 300, value: c.text, placeholder: L('Критерий'),
+                        'aria-label': L('Критерий'), oninput: function (e) { c.text = e.target.value; changed(q); }}),
+                    el('input', {type: 'number', min: 0, max: 100, step: 'any', value: c.points, 'aria-label': L('Баллы'), title: L('Баллы'),
+                        oninput: function (e) { c.points = e.target.value === '' ? 0 : Number(e.target.value); q.points = total(); sum.textContent = fmt(q.points); changed(q); }}),
+                    el('button', {type: 'button', 'class': 'qe-btn qe-small qe-icon qe-danger', title: L('Убрать'), 'aria-label': L('Убрать'),
+                        onclick: function () { q.rubric.criteria.splice(i, 1); if (q.rubric.criteria.length) q.points = total(); changed(q); renderForm(); }},
+                        [icon('fa-times')])
+                ]));
+            });
+            add.disabled = q.rubric.criteria.length >= MAX_CRITERIA;
+        }
+        function fmt(v) { return String(Math.round(v * 100) / 100); }
+        var sum = el('b', {text: fmt(total())});
+        var add = el('button', {type: 'button', 'class': 'qe-btn qe-small', onclick: function () {
+            var first = !q.rubric.criteria.length;
+            q.rubric.criteria.push({text: '', points: 1});
+            q.points = total();
+            changed(q);
+            if (first) renderForm(); else { draw(); sum.textContent = fmt(q.points); }
+        }}, [icon('fa-plus'), L(' Критерий')]);
+        panel.appendChild(field(L('Критерии оценки'), list));
+        panel.appendChild(el('div', {'class': 'qe-row'}, [add, el('span', {'class': 'qe-hint', style: 'margin:0'}, [L('Всего баллов: '), sum])]));
+        draw();
         return panel;
     }
 
@@ -1144,7 +1338,7 @@
     }
 
     function start() {
-        initSettings();
+        if (!EX) initSettings();
         initImport();
         initPicker();
         renderList();

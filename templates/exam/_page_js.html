@@ -1,0 +1,20 @@
+<script>
+(function () {
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-copy]');
+        if (!b) return;
+        var input = document.querySelector(b.getAttribute('data-copy'));
+        input.select();
+        (navigator.clipboard ? navigator.clipboard.writeText(input.value) : Promise.reject()).catch(function () {
+            document.execCommand('copy');
+        });
+        var old = b.textContent;
+        b.textContent = {{ _('Скопировано')|tojson }};
+        setTimeout(function () { b.textContent = old; }, 1500);
+    });
+    document.addEventListener('submit', function (e) {
+        var text = e.target.getAttribute('data-confirm');
+        if (text && !window.confirm(text)) e.preventDefault();
+    });
+})();
+</script>

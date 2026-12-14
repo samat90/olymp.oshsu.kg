@@ -17,8 +17,8 @@ from judge.models.problem import LanguageLimit, License, Problem, ProblemCodeAli
     TranslatedProblemQuerySet
 from judge.models.problem_data import CHECKERS, ProblemData, ProblemTestCase, problem_data_storage, \
     problem_directory_file
-from judge.models.profile import Class, InstitutionRequest, Organization, OrganizationRequest, Profile, \
-    TEACHER_RIGHTS, WebAuthnCredential
+from judge.models.profile import Class, EXPLICIT_RIGHTS, IMPLICIT_RIGHTS, InstitutionRequest, Organization, \
+    OrganizationRequest, Profile, TEACHER_RIGHTS, WebAuthnCredential
 from judge.models.quiz import Answer as QuizAnswer, GameSession, Option as QuizOption, Player as QuizPlayer, \
     Question as QuizQuestion, Quiz, QuizReport
 from judge.models.runtime import Judge, Language, RuntimeVersion
@@ -30,6 +30,8 @@ from judge.models.workspace import WorkspaceFile
 from judge.models.classroom import GroupMember, Homework, HomeworkItem, HomeworkMark, StudyGroup  # noqa: I100
 from judge.models.teacher import TeacherProblem, TeacherRequest
 from judge.models.notification import Notification  # noqa: I100
+from judge.models.exam import AICheckAllowance, AICheckUsage, AIKey, Exam, ExamAnswer, ExamAppeal, ExamAttempt, \
+    ExamBlock, ExamDecision, ExamEvent, ExamSimilarity  # noqa: I100
 from judge.models.message import MESSAGE_MAX_LENGTH, PrivateMessage, UserBlock  # noqa: I100
 
 revisions.register(Profile, exclude=['points', 'last_access', 'ip', 'rating'])

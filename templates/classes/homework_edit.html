@@ -41,6 +41,15 @@
                         {% for lesson in lessons %}<option value="{{ lesson.id }}">{{ lesson.course.title }}: {{ lesson.title }}</option>{% endfor %}
                     </select></label>
             {% endif %}
+            {% if exams %}
+                <div class="st-add">
+                    <label class="st-field">{{ _('Мои тесты') }}
+                        <select class="st-select st-multi" name="exam" multiple size="4">
+                            {% for exam in exams %}<option value="{{ exam.id }}">{{ exam.title }} ({{ exam.code }})</option>{% endfor %}
+                        </select></label>
+                    <label class="st-field">{{ _('Зачёт от (в процентах)') }}<input class="st-input" type="number" min="1" max="100" name="target_exam" placeholder="50"></label>
+                </div>
+            {% endif %}
         </div>
         <div class="st-actions st-sticky"><button type="submit" class="st-btn st-btn-primary">{{ _('Сохранить') }}</button></div>
     </form>

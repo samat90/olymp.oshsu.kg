@@ -12,6 +12,10 @@ class Quiz(models.Model):
     PUBLIC = 'public'
     LINK = 'link'
     ACCESS = ((PUBLIC, _('Открытая')), (LINK, _('По ссылке')))
+    QUIZ = 'quiz'
+    EXAM = 'exam'
+    BANK = 'bank'
+    PURPOSES = ((QUIZ, _('Викторина')), (EXAM, _('Вопросы теста')), (BANK, _('Банк вопросов')))
     THEMES = (('steppe', _('Степь')), ('lake', _('Иссык-Куль')), ('night', _('Ночь')), ('felt', _('Шырдак')))
 
     author = models.ForeignKey(Profile, verbose_name=_('author'), related_name='quizzes', on_delete=CASCADE)
@@ -23,6 +27,10 @@ class Quiz(models.Model):
     access = models.CharField(verbose_name=_('access'), max_length=8, choices=ACCESS, default=PUBLIC)
     key = models.CharField(verbose_name=_('link key'), max_length=12, unique=True)
     is_hidden = models.BooleanField(verbose_name=_('hidden by admin'), default=False)
+    # A quiz is a game for everybody; the questions of a test and a teacher's bank are hidden quizzes that only
+    # their author sees (judge.models.exam).
+    purpose = models.CharField(verbose_name=_('purpose'), max_length=4, choices=PURPOSES, default=QUIZ,
+                               db_index=True)
     # Deleted by the author: gone from the site, kept for the reports of games already played.
     is_deleted = models.BooleanField(verbose_name=_('deleted by the author'), default=False)
     copied_from = models.ForeignKey('self', verbose_name=_('copied from'), null=True, blank=True, on_delete=SET_NULL,
@@ -85,6 +93,9 @@ class Quiz(models.Model):
         """Anyone may open, play and host a quiz unless an admin hid it."""
         if self.is_deleted:
             return False
+        if self.purpose != self.QUIZ:
+            # The questions of a test are no game for students: only their author (and admins) see them.
+            return self.can_edit(user)
         if not self.is_hidden:
             return True
         return user.is_authenticated and (self.author_id == user.profile.id or self.is_admin(user))
@@ -103,6 +114,9 @@ class Question(models.Model):
     POLL = 'poll'
     CLOUD = 'cloud'
     OPEN = 'open'
+    MATCH = 'match'
+    FILL = 'fill'
+    NUMBER = 'number'
     TYPES = (
         (SINGLE, _('Один вариант')),
         (TRUEFALSE, _('Верно / Неверно')),
@@ -116,8 +130,17 @@ class Question(models.Model):
         (POLL, _('Опрос')),
         (CLOUD, _('Облако слов')),
         (OPEN, _('Открытый ответ')),
+        (MATCH, _('Сопоставление')),
+        (FILL, _('Пропуски в тексте')),
+        (NUMBER, _('Числовой ответ')),
     )
     UNSCORED = (POLL, CLOUD, OPEN)
+    # Types only tests have: the live game does not show them.
+    EXAM_ONLY = (MATCH, FILL, NUMBER)
+    # Types a test cannot grade (opinions).
+    EXAM_UNSCORED = (POLL, CLOUD)
+    EASY, MEDIUM, HARD = 'easy', 'medium', 'hard'
+    DIFFICULTIES = ((EASY, _('Лёгкий')), (MEDIUM, _('Средний')), (HARD, _('Сложный')))
     WEIGHTS = ((1, _('Обычный')), (2, _('Двойные очки')), (0, _('Без очков')))
 
     quiz = models.ForeignKey(Quiz, verbose_name=_('quiz'), related_name='questions', on_delete=CASCADE)
@@ -134,6 +157,13 @@ class Question(models.Model):
     weight = models.PositiveSmallIntegerField(verbose_name=_('points'), choices=WEIGHTS, default=1)
     explanation = models.TextField(verbose_name=_('explanation'), max_length=2000, blank=True)
     data = models.JSONField(verbose_name=_('parameters'), default=dict, blank=True)
+    # For tests and the question bank.
+    topic = models.CharField(verbose_name=_('topic'), max_length=60, blank=True, db_index=True)
+    difficulty = models.CharField(verbose_name=_('difficulty'), max_length=6, choices=DIFFICULTIES, blank=True)
+    points = models.FloatField(verbose_name=_('points in a test'), default=1)
+    required = models.BooleanField(verbose_name=_('answer required'), default=False)
+    # An open answer: {'reference': text, 'criteria': [{'text', 'points'}]}; AI checks only with criteria.
+    rubric = models.JSONField(verbose_name=_('criteria'), default=dict, blank=True)
 
     class Meta:
         verbose_name = _('quiz question')

@@ -255,6 +255,8 @@ def edit(request, key):
             wanted = request.POST.get('quiz', '').strip()[:200]
             if wanted:
                 quiz = Quiz.objects.filter(key=quiz_key(wanted), is_deleted=False).first()
+                if quiz is not None and quiz.purpose != Quiz.QUIZ and quiz.author_id != request.profile.id:
+                    quiz = None
                 if quiz is None or not may_copy(quiz, request.user):
                     error = _('Викторина не найдена.')
                 else:

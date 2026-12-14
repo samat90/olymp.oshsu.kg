@@ -1,0 +1,137 @@
+{% extends "exam/base.html" %}
+
+{% block body %}
+<div class="ex">
+    <div class="ex-head">
+        <div>
+            <h1>{{ _('Тесты') }}</h1>
+        </div>
+        {% if can_create %}
+            <div class="ex-actions">
+                <a class="ex-btn" href="{{ url('exam_bank') }}"><i class="fa fa-database"></i> {{ _('Банк вопросов') }}</a>
+                {% if is_admin %}<a class="ex-btn" href="{{ url('exam_admin') }}"><i class="fa fa-shield"></i> {{ _('Администрирование') }}</a>{% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="ex-cols{% if not request.user.is_authenticated %} ex-cols-solo{% endif %}">
+        <div>
+            {% if can_create %}
+                <details class="ex-card ex-create"{% if not page or not page.object_list %} open{% endif %}>
+                    <summary><i class="fa fa-plus"></i> {{ _('Новый тест') }}<i class="fa fa-angle-down ex-create-arrow" aria-hidden="true"></i></summary>
+                    <form method="post" action="{{ url('exam_new') }}" class="ex-form" style="margin-top:12px">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                        <div class="ex-field">
+                            <label for="ex-title">{{ _('Название') }}</label>
+                            <input type="text" id="ex-title" name="title" maxlength="160" placeholder="{{ _('Название') }}">
+                        </div>
+                        <span class="ex-label">{{ _('Что это') }}</span>
+                        <div class="ex-kinds">
+                            {% for code, name in kinds %}
+                                <label class="ex-kind"><input type="radio" name="kind" value="{{ code }}"{% if loop.first %} checked{% endif %}>{{ name }}</label>
+                            {% endfor %}
+                        </div>
+                        <div class="ex-two">
+                            <div class="ex-field">
+                                <label for="ex-mode">{{ _('Как проходит') }}</label>
+                                <select id="ex-mode" name="mode">
+                                    <option value="self">{{ _('Каждый в своём темпе') }}</option>
+                                    <option value="live">{{ _('Вживую: учитель листает вопросы') }}</option>
+                                </select>
+                            </div>
+                            <div class="ex-field">
+                                <label for="ex-group">{{ _('Класс') }}</label>
+                                <select id="ex-group" name="group">
+                                    <option value="">{{ _('Без класса, по ссылке') }}</option>
+                                    {% for group in groups %}<option value="{{ group.id }}">{{ group.title }}</option>{% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="ex-btn ex-btn-primary">{{ _('Создать') }}</button>
+                    </form>
+                </details>
+
+                <div class="ex-head" style="margin-top:4px">
+                    <h2 style="margin:0">{{ _('Мои тесты') }}</h2>
+                    <form method="get" class="ex-inline" role="search">
+                        <input type="search" name="q" value="{{ query }}" placeholder="{{ _('Поиск по названию') }}" aria-label="{{ _('Поиск по названию') }}" style="width:220px">
+                    </form>
+                </div>
+                {% if page and page.object_list %}
+                    <div class="ex-list">
+                        {% for exam in page %}
+                            <div class="ex-item">
+                                <div class="ex-item-main">
+                                    <a class="ex-item-title" href="{{ url('exam_dashboard', exam.key) }}">{{ exam.title }}</a>
+                                    <div class="ex-item-meta">
+                                        {% set st = exam.status %}
+                                        {% if st == 'open' %}<span class="ex-badge ex-badge-good">{{ _('Открыт') }}</span>
+                                        {% elif st == 'scheduled' %}<span class="ex-badge ex-badge-info">{{ _('Откроется по времени') }}</span>
+                                        {% elif st == 'ended' %}<span class="ex-badge">{{ _('Время вышло') }}</span>
+                                        {% else %}<span class="ex-badge">{{ _('Закрыт') }}</span>{% endif %}
+                                        <span class="ex-code">{{ exam.code }}</span>
+                                        {% if exam.group %}<span><i class="fa fa-users"></i> {{ exam.group.title }}</span>{% endif %}
+                                        <span>{{ _('Сдали: %(n)s', n=exam.done) }}</span>
+                                        {% if exam.active %}<span>{{ _('Пишут: %(n)s', n=exam.active) }}</span>{% endif %}
+                                        {% if review.get(exam.id) %}<span class="ex-badge ex-badge-warn">{{ _('Проверить: %(n)s', n=review.get(exam.id)) }}</span>{% endif %}
+                                    </div>
+                                </div>
+                                <div class="ex-actions">
+                                    <a class="ex-btn ex-btn-sm" href="{{ url('exam_answers', exam.key) }}">{{ _('Ответы') }}</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if page.has_other_pages() %}
+                        <div class="ex-actions" style="margin-top:12px">
+                            {% if page.has_previous() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.previous_page_number() }}&q={{ query|urlencode }}">←</a>{% endif %}
+                            <span class="ex-muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+                            {% if page.has_next() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.next_page_number() }}&q={{ query|urlencode }}">→</a>{% endif %}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="ex-card ex-empty">{{ _('Тестов пока нет') if not query else _('Ничего не нашлось.') }}</div>
+                {% endif %}
+            {% elif is_teacher %}
+                <div class="ex-card ex-msg-info">
+                    <p style="margin:0">{{ _('Создание тестов включает администратор.') }}</p>
+                </div>
+            {% endif %}
+
+            {% if works %}
+                <h2 style="margin-top:18px">{{ _('Мои работы') }}</h2>
+                <div class="ex-list">
+                    {% for attempt in works %}
+                        <div class="ex-item">
+                            <div class="ex-item-main">
+                                <a class="ex-item-title" href="{{ url('exam_result', attempt.exam.code, attempt.id) if attempt.status != 'active' else url('exam_take', attempt.exam.code) }}">{{ attempt.exam.title }}</a>
+                                <div class="ex-item-meta">
+                                    <span>{{ attempt.started|date('d.m.Y H:i') }}</span>
+                                    {% if attempt.status == 'active' %}<span class="ex-badge ex-badge-info">{{ _('Пишу сейчас') }}</span>
+                                    {% elif attempt.status == 'checking' %}<span class="ex-badge ex-badge-warn">{{ _('На проверке') }}</span>
+                                    {% elif attempt.status == 'annulled' %}<span class="ex-badge ex-badge-bad">{{ _('Аннулирована') }}</span>
+                                    {% elif attempt.shown != 'none' %}
+                                        {% if attempt.grade %}<span class="ex-badge ex-badge-good">{{ _('Оценка: %(g)s', g=attempt.grade) }}</span>{% endif %}
+                                        <span>{{ attempt.score|floatformat(-1) }} / {{ attempt.max_score|floatformat(-1) }}</span>
+                                    {% else %}<span class="ex-badge">{{ _('Сдана') }}</span>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <aside>
+            <div class="ex-card">
+                <h2>{{ _('Войти по коду') }}</h2>
+                <form method="get" action="{{ url('exam_enter') }}" class="ex-join">
+                    <input type="text" name="code" maxlength="6" value="{{ code }}" autocomplete="off" autocapitalize="characters" placeholder="ABCDEF" aria-label="{{ _('Код теста') }}" required>
+                    <button type="submit" class="ex-btn ex-btn-primary">{{ _('Войти') }}</button>
+                </form>
+                {% if code_error %}<div class="ex-msg ex-msg-bad" style="margin-top:10px">{{ code_error }}</div>{% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

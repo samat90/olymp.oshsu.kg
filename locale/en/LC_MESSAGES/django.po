@@ -12279,3 +12279,1401 @@ msgstr "Existing organization to merge into."
 
 msgid "До 10 МБ."
 msgstr "Up to 10 MB."
+
+msgid "Самостоятельно"
+msgstr "On their own"
+
+msgid "Вживую на паре"
+msgstr "Live in class"
+
+msgid "Вопросы теста"
+msgstr "Test questions"
+
+msgid "Мой банк"
+msgstr "My bank"
+
+msgid "Пишет"
+msgstr "Writing"
+
+msgid "Сдана"
+msgstr "Submitted"
+
+msgid "Проверена"
+msgstr "Checked"
+
+msgid "Аннулирована"
+msgstr "Annulled"
+
+msgid "Гость"
+msgstr "Guest"
+
+msgid "Ушёл со вкладки"
+msgstr "Left the tab"
+
+msgid "Окно потеряло фокус"
+msgstr "Window lost focus"
+
+msgid "Вышел из полноэкранного режима"
+msgstr "Left full screen"
+
+msgid "Попытка копирования"
+msgstr "Copy attempt"
+
+msgid "Попытка вставки"
+msgstr "Paste attempt"
+
+msgid "Снимок экрана (PrintScreen)"
+msgstr "Screenshot (PrintScreen)"
+
+msgid "Правый клик"
+msgstr "Right click"
+
+msgid "Другое устройство"
+msgstr "Another device"
+
+msgid "Другой IP-адрес"
+msgstr "Another IP address"
+
+msgid "Слишком быстрый ответ"
+msgstr "Answer too fast"
+
+msgid "Без мер"
+msgstr "No action"
+
+msgid "Снять баллы"
+msgstr "Take off points"
+
+msgid "Аннулировать попытку"
+msgstr "Annul the attempt"
+
+msgid "Разрешить пересдачу"
+msgstr "Allow a retake"
+
+msgid "Вернуть попытку"
+msgstr "Restore the attempt"
+
+msgid "Ждёт ответа"
+msgstr "Waiting for an answer"
+
+msgid "Принята"
+msgstr "Accepted"
+
+msgid "Пусто: модель по умолчанию для провайдера."
+msgstr "Empty: the provider's default model."
+
+msgid "Меньше число: ключ пробуется раньше."
+msgstr "A smaller number is tried first."
+
+msgid "Пусто: общий ключ сайта."
+msgstr "Empty: a common key of the site."
+
+msgid "Пусто: без лимита."
+msgstr "Empty: no limit."
+
+msgid "Группа"
+msgstr "Group"
+
+msgid "Тесты"
+msgstr "Tests"
+
+msgid "Банк вопросов"
+msgstr "Question bank"
+
+msgid "Сопоставление"
+msgstr "Matching"
+
+msgid "Пропуски в тексте"
+msgstr "Fill in the blanks"
+
+msgid "Числовой ответ"
+msgstr "Number answer"
+
+msgid "Лёгкий"
+msgstr "Easy"
+
+msgid "Сложный"
+msgstr "Hard"
+
+msgid "Неизвестное имя в формуле: %s"
+msgstr "Unknown name in the formula: %s"
+
+msgid "Слишком большая степень"
+msgstr "The power is too large"
+
+msgid "Деление на ноль"
+msgstr "Division by zero"
+
+msgid "Факториал: только от 0 до 20"
+msgstr "Factorial: only from 0 to 20"
+
+msgid "Ошибка в функции %s"
+msgstr "Error in the function %s"
+
+msgid "В формуле можно только числа, параметры, + - * / // % ** и функции"
+msgstr "A formula may only have numbers, parameters, + - * / // % ** and functions"
+
+msgid "Формула записана с ошибкой"
+msgstr "The formula has an error"
+
+msgid "Слишком большое число"
+msgstr "The number is too large"
+
+msgid "Ответ формулы не число"
+msgstr "The formula's answer is not a number"
+
+msgid "Контрольная"
+msgstr "Exam"
+
+msgid "Входной тест"
+msgstr "Entry test"
+
+msgid "Картинка %d"
+msgstr "Picture %d"
+
+msgid "Тест недоступен."
+msgstr "The test is not available."
+
+msgid "Тест откроется %s."
+msgstr "The test opens %s."
+
+msgid "Тест сейчас не принимает ответы."
+msgstr "The test is not taking answers now."
+
+msgid "Войдите на сайт, чтобы пройти тест."
+msgstr "Log in to take the test."
+
+msgid "Тест только для учеников класса."
+msgstr "The test is only for students of the class."
+
+msgid "Вас нет в списке участников теста."
+msgstr "You are not on the list of the test."
+
+msgid "Работа уже сдана."
+msgstr "The work is already submitted."
+
+msgid "Время вышло, работа сдана."
+msgstr "Time is up, the work is submitted."
+
+msgid "Нет такого вопроса."
+msgstr "No such question."
+
+msgid "Этот вопрос сейчас закрыт."
+msgstr "This question is closed now."
+
+msgid "К прошлым вопросам вернуться нельзя."
+msgstr "You can't go back to earlier questions."
+
+msgid "Ответ не подходит к вопросу."
+msgstr "The answer doesn't fit the question."
+
+msgid "Баллы — это число."
+msgstr "Points must be a number."
+
+msgid "Неизвестное решение."
+msgstr "Unknown decision."
+
+msgid "Напишите причину решения."
+msgstr "Write the reason for the decision."
+
+msgid "Работа ещё не сдана."
+msgstr "The work is not submitted yet."
+
+msgid "Апелляции по этой работе уже не принимаются."
+msgstr "Appeals for this work are no longer accepted."
+
+msgid "Апелляция по этому вопросу уже подана."
+msgstr "An appeal for this question is already sent."
+
+msgid "По одному вопросу можно подать не больше двух апелляций."
+msgstr "You can send at most two appeals for one question."
+
+msgid "На апелляцию уже ответили."
+msgstr "The appeal already has an answer."
+
+msgid "Напишите ответ ученику."
+msgstr "Write an answer to the student."
+
+msgid "Выберите класс в настройках теста."
+msgstr "Choose a class in the test settings."
+
+msgid "Пара"
+msgstr "Pair"
+
+msgid "Не больше %d пар"
+msgstr "At most %d pairs"
+
+msgid "Текст с пропусками"
+msgstr "Text with blanks"
+
+msgid "Не больше %d пропусков"
+msgstr "At most %d blanks"
+
+msgid "Эталонный ответ"
+msgstr "Model answer"
+
+msgid "Критерий"
+msgstr "Criterion"
+
+msgid "Баллы за критерий"
+msgstr "Points for the criterion"
+
+msgid "Баллы за критерий: от 0 до %d"
+msgstr "Points for the criterion: from 0 to %d"
+
+msgid "Не больше %d критериев"
+msgstr "At most %d criteria"
+
+msgid "Тема: не больше 60 символов"
+msgstr "Topic: at most 60 characters"
+
+msgid "Баллы: от 0 до %d"
+msgstr "Points: from 0 to %d"
+
+msgid "Нужно минимум 2 пары"
+msgstr "At least 2 pairs are needed"
+
+msgid "Есть пустая пара"
+msgstr "There is an empty pair"
+
+msgid "Отметьте пропуски так: [[ответ]]"
+msgstr "Mark the blanks like this: [[answer]]"
+
+msgid "Без критериев ИИ этот ответ не проверит: его проверите вы"
+msgstr "Without criteria the AI won't check this answer: you will"
+
+msgid "Тест с таким кодом не найден"
+msgstr "No test with this code"
+
+msgid "Вопросы: %s"
+msgstr "Questions: %s"
+
+msgid "Настройки: %s"
+msgstr "Settings: %s"
+
+msgid "Введите название теста"
+msgstr "Enter the name of the test"
+
+msgid "Время закрытия должно быть позже открытия"
+msgstr "The closing time must be after the opening time"
+
+msgid "Чтобы пускать только учеников класса, выберите класс"
+msgstr "To let in only students of a class, choose the class"
+
+msgid "Режим нельзя поменять, пока тест кто-то пишет"
+msgstr "The mode can't change while someone is taking the test"
+
+msgid "Добавьте вопросы, потом открывайте тест."
+msgstr "Add questions, then open the test."
+
+msgid "Ответы: %s"
+msgstr "Answers: %s"
+
+msgid "Эту работу сейчас нельзя оценить."
+msgstr "This work can't be graded now."
+
+msgid "Проверка ИИ выключена в настройках теста."
+msgstr "AI checking is off in the test settings."
+
+msgid "Попытка"
+msgstr "Attempt"
+
+msgid "Засчитана"
+msgstr "Counted"
+
+msgid "Из"
+msgstr "Out of"
+
+msgid "Снято баллов"
+msgstr "Points taken off"
+
+msgid "Событий"
+msgstr "Events"
+
+msgid "да"
+msgstr "yes"
+
+msgid "Баллы ИИ"
+msgstr "AI points"
+
+msgid "Время, с"
+msgstr "Time, s"
+
+msgid "Нарушения"
+msgstr "Violations"
+
+msgid "Событие"
+msgstr "Event"
+
+msgid "Засчитано"
+msgstr "Counted"
+
+msgid "повтор"
+msgstr "repeat"
+
+msgid "Вживую: %s"
+msgstr "Live: %s"
+
+msgid "Тест не в живом режиме"
+msgstr "The test is not in live mode"
+
+msgid "Тест уже писали: начните его копию."
+msgstr "The test has been taken already: start its copy."
+
+msgid "Банк вопросов: редактор"
+msgstr "Question bank: editor"
+
+msgid "Отметьте вопросы, которые нужно добавить."
+msgstr "Mark the questions to add."
+
+msgid "Тесты: администрирование"
+msgstr "Tests: administration"
+
+msgid "Неверный пароль"
+msgstr "Wrong password"
+
+msgid "Напишите фамилию и имя"
+msgstr "Write your last and first name"
+
+msgid "Попытки закончились"
+msgstr "No attempts left"
+
+msgid "Работа уже сдана или время вышло."
+msgstr "The work is already submitted or time is up."
+
+msgid "Неизвестное событие"
+msgstr "Unknown event"
+
+msgid "Ответьте на обязательные вопросы: %s"
+msgstr "Answer the required questions: %s"
+
+msgid "Этот тип вопроса есть только в тестах"
+msgstr "This question type is only in tests"
+
+msgid "Не больше %d вопросов"
+msgstr "At most %d questions"
+
+msgid "Мои тесты"
+msgstr "My tests"
+
+msgid "Вопрос %(n)s"
+msgstr "Question %(n)s"
+
+msgid "б."
+msgstr "p."
+
+msgid "Ответ дан очень быстро"
+msgstr "Answered very fast"
+
+msgid "Верный ответ:"
+msgstr "Correct answer:"
+
+msgid "Пояснение:"
+msgstr "Explanation:"
+
+msgid "Учитель:"
+msgstr "Teacher:"
+
+msgid "ИИ:"
+msgstr "AI:"
+
+msgid "уверенность %(c)s%%"
+msgstr "confidence %(c)s%%"
+
+msgid "похоже на текст ИИ"
+msgstr "looks like AI text"
+
+msgid "Комментарий ученику"
+msgstr "Comment to the student"
+
+msgid "Поставить"
+msgstr "Set"
+
+msgid "Апелляция:"
+msgstr "Appeal:"
+
+msgid "Ответ учителя:"
+msgstr "Teacher's answer:"
+
+msgid "Объясните, почему ответ стоит больше баллов"
+msgstr "Explain why the answer deserves more points"
+
+msgid "Текст апелляции"
+msgstr "Appeal text"
+
+msgid "Отправить учителю"
+msgstr "Send to the teacher"
+
+msgid "Откуда"
+msgstr "From"
+
+msgid "любая"
+msgstr "any"
+
+msgid "Сколько вопросов"
+msgstr "How many questions"
+
+msgid "как в вопросе"
+msgstr "as in the question"
+
+msgid "Баллов за вопрос"
+msgstr "Points per question"
+
+msgid "Убрать блок"
+msgstr "Remove the block"
+
+msgid "Так видит ученик"
+msgstr "How the student sees it"
+
+msgid "Скопировано"
+msgstr "Copied"
+
+msgid "Записанных событий"
+msgstr "Recorded events"
+
+msgid "Вживую"
+msgstr "Live"
+
+msgid "Откроется по времени"
+msgstr "Opens on schedule"
+
+msgid "Закрыт"
+msgstr "Closed"
+
+msgid "Разделы теста"
+msgstr "Test sections"
+
+msgid "Обзор"
+msgstr "Overview"
+
+msgid "Тесты в админке"
+msgstr "Tests in the admin"
+
+msgid "Ключи ИИ"
+msgstr "AI keys"
+
+msgid "Название, автор или код"
+msgstr "Name, author or code"
+
+msgid "Попыток"
+msgstr "Attempts"
+
+msgid "Тестов нет."
+msgstr "No tests."
+
+msgid "Лимит проверок ИИ"
+msgstr "AI check limit"
+
+msgid "Проверок в день"
+msgstr "Checks per day"
+
+msgid "Свой лимит учителя"
+msgstr "Teacher's own limit"
+
+msgid "Учитель"
+msgstr "Teacher"
+
+msgid "Лимит"
+msgstr "Limit"
+
+msgid "Применить"
+msgstr "Apply"
+
+msgid "Проверки сегодня"
+msgstr "Checks today"
+
+msgid "Сегодня проверок не было."
+msgstr "No checks today."
+
+msgid "выкл."
+msgstr "off"
+
+msgid "Используются ключи викторин"
+msgstr "Quiz keys are used"
+
+msgid "Добавить ключ"
+msgstr "Add a key"
+
+msgid "По вопросам"
+msgstr "By question"
+
+msgid "Все попытки"
+msgstr "All attempts"
+
+msgid "Апелляции"
+msgstr "Appeals"
+
+msgid "Похожие ответы"
+msgstr "Similar answers"
+
+msgid "средний результат"
+msgstr "average result"
+
+msgid "оценка %(g)s"
+msgstr "grade %(g)s"
+
+msgid "Результаты, %%"
+msgstr "Results, %%"
+
+msgid "попытка %(n)s"
+msgstr "attempt %(n)s"
+
+msgid "Сданных работ пока нет."
+msgstr "No submitted works yet."
+
+msgid "Пишут сейчас"
+msgstr "Writing now"
+
+msgid "ответов: %(n)s"
+msgstr "answers: %(n)s"
+
+msgid "верно полностью: %(n)s"
+msgstr "fully correct: %(n)s"
+
+msgid "ждут проверки: %(n)s"
+msgstr "waiting for checking: %(n)s"
+
+msgid "Частые ошибки:"
+msgstr "Common mistakes:"
+
+msgid "Устройство"
+msgstr "Device"
+
+msgid "Попыток пока нет."
+msgstr "No attempts yet."
+
+msgid "Проверить ИИ ещё раз (%(n)s)"
+msgstr "Check with AI again (%(n)s)"
+
+msgid "Принять все баллы ИИ?"
+msgstr "Accept all AI points?"
+
+msgid "Принять все баллы ИИ"
+msgstr "Accept all AI points"
+
+msgid "Проверок ИИ на сегодня: %(n)s"
+msgstr "AI checks left today: %(n)s"
+
+msgid "вопрос %(n)s"
+msgstr "question %(n)s"
+
+msgid "до %(p)s б."
+msgstr "up to %(p)s p."
+
+msgid "ИИ проверяет"
+msgstr "AI is checking"
+
+msgid "Лимит ИИ на сегодня закончился"
+msgstr "The AI limit for today is used up"
+
+msgid "ИИ не ответил"
+msgstr "AI didn't answer"
+
+msgid "Эталон:"
+msgstr "Model:"
+
+msgid "Всё проверено."
+msgstr "All checked."
+
+msgid "Снято"
+msgstr "Taken off"
+
+msgid "Событий не записано."
+msgstr "No events recorded."
+
+msgid "Вопрос и ответ"
+msgstr "Question and answer"
+
+msgid "Баллы: %(p)s из %(m)s"
+msgstr "Points: %(p)s of %(m)s"
+
+msgid "Ученик:"
+msgstr "Student:"
+
+msgid "Ответ ученику"
+msgstr "Answer to the student"
+
+msgid "Новые баллы"
+msgstr "New points"
+
+msgid "Принять"
+msgstr "Accept"
+
+msgid "Отклонить"
+msgstr "Reject"
+
+msgid "Ответ:"
+msgstr "Answer:"
+
+msgid "Апелляций нет."
+msgstr "No appeals."
+
+msgid "Похожих ответов нет."
+msgstr "No similar answers."
+
+msgid "Все ответы"
+msgstr "All answers"
+
+msgid "Попытка %(n)s"
+msgstr "Attempt %(n)s"
+
+msgid "из %(m)s"
+msgstr "of %(m)s"
+
+msgid "результат"
+msgstr "result"
+
+msgid "оценка"
+msgstr "grade"
+
+msgid "Ученик ещё пишет."
+msgstr "The student is still writing."
+
+msgid "Время до %(t)s."
+msgstr "Time until %(t)s."
+
+msgid "События"
+msgstr "Events"
+
+msgid "Ничего не записано."
+msgstr "Nothing recorded."
+
+msgid "Решение"
+msgstr "Decision"
+
+msgid "Сколько баллов снять"
+msgstr "How many points to take off"
+
+msgid "Причина"
+msgstr "Reason"
+
+msgid "Другие попытки"
+msgstr "Other attempts"
+
+msgid "Вопросов: %(n)s"
+msgstr "Questions: %(n)s"
+
+msgid "Редактировать банк"
+msgstr "Edit the bank"
+
+msgid "Добавлено вопросов: %(n)s"
+msgstr "Questions added: %(n)s"
+
+msgid "Поиск по тексту"
+msgstr "Search in the text"
+
+msgid "Любая сложность"
+msgstr "Any difficulty"
+
+msgid "Добавить в тест"
+msgstr "Add to the test"
+
+msgid "Удалить отмеченные вопросы из банка?"
+msgstr "Delete the marked questions from the bank?"
+
+msgid "Вопросов пока нет"
+msgstr "No questions yet"
+
+msgid "Скопировать в банк"
+msgstr "Copy to the bank"
+
+msgid "Редактор банка"
+msgstr "Bank editor"
+
+msgid "Добавить вопросы"
+msgstr "Add questions"
+
+msgid "Доступ для учеников"
+msgstr "Access for students"
+
+msgid "QR-код теста"
+msgstr "QR code of the test"
+
+msgid "Ссылка на тест"
+msgstr "Link to the test"
+
+msgid "Закрыть тест"
+msgstr "Close the test"
+
+msgid "Открыть тест"
+msgstr "Open the test"
+
+msgid "Экран для проектора"
+msgstr "Projector screen"
+
+msgid "Страница ученика"
+msgstr "Student page"
+
+msgid "Только ученики класса"
+msgstr "Only students of the class"
+
+msgid "Только ученики из списка"
+msgstr "Only students on the list"
+
+msgid "Можно без входа на сайт"
+msgstr "No login needed"
+
+msgid "Откроется: %(t)s."
+msgstr "Opens: %(t)s."
+
+msgid "Закроется: %(t)s."
+msgstr "Closes: %(t)s."
+
+msgid "Последние работы"
+msgstr "Recent works"
+
+msgid "Работ пока нет."
+msgstr "No works yet."
+
+msgid "Время: %(m)s мин"
+msgstr "Time: %(m)s min"
+
+msgid "Время не ограничено"
+msgstr "No time limit"
+
+msgid "Попыток: %(n)s"
+msgstr "Attempts: %(n)s"
+
+msgid "Оценка по пятибалльной шкале"
+msgstr "Grade on a 5-point scale"
+
+msgid "Оценка по 100-балльной шкале"
+msgstr "Grade on a 100-point scale"
+
+msgid "Оценка в баллах"
+msgstr "Grade in points"
+
+msgid "Проверка ИИ выключена"
+msgstr "AI checking is off"
+
+msgid "ИИ подсказывает баллы, ставит учитель"
+msgstr "AI suggests points, the teacher sets them"
+
+msgid "ИИ ставит баллы, учитель может изменить"
+msgstr "AI sets points, the teacher can change them"
+
+msgid "Защита выключена"
+msgstr "Protection is off"
+
+msgid "Защита: мягкая"
+msgstr "Protection: soft"
+
+msgid "Защита: строгая"
+msgstr "Protection: strict"
+
+msgid "Ещё"
+msgstr "More"
+
+msgid "Открыть в журнале класса"
+msgstr "Open in the class journal"
+
+msgid "Добавить в журнал класса"
+msgstr "Add to the class journal"
+
+msgid "Выгрузить в Excel"
+msgstr "Export to Excel"
+
+msgid "Сохранить вопросы в банк"
+msgstr "Save the questions to the bank"
+
+msgid "Сделать копию"
+msgstr "Make a copy"
+
+msgid "Удалить тест вместе с работами учеников?"
+msgstr "Delete the test with the students' works?"
+
+msgid "Удалить тест"
+msgstr "Delete the test"
+
+msgid "Администрирование"
+msgstr "Administration"
+
+msgid "Новый тест"
+msgstr "New test"
+
+msgid "Что это"
+msgstr "What it is"
+
+msgid "Как проходит"
+msgstr "How it goes"
+
+msgid "Каждый в своём темпе"
+msgstr "Each at their own pace"
+
+msgid "Вживую: учитель листает вопросы"
+msgstr "Live: the teacher moves through the questions"
+
+msgid "Без класса, по ссылке"
+msgstr "No class, by link"
+
+msgid "Поиск по названию"
+msgstr "Search by name"
+
+msgid "Сдали: %(n)s"
+msgstr "Submitted: %(n)s"
+
+msgid "Пишут: %(n)s"
+msgstr "Writing: %(n)s"
+
+msgid "Проверить: %(n)s"
+msgstr "To check: %(n)s"
+
+msgid "Тестов пока нет"
+msgstr "No tests yet"
+
+msgid "Создание тестов включает администратор."
+msgstr "Creating tests is turned on by the administrator."
+
+msgid "Мои работы"
+msgstr "My works"
+
+msgid "Пишу сейчас"
+msgstr "Writing now"
+
+msgid "Оценка: %(g)s"
+msgstr "Grade: %(g)s"
+
+msgid "Войти по коду"
+msgstr "Enter by code"
+
+msgid "Код теста"
+msgstr "Test code"
+
+msgid "подключились"
+msgstr "joined"
+
+msgid "вопрос"
+msgstr "question"
+
+msgid "Тест закрыт"
+msgstr "The test is closed"
+
+msgid "Завершить и собрать работы"
+msgstr "Finish and collect the works"
+
+msgid "Завершить тест? Все работы будут сданы."
+msgstr "Finish the test? All works will be submitted."
+
+msgid "Тест завершён"
+msgstr "The test is finished"
+
+msgid "Ученики подключаются"
+msgstr "Students are joining"
+
+msgid "Изменения войдут только в новые попытки."
+msgstr "Changes apply only to new attempts."
+
+msgid "Взять вопросы из банка"
+msgstr "Take questions from the bank"
+
+msgid "Дальше: настройки"
+msgstr "Next: settings"
+
+msgid "Попытка аннулирована"
+msgstr "The attempt is annulled"
+
+msgid "Работа сдана"
+msgstr "Work submitted"
+
+msgid "Результат будет после проверки"
+msgstr "The result will be after checking"
+
+msgid "Результат будет после закрытия теста"
+msgstr "The result will be after the test closes"
+
+msgid "из %(m)s баллов"
+msgstr "of %(m)s points"
+
+msgid "Часть ответов ещё проверяется"
+msgstr "Some answers are still being checked"
+
+msgid "Снято баллов: %(p)s"
+msgstr "Points taken off: %(p)s"
+
+msgid "Записано событий: %(n)s"
+msgstr "Events recorded: %(n)s"
+
+msgid "Ещё попытка"
+msgstr "One more attempt"
+
+msgid "К тестам"
+msgstr "To tests"
+
+msgid "Описание для учеников"
+msgstr "Description for students"
+
+msgid "Без класса"
+msgstr "No class"
+
+msgid "Доступ и время"
+msgstr "Access and time"
+
+msgid "Кто может писать"
+msgstr "Who can take it"
+
+msgid "Все, у кого есть код или ссылка"
+msgstr "Everyone with the code or link"
+
+msgid "Пароль на вход"
+msgstr "Entry password"
+
+msgid "не нужен"
+msgstr "not needed"
+
+msgid "Логины учеников"
+msgstr "Students' logins"
+
+msgid "По одному в строке или через запятую"
+msgstr "One per line or separated by commas"
+
+msgid "Закрыть в"
+msgstr "Close at"
+
+msgid "Время: %(tz)s"
+msgstr "Time: %(tz)s"
+
+msgid "Время на работу, мин"
+msgstr "Time for the work, min"
+
+msgid "0 — без ограничения"
+msgstr "0 means no limit"
+
+msgid "0 — сколько угодно"
+msgstr "0 means any number"
+
+msgid "Какая попытка идёт в оценку"
+msgstr "Which attempt counts for the grade"
+
+msgid "Лучшая"
+msgstr "Best"
+
+msgid "Последняя"
+msgstr "Last"
+
+msgid "Первая"
+msgstr "First"
+
+msgid "Текст, когда тест закрыт"
+msgstr "Text when the test is closed"
+
+msgid "Как ученик видит вопросы"
+msgstr "How the student sees the questions"
+
+msgid "Перемешивать варианты ответов"
+msgstr "Shuffle the answer options"
+
+msgid "По одному вопросу на экране"
+msgstr "One question per screen"
+
+msgid "Показывать, сколько осталось"
+msgstr "Show how much time is left"
+
+msgid "Все вопросы обязательны"
+msgstr "All questions are required"
+
+msgid "Переход между вопросами"
+msgstr "Moving between questions"
+
+msgid "Свободно, можно вернуться"
+msgstr "Free, can go back"
+
+msgid "Только вперёд"
+msgstr "Only forward"
+
+msgid "Оформление"
+msgstr "Look"
+
+msgid "Обычное"
+msgstr "Normal"
+
+msgid "Сообщение после сдачи"
+msgstr "Message after submitting"
+
+msgid "Оценивание"
+msgstr "Grading"
+
+msgid "Ставить оценку"
+msgstr "Give a grade"
+
+msgid "Шкала"
+msgstr "Scale"
+
+msgid "Пятибалльная"
+msgstr "5-point"
+
+msgid "Сумма баллов"
+msgstr "Sum of points"
+
+msgid "Пороги оценок, %%"
+msgstr "Grade thresholds, %%"
+
+msgid "Частичные баллы"
+msgstr "Partial points"
+
+msgid "Проверка открытых ответов ИИ"
+msgstr "AI checking of open answers"
+
+msgid "Выключена"
+msgstr "Off"
+
+msgid "ИИ подсказывает, баллы ставлю я"
+msgstr "AI suggests, I set the points"
+
+msgid "ИИ ставит баллы, я могу изменить"
+msgstr "AI sets the points, I can change them"
+
+msgid "Осталось сегодня: %(left)s из %(limit)s"
+msgstr "Left today: %(left)s of %(limit)s"
+
+msgid "Если лимит проверок закончился"
+msgstr "If the check limit is used up"
+
+msgid "Проверю сам"
+msgstr "I'll check myself"
+
+msgid "Проверить ИИ завтра"
+msgstr "Check with AI tomorrow"
+
+msgid "Результат для ученика"
+msgstr "Result for the student"
+
+msgid "Что показать"
+msgstr "What to show"
+
+msgid "Ничего, только «работа сдана»"
+msgstr "Nothing, only \"work submitted\""
+
+msgid "Баллы и оценку"
+msgstr "Points and grade"
+
+msgid "Баллы и его ответы"
+msgstr "Points and their answers"
+
+msgid "Всё: ответы, верные ответы, пояснения"
+msgstr "Everything: answers, correct answers, explanations"
+
+msgid "Когда показать"
+msgstr "When to show"
+
+msgid "Сразу после сдачи"
+msgstr "Right after submitting"
+
+msgid "После закрытия теста"
+msgstr "After the test closes"
+
+msgid "Когда всё проверено"
+msgstr "When everything is checked"
+
+msgid "Уведомить ученика, когда работа проверена"
+msgstr "Notify the student when the work is checked"
+
+msgid "Разрешить апелляции"
+msgstr "Allow appeals"
+
+msgid "Дней на апелляцию"
+msgstr "Days for an appeal"
+
+msgid "Журнал класса"
+msgstr "Class journal"
+
+msgid "Добавлю в журнал сам"
+msgstr "I'll add it to the journal myself"
+
+msgid "Добавить при открытии теста"
+msgstr "Add when the test opens"
+
+msgid "Уведомить класс, когда тест открыт"
+msgstr "Notify the class when the test opens"
+
+msgid "Честная работа"
+msgstr "Fair work"
+
+msgid "Выключено"
+msgstr "Off"
+
+msgid "Мягкий"
+msgstr "Soft"
+
+msgid "Строгий"
+msgstr "Strict"
+
+msgid "Записывать уход со вкладки и потерю фокуса"
+msgstr "Record leaving the tab and losing focus"
+
+msgid "Без выделения, копирования и правой кнопки"
+msgstr "No selecting, copying or right click"
+
+msgid "Записывать снимок экрана (PrintScreen)"
+msgstr "Record screenshots (PrintScreen)"
+
+msgid "Водяной знак с именем ученика"
+msgstr "Watermark with the student's name"
+
+msgid "Просить полноэкранный режим"
+msgstr "Ask for full screen"
+
+msgid "Отмечать слишком быстрые ответы"
+msgstr "Mark answers that are too fast"
+
+msgid "Искать похожие открытые ответы"
+msgstr "Look for similar open answers"
+
+msgid "Показывать ученику, сколько событий записано"
+msgstr "Show the student how many events are recorded"
+
+msgid "Быстрый ответ, секунд"
+msgstr "Fast answer, seconds"
+
+msgid "Варианты из блоков"
+msgstr "Variants from blocks"
+
+msgid "Сколько"
+msgstr "How many"
+
+msgid "Есть"
+msgstr "Available"
+
+msgid "Блок"
+msgstr "Block"
+
+msgid "В блоке %(n)s просят %(want)s вопросов, а подходит только %(found)s."
+msgstr "Block %(n)s asks for %(want)s questions, but only %(found)s fit."
+
+msgid "К обзору"
+msgstr "To the overview"
+
+msgid "Принимается до %(t)s"
+msgstr "Open until %(t)s"
+
+msgid "Осталось попыток: %(n)s"
+msgstr "Attempts left: %(n)s"
+
+msgid "Вопросы показывает учитель"
+msgstr "The teacher shows the questions"
+
+msgid "Вернуться к прошлому вопросу нельзя."
+msgstr "You can't go back to an earlier question."
+
+msgid "Правила честной работы"
+msgstr "Fair work rules"
+
+msgid "Учитель видит уход со страницы"
+msgstr "The teacher sees leaving the page"
+
+msgid "Копирование отключено"
+msgstr "Copying is off"
+
+msgid "Учитель видит снимки экрана"
+msgstr "The teacher sees screenshots"
+
+msgid "Тест открывается на весь экран"
+msgstr "The test opens in full screen"
+
+msgid "Группа или класс"
+msgstr "Group or class"
+
+msgid "Или"
+msgstr "Or"
+
+msgid "войдите на сайт"
+msgstr "log in"
+
+msgid "Пароль от учителя"
+msgstr "Password from the teacher"
+
+msgid "Начать новую попытку"
+msgstr "Start a new attempt"
+
+msgid "Мои попытки"
+msgstr "My attempts"
+
+msgid "Нет связи, ответ сохранится позже"
+msgstr "No connection, the answer will be saved later"
+
+msgid "Вопрос %(n)s из %(t)s"
+msgstr "Question %(n)s of %(t)s"
+
+msgid "%(p)s б."
+msgstr "%(p)s p."
+
+msgid "обязательный"
+msgstr "required"
+
+msgid "Сдать работу"
+msgstr "Submit the work"
+
+msgid "Сдать работу? После этого ответы изменить нельзя."
+msgstr "Submit the work? You can't change the answers after that."
+
+msgid "Без ответа вопросов: %(n)s."
+msgstr "Questions without an answer: %(n)s."
+
+msgid "Отправляю…"
+msgstr "Sending…"
+
+msgid "выберите"
+msgstr "choose"
+
+msgid "Время вышло. Работа сдаётся."
+msgstr "Time is up. The work is being submitted."
+
+msgid "Осталась 1 минута"
+msgstr "1 minute left"
+
+msgid "Ждём, когда учитель покажет вопрос"
+msgstr "Waiting for the teacher to show a question"
+
+msgid "Ответ принят. Ждём следующий вопрос"
+msgstr "Answer accepted. Waiting for the next question"
+
+msgid "Учитель завершил тест"
+msgstr "The teacher finished the test"
+
+msgid "Уход со страницы записан и виден учителю"
+msgstr "Leaving the page is recorded and the teacher sees it"
+
+msgid "Снимок экрана записан и виден учителю"
+msgstr "The screenshot is recorded and the teacher sees it"
+
+msgid "Выход из полноэкранного режима записан"
+msgstr "Leaving full screen is recorded"
+
+msgid "Составьте слово из букв"
+msgstr "Make a word from the letters"
+
+msgid "Ошибка"
+msgstr "Error"
+
+msgid "Для теста нужен JavaScript."
+msgstr "The test needs JavaScript."
+
+msgid " Критерий"
+msgstr " Criterion"
+
+msgid " Пара"
+msgstr " Pair"
+
+msgid " Параметр"
+msgstr " Parameter"
+
+msgid " вопросов"
+msgstr " questions"
+
+msgid "Баллы за вопрос"
+msgstr "Points for the question"
+
+msgid "Всего баллов: "
+msgstr "Total points: "
+
+msgid "Как выглядит хороший ответ"
+msgstr "What a good answer looks like"
+
+msgid "Критерии оценки"
+msgstr "Grading criteria"
+
+msgid "Левая часть"
+msgstr "Left side"
+
+msgid "Не указана"
+msgstr "Not set"
+
+msgid "Пары (как правильно)"
+msgstr "Pairs (how they match)"
+
+msgid "Правая часть"
+msgstr "Right side"
+
+msgid "Столица Кыргызстана — [[Бишкек]], а самое большое озеро — [[Иссык-Куль]]."
+msgstr "The capital of Kyrgyzstan is [[Bishkek]], and the largest lake is [[Issyk-Kul]]."
+
+msgid "Сумма баллов критериев."
+msgstr "The sum of the criteria points."
+
+msgid "Убрать пару"
+msgstr "Remove the pair"
+
+msgid "Формула ответа"
+msgstr "Answer formula"
+
+msgid "от"
+msgstr "from"
+
+msgid "см, кг, сом…"
+msgstr "cm, kg, som…"
+
+msgid "шаг"
+msgstr "step"
+
+msgid "вопросы"
+msgstr "questions"
+
+msgid "сдано"
+msgstr "submitted"
+
+msgid "в процессе"
+msgstr "in progress"
+
+msgid "на проверке"
+msgstr "being checked"
+
+msgid "апелляции"
+msgstr "appeals"
+
+msgid "нарушения"
+msgstr "violations"
+
+msgid "Сдать работу? Сохранённые ответы будут проверены."
+msgstr "Submit the work? Saved answers will be checked."
+
+msgid "Начало: %(t)s"
+msgstr "Start: %(t)s"
+
+msgid "Сдано: %(t)s"
+msgstr "Submitted: %(t)s"
+
+msgid "Начало"
+msgstr "Start"
+
+msgid "Оспорить балл"
+msgstr "Dispute the points"
+
+msgid "Вопросы из теста"
+msgstr "Questions from the test"
+
+msgid "Без лимита"
+msgstr "No limit"
+
+msgid "Ответы отправлены"
+msgstr "Answers sent"
+
+msgid "Самопроверка"
+msgstr "Self-check"
+
+msgid "Напишите, с чем не согласны."
+msgstr "Write what you disagree with."
+
+msgid "Не больше %d тестов."
+msgstr "At most %d tests."
+
+msgid " Обязательный вопрос"
+msgstr " Required question"
+
+msgid "Пропуск: [[ответ]], варианты через |: [[пять|5]]"
+msgstr "Blank: [[answer]], other forms with |: [[five|5]]"
+
+msgid "Свои числа каждому ученику"
+msgstr "Own numbers for each student"
+
+msgid "В тексте вопроса: {a}, {b}"
+msgstr "In the question text: {a}, {b}"
+
+msgid "Взять настройки этого типа"
+msgstr "Take the settings of this type"
+
+msgid "Страница теста"
+msgstr "Test page"
+
+msgid "Отметьте место на картинке"
+msgstr "Mark the place on the picture"
+
+msgid "Отправить ответы?"
+msgstr "Send the answers?"

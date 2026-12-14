@@ -1,0 +1,13 @@
+{% extends "exam/base.html" %}
+
+{% block body %}
+<div class="ex">
+    <div class="ex-card ex-center" style="max-width:520px;margin:30px auto">
+        <p style="font-size:17px">{{ message }}</p>
+        <div class="ex-actions" style="justify-content:center">
+            {% if back %}<a class="ex-btn ex-btn-primary" href="{{ back }}">{{ _('Назад') }}</a>{% endif %}
+            <a class="ex-btn" href="{{ url('exam_home') }}">{{ _('Тесты') }}</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

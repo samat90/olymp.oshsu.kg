@@ -1,0 +1,62 @@
+{% extends "exam/base.html" %}
+
+{% block js_media %}
+<script>
+    window.EXAM = {{ config|tojson }};
+    window.EXAM.csrf = '{{ csrf_token }}';
+    window.EX_L = {
+        save_ok: {{ _('Сохранено')|tojson }},
+        saving: {{ _('Сохраняю…')|tojson }},
+        save_bad: {{ _('Нет связи, ответ сохранится позже')|tojson }},
+        question: {{ _('Вопрос %(n)s из %(t)s', n='%(n)s', t='%(t)s')|tojson }},
+        points: {{ _('%(p)s б.', p='%(p)s')|tojson }},
+        required: {{ _('обязательный')|tojson }},
+        prev: {{ _('Назад')|tojson }},
+        next: {{ _('Дальше')|tojson }},
+        submit: {{ (_('Отправить') if exam.kind == 'survey' else _('Сдать работу'))|tojson }},
+        confirm: {{ (_('Отправить ответы?') if exam.kind == 'survey' else _('Сдать работу? После этого ответы изменить нельзя.'))|tojson }},
+        unanswered: {{ _('Без ответа вопросов: %(n)s.', n='%(n)s')|tojson }},
+        sending: {{ _('Отправляю…')|tojson }},
+        answer: {{ _('Ваш ответ')|tojson }},
+        choose: {{ _('выберите')|tojson }},
+        up: {{ _('Выше')|tojson }},
+        down: {{ _('Ниже')|tojson }},
+        time_up: {{ _('Время вышло. Работа сдаётся.')|tojson }},
+        left_min: {{ _('Осталась 1 минута')|tojson }},
+        wait: {{ _('Ждём, когда учитель покажет вопрос')|tojson }},
+        wait_next: {{ _('Ответ принят. Ждём следующий вопрос')|tojson }},
+        closed: {{ _('Этот вопрос уже закрыт')|tojson }},
+        finished: {{ _('Учитель завершил тест')|tojson }},
+        warn_leave: {{ _('Уход со страницы записан и виден учителю')|tojson }},
+        warn_copy: {{ _('Копирование отключено')|tojson }},
+        warn_print: {{ _('Снимок экрана записан и виден учителю')|tojson }},
+        warn_full: {{ _('Выход из полноэкранного режима записан')|tojson }},
+        full_title: {{ _('Тест открывается на весь экран')|tojson }},
+        full_go: {{ _('Начать')|tojson }},
+        events: {{ _('Записано событий: %(n)s', n='%(n)s')|tojson }},
+        tap_pin: {{ _('Отметьте место на картинке')|tojson }},
+        letters: {{ _('Составьте слово из букв')|tojson }},
+        number: {{ _('Число')|tojson }},
+        error: {{ _('Ошибка')|tojson }}
+    };
+</script>
+<script src="{{ static('exam/take.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}
+
+{% block body %}
+<div class="ex ex-take ex-theme-{{ cfg.theme }}" id="ex-take">
+    <div class="ex-bar-top">
+        <div class="ex-bar-title">{{ exam.title }}</div>
+        <div class="ex-inline" style="flex:none">
+            <span class="ex-saved" id="ex-saved" role="status" aria-live="polite"></span>
+            <span class="ex-badge ex-badge-warn ex-hidden" id="ex-events"></span>
+            <span class="ex-timer ex-hidden" id="ex-timer" aria-live="off"></span>
+        </div>
+    </div>
+    <div class="ex-progress ex-hidden" id="ex-progress"><i></i></div>
+    <div class="ex-nav ex-hidden" id="ex-nav" aria-label="{{ _('Вопросы') }}"></div>
+    <div id="ex-questions"><div class="ex-wait"><i class="fa fa-spinner fa-pulse"></i></div></div>
+    <div class="ex-foot" id="ex-foot"></div>
+    <noscript><div class="ex-msg ex-msg-bad">{{ _('Для теста нужен JavaScript.') }}</div></noscript>
+</div>
+{% endblock %}

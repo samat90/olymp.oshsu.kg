@@ -92,3 +92,6 @@ msgstr "Мои классы"
 
 msgid "Games"
 msgstr "Игры"
+
+msgid "Tests"
+msgstr "Тесты"
