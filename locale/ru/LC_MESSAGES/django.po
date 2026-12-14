@@ -8542,3 +8542,12 @@ msgstr "Уход со страницы олимпиады на 30 секунд �
 
 msgid "Training: reminders only, nothing is recorded"
 msgstr "Тренировка: только напоминания, ничего не записывается"
+
+msgid "Statement in PDF"
+msgstr "Условие в PDF"
+
+msgid "The statement of this problem is also given as a PDF file."
+msgstr "Условие этой задачи есть и в PDF-файле."
+
+msgid "Open the file"
+msgstr "Открыть"

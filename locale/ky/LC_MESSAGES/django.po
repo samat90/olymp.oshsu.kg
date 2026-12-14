@@ -8753,3 +8753,12 @@ msgstr "Бул жерде олимпиаданын барагынан 30 сек�
 
 msgid "Training: reminders only, nothing is recorded"
 msgstr "Машыгуу: эскертмелер гана, эч нерсе жазылбайт"
+
+msgid "Statement in PDF"
+msgstr "Шарт PDF форматында"
+
+msgid "The statement of this problem is also given as a PDF file."
+msgstr "Бул маселенин шарты PDF файлында да бар."
+
+msgid "Open the file"
+msgstr "Ачуу"

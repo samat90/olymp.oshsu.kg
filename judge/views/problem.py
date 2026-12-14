@@ -310,7 +310,9 @@ def problem_statement_pdf(request, problem):
         handle = problem.statement_pdf.open('rb')
     except FileNotFoundError:
         raise Http404()
-    response = FileResponse(handle, content_type='application/pdf', filename='%s.pdf' % problem.code)
+    # Opens in the browser; with ?download=1 it is saved as a file (phones often show a PDF badly in the page).
+    response = FileResponse(handle, content_type='application/pdf', filename='%s.pdf' % problem.code,
+                            as_attachment=request.GET.get('download') == '1')
     response['Cache-Control'] = 'private, max-age=0'
     response['X-Content-Type-Options'] = 'nosniff'
     return response

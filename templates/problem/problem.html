@@ -86,16 +86,6 @@
                 {% endfor %}
             </span>
         {% endif %}
-        {% if problem.statement_pdf %}
-            <span class="spacer"></span>
-            <a href="{{ url('problem_statement_pdf', problem.code) }}" class="view-pdf statement-pdf-button" target="_blank" rel="noopener">
-                <span class="pdf-icon">
-                    <span class="fa fa-file-pdf-o pdf-icon-logo"></span>
-                    <span class="pdf-icon-bar"></span>
-                </span>
-                {{ _('Условие в PDF') }}
-            </a>
-        {% endif %}
         {% if has_pdf_render %}
             <span class="spacer"></span>
             <a href="{{ url('problem_pdf', problem.code) }}" class="view-pdf">
@@ -309,6 +299,10 @@
 {% endblock %}
 
 {% block description %}
+    {# The PDF statement gets its own block above the text, apart from the title: next to a long title it was squeezed into two lines. #}
+    {% if problem.statement_pdf %}
+        {% include "problem/statement_pdf_card.html" %}
+    {% endif %}
     {% cache 86400 'problem_html' problem.id MATH_ENGINE LANGUAGE_CODE %}
         {{ description|markdown(problem.markdown_style, MATH_ENGINE)|reference|str|safe }}
     {% endcache %}

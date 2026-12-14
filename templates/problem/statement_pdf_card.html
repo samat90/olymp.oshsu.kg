@@ -1,0 +1,16 @@
+{% set pdf_url = url('problem_statement_pdf', problem.code) %}
+<div class="statement-pdf-card">
+    <span class="statement-pdf-icon" aria-hidden="true"><i class="fa fa-file-pdf-o"></i></span>
+    <div class="statement-pdf-text">
+        <strong>{{ _('Statement in PDF') }}</strong>
+        <span>{{ _('The statement of this problem is also given as a PDF file.') }}</span>
+    </div>
+    <div class="statement-pdf-actions">
+        <a class="statement-pdf-open" href="{{ pdf_url }}" target="_blank" rel="noopener">
+            <i class="fa fa-external-link"></i> {{ _('Open the file') }}
+        </a>
+        <a class="statement-pdf-download" href="{{ pdf_url }}?download=1" download="{{ problem.code }}.pdf">
+            <i class="fa fa-download"></i> {{ _('Download') }}
+        </a>
+    </div>
+</div>

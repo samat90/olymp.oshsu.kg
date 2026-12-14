@@ -12114,3 +12114,12 @@ msgstr "Private messages"
 
 msgid "От кого"
 msgstr "From"
+
+msgid "Statement in PDF"
+msgstr "Statement in PDF"
+
+msgid "The statement of this problem is also given as a PDF file."
+msgstr "The statement of this problem is also given as a PDF file."
+
+msgid "Open the file"
+msgstr "Open"

@@ -674,6 +674,77 @@ td.problem .statement-pdf-link {
     text-decoration: none;
 }
 
+/* PDF statement on the problem page: its own block above the text, apart from the title,
+   with two plain buttons. On a phone the buttons take the whole width under the text. */
+.statement-pdf-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--ui-border);
+    border-left: 4px solid #d40e13;
+    border-radius: var(--ui-radius);
+    background: var(--ui-surface-2);
+    color: var(--ui-text);
+}
+.statement-pdf-icon {
+    flex: none;
+    font-size: 30px;
+    line-height: 1;
+    color: #d40e13;
+}
+.statement-pdf-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    line-height: 1.35;
+}
+.statement-pdf-text strong { font-size: 15px; }
+.statement-pdf-text span { font-size: 13px; color: var(--ui-muted); }
+.statement-pdf-actions {
+    display: flex;
+    flex: none;
+    gap: 8px;
+}
+.statement-pdf-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid var(--ui-border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+}
+.statement-pdf-actions a .fa { padding: 0; color: inherit; }
+.statement-pdf-actions a.statement-pdf-open {
+    border-color: var(--ui-primary);
+    background: var(--ui-primary);
+    color: #fff;
+}
+.statement-pdf-actions a.statement-pdf-open:hover { background: var(--ui-primary-2); }
+.statement-pdf-actions a.statement-pdf-download {
+    background: var(--ui-surface);
+    color: var(--ui-text);
+}
+.statement-pdf-actions a.statement-pdf-download:hover { border-color: var(--ui-accent); }
+@media (max-width: 600px) {
+    .statement-pdf-card { flex-wrap: wrap; }
+    .statement-pdf-text { flex-basis: calc(100% - 50px); }
+    .statement-pdf-actions { width: 100%; }
+    .statement-pdf-actions a { flex: 1 1 0; min-height: 44px; }
+}
+/* The same file from the editor, next to the limits. */
+.oe-statement-pdf .fa { color: #d40e13; }
+
 /* Big timer on the page of a running olympiad */
 .big-timer {
     margin: 14px auto 6px;

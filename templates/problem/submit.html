@@ -77,6 +77,9 @@
                         <span>{{ _('Points:') }} {{ contest_problem.points }}</span>
                     {% endif %}
                     <span><a href="{{ url('problem_detail', problem.code) }}">{{ _('Problem page') }}</a></span>
+                    {% if problem.statement_pdf %}
+                        <span><a class="oe-statement-pdf" href="{{ url('problem_statement_pdf', problem.code) }}" target="_blank" rel="noopener"><i class="fa fa-file-pdf-o"></i> {{ _('Statement in PDF') }}</a></span>
+                    {% endif %}
                 </div>
                 <div class="content-description">
                     {% cache 86400 'problem_html' problem.id MATH_ENGINE LANGUAGE_CODE %}

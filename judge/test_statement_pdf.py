@@ -2,10 +2,12 @@
 import os
 import shutil
 import tempfile
+from pathlib import Path
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from judge.models import Problem, ProblemGroup, ProblemType, TeacherProblem
@@ -106,6 +108,47 @@ class DownloadTest(PdfFolderMixin, TestCase):
         self.assertContains(page, link)
         self.assertContains(page, 'Условие в PDF')
 
+    def test_opens_in_the_browser_or_downloads(self):
+        self.assertTrue(self.get(self.public)['Content-Disposition'].startswith('inline'))
+        url = reverse('problem_statement_pdf', args=(self.public.code,))
+        response = self.client.get(url + '?download=1')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response['Content-Disposition'].startswith('attachment'))
+        self.assertIn('pdfopen.pdf', response['Content-Disposition'])
+        self.assertEqual(self.client.get(url.replace('pdfopen', 'pdfhide') + '?download=1').status_code, 404)
+
+    def test_pdf_block_is_apart_from_the_title(self):
+        page = self.client.get(reverse('problem_detail', args=('pdfopen',))).content.decode()
+        link = reverse('problem_statement_pdf', args=('pdfopen',))
+        title = page[page.index('class="problem-title"'):page.index('class="info-float"')]
+        self.assertNotIn(link, title)
+        card = page[page.index('class="statement-pdf-card"'):]
+        card = card[:card.index('</div>\n</div>')]
+        self.assertIn('href="%s"' % link, card)
+        self.assertIn('href="%s?download=1"' % link, card)
+        self.assertIn('Открыть', card)
+        self.assertIn('Скачать', card)
+        # The block stands right above the statement text.
+        self.assertLess(page.index('class="content-description'), page.index('class="statement-pdf-card"'))
+
+    def test_no_pdf_block_without_a_pdf(self):
+        create_problem('pdfnone3', name='Без файла', is_public=True)
+        page = self.client.get(reverse('problem_detail', args=('pdfnone3',))).content.decode()
+        self.assertNotIn('statement-pdf-card', page)
+        self.assertNotIn('Условие в PDF', page)
+
+    def test_editor_links_the_pdf(self):
+        self.client.force_login(create_user(username='pdfsolver'))
+        link = reverse('problem_statement_pdf', args=('pdfopen',))
+        editor = self.client.get(reverse('problem_submit', args=('pdfopen',)))
+        self.assertEqual(editor.status_code, 200)
+        self.assertContains(editor, 'class="oe-statement-pdf" href="%s"' % link)
+        self.assertContains(editor, 'Условие в PDF')
+        create_problem('pdfnone4', name='Без файла', is_public=True)
+        plain = self.client.get(reverse('problem_submit', args=('pdfnone4',)))
+        self.assertEqual(plain.status_code, 200)
+        self.assertNotContains(plain, 'oe-statement-pdf')
+
     def test_old_files_are_deleted(self):
         self.assertEqual(len(self.stored()), 2)
         set_statement_pdf(self.public, pdf(data=PDF + b'% new'))
@@ -175,3 +218,16 @@ class AdminPdfTest(PdfFolderMixin, TestCase):
         page = self.client.get(reverse('admin:judge_problem_change', args=(problem.id,)))
         self.assertContains(page, 'name="statement_pdf"')
         self.assertContains(page, 'multipart/form-data')
+
+
+class PdfCardCssTest(SimpleTestCase):
+    def test_card_and_phone_rule(self):
+        css = (Path(settings.BASE_DIR) / 'resources' / 'modern.css').read_text(encoding='utf-8')
+        start = css.index('.statement-pdf-card {')
+        block = css[start:css.index('.oe-statement-pdf', start)]
+        self.assertIn('border-left: 4px solid #d40e13', block)
+        self.assertIn('background: var(--ui-surface-2)', block)
+        phone = block[block.index('@media (max-width: 600px)'):]
+        self.assertIn('.statement-pdf-card { flex-wrap: wrap; }', phone)
+        self.assertIn('.statement-pdf-actions { width: 100%; }', phone)
+        self.assertIn('min-height: 44px', phone)
