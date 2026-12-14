@@ -1,13 +1,17 @@
 """Pages found broken by a walk through the whole site as a guest, a student and an admin."""
+import datetime
+import os
 import re
 import warnings
 from unittest import mock
 
+from django.conf import settings
 from django.core.cache import cache
 from django.core.paginator import UnorderedObjectListWarning
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import get_resolver, reverse
 from django.urls.resolvers import URLResolver
+from django.utils import dateformat, translation
 
 from judge.models.tests.util import create_user
 from judge.views.two_factor import TOTPEnableView
@@ -97,3 +101,51 @@ class EveryPageOpensTest(TestCase):
             for page in pages:
                 with self.subTest(user=user and user.username, page=page):
                     self.assertLess(self.client.get(page).status_code, 500)
+
+
+class RussianWordingTest(SimpleTestCase):
+    """Russian texts for dates, countdowns and contest badges read as plain Russian."""
+
+    expected = {
+        'Starting in %(countdown)s.': 'Начнётся через %(countdown)s.',
+        'Ends in %(countdown)s.': 'Закончится через %(countdown)s.',
+        'Window ends in %(countdown)s': 'Окно закончится через %(countdown)s',
+        'posted on %(time)s': 'опубликовано %(time)s',
+        'posted on {time}': 'опубликовано {time}',
+        'Started on {time}': 'Начато {time}',
+        'N j, Y, g:i a': 'j E Y, G:i',
+        'M j, Y, G:i': 'j E Y, G:i',
+        'F Y': 'F Y',
+        '%(duration)s long': 'длительность %(duration)s',
+        'private': 'закрытая',
+        'rated': 'рейтинговая',
+        'private to organizations': 'только для организаций',
+        'F j, Y, G:i T': 'j E Y, G:i T',
+        'Editor': 'Редактор',
+        'Preview': 'Просмотр',
+        'Bold': 'Жирный',
+    }
+
+    def test_profile_language_label(self):
+        path = os.path.join(settings.BASE_DIR, 'templates', 'user', 'edit-profile.html')
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+        self.assertIn("_('Язык программирования по умолчанию') }}</span>{{ form.language }}", text)
+        self.assertNotIn("_('Язык сайта')", text)
+
+    def test_catalog(self):
+        from babel.messages.pofile import read_po
+        path = os.path.join(settings.BASE_DIR, 'locale', 'ru', 'LC_MESSAGES', 'django.po')
+        with open(path, 'rb') as f:
+            catalog = read_po(f)
+        for msgid, msgstr in self.expected.items():
+            with self.subTest(msgid=msgid):
+                message = catalog.get(msgid)
+                self.assertIsNotNone(message)
+                self.assertFalse(message.fuzzy)
+                self.assertEqual(message.string, msgstr)
+
+    def test_date_formats_render(self):
+        when = datetime.datetime(2026, 12, 14, 18, 5)
+        with translation.override('ru'):
+            self.assertEqual(dateformat.format(when, 'j E Y, G:i'), '14 декабря 2026, 18:05')

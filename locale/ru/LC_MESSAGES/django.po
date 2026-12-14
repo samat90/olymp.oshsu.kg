@@ -778,7 +778,7 @@ msgstr "Олимпиада с ключом уже существует."
 #: judge/jinja2/datetime.py:29 templates/blog/content.html:27
 #: templates/problem/vote-ajax.html:6 templates/submission/info-base.html:6
 msgid "N j, Y, g:i a"
-msgstr "j N Y, g:i a"
+msgstr "j E Y, G:i"
 
 #: judge/jinja2/rating.py:24
 msgid "Unrated"
@@ -1131,7 +1131,7 @@ msgstr "Показывать ли раздел, содержащий настр�
 
 #: judge/models/contest.py:139 judge/models/problem.py:181
 msgid "private to organizations"
-msgstr "от частного лица к организациям"
+msgstr "только для организаций"
 
 #: judge/models/contest.py:140 judge/models/problem.py:179
 #: judge/models/profile.py:99
@@ -3132,11 +3132,11 @@ msgstr ""
 #: judge/views/contests.py:517
 #, python-format
 msgid "Contests in %(month)s"
-msgstr "Олимпиады в %(month)s"
+msgstr "Олимпиады: %(month)s"
 
 #: judge/views/contests.py:517
 msgid "F Y"
-msgstr "F Y года"
+msgstr "F Y"
 
 #: judge/views/contests.py:575
 #, python-format
@@ -3504,12 +3504,12 @@ msgstr "Лучшие решения для %s"
 #: judge/views/ranked_submission.py:84 judge/views/ranked_submission.py:93
 #, python-format
 msgid "Best solutions for %(problem)s in %(contest)s"
-msgstr "Лучшие решения для %(problem)s в%(contest)s"
+msgstr "Лучшие решения задачи %(problem)s в олимпиаде %(contest)s"
 
 #: judge/views/ranked_submission.py:87 judge/views/ranked_submission.py:99
 #, python-format
 msgid "Best solutions for problem %(number)s in %(contest)s"
-msgstr "Лучшие решения для решения задачи %(number)s в %(contest)s"
+msgstr "Лучшие решения задачи %(number)s в олимпиаде %(contest)s"
 
 #: judge/views/register.py:23
 msgid "A username must contain letters, numbers, or underscores."
@@ -3620,7 +3620,7 @@ msgstr "Решения %(user)s в %(contest)s"
 #: judge/views/submission.py:646 judge/views/submission.py:664
 #, python-brace-format
 msgid "{user}'s submissions for {problem} in {contest}"
-msgstr "Решения {user} по задаче {problem} из  {contest}"
+msgstr "Решения {user} по задаче {problem} в олимпиаде {contest}"
 
 #: judge/views/submission.py:651 judge/views/submission.py:672
 #, python-brace-format
@@ -3729,7 +3729,7 @@ msgstr "Войти"
 
 #: judge/views/user.py:176
 msgid "M j, Y, G:i"
-msgstr "j M Y, G:i"
+msgstr "j E Y, G:i"
 
 #: judge/views/user.py:300
 msgid "Preparing your data..."
@@ -3929,7 +3929,7 @@ msgstr "Редактировать"
 #: templates/blog/content.html:27
 #, python-format
 msgid "posted on %(time)s"
-msgstr "опубликовано на %(time)s"
+msgstr "опубликовано %(time)s"
 
 #: templates/blog/list.html:45
 msgid "Blog"
@@ -3946,7 +3946,7 @@ msgstr "Новости"
 #: templates/blog/list.html:66
 #, python-brace-format
 msgid "posted on {time}"
-msgstr "опубликовано на {time}"
+msgstr "опубликовано {time}"
 
 #: templates/blog/list.html:66
 #, python-brace-format
@@ -3972,7 +3972,7 @@ msgstr "Текущие олимпиады"
 #: templates/blog/list.html:127
 #, python-format
 msgid "Ends in %(countdown)s."
-msgstr "Заканчивается на %(countdown)s."
+msgstr "Закончится через %(countdown)s."
 
 #: templates/blog/list.html:137 templates/contest/list.html:226
 msgid "Upcoming contests"
@@ -3981,7 +3981,7 @@ msgstr "Предстоящие олимпиады"
 #: templates/blog/list.html:145 templates/contest/contest.html:41
 #, python-format
 msgid "Starting in %(countdown)s."
-msgstr "Начало в %(countdown)s."
+msgstr "Начнётся через %(countdown)s."
 
 #: templates/blog/list.html:154
 msgid "Comment stream"
@@ -4296,7 +4296,7 @@ msgstr "Олимпиада закончится через %(countdown)s."
 
 #: templates/contest/contest.html:58 templates/contest/contest.html:60
 msgid "F j, Y, G:i T"
-msgstr "j F Y, G:i T"
+msgstr "j E Y, G:i T"
 
 #: templates/contest/contest.html:62
 #, python-format
@@ -4455,11 +4455,11 @@ msgstr "При первом участии в олимпиаде запуска�
 
 #: templates/contest/list.html:70
 msgid "private"
-msgstr "частный"
+msgstr "закрытая"
 
 #: templates/contest/list.html:75
 msgid "rated"
-msgstr "оценено"
+msgstr "рейтинговая"
 
 #: templates/contest/list.html:102
 #, python-format
@@ -4469,7 +4469,7 @@ msgstr "%(time_limit)s окно"
 #: templates/contest/list.html:105
 #, python-format
 msgid "%(duration)s long"
-msgstr "%(duration)s длительности"
+msgstr "длительность %(duration)s"
 
 #: templates/contest/list.html:125 templates/contest/list.html:137
 msgid "Join"
@@ -4491,17 +4491,17 @@ msgstr "Олимпиада"
 #: templates/contest/list.html:168
 #, python-format
 msgid "Window ends in %(countdown)s"
-msgstr "Окно заканчивается в %(countdown)s"
+msgstr "Окно закончится через %(countdown)s"
 
 #: templates/contest/list.html:170 templates/contest/list.html:209
 #, python-format
 msgid "Ends in %(countdown)s"
-msgstr "Заканчивается в %(countdown)s"
+msgstr "Закончится через %(countdown)s"
 
 #: templates/contest/list.html:243
 #, python-format
 msgid "Starting in %(countdown)s"
-msgstr "Начало в %(countdown)s"
+msgstr "Начнётся через %(countdown)s"
 
 #: templates/contest/list.html:254
 msgid "There are no scheduled contests at this time."
@@ -4588,7 +4588,7 @@ msgstr "Организация"
 #: templates/contest/ranking-table.html:27
 #, python-brace-format
 msgid "Started on {time}"
-msgstr "Начато с {time}"
+msgstr "Начато {time}"
 
 #: templates/contest/ranking-table.html:27
 #, python-brace-format
@@ -8176,3 +8176,81 @@ msgstr "похоже на ИИ, %"
 
 msgid "grade before the AI penalty"
 msgstr "оценка до штрафа за ИИ"
+
+msgid "... to Get"
+msgstr "… чтобы получить"
+
+msgid "Bold"
+msgstr "Жирный"
+
+msgid "Direct Mention a User"
+msgstr "Упомянуть пользователя"
+
+msgid "Display Math"
+msgstr "Формула отдельной строкой"
+
+msgid "Editor"
+msgstr "Редактор"
+
+msgid "Full Screen"
+msgstr "Во весь экран"
+
+msgid "Heading"
+msgstr "Заголовок"
+
+msgid "Horizontal Line"
+msgstr "Горизонтальная линия"
+
+msgid "Inline Math"
+msgstr "Формула в строке"
+
+msgid "Insert Image Link"
+msgstr "Вставить ссылку на картинку"
+
+msgid "Italic"
+msgstr "Курсив"
+
+msgid "LaTeX"
+msgstr "LaTeX"
+
+msgid "Markdown Guide"
+msgstr "Справка по Markdown"
+
+msgid "Markdown Guide (Help)"
+msgstr "Справка по Markdown"
+
+msgid "Math"
+msgstr "Формулы"
+
+msgid "Nothing to preview"
+msgstr "Пока нечего показать"
+
+msgid "Or"
+msgstr "Или"
+
+msgid "Ordered List"
+msgstr "Нумерованный список"
+
+msgid "Pre"
+msgstr "Блок кода"
+
+msgid "Pre or Code"
+msgstr "Код"
+
+msgid "Preview"
+msgstr "Просмотр"
+
+msgid "Quote"
+msgstr "Цитата"
+
+msgid "URL/Link"
+msgstr "Ссылка"
+
+msgid "Unordered List"
+msgstr "Маркированный список"
+
+msgid "Upload an Image"
+msgstr "Загрузить картинку"
+
+msgid "Uploading... please wait..."
+msgstr "Загрузка… подождите…"

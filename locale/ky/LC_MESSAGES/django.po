@@ -8300,3 +8300,75 @@ msgstr "Сиздин убакыт"
 
 msgid "До конца олимпиады"
 msgstr "Олимпиаданын аягына чейин"
+
+msgid "... to Get"
+msgstr "… алуу үчүн"
+
+msgid "Bold"
+msgstr "Калың"
+
+msgid "Direct Mention a User"
+msgstr "Колдонуучуну белгилөө"
+
+msgid "Display Math"
+msgstr "Өзүнчө саптагы формула"
+
+msgid "Full Screen"
+msgstr "Толук экран"
+
+msgid "Heading"
+msgstr "Аталыш"
+
+msgid "Horizontal Line"
+msgstr "Горизонталдык сызык"
+
+msgid "Inline Math"
+msgstr "Саптагы формула"
+
+msgid "Insert Image Link"
+msgstr "Сүрөткө шилтеме коюу"
+
+msgid "Italic"
+msgstr "Курсив"
+
+msgid "LaTeX"
+msgstr "LaTeX"
+
+msgid "Markdown Guide"
+msgstr "Markdown боюнча жардам"
+
+msgid "Markdown Guide (Help)"
+msgstr "Markdown боюнча жардам"
+
+msgid "Math"
+msgstr "Формулалар"
+
+msgid "Nothing to preview"
+msgstr "Азырынча көрсөтө турган эч нерсе жок"
+
+msgid "Or"
+msgstr "Же"
+
+msgid "Ordered List"
+msgstr "Номерленген тизме"
+
+msgid "Pre"
+msgstr "Код блогу"
+
+msgid "Pre or Code"
+msgstr "Код"
+
+msgid "Quote"
+msgstr "Цитата"
+
+msgid "URL/Link"
+msgstr "Шилтеме"
+
+msgid "Unordered List"
+msgstr "Белгиленген тизме"
+
+msgid "Upload an Image"
+msgstr "Сүрөт жүктөө"
+
+msgid "Uploading... please wait..."
+msgstr "Жүктөлүүдө… күтө туруңуз…"
