@@ -1,7 +1,7 @@
 """The ranking's school column and the participation tab of an olympiad."""
 from datetime import timedelta
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -58,9 +58,12 @@ class SchoolColumnTest(TestCase):
         self.assertContains(response, 'Show schools and universities')
         self.assertNotContains(response, 'Show organizations')
 
+    # Built while the site language is Russian, the Russian catalog gets no English fallback; built under the
+    # English test setting it would keep one and later tests would read English where they expect Russian.
+    @override_settings(LANGUAGE_CODE='ru')
     def test_russian_wording(self):
         from django.utils import translation
-        with translation.override('ru'):
+        with translation.override('ru', deactivate=True):
             self.assertEqual(translation.gettext('Show schools and universities'), 'Показать школы и вузы')
             self.assertEqual(translation.gettext('My participation'), 'Моё участие')
 

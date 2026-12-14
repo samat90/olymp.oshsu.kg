@@ -14,7 +14,7 @@ from judge.sitemap import sitemaps
 from judge.views import TitledTemplateView, api, blog, comment, contests, language, license, mailgun, organization, \
     preview, problem, problem_manage, ranked_submission, register, stats, status, submission, tasks, ticket, \
     two_factor, user, widgets, workspace
-from judge.views import about, admin_files, anticheat, contest_tools, course as course_views, \
+from judge.views import about, admin_files, anticheat, contest_organizers, contest_tools, course as course_views, \
     course_edit as course_editor, guide, legal, quiz as quiz_views, quiz_editor, typing as typing_views
 from judge.views import achievements as achievement_views, cards as card_views, daily as daily_views, \
     ort as ort_views
@@ -473,6 +473,9 @@ urlpatterns = [
              name='contest_participation_disqualify'),
         path('/anticheat', anticheat.report, name='contest_anticheat_report'),
         path('/violations', anticheat.ContestViolations.as_view(), name='contest_violations'),
+        path('/organizers', contest_organizers.ContestOrganizers.as_view(), name='contest_organizers'),
+        path('/organizers/add', contest_organizers.organizer_add, name='contest_organizer_add'),
+        path('/organizers/remove', contest_organizers.organizer_remove, name='contest_organizer_remove'),
         path('/results.xlsx', contest_tools.contest_ranking_xlsx, name='contest_ranking_xlsx'),
         path('/extend', contest_tools.contest_extend, name='contest_extend'),
 

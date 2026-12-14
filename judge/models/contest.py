@@ -499,6 +499,10 @@ class Contest(models.Model):
         if user.has_perm('judge.edit_own_contest') and user.profile.id in self.editor_ids:
             return True
 
+        # A teacher added as a co-organizer is the jury of this contest, without any rights in the admin site
+        if user.is_authenticated and user.profile.is_teacher and user.profile.id in self.editor_ids:
+            return True
+
         return False
 
     def asks_integrity_rules(self, user):

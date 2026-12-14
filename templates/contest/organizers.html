@@ -1,0 +1,96 @@
+{% extends "common-content.html" %}
+
+{% block title_ruler %}{% endblock %}
+
+{% block title_row %}
+    {% set tab = 'organizers' %}
+    {% set title = contest.name %}
+    {% include "contest/contest-tabs.html" %}
+{% endblock %}
+
+{% block content_media %}
+    <style>
+        .organizers-note { color: #6b7684; margin: 0 0 14px; }
+        .organizers h3 { margin: 18px 0 8px; }
+        .organizers ul.people { list-style: none; margin: 0; padding: 0; }
+        .organizers ul.people li { display: flex; align-items: center; gap: 10px; padding: 7px 0;
+                                   border-bottom: 1px solid var(--ui-border, #e1e6ed); }
+        .organizers ul.people li .who { flex: 1; min-width: 0; }
+        .organizers ul.people li small { color: #6b7684; }
+        .organizers form.inline { display: inline; margin: 0; }
+        .organizers button.small { padding: 4px 10px; font-size: 13px; }
+        .organizers .add-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+        .organizers .add-form select { min-width: 240px; max-width: 100%; }
+        .organizers .empty { color: #6b7684; }
+    </style>
+{% endblock %}
+
+{% block body %}
+    {% include "messages.html" %}
+    <div class="organizers">
+        <p class="organizers-note">
+            {{ _('Organizers are the jury of this olympiad: they see the violations, answer questions, see every participation and can extend the time. Only administrators create olympiads.') }}
+        </p>
+
+        <h3>{{ _('Authors') }}</h3>
+        {% if authors %}
+            <ul class="people">
+                {% for profile in authors %}
+                    <li><span class="who">{{ link_user(profile) }}
+                        {% if profile.user.first_name or profile.user.last_name %}
+                            <small>{{ profile.user.last_name }} {{ profile.user.first_name }}</small>
+                        {% endif %}</span></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">{{ _('No authors.') }}</p>
+        {% endif %}
+
+        <h3>{{ _('Co-organizers') }}</h3>
+        {% if co_organizers %}
+            <ul class="people">
+                {% for profile in co_organizers %}
+                    <li>
+                        <span class="who">{{ link_user(profile) }}
+                            {% if profile.user.first_name or profile.user.last_name %}
+                                <small>{{ profile.user.last_name }} {{ profile.user.first_name }}</small>
+                            {% endif %}</span>
+                        {% if can_manage %}
+                            <form class="inline" method="post" action="{{ url('contest_organizer_remove', contest.key) }}">
+                                {% csrf_token %}
+                                <input type="hidden" name="profile" value="{{ profile.id }}">
+                                <button type="submit" class="button small">{{ _('Remove') }}</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">{{ _('No co-organizers yet.') }}</p>
+        {% endif %}
+
+        {% if can_manage %}
+            {% if candidates %}
+                <form class="add-form" method="post" action="{{ url('contest_organizer_add', contest.key) }}">
+                    {% csrf_token %}
+                    <label for="organizer-username">{{ _('Add a teacher') }}</label>
+                    <select name="username" id="organizer-username" required>
+                        <option value="">{{ _('Choose a teacher') }}</option>
+                        {% for profile in candidates %}
+                            <option value="{{ profile.user.username }}">
+                                {%- if profile.user.last_name or profile.user.first_name -%}
+                                    {{ profile.user.last_name }} {{ profile.user.first_name }} ({{ profile.user.username }})
+                                {%- else -%}
+                                    {{ profile.user.username }}
+                                {%- endif -%}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="button">{{ _('Add') }}</button>
+                </form>
+            {% else %}
+                <p class="empty">{{ _('Every teacher of the site is already an organizer here.') }}</p>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

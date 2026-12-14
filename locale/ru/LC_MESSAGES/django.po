@@ -8353,3 +8353,42 @@ msgstr "Жюри видит эту запись и само решает, как
 
 msgid "Understood"
 msgstr "Понятно"
+
+msgid "Organizers"
+msgstr "Организаторы"
+
+msgid "Organizers of %s"
+msgstr "Организаторы: %s"
+
+msgid "Co-organizers"
+msgstr "Соорганизаторы"
+
+msgid "No authors."
+msgstr "Авторов нет."
+
+msgid "No co-organizers yet."
+msgstr "Соорганизаторов пока нет."
+
+msgid "Add a teacher"
+msgstr "Добавить преподавателя"
+
+msgid "Choose a teacher"
+msgstr "Выберите преподавателя"
+
+msgid "Every teacher of the site is already an organizer here."
+msgstr "Все преподаватели сайта уже среди организаторов."
+
+msgid "Organizers are the jury of this olympiad: they see the violations, answer questions, see every participation and can extend the time. Only administrators create olympiads."
+msgstr "Организаторы — жюри этой олимпиады: видят нарушения, отвечают на вопросы, видят всех участников и могут продлить время. Создают олимпиады только администраторы."
+
+msgid "Only a teacher can be added as an organizer."
+msgstr "Организатором можно добавить только преподавателя."
+
+msgid "%(user)s is already an organizer."
+msgstr "%(user)s уже организатор."
+
+msgid "%(user)s is now an organizer of this olympiad."
+msgstr "%(user)s теперь организатор этой олимпиады."
+
+msgid "%(user)s is no longer an organizer."
+msgstr "%(user)s больше не организатор."

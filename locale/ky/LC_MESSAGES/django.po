@@ -8552,3 +8552,39 @@ msgstr "Калыстар бул жазууну көрүп, аны эмне кы�
 
 msgid "Understood"
 msgstr "Түшүнүктүү"
+
+msgid "Organizers of %s"
+msgstr "Уюштуруучулар: %s"
+
+msgid "Co-organizers"
+msgstr "Кошумча уюштуруучулар"
+
+msgid "No authors."
+msgstr "Авторлор жок."
+
+msgid "No co-organizers yet."
+msgstr "Азырынча кошумча уюштуруучулар жок."
+
+msgid "Add a teacher"
+msgstr "Мугалим кошуу"
+
+msgid "Choose a teacher"
+msgstr "Мугалимди тандаңыз"
+
+msgid "Every teacher of the site is already an organizer here."
+msgstr "Сайттын бардык мугалимдери буга чейин уюштуруучулардын катарында."
+
+msgid "Organizers are the jury of this olympiad: they see the violations, answer questions, see every participation and can extend the time. Only administrators create olympiads."
+msgstr "Уюштуруучулар — бул олимпиаданын калыстары: бузууларды көрүшөт, суроолорго жооп беришет, бардык катышуучуларды көрүшөт жана убакытты узарта алышат. Олимпиадаларды администраторлор гана түзөт."
+
+msgid "Only a teacher can be added as an organizer."
+msgstr "Уюштуруучу катары мугалимди гана кошууга болот."
+
+msgid "%(user)s is already an organizer."
+msgstr "%(user)s буга чейин уюштуруучу."
+
+msgid "%(user)s is now an organizer of this olympiad."
+msgstr "%(user)s эми бул олимпиаданын уюштуруучусу."
+
+msgid "%(user)s is no longer an organizer."
+msgstr "%(user)s мындан ары уюштуруучу эмес."

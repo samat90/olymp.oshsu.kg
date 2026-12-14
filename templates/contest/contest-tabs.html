@@ -28,7 +28,10 @@
             {{ make_tab('moss', 'fa-gavel', url('contest_moss', contest.key), _('MOSS')) }}
         {% endif %}
         {{ make_tab('violations', 'fa-eye', url('contest_violations', contest.key), _('Violations')) }}
-        {{ make_tab('edit', 'fa-edit', url('admin:judge_contest_change', contest.id), _('Edit')) }}
+        {{ make_tab('organizers', 'fa-users', url('contest_organizers', contest.key), _('Organizers')) }}
+        {% if request.user.is_staff %}
+            {{ make_tab('edit', 'fa-edit', url('admin:judge_contest_change', contest.id), _('Edit')) }}
+        {% endif %}
     {% endif %}
     {% if perms.judge.clone_contest %}
         {{ make_tab('clone', 'fa-copy', url('contest_clone', contest.key), _('Clone')) }}
