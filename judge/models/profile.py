@@ -172,7 +172,6 @@ TEACHER_RIGHTS = (
     ('courses', _('Курсы')),
     ('problems', _('Мои задачи')),
     ('classes', _('Классы')),
-    ('ort', _('Банк вопросов ОРТ для викторин')),
     ('tests', _('Тесты')),
 )
 # Rights an administrator gives by hand. Teachers with every right (None) do not get them by themselves.

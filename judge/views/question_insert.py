@@ -1,5 +1,5 @@
-"""One page for adding ready questions to a course test or a quiz: pick a source (the ORT bank, a card deck,
-a quiz), tick the questions or take some at random."""
+"""One page for adding ready questions to a course test or a quiz: pick a source (a card deck, a quiz), tick
+the questions or take some at random."""
 import random
 
 from django.contrib.auth.decorators import login_required
@@ -10,9 +10,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from judge.models import Course, CourseBlock, Deck, OrtQuestion, Quiz
-from judge.models.ort import ORT_LANGUAGES
-from judge.utils import ort as ort_logic, ort_bank, question_exchange as exchange
+from judge.models import Course, CourseBlock, Deck, Quiz
+from judge.utils import question_exchange as exchange
 from judge.views.cards import quiz_key
 from judge.views.course import get_course, guard_write
 from judge.views.quiz_editor import renumber, touch
@@ -55,8 +54,6 @@ def link_key(value):
 
 def source_items(request, source, params, ids=None):
     """(questions of the chosen source, what to tell the user when it cannot be used)."""
-    if source == 'ort':
-        return exchange.ort_items(params, ids), None
     link = params.get('link', '').replace('\x00', '').strip()[:300]
     if not link:
         return [], None
@@ -77,9 +74,7 @@ def source_items(request, source, params, ids=None):
 
 
 def insert(request, target):
-    # The bank shows the right answers of the exam questions: it is for those who keep it.
-    sources = [('ort', _('Банк вопросов ОРТ'))] if ort_bank.can_manage(request.user) else []
-    sources.append(('deck', _('Набор карточек')))
+    sources = [('deck', _('Набор карточек'))]
     if target['kind'] == 'course':
         sources.append(('quiz', _('Викторина')))
     params = request.POST if request.method == 'POST' else request.GET
@@ -103,13 +98,6 @@ def insert(request, target):
         'title': _('Добавить готовые вопросы'), 'target': target, 'sources': sources, 'source': source,
         'items': items, 'error': error, 'result': result, 'params': params, 'list_max': exchange.LIST_MAX,
     }
-    if source == 'ort':
-        language = params.get('language') if params.get('language') in dict(ORT_LANGUAGES) else 'ru'
-        topics = OrtQuestion.objects.filter(is_deleted=False, language=language).exclude(topic='')
-        if params.get('section'):
-            topics = topics.filter(section=params['section'][:10])
-        context.update(language=language, languages=ORT_LANGUAGES, sections=ort_logic.sections(),
-                       topics=list(topics.order_by('topic').values_list('topic', flat=True).distinct()[:300]))
     return render(request, 'study/question_insert.html', context)
 
 

@@ -39,3 +39,18 @@ def remove_item(items, key):
     for number, child in enumerate(items.filter(parent=parent).order_by('lft')):
         items.filter(id=child.id).update(lft=2 + 2 * number, rght=3 + 2 * number, order=number + 1)
     items.filter(id=parent.id).update(rght=2 + 2 * items.filter(parent=parent).count())
+
+
+def move_item(items, key, position):
+    """Puts an entry of the "Learning" drop-down at the given place (1 is the first)."""
+    parent = items.filter(key='learn', parent=None).first()
+    if parent is None:
+        return
+    children = list(items.filter(parent=parent).order_by('lft'))
+    moving = [child for child in children if child.key == key]
+    if not moving:
+        return
+    children.remove(moving[0])
+    children.insert(max(position - 1, 0), moving[0])
+    for number, child in enumerate(children):
+        items.filter(id=child.id).update(lft=2 + 2 * number, rght=3 + 2 * number, order=number + 1)

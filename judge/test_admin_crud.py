@@ -8,8 +8,8 @@ from django.utils import timezone
 from judge.models import Card, CardState, Class, Comment, CommentVote, ContestCheatEvent, ContestMoss, \
     ContestQuestion, Course, CourseAIJob, CourseAttempt, CourseBlock, CourseEnrollment, CourseLesson, CourseMark, \
     CourseProgress, \
-    Deck, DeckResult, GameSession, HintView, Homework, Judge, Language, LanguageLimit, OrtAttempt, OrtDayAnswer, \
-    OrtPassage, OrtQuestion, OrtSection, ProblemClarification, ProblemCodeAlias, ProblemHint, Quiz, QuizAnswer, \
+    Deck, DeckResult, GameSession, HintView, Homework, Judge, Language, LanguageLimit, \
+    ProblemClarification, ProblemCodeAlias, ProblemHint, Quiz, QuizAnswer, \
     QuizPlayer, QuizQuestion, Rating, RuntimeVersion, StudyGroup, StudyStats, TeacherProblem
 from judge.models.tests.util import create_contest, create_contest_participation, create_organization, \
     create_problem, create_user
@@ -26,6 +26,11 @@ ELSEWHERE = {
     'social_django.code': 'temporary sign-in records',
     'social_django.partial': 'temporary sign-in records',
     'registration.supervisedregistrationprofile': 'not used by this site',
+    'judge.ortsection': 'the former ORT section: its data is kept until it is deleted on purpose',
+    'judge.ortpassage': 'the former ORT section: its data is kept until it is deleted on purpose',
+    'judge.ortquestion': 'the former ORT section: its data is kept until it is deleted on purpose',
+    'judge.ortattempt': 'the former ORT section: its data is kept until it is deleted on purpose',
+    'judge.ortdayanswer': 'the former ORT section: its data is kept until it is deleted on purpose',
 }
 
 
@@ -74,9 +79,6 @@ class NewAdminPagesTest(TestCase):
         QuizAnswer.objects.create(player=player, question=question, question_key=question.id)
         group = StudyGroup.objects.create(teacher=self.admin.profile, title='G', code='CRUD01')
         hint = ProblemHint.objects.create(problem=problem, text='h')
-        passage = OrtPassage.objects.create(key='crud-p', title='P', text='t')
-        ort = OrtQuestion.objects.create(key='crud-q', section='math', text='q', options=['a', 'b'], correct=0,
-                                         passage=passage)
         return [
             ProblemClarification.objects.create(problem=problem, description='d'),
             LanguageLimit.objects.create(problem=problem, language=language, time_limit=1, memory_limit=65536),
@@ -96,14 +98,10 @@ class NewAdminPagesTest(TestCase):
             HintView.objects.create(profile=student, hint=hint),
             CardState.objects.create(profile=student, card=card, due=timezone.now()),
             DeckResult.objects.create(profile=student, deck=deck, score=1, total=1),
-            OrtSection.objects.create(key='crudsec', title_ru='S'),
-            OrtAttempt.objects.create(profile=student, kind='mock'),
-            OrtDayAnswer.objects.create(profile=student, date=timezone.now().date(), question=ort, chosen=0,
-                                        is_correct=True),
             Homework.objects.create(group=group, title='H'),
             StudyStats.objects.create(profile=student),
             TeacherProblem.objects.create(problem=problem, owner=student),
-            group, passage, ort, lesson, enrollment,
+            group, lesson, enrollment,
         ]
 
     def test_list_view_and_delete_confirmation(self):
@@ -118,7 +116,7 @@ class NewAdminPagesTest(TestCase):
 
     def test_add_pages(self):
         for model in ('problemclarification', 'languagelimit', 'problemcodealias', 'question', 'coursemark',
-                      'courseprogress', 'ortsection', 'homework', 'teacherproblem', 'courselesson', 'class'):
+                      'courseprogress', 'homework', 'teacherproblem', 'courselesson', 'class'):
             with self.subTest(model=model):
                 self.assertEqual(self.client.get(reverse('admin:judge_%s_add' % model)).status_code, 200)
 

@@ -3,7 +3,6 @@
 Everything is recounted from the facts in the database, so evaluating a user again changes nothing:
 an achievement is stored once, and experience is a sum, not a running counter.
 """
-import datetime
 from collections import namedtuple
 
 from django.core.cache import cache
@@ -11,7 +10,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Max, Q
 from django.utils.translation import gettext_lazy as _
 
-from judge.models import CardState, ContestParticipation, CourseEnrollment, DailyActivity, OrtAttempt, PyLandProgress, \
+from judge.models import CardState, ContestParticipation, CourseEnrollment, DailyActivity, PyLandProgress, \
     QuizPlayer, StudyStats, TypingResult, UserAchievement
 from judge.utils import daily, pyland, study
 
@@ -40,10 +39,6 @@ ACHIEVEMENTS = (
                 80, 'cards'),
     Achievement('cards500', _('Пятьсот карточек'), _('Выучить 500 карточек из чужих наборов'), 'fa-files-o',
                 'cards', 500, 400, 'cards'),
-    Achievement('ort1', _('Пробный ОРТ'), _('Пройти пробный тест ОРТ'), 'fa-pencil-square-o', 'ort_mocks', 1, 80,
-                'ort'),
-    Achievement('ort10', _('Десять пробных ОРТ'), _('Пройти 10 пробных тестов'), 'fa-pencil-square-o', 'ort_mocks', 10,
-                400, 'ort'),
     Achievement('typing150', _('Быстрые пальцы'), _('150 знаков в минуту в тренажёре'), 'fa-keyboard-o', 'cpm', 150, 50,
                 'typing'),
     Achievement('typing250', _('Мастер печати'), _('250 знаков в минуту в тренажёре'), 'fa-keyboard-o', 'cpm', 250, 150,
@@ -60,15 +55,12 @@ ACHIEVEMENTS = (
 BY_KEY = {a.key: a for a in ACHIEVEMENTS}
 
 # Experience for each unit of a metric, besides the experience of the achievements themselves.
-XP_PER = {'solved': 10, 'daily_days': 5, 'courses': 100, 'contests': 20, 'quiz_wins': 30, 'cards': 1, 'ort_mocks': 30,
-          'pl_levels': 2}
+XP_PER = {'solved': 10, 'daily_days': 5, 'courses': 100, 'contests': 20, 'quiz_wins': 30, 'cards': 1, 'pl_levels': 2}
 
 # Cards are cheap to click through, so they stop giving experience after this many.
 XP_CAPS = {'cards': 500}
 
 MIN_PLAYERS_FOR_WIN = 3
-MIN_MOCK_TIME = datetime.timedelta(minutes=10)
-MIN_MOCK_PERCENT = 35  # guessing among four options gives about 25
 FRESH_SECONDS = 600
 
 
@@ -86,19 +78,6 @@ def _contests(profile):
         .values('contest_id').distinct().count()
 
 
-def _real_mocks(profile):
-    """Mock tests that were really taken, at most one a day: half of the questions answered, enough time spent
-    and a result above what guessing gives."""
-    mocks = OrtAttempt.objects.filter(profile=profile, kind=OrtAttempt.MOCK, finished__isnull=False)
-    days = set()
-    rows = mocks.values_list('started', 'finished', 'answers', 'score', 'total')
-    for started, finished, answers, score, total in rows:
-        real = 2 * len(answers) >= total and finished - started >= MIN_MOCK_TIME
-        if real and 100 * score >= MIN_MOCK_PERCENT * total:
-            days.add(study.local_date(started))
-    return len(days)
-
-
 def _pyland(profile):
     """Levels passed in PyLand and the worlds passed completely."""
     done = set(PyLandProgress.objects.filter(profile=profile).values_list('level', flat=True)) & set(pyland.BY_ID)
@@ -113,11 +92,10 @@ def metrics(profile):
     courses = CourseEnrollment.objects.filter(profile=profile, completed_at__isnull=False, course__is_deleted=False) \
         .exclude(course__author=profile).count()
     cpm = TypingResult.objects.filter(user=profile, checked=True, accuracy__gte=90).aggregate(m=Max('cpm'))['m']
-    ort_mocks = _real_mocks(profile)
     profile.refresh_from_db(fields=['problem_count'])
     return {
         'solved': profile.problem_count, 'streak': streak.best, 'daily_days': streak.total, 'courses': courses,
-        'contests': _contests(profile), 'quiz_wins': _quiz_wins(profile), 'cpm': cpm or 0, 'ort_mocks': ort_mocks,
+        'contests': _contests(profile), 'quiz_wins': _quiz_wins(profile), 'cpm': cpm or 0,
         # Cards of one's own do not count.
         'cards': CardState.objects.filter(profile=profile, correct__gt=0).exclude(card__deck__author=profile).count(),
         **_pyland(profile),

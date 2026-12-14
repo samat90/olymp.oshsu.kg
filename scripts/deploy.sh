@@ -90,9 +90,6 @@ log "Ready-made courses (adds only the missing ones)"
 log "Ready-made card decks (adds only the missing ones)"
 "$PY" manage.py load_decks || log "Card decks were not added (see above); the site is not affected."
 
-log "ORT question bank"
-"$PY" manage.py load_ort || log "The ORT questions were not added (see above); the site is not affected."
-
 log "Blanks of the next monthly olympiads (adds only the missing ones)"
 # Seven months ahead, so a problem set prepared for half a year from now already has its olympiad to go into.
 "$PY" manage.py create_monthly_contests --months 7 || log "The monthly olympiads were not added (see above); the site is not affected."

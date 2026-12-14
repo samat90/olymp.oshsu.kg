@@ -15,23 +15,15 @@
     </div>
     <form method="get" class="st-panel st-filters">
         <input type="hidden" name="source" value="{{ source }}">
-        {% if source == 'ort' %}
-            <select class="st-select" name="language" aria-label="{{ _('Язык вопросов') }}">{% for code, label in languages %}<option value="{{ code }}"{% if language == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-            <select class="st-select" name="section" aria-label="{{ _('Раздел') }}"><option value="">{{ _('Все разделы') }}</option>{% for s in sections %}<option value="{{ s.key }}"{% if params.get('section') == s.key %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
-            <select class="st-select" name="topic" aria-label="{{ _('Тема') }}"><option value="">{{ _('Все темы') }}</option>{% for topic in topics %}<option value="{{ topic }}"{% if params.get('topic') == topic %} selected{% endif %}>{{ topic }}</option>{% endfor %}</select>
-            <input class="st-input" type="search" name="q" value="{{ params.get('q', '') }}" placeholder="{{ _('Поиск по тексту вопроса') }}" aria-label="{{ _('Поиск') }}">
-            <label class="st-check"><input type="checkbox" name="checked" value="1"{% if params.get('checked') %} checked{% endif %}> {{ _('Только проверенные') }}</label>
-        {% else %}
-            <input class="st-input st-filter-q" name="link" value="{{ params.get('link', '') }}" maxlength="300" required
-                   placeholder="{{ 'https://olymp.oshsu.kg/cards/…' if source == 'deck' else 'https://olymp.oshsu.kg/quiz/…' }}" aria-label="{{ _('Ссылка') }}">
-        {% endif %}
+        <input class="st-input st-filter-q" name="link" value="{{ params.get('link', '') }}" maxlength="300" required
+               placeholder="{{ 'https://olymp.oshsu.kg/cards/…' if source == 'deck' else 'https://olymp.oshsu.kg/quiz/…' }}" aria-label="{{ _('Ссылка') }}">
         <button type="submit" class="st-btn">{{ _('Показать') }}</button>
     </form>
     {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
     {% if items %}
         <form method="post">
             {% csrf_token %}<input type="hidden" name="source" value="{{ source }}">
-            {% for name in ('language', 'section', 'topic', 'q', 'checked', 'link') %}{% if params.get(name) %}<input type="hidden" name="{{ name }}" value="{{ params.get(name) }}">{% endif %}{% endfor %}
+            {% for name in ('link',) %}{% if params.get(name) %}<input type="hidden" name="{{ name }}" value="{{ params.get(name) }}">{% endif %}{% endfor %}
             <div class="st-panel st-row">
                 <label class="st-field">{{ _('Случайных вопросов') }}<input class="st-input" type="number" name="random" min="1" max="100" value="10"></label>
                 <button type="submit" class="st-btn" name="mode" value="random">{{ _('Добавить случайные') }}</button>
@@ -49,7 +41,7 @@
                 </label>
             {% endfor %}
         </form>
-    {% elif not error and (source == 'ort' or params.get('link')) %}
+    {% elif not error and params.get('link') %}
         <div class="st-panel st-empty">{{ _('Ничего не найдено.') }}</div>
     {% endif %}
 </div>

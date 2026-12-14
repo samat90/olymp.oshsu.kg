@@ -1,4 +1,5 @@
-"""Preparation for the ORT: a bank of questions, practice, timed mock tests and the question of the day."""
+"""Tables of the former ORT section. The section is gone from the site; the tables stay so that its data
+(attempts, the question bank) is not lost before it is deleted on purpose."""
 from django.db import models
 from django.db.models import CASCADE, SET_NULL
 from django.utils.translation import get_language, gettext, gettext_lazy as _

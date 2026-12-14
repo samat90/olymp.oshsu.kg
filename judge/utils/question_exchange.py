@@ -1,5 +1,4 @@
-"""Questions moved between the parts of the site: from the ORT bank, a card deck or a quiz into a course test
-or a quiz.
+"""Questions moved between the parts of the site: from a card deck or a quiz into a course test or a quiz.
 
 Each part keeps its own tables; here a question from any of them becomes one plain form (`Item`) that the
 others can store. Copies are independent: changing the source later changes nothing in a test already built.
@@ -11,7 +10,6 @@ from django.db.models import Max
 from django.utils.translation import gettext as _
 
 from judge.models import CourseOption, CourseQuestion, QuizOption, QuizQuestion
-from judge.utils import ort as ort_logic, ort_bank
 from judge.utils.course_logic import normalize
 from judge.utils.quiz_game import running_game
 from judge.utils.quiz_import import MAX_QUESTIONS as QUIZ_MAX
@@ -29,30 +27,6 @@ class Item:
     options: list
     correct: set = field(default_factory=set)
     explanation: str = ''
-
-
-def ort_items(params, ids=None):
-    """Questions of the bank in use, newest first, for the chosen filters."""
-    rows = ort_logic.bank(params.get('language') if params.get('language') in ('ru', 'ky') else 'ru')
-    if params.get('section'):
-        rows = rows.filter(section=params['section'][:10])
-    if params.get('topic'):
-        rows = rows.filter(topic=params['topic'][:ort_bank.TOPIC_MAX])
-    if params.get('checked'):
-        rows = rows.filter(verified_at__isnull=False)
-    query = params.get('q', '').replace('\x00', '').strip()[:100]
-    if query:
-        rows = rows.filter(text__icontains=query)
-    if ids is not None:
-        rows = rows.filter(id__in=ids)
-    items = []
-    for row in rows.select_related('passage').order_by('section', 'id')[:LIST_MAX]:
-        text = row.text
-        if row.passage_id:
-            # A reading question cannot be answered without its text.
-            text = '%s\n\n%s\n\n%s' % (row.passage.title, row.passage.text, row.text)
-        items.append(Item(row.id, text, list(row.options), {row.correct}, row.explanation))
-    return items
 
 
 def card_items(deck, ids=None, rng=random):

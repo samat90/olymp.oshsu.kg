@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 
-from judge.models import CardState, ContestParticipation, CourseEnrollment, DailyActivity, MiscConfig, \
-    OrtAttempt, Profile, QuizPlayer, TypingResult
+from judge.models import CardState, ContestParticipation, CourseEnrollment, DailyActivity, MiscConfig, Profile, \
+    QuizPlayer, TypingResult
 from judge.utils import achievements
 
 DONE_KEY = 'study_backfill_done'
@@ -26,7 +26,6 @@ class Command(BaseCommand):
             QuizPlayer.objects.exclude(profile=None).values_list('profile_id', flat=True),
             TypingResult.objects.values_list('user_id', flat=True),
             CardState.objects.values_list('profile_id', flat=True),
-            OrtAttempt.objects.values_list('profile_id', flat=True),
         )
         active = set()
         for ids in sources:

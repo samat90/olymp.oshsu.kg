@@ -9,7 +9,7 @@ from django.utils import timezone
 from openpyxl import load_workbook
 
 from judge.models import Deck, DeckResult, GroupMember, Homework, HomeworkItem, HomeworkMark, Language, \
-    MiscConfig, NavigationBar, OrtAttempt, StudyGroup, Submission
+    MiscConfig, NavigationBar, StudyGroup, Submission
 from judge.models.tests.util import create_problem, create_user
 from judge.utils import classroom, study
 from judge.utils.cards import add_cards
@@ -144,14 +144,16 @@ class ClassroomTests(TestCase):
         DeckResult.objects.create(profile=self.student.profile, deck=self.deck, score=2, total=2)
         self.assertTrue(self.cell(homework).late)
 
-    def test_ort_section_counts_from_attempts(self):
+    def test_an_old_ort_task_does_not_count(self):
         self.member()
-        homework = Homework.objects.create(group=self.group, title='ОРТ')
-        HomeworkItem.objects.create(homework=homework, kind=HomeworkItem.ORT, ort_section='math', target=70)
-        OrtAttempt.objects.create(profile=self.student.profile, kind='train', finished=timezone.now(),
-                                  by_section={'math': [8, 10]})
+        homework = self.homework()
+        HomeworkItem.objects.create(homework=homework, kind=HomeworkItem.ORT, ort_section='math', target=70, order=9)
+        self.solve()
         cell = self.cell(homework)
-        self.assertEqual((cell.grade, cell.complete), (80, True))
+        self.assertEqual((cell.grade, cell.count), (50, 2))
+        page = self.client_of(self.student).get(reverse('class_homework', args=(self.group.id, homework.id)))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'Задание больше не доступно')
 
     def test_manual_mark_wins_and_can_be_cleared(self):
         self.member()
@@ -175,12 +177,12 @@ class ClassroomTests(TestCase):
         client = self.client_of(self.teacher)
         url = reverse('class_homework_new', args=(self.group.id,))
         response = client.post(url, {'title': 'ДЗ', 'due': '2026-12-01T18:00', 'problems': 'hw1 secret',
-                                     'decks': 'https://olymp.oshsu.kg/cards/hwdeck01/', 'ort': ['math', 'nope'],
+                                     'decks': 'https://olymp.oshsu.kg/cards/hwdeck01/', 'ort': ['math'],
                                      'target_deck': '60'})
         self.assertContains(client.get(response.url), 'secret')
         homework = Homework.objects.get()
         self.assertEqual(list(homework.items.values_list('kind', 'target')),
-                         [('problem', 100), ('deck', 60), ('ort', 70)])
+                         [('problem', 100), ('deck', 60)])
         self.assertEqual(timezone.localtime(homework.due, study.STUDY_TZ).hour, 18)
 
     def test_deleted_homework_is_kept_in_the_database(self):

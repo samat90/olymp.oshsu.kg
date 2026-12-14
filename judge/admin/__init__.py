@@ -17,15 +17,14 @@ from judge.admin.quiz import GameSessionAdmin, QuizAdmin, QuizReportAdmin
 from judge.admin.records import CardStateAdmin, CommentVoteAdmin, ContestCheatEventAdmin, ContestMossAdmin, \
     ContestQuestionAdmin, \
     CourseAIJobAdmin, CourseAttemptAdmin, CourseMarkAdmin, CourseProgressAdmin, DeckResultAdmin, HintViewAdmin, \
-    HomeworkAdmin, LanguageLimitAdmin, NotificationAdmin, OrtAttemptAdmin, OrtDayAnswerAdmin, OrtSectionAdmin, \
-    PlayerAdmin, \
+    HomeworkAdmin, LanguageLimitAdmin, NotificationAdmin, PlayerAdmin, \
     ProblemClarificationAdmin, ProblemCodeAliasAdmin, QuestionAdmin, RatingAdmin, RuntimeVersionAdmin, \
     StudyStatsAdmin, TeacherProblemAdmin
 from judge.admin.records import AIUsageAdmin
 from judge.admin.records import PrivateMessageAdmin, UserBlockAdmin
 from judge.admin.runtime import JudgeAdmin, LanguageAdmin
-from judge.admin.study import DailyActivityAdmin, DailyProblemAdmin, DeckAdmin, OrtPassageAdmin, \
-    OrtQuestionAdmin, StudyGroupAdmin, UserAchievementAdmin
+from judge.admin.study import DailyActivityAdmin, DailyProblemAdmin, DeckAdmin, StudyGroupAdmin, \
+    UserAchievementAdmin
 from judge.admin.submission import SubmissionAdmin
 from judge.admin.taxon import ProblemGroupAdmin, ProblemTypeAdmin
 from judge.admin.teacher_request import TeacherRequestAdmin
@@ -36,7 +35,7 @@ from judge.models import BlogPost, Class, Comment, CommentLock, Contest, Contest
     CourseWork, GameSession, Judge, Language, License, MiscConfig, NavigationBar, Organization, \
     OrganizationRequest, Problem, ProblemGroup, ProblemPointsVote, ProblemType, Profile, Quiz, QuizReport, \
     Submission, Ticket, TypingResult, WorkspaceFile
-from judge.models import DailyActivity, DailyProblem, Deck, OrtPassage, OrtQuestion, StudyGroup, UserAchievement
+from judge.models import DailyActivity, DailyProblem, Deck, StudyGroup, UserAchievement
 from judge.models import TeacherRequest
 from judge.models import AIUsage, CourseMaterial
 from judge.models import PyLandProgress, PyLandProject
@@ -45,7 +44,7 @@ from judge.models import Notification
 from judge.models import PrivateMessage, UserBlock
 from judge.models import CardState, CommentVote, ContestCheatEvent, ContestMoss, ContestQuestion, CourseAIJob, \
     CourseAttempt, \
-    CourseMark, CourseProgress, DeckResult, HintView, Homework, LanguageLimit, OrtAttempt, OrtDayAnswer, OrtSection, \
+    CourseMark, CourseProgress, DeckResult, HintView, Homework, LanguageLimit, \
     ProblemClarification, ProblemCodeAlias, QuizPlayer, QuizQuestion, Rating, RuntimeVersion, StudyStats, TeacherProblem
 
 admin.site.register(BlogPost, BlogPostAdmin)
@@ -92,8 +91,6 @@ admin.site.register(DailyProblem, DailyProblemAdmin)
 admin.site.register(DailyActivity, DailyActivityAdmin)
 admin.site.register(UserAchievement, UserAchievementAdmin)
 admin.site.register(Deck, DeckAdmin)
-admin.site.register(OrtQuestion, OrtQuestionAdmin)
-admin.site.register(OrtPassage, OrtPassageAdmin)
 admin.site.register(StudyGroup, StudyGroupAdmin)
 admin.site.register(TeacherRequest, TeacherRequestAdmin)
 for _model, _model_admin in (
@@ -104,7 +101,6 @@ for _model, _model_admin in (
         (QuizQuestion, QuestionAdmin), (QuizPlayer, PlayerAdmin), (CourseMark, CourseMarkAdmin),
         (CourseProgress, CourseProgressAdmin), (CourseAttempt, CourseAttemptAdmin), (CourseAIJob, CourseAIJobAdmin),
         (HintView, HintViewAdmin), (CardState, CardStateAdmin), (DeckResult, DeckResultAdmin),
-        (OrtSection, OrtSectionAdmin), (OrtAttempt, OrtAttemptAdmin), (OrtDayAnswer, OrtDayAnswerAdmin),
         (Homework, HomeworkAdmin), (StudyStats, StudyStatsAdmin), (TeacherProblem, TeacherProblemAdmin),
         (PyLandProgress, PyLandProgressAdmin), (PyLandProject, PyLandProjectAdmin),
         (Notification, NotificationAdmin), (PrivateMessage, PrivateMessageAdmin), (UserBlock, UserBlockAdmin)):
@@ -120,9 +116,8 @@ QUIZ_MODELS = {'Quiz', 'QuizReport', 'GameSession', 'Question', 'Player'}
 COURSE_MODELS = {'Course', 'CourseLesson', 'CourseBlock', 'CourseQuestion', 'CourseEnrollment', 'CourseWork',
                  'CourseComment', 'CourseReview', 'TeacherRequest', 'CourseMark', 'CourseProgress', 'CourseAttempt',
                  'CourseAIJob'}
-STUDY_MODELS = {'DailyProblem', 'DailyActivity', 'UserAchievement', 'Deck', 'OrtQuestion', 'OrtPassage', 'StudyGroup',
-                'CardState', 'DeckResult', 'OrtSection', 'OrtAttempt', 'OrtDayAnswer', 'Homework', 'StudyStats',
-                'HintView', 'TeacherProblem', 'PyLandProgress', 'PyLandProject'}
+STUDY_MODELS = {'DailyProblem', 'DailyActivity', 'UserAchievement', 'Deck', 'StudyGroup', 'CardState', 'DeckResult',
+                'Homework', 'StudyStats', 'HintView', 'TeacherProblem', 'PyLandProgress', 'PyLandProject'}
 EXAM_MODELS = {'Exam', 'ExamAttempt', 'ExamAnswer', 'ExamEvent', 'ExamDecision', 'ExamAppeal', 'ExamSimilarity',
                'AIKey', 'AICheckUsage', 'AICheckAllowance'}
 _judge_app_list = admin.site.get_app_list

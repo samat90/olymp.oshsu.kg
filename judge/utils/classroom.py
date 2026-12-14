@@ -1,6 +1,6 @@
 """What students did of a homework, and the journal of a class.
 
-Everything is read from the work itself (submissions, card tests, ORT attempts, lesson progress), with one
+Everything is read from the work itself (submissions, card tests, lesson progress, tests), with one
 query per task for the whole class.
 """
 from dataclasses import dataclass
@@ -9,15 +9,12 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from judge.models import Course, CourseProgress, DeckResult, HomeworkItem, HomeworkMark, OrtAttempt, Submission
-from judge.utils import ort
+from judge.models import Course, CourseProgress, DeckResult, HomeworkItem, HomeworkMark, Submission
 from judge.utils.cards import TEST_SIZE
 from judge.utils.course_logic import full_name
 from judge.utils.excel import safe_cell  # noqa: F401
 
-ORT_MIN_QUESTIONS = 5
-DEFAULT_TARGETS = {HomeworkItem.PROBLEM: 100, HomeworkItem.DECK: 80, HomeworkItem.ORT: 70,
-                   HomeworkItem.LESSON: 100, HomeworkItem.EXAM: 50}
+DEFAULT_TARGETS = {HomeworkItem.PROBLEM: 100, HomeworkItem.DECK: 80, HomeworkItem.LESSON: 100, HomeworkItem.EXAM: 50}
 
 
 @dataclass
@@ -61,16 +58,6 @@ def item_results(item, ids):
                                          total__gte=size).order_by('created', 'id') \
             .values_list('profile_id', 'score', 'total', 'created')
         rows = [(user, score / total, date) for user, score, total, date in data if total]
-    elif item.kind == HomeworkItem.ORT and item.ort_section:
-        # A student whose time ran out with the page closed has not opened it since: grade those first.
-        ort.finish_expired_of(ids)
-        data = OrtAttempt.objects.filter(profile_id__in=ids, started__gte=since, finished__isnull=False,
-                                         kind__in=OrtAttempt.COUNTED) \
-            .order_by('finished', 'id').values_list('profile_id', 'by_section', 'finished')
-        for user, sections, date in data:
-            right, total = sections.get(item.ort_section, (0, 0))
-            if total >= ORT_MIN_QUESTIONS:
-                rows.append((user, right / total, date))
     elif item.kind == HomeworkItem.LESSON and item.lesson_id:
         data = CourseProgress.objects.filter(enrollment__profile_id__in=ids, lesson_id=item.lesson_id,
                                              completed_at__isnull=False) \
@@ -80,7 +67,7 @@ def item_results(item, ids):
         # The counted attempt of each student, as the test's own settings choose it (best, last or first).
         from judge.utils import exams
         rows = sorted(exams.journal_rows(item.exam, set(ids)), key=lambda row: row[2])
-    if item.first_only and item.kind in (HomeworkItem.DECK, HomeworkItem.ORT):
+    if item.first_only and item.kind == HomeworkItem.DECK:
         # The rows are in the order the attempts were finished, and finishing is what shows the answers.
         first = {}
         for row in rows:
@@ -107,8 +94,6 @@ def item_view(item):
     elif item.kind == HomeworkItem.DECK and item.deck_id:
         if not item.deck.is_deleted and not item.deck.is_hidden:
             return item.deck.title, reverse('deck_detail', args=(item.deck.key,))
-    elif item.kind == HomeworkItem.ORT and item.ort_section:
-        return ort.section_names().get(item.ort_section, item.ort_section), reverse('ort_home')
     elif item.kind == HomeworkItem.LESSON and item.lesson_id:
         course = item.lesson.course
         if lesson_is_open_to(item.lesson, item.homework.group.teacher_id):
@@ -158,8 +143,7 @@ def homework_cells(homework, ids, items=None):
     """{profile id: Cell} for the listed users."""
     items = items_of(homework) if items is None else items
     # A task whose thing was deleted can never be done, so it does not count against anybody.
-    counted = [item.kind == HomeworkItem.ORT or bool(item.problem_id or item.deck_id or item.lesson_id or item.exam_id)
-               for item in items]
+    counted = [bool(item.problem_id or item.deck_id or item.lesson_id or item.exam_id) for item in items]
     per_item = [item_results(item, ids) for item in items]
     marks = {m.profile_id: m for m in HomeworkMark.objects.filter(homework=homework, profile_id__in=ids)}
     cells = {}

@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from judge.middleware import RealIPMiddleware
 from judge.models import Contest, ContestProblem, Course, CourseEnrollment, Deck, DeckResult, GameSession, \
-    GroupMember, Homework, HomeworkItem, Language, OrtAttempt, Problem, ProblemGroup, Quiz, QuizOption, \
+    GroupMember, Homework, HomeworkItem, Language, Problem, ProblemGroup, Quiz, QuizOption, \
     QuizQuestion, StudyGroup
 from judge.models.tests.util import create_user
 from judge.utils import classroom, course_logic
@@ -161,15 +161,13 @@ class DecisionTests(TestCase):
         deck = Deck.objects.create(author=self.teacher.profile, title='Слова', key='first001')
         add_cards(deck, [('a', 'b'), ('c', 'd')])
         self.client_of(self.teacher).post(reverse('class_homework_new', args=(group.id,)),
-                                          dict({'title': 'КР', 'decks': 'first001', 'ort': ['math']}, **form))
+                                          dict({'title': 'КР', 'decks': 'first001'}, **form))
         return Homework.objects.get(), deck
 
     def attempts(self, deck):
         for score in (1, 2):
-            DeckResult.objects.create(profile=self.student.profile, deck=deck, score=score, total=2)
-            OrtAttempt.objects.create(profile=self.student.profile, kind='train',
-                                      finished=timezone.now() + datetime.timedelta(seconds=score),
-                                      by_section={'math': [score * 5, 10]})
+            DeckResult.objects.create(profile=self.student.profile, deck=deck, score=score, total=2,
+                                      created=timezone.now() + datetime.timedelta(seconds=score))
 
     def grade(self, homework):
         pid = self.student.profile.id

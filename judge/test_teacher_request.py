@@ -10,7 +10,7 @@ from django.urls import reverse
 from judge.jinja2.reference import link_user
 from judge.models import Profile, TeacherRequest
 from judge.models.tests.util import create_user
-from judge.utils import ort_bank, teacher_request as logic
+from judge.utils import teacher_request as logic
 from judge.views.classroom import can_teach as can_teach_classes
 from judge.views.course import can_teach as can_teach_courses
 from judge.views.teacher_problems import teacher_record_of
@@ -97,7 +97,7 @@ class TeacherRequestTests(TestCase):
         self.assertContains(admin.get(reverse('admin:judge_teacherrequest_changelist')), 'Асанова')
         page = admin.get(reverse('admin:judge_teacherrequest_change', args=[row.id]))
         self.assertContains(page, 'Школа № 5')
-        self.assertContains(page, 'name="rights"', count=5)
+        self.assertContains(page, 'name="rights"', count=4)
         self.assertContains(page, 'name="rights" value="tests">')   # «Тесты» is not ticked by itself
         self.assertContains(page, 'value="reject"')
         # Not for ordinary users.
@@ -116,14 +116,13 @@ class TeacherRequestTests(TestCase):
         self.assertEqual(profile.teacher_rights, ['courses', 'classes'])
         self.assertTrue(can_teach_courses(profile.user))
         self.assertTrue(can_teach_classes(profile.user))
-        self.assertFalse(ort_bank.can_manage(profile.user))
         self.assertEqual(self.client_of(self.user).get(reverse('my_problems')).status_code, 404)
         self.assertEqual(self.client_of(self.user).get(reverse('class_new_study')).status_code, 200)
 
     def test_approve_with_every_right_keeps_none(self):
         self.send()
         self.decide(TeacherRequest.objects.get(), action='approve',
-                    rights=['courses', 'problems', 'classes', 'ort'])
+                    rights=['courses', 'problems', 'classes'])
         self.assertIsNone(self.profile().teacher_rights)
         self.assertFalse(self.profile().has_teacher_right('tests'))   # given only by hand
         self.assertEqual(self.client_of(self.user).get(reverse('my_problems')).status_code, 200)
@@ -131,9 +130,9 @@ class TeacherRequestTests(TestCase):
     def test_approve_with_tests_keeps_a_list(self):
         self.send()
         self.decide(TeacherRequest.objects.get(), action='approve',
-                    rights=['courses', 'problems', 'classes', 'ort', 'tests'])
+                    rights=['courses', 'problems', 'classes', 'tests'])
         profile = self.profile()
-        self.assertEqual(profile.teacher_rights, ['courses', 'problems', 'classes', 'ort', 'tests'])
+        self.assertEqual(profile.teacher_rights, ['courses', 'problems', 'classes', 'tests'])
         self.assertTrue(profile.has_teacher_right('tests'))
 
     def test_approve_needs_a_right(self):
@@ -211,7 +210,7 @@ class TeacherRequestTests(TestCase):
     def test_existing_teachers_keep_every_right(self):
         old = self.profile(self.teacher)
         self.assertIsNone(old.teacher_rights)
-        for key in ('courses', 'problems', 'classes', 'ort'):
+        for key in ('courses', 'problems', 'classes'):
             self.assertTrue(old.has_teacher_right(key))
         self.assertFalse(old.has_teacher_right('tests'))
         self.assertFalse(self.profile().has_teacher_right('courses'))
@@ -221,7 +220,6 @@ class TeacherRequestTests(TestCase):
         teacher = self.profile(self.teacher).user
         self.assertTrue(can_teach_courses(teacher))
         self.assertFalse(can_teach_classes(teacher))
-        self.assertFalse(ort_bank.can_manage(teacher))
         self.assertIsNone(teacher_record_of(teacher, None))
         client = self.client_of(self.teacher)
         self.assertEqual(client.get(reverse('my_problems')).status_code, 404)
@@ -230,8 +228,8 @@ class TeacherRequestTests(TestCase):
     def test_user_admin_page_edits_rights(self):
         admin = self.client_of(self.admin)
         page = admin.get(reverse('admin:auth_user_change', args=[self.teacher.id]))
-        ort_box = re.search(r'<input[^>]*value="ort"[^>]*>', page.content.decode()).group(0)
-        self.assertIn('checked', ort_box)
+        box = re.search(r'<input[^>]*value="classes"[^>]*>', page.content.decode()).group(0)
+        self.assertIn('checked', box)
         page = admin.get(reverse('admin:judge_profile_change', args=[self.profile(self.teacher).id]))
         self.assertContains(page, 'name="rights"')
 

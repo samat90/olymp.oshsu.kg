@@ -16,7 +16,7 @@ from django.views.decorators.http import require_POST
 from judge.models import Course, CourseLesson, Deck, Exam, GroupMember, Homework, HomeworkItem, HomeworkMark, Problem, \
     StudyGroup
 from judge.models.classroom import new_join_code
-from judge.utils import classroom as logic, ort, study
+from judge.utils import classroom as logic, study
 from judge.utils.cards import TEST_SIZE
 
 MAX_GROUPS = 50
@@ -234,10 +234,6 @@ def new_items(request, homework, start):
             problems.append('%s %s' % (_('Набор карточек не найден:'), link[:60]))
         else:
             add(HomeworkItem.DECK, deck=deck, first_only=first_only, min_questions=min(deck.cards_count, TEST_SIZE))
-    sections = {s.key for s in ort.sections()}
-    for section in request.POST.getlist('ort'):
-        if section in sections:
-            add(HomeworkItem.ORT, ort_section=section, first_only=first_only)
     wanted = [int(v) for v in request.POST.getlist('lesson') if v.isdecimal()]
     if wanted:
         for lesson in lesson_choices(request.user).filter(id__in=wanted):
@@ -293,7 +289,6 @@ def edit_homework(request, group_id, homework_id=None):
     return render(request, 'classes/homework_edit.html', {
         'title': _('Домашнее задание'), 'group': group, 'homework': homework, 'due': due, 'errors': errors,
         'items': logic.items_of(homework) if homework.id else [],
-        'sections': [(s.key, s.name) for s in ort.sections()],
         'lessons': lesson_choices(request.user)[:500],
         'exams': exam_choices(request.user)[:200],
     })

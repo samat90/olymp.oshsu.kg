@@ -298,31 +298,9 @@ class DeckResultAdmin(SiteRecordAdmin):
     search_fields = ('profile__user__username', 'deck__title')
 
 
-class OrtSectionAdmin(RecordAdmin):
-    list_display = ('title_ru', 'key', 'order', 'mock_count', 'is_hidden', 'is_deleted')
-    search_fields = ('key', 'title_ru')
-
-    def get_readonly_fields(self, request, obj=None):
-        return ('key',) if obj else ()  # the questions point at the section by its key
-
-
-class OrtAttemptAdmin(SiteRecordAdmin):
-    list_display = (username('profile'), 'kind', 'section', 'score', 'total', 'started', 'finished')
-    list_filter = ('kind', 'language')
-    list_select_related = ('profile__user',)
-    search_fields = ('profile__user__username',)
-
-
-class OrtDayAnswerAdmin(SiteRecordAdmin):
-    list_display = (username('profile'), 'date', 'question_id', 'chosen', 'is_correct')
-    list_filter = ('is_correct',)
-    list_select_related = ('profile__user',)
-    search_fields = ('profile__user__username',)
-
-
 class HomeworkItemInline(admin.TabularInline):
     model = HomeworkItem
-    fields = ('order', 'kind', 'problem', 'deck', 'lesson', 'ort_section', 'first_only', 'min_questions', 'target')
+    fields = ('order', 'kind', 'problem', 'deck', 'lesson', 'first_only', 'min_questions', 'target')
     raw_id_fields = ('problem', 'deck', 'lesson')
     extra = 0
 
