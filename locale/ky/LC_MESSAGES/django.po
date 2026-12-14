@@ -8714,3 +8714,12 @@ msgstr "Жеке билдирүүлөр"
 
 msgid "От кого"
 msgstr "Кимден"
+
+msgid "Here you will see answers to your requests and news about your olympiads."
+msgstr "Бул жерде арызыңызга жооптор жана олимпиадаларыңыз тууралуу жаңылыктар чыгат."
+
+msgid "No messages yet."
+msgstr "Азырынча билдирүүлөр жок."
+
+msgid "Open the profile of a user and press «Write» to start a dialog."
+msgstr "Колдонуучунун профилин ачып, кат алышууну баштоо үчүн «Жазуу» баскычын басыңыз."

@@ -8503,3 +8503,12 @@ msgstr "Вы участвуете в олимпиаде «%(contest)s». Соо�
 
 msgid "You:"
 msgstr "Вы:"
+
+msgid "Here you will see answers to your requests and news about your olympiads."
+msgstr "Здесь появятся ответы на ваши заявки и новости о ваших олимпиадах."
+
+msgid "No messages yet."
+msgstr "Сообщений пока нет."
+
+msgid "Open the profile of a user and press «Write» to start a dialog."
+msgstr "Откройте профиль пользователя и нажмите «Написать», чтобы начать переписку."

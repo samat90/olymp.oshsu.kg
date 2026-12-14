@@ -17,7 +17,7 @@
     function setBadge(name, value) {
         var nodes = document.querySelectorAll('[data-badge="' + name + '"]');
         for (var i = 0; i < nodes.length; i++) {
-            nodes[i].textContent = value > 99 ? '99+' : String(value);
+            nodes[i].textContent = value > 9 ? '9+' : String(value);
             if (value > 0) nodes[i].removeAttribute('hidden'); else nodes[i].setAttribute('hidden', '');
         }
     }
@@ -25,7 +25,6 @@
     function setCounts(unread, messages) {
         setBadge('notices', unread);
         setBadge('messages', messages);
-        setBadge('total', unread + messages);
     }
 
     function shownBefore(id) {

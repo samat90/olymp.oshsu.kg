@@ -82,8 +82,40 @@ class PagesTest(TestCase):
         self.assertContains(response, 'data-badge="notices" hidden')
         logic.notify([self.user.profile], Notification.CO_ORGANIZER, {'contest': 'Тур'}, url='/contests/')
         response = self.client.get(reverse('home'))
-        self.assertContains(response, 'data-badge="notices">1</span>')
+        self.assertContains(response, 'data-badge="notices">1</b>')
         self.assertContains(response, 'window.OLYMP_NOTICES')
+
+    def test_counts_show_only_when_unread(self):
+        html = self.client.get(reverse('home')).content.decode()
+        # Nothing new: the icons stand alone, every count is hidden, and the phone menu has no count of its own.
+        self.assertEqual(html.count('data-badge="notices" hidden'), 2)
+        self.assertEqual(html.count('data-badge="messages" hidden'), 2)
+        self.assertNotIn('data-badge="total"', html)
+        # A count is never a plain span in the header: the header's rule for spans would turn it into a block.
+        self.assertNotIn('<span class="nav-badge"', html)
+
+    def test_big_count_is_short(self):
+        for i in range(12):
+            logic.notify([self.user.profile], Notification.CO_ORGANIZER, {'contest': 'Тур %d' % i},
+                         url='/contests/', group='g%d' % i)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertIn('data-badge="notices">9+</b>', html)
+        self.assertIn('class="nav-menu-count" data-badge="notices">9+</b>', html)
+
+    def test_empty_page_card(self):
+        response = self.client.get(reverse('notification_list'))
+        self.assertContains(response, 'class="nt-empty"')
+        self.assertContains(response, 'fa-bell-o')
+
+    def test_header_styles(self):
+        import os
+        from django.conf import settings
+        css = open(os.path.join(settings.BASE_DIR, 'resources', 'notifications', 'notifications.css'),
+                   encoding='utf-8').read()
+        # A hidden count stays hidden whatever else styles it, and the icons sit in one row with the avatar.
+        self.assertIn('.nav-badge[hidden], .nav-menu-count[hidden] { display: none !important; }', css)
+        row = '#user-links > ul { display: flex; align-items: center; height: 100%; white-space: nowrap; }'
+        self.assertIn(row, css)
 
     def test_anonymous_has_no_bell(self):
         response = Client().get(reverse('home'))

@@ -1,6 +1,7 @@
 {% extends "cards/base.html" %}
 {% block media %}
     {{ super() }}
+    <link rel="stylesheet" href="{{ static('notifications/notifications.css') }}?v={{ STATIC_VERSION }}">
     <link rel="stylesheet" href="{{ static('messages/messages.css') }}?v={{ STATIC_VERSION }}">
 {% endblock %}
 {% block body %}
@@ -28,7 +29,11 @@
             {% endfor %}
         </ul>
     {% else %}
-        <p class="st-muted">{{ _('No messages yet. Open the profile of a user and press «Write» to start a dialog.') }}</p>
+        <div class="nt-empty">
+            <span class="nt-empty-icon"><i class="fa fa-envelope-o" aria-hidden="true"></i></span>
+            <p class="nt-empty-title">{{ _('No messages yet.') }}</p>
+            <p class="st-muted">{{ _('Open the profile of a user and press «Write» to start a dialog.') }}</p>
+        </div>
     {% endif %}
 </div>
 {% endblock %}

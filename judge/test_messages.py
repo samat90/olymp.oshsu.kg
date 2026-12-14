@@ -109,6 +109,14 @@ class MessagesTest(TestCase):
         self.assertContains(page, 'pm_bob')
         self.assertContains(page, 'последнее')
         self.assertContains(page, '<span class="pm-count">2</span>', html=True)
+        # The envelope in the header counts the same two unread messages.
+        self.assertContains(page, 'data-badge="messages">2</b>')
+
+    def test_empty_inbox_card(self):
+        page = self.client.get(reverse('message_inbox'))
+        self.assertContains(page, 'class="nt-empty"')
+        self.assertContains(page, 'fa-envelope-o')
+        self.assertNotContains(page, 'class="pm-dialogs"')
 
     def test_profile_has_write_link_for_others_only(self):
         self.assertContains(self.client.get(reverse('user_page', args=('pm_bob',))),

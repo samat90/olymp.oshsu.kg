@@ -322,14 +322,14 @@
                             <a class="nav-notice" href="{{ url('message_inbox') }}" title="{{ _('Messages') }}"
                                aria-label="{{ _('Messages') }}">
                                 <i class="fa fa-envelope" aria-hidden="true"></i>
-                                <span class="nav-badge" data-badge="messages"{% if not notices.messages %} hidden{% endif %}>{{ notices.messages }}</span>
+                                <b class="nav-badge" data-badge="messages"{% if not notices.messages %} hidden{% endif %}>{{ '9+' if notices.messages > 9 else notices.messages }}</b>
                             </a>
                         </li>
                         <li class="nav-notice-item">
                             <a class="nav-notice" href="{{ url('notification_list') }}" title="{{ _('Уведомления') }}"
                                aria-label="{{ _('Уведомления') }}">
                                 <i class="fa fa-bell" aria-hidden="true"></i>
-                                <span class="nav-badge" data-badge="notices"{% if not notices.unread %} hidden{% endif %}>{{ notices.unread }}</span>
+                                <b class="nav-badge" data-badge="notices"{% if not notices.unread %} hidden{% endif %}>{{ '9+' if notices.unread > 9 else notices.unread }}</b>
                             </a>
                         </li>
                     {% endif %}
@@ -347,8 +347,8 @@
                             {% if request.profile.has_teacher_right('problems') or request.user.is_superuser %}
                                 <li><a href="{{ url('my_problems') }}">{{ _('Мои задачи') }}</a></li>
                             {% endif %}
-                            <li><a href="{{ url('notification_list') }}">{{ _('Уведомления') }}</a></li>
-                            <li><a href="{{ url('message_inbox') }}">{{ _('Messages') }}</a></li>
+                            <li><a class="nav-menu-link" href="{{ url('notification_list') }}">{{ _('Уведомления') }}{% if notices %}<b class="nav-menu-count" data-badge="notices"{% if not notices.unread %} hidden{% endif %}>{{ '9+' if notices.unread > 9 else notices.unread }}</b>{% endif %}</a></li>
+                            <li><a class="nav-menu-link" href="{{ url('message_inbox') }}">{{ _('Messages') }}{% if notices %}<b class="nav-menu-count" data-badge="messages"{% if not notices.messages %} hidden{% endif %}>{{ '9+' if notices.messages > 9 else notices.messages }}</b>{% endif %}</a></li>
                             <li><a href="{{ url('user_edit_profile') }}">{{ _('Edit profile') }}</a></li>
                             {% if request.user.is_impersonate %}
                                 <li><a href="{{ url('impersonate-stop') }}">{{ _('Stop impersonating') }}</a></li>
@@ -593,7 +593,7 @@
         <a href="{{ url('olympiads') }}"{% if request.path.startswith(('/olympiads', '/contest')) %} class="active"{% endif %}><i class="fa fa-trophy" aria-hidden="true"></i>{{ _('Олимпиады') }}</a>
         <a href="{{ url('workspace') }}" target="_blank" rel="noopener"><i class="fa fa-code" aria-hidden="true"></i>{{ _('Компилятор') }}</a>
         {% if request.user.is_authenticated %}
-            <a href="{{ url('user_page') }}"{% if request.path.startswith('/user') %} class="active"{% endif %}><i class="fa fa-user" aria-hidden="true"></i>{{ _('Профиль') }}{% if notices %}<span class="nav-badge" data-badge="total"{% if not (notices.unread + notices.messages) %} hidden{% endif %}>{{ notices.unread + notices.messages }}</span>{% endif %}</a>
+            <a href="{{ url('user_page') }}"{% if request.path.startswith('/user') %} class="active"{% endif %}><i class="fa fa-user" aria-hidden="true"></i>{{ _('Профиль') }}</a>
         {% else %}
             <a href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}"><i class="fa fa-sign-in" aria-hidden="true"></i>{{ _('Log in') }}</a>
         {% endif %}

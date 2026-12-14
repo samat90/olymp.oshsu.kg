@@ -8,11 +8,11 @@
 .pm-avatar { width: 40px; height: 40px; border-radius: 50%; flex: none; }
 .pm-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pm-name { font-weight: 600; }
-.pm-name small { font-weight: 400; color: #6b7684; margin-left: 4px; }
-.pm-last { color: #6b7684; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-name small { font-weight: 400; color: var(--ui-muted, #667085); margin-left: 4px; }
+.pm-last { color: var(--ui-muted, #667085); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pm-unread .pm-last { color: inherit; font-weight: 600; }
 .pm-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; font-size: 12px; }
-.pm-count { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: #d92d20; color: #fff;
+.pm-count { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: #e5484d; color: #fff;
             text-align: center; font-weight: 600; }
 
 .pm-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -27,10 +27,15 @@
 .pm-older { align-self: center; font-size: 13px; margin-bottom: 6px; }
 .pm-msg { max-width: 78%; align-self: flex-start; padding: 7px 11px 5px; border-radius: 14px 14px 14px 4px;
           background: var(--ui-surface, #fff); border: 1px solid var(--ui-border, #e1e6ed); }
-.pm-msg.pm-mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #dcebff; border-color: #c6dcfa; }
-[data-theme="dark"] .pm-msg.pm-mine { background: #24406a; border-color: #2f5185; }
+:root { --pm-mine-bg: #dcebff; --pm-mine-border: #c6dcfa; }
+html[data-theme="dark"] { --pm-mine-bg: #24406a; --pm-mine-border: #2f5185; }
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"], html:not([data-theme]) { --pm-mine-bg: #24406a; --pm-mine-border: #2f5185; }
+}
+.pm-msg.pm-mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--pm-mine-bg);
+                  border-color: var(--pm-mine-border); }
 .pm-text { white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; }
-.pm-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 11px; color: #6b7684;
+.pm-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 11px; color: var(--ui-muted, #667085);
            margin-top: 2px; }
 .pm-report { display: inline; margin: 0; }
 .pm-report button { background: none; border: 0; padding: 0; color: inherit; font-size: 11px; cursor: pointer;
@@ -40,7 +45,8 @@
 
 .pm-form { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
 .pm-form textarea { flex: 1; min-height: 44px; max-height: 180px; resize: vertical; padding: 10px 12px;
-                    border-radius: 12px; border: 1px solid var(--ui-border, #cfd6df); font: inherit; box-sizing: border-box; }
+                    border-radius: 12px; border: 1px solid var(--ui-border, #cfd6df); font: inherit; box-sizing: border-box;
+                    background: var(--ui-surface, #fff); color: var(--ui-text, #1b2430); }
 .pm-form .st-btn { min-height: 44px; min-width: 48px; }
 .pm-error { color: #d92d20; margin: 6px 0 0; }
 
