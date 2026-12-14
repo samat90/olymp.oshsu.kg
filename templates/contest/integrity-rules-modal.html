@@ -1,0 +1,17 @@
+{# The window shown before joining a watched contest; resources/contest-rules.js opens it for every
+   join form that has data-integrity-rules. Without scripts the server shows contest/rules.html instead. #}
+<link rel="stylesheet" href="{{ static('contest-rules.css') }}?v={{ STATIC_VERSION }}">
+<template id="integrity-rules-template">
+    <div class="cr-modal" role="dialog" aria-modal="true" aria-labelledby="cr-title">
+        <div class="cr-icon"><i class="fa fa-shield"></i></div>
+        <div class="cr-title" id="cr-title">{{ _('Before you start: fair play rules') }}</div>
+        {% include "contest/integrity-rules.html" %}
+        <p class="cr-note" hidden></p>
+        <label class="cr-check"><input type="checkbox" class="cr-agree"> <span>{{ _('I have read the rules and will follow them') }}</span></label>
+        <div class="cr-buttons">
+            <button type="button" class="cr-cancel">{{ _('Not now') }}</button>
+            <button type="button" class="cr-join" disabled>{{ _('Join the olympiad') }}</button>
+        </div>
+    </div>
+</template>
+<script src="{{ static('contest-rules.js') }}?v={{ STATIC_VERSION }}"></script>

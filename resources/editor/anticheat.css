@@ -66,3 +66,11 @@ button.ac-btn {
 }
 
 .ac-badge.ac-warned { background: #b07a12; }
+
+/* "Protection is on" line in the floating contest box (base.html, #contest-info). */
+.contest-integrity-note {
+    margin-top: 3px;
+    font-size: .85em;
+    opacity: .9;
+    white-space: nowrap;
+}

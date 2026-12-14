@@ -959,6 +959,15 @@ class QuizPhasesTest(QuizGameTestCase):
 
 
 class QuizStateTest(QuizGameTestCase):
+    def setUp(self):
+        super().setUp()
+        # The migrations add the real monthly olympiads. While one of them is on (the 14th of a month),
+        # the polls here would slow down, so the ones running now are moved a month ahead.
+        moment = timezone.now()
+        Contest.objects.filter(start_time__lte=moment, end_time__gt=moment).update(
+            start_time=moment + timedelta(days=30), end_time=moment + timedelta(days=30, hours=3))
+        cache.delete(engine.k('olymp'))
+
     def test_unchanged_version_gives_empty_answer(self):
         pin, (a,) = self.game_with_players('Аня')
         state = self.state(a, pin)

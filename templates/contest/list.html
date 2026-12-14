@@ -119,9 +119,12 @@
     {% if not request.in_contest %}
         <td>
             {% if contest.is_live_joinable_by(request.user) %}
-                <form action="{{ url('contest_join', contest.key) }}" method="post">
+                {% set ask_rules = contest.asks_integrity_rules(request.user) %}
+                <form action="{{ url('contest_join', contest.key) }}" method="post"
+                      {%- if ask_rules %} data-integrity-rules="
+                          {%- if contest.time_limit %}{{ _('Your time starts when you join and the timer cannot be stopped.') }}{% endif %}"{% endif %}>
                     {% csrf_token %}
-                    <input type="submit" class="unselectable button full participate-button join-warning"
+                    <input type="submit" class="unselectable button full participate-button{% if not ask_rules %} join-warning{% endif %}"
                            value="{{ _('Join') }}">
                 </form>
             {% elif contest.is_spectatable_by(request.user) %}
@@ -142,6 +145,9 @@
 {% endmacro %}
 
 {% block body %}
+    {% if request.user.is_authenticated and not request.in_contest %}
+        {% include "contest/integrity-rules-modal.html" %}
+    {% endif %}
     <div class="content-description">
         {% if active_participations %}
             <h4>{{ _('Active contests') }}</h4>

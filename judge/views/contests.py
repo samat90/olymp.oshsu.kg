@@ -466,6 +466,9 @@ class ContestJoin(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
             except ContestParticipation.DoesNotExist:
                 if requires_access_code:
                     raise ContestAccessDenied()
+                if (participation_type == LIVE and contest.asks_integrity_rules(request.user)
+                        and request.POST.get('rules_accepted') != '1'):
+                    return self.ask_to_accept_rules(access_code)
 
                 participation = ContestParticipation.objects.create(
                     contest=contest, user=profile, virtual=participation_type,
@@ -483,6 +486,16 @@ class ContestJoin(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
         contest._updating_stats_only = True
         contest.update_user_count()
         return HttpResponseRedirect(reverse('problem_list'))
+
+    def ask_to_accept_rules(self, access_code=None):
+        """The fair play rules with an "I have read them" box; nobody joins a watched contest without it."""
+        contest = self.object
+        return render(self.request, 'contest/rules.html', {
+            'contest': contest,
+            'access_code': access_code or '',
+            'not_ticked': self.request.POST.get('rules_form') == '1',
+            'title': _('Fair play rules: %s') % contest.name,
+        })
 
     def ask_for_access_code(self, form=None):
         contest = self.object

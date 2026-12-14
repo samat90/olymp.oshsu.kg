@@ -219,6 +219,13 @@
         {% endif %}
     </div>
 
+    {% if contest.anticheat_enabled and not contest.ended %}
+        <div class="integrity-rules-box">
+            <h3><i class="fa fa-fw fa-shield"></i> {{ _('Fair play rules') }}</h3>
+            {% include "contest/integrity-rules.html" %}
+        </div>
+    {% endif %}
+
     <div class="content-description">
         {% cache 3600 'contest_html' contest.id MATH_ENGINE %}
             {{ contest.description|markdown('contest', MATH_ENGINE)|reference|str|safe }}

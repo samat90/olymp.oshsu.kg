@@ -8387,3 +8387,48 @@ msgstr "Көчүрүлдү"
 
 msgid "The browser did not allow reading the clipboard. Paste the text with the clipboard button of the keyboard."
 msgstr "Браузер алмашуу буферин окууга уруксат берген жок. Текстти клавиатурадагы буфер баскычы менен коюңуз."
+
+msgid "Solve the problems yourself, without help from other people and without ready-made solutions."
+msgstr "Маселелерди өзүңүз чыгарыңыз: башкалардын жардамысыз жана даяр чечимдерсиз."
+
+msgid "Stay on the olympiad page. If you switch to another tab, window or app for 30 seconds or longer, it is recorded and shown to the jury."
+msgstr "Олимпиаданын барагынан чыкпаңыз. Башка өтмөккө, терезеге же колдонмого 30 секунд же андан көпкө өтсөңүз, бул жазылып, калыстар тобуна көрүнөт."
+
+msgid "Other pages of this site, such as the Compiler, can be opened: that does not count as leaving."
+msgstr "Бул сайттын башка барактарын, мисалы Компиляторду, ачууга болот: бул чыгып кетүү деп эсептелбейт."
+
+msgid "If you paste 40 or more characters into the solution editor that were copied anywhere other than that page, even in the Compiler, the paste is recorded too."
+msgstr "Чечим редакторуна ушул эле барактан эмес жерден (Компилятордон да) көчүрүлгөн 40 же андан көп белгини койсоңуз, бул да жазылат."
+
+msgid "The records do not block you and do not take points away by themselves. The jury looks at them and may disqualify a participant, and then their solutions do not count."
+msgstr "Жазуулар өзүнөн-өзү эч нерсени бөгөттөбөйт жана упайды кемитпейт. Калыстар тобу аларды карап чыгып, катышуучуну четтетиши мүмкүн, анда анын чечимдери эсептелбейт."
+
+msgid "Before you start: fair play rules"
+msgstr "Баштоодон мурун: чынчыл оюндун эрежелери"
+
+msgid "I have read the rules and will follow them"
+msgstr "Эрежелерди окудум жана аларды сактайм"
+
+msgid "Not now"
+msgstr "Азыр эмес"
+
+msgid "Join the olympiad"
+msgstr "Олимпиадага кирүү"
+
+msgid "Tick the box to confirm that you have read the rules."
+msgstr "Эрежелерди окуганыңызды белгилеп коюңуз."
+
+msgid "Your time starts when you join and the timer cannot be stopped."
+msgstr "Чечүүгө убакыт киргенден баштап эсептелет, таймерди токтотууга болбойт."
+
+msgid "Fair play rules: %s"
+msgstr "Чынчыл оюндун эрежелери: %s"
+
+msgid "Fair play rules"
+msgstr "Чынчыл оюндун эрежелери"
+
+msgid "Leaving the olympiad page for 30 seconds or longer and pasting code copied elsewhere are recorded for the jury."
+msgstr "Олимпиаданын барагынан 30 секунд же андан көпкө чыгуу жана башка жерден көчүрүлгөн кодду коюу калыстар тобу үчүн жазылат."
+
+msgid "Anti-cheating protection is on"
+msgstr "Көчүрүүдөн коргоо күйгүзүлгөн"

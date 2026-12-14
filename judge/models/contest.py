@@ -497,6 +497,13 @@ class Contest(models.Model):
 
         return False
 
+    def asks_integrity_rules(self, user):
+        """Whether joining live first shows the fair play rules: the contest watches its participants
+        and the user is not one of its organizers, who are never watched."""
+        return (self.anticheat_enabled and not self.ended and user.is_authenticated
+                and not self.is_editable_by(user)
+                and user.profile.id not in self.editor_ids and user.profile.id not in self.tester_ids)
+
     @classmethod
     def get_visible_contests(cls, user):
         if not user.is_authenticated:

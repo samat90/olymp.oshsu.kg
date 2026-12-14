@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('contest-rules.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block body %}
+    <form id="integrity-rules-form" class="cr-modal cr-page" action="{{ url('contest_join', contest.key) }}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="rules_form" value="1">
+        {% if access_code %}
+            <input type="hidden" name="access_code" value="{{ access_code }}">
+        {% endif %}
+        <div class="cr-icon"><i class="fa fa-shield"></i></div>
+        <div class="cr-title">{{ _('Before you start: fair play rules') }}</div>
+        {% if not_ticked %}
+            <p class="cr-error">{{ _('Tick the box to confirm that you have read the rules.') }}</p>
+        {% endif %}
+        {% include "contest/integrity-rules.html" %}
+        {% if contest.time_limit %}
+            <p class="cr-note">{{ _('Your time starts when you join and the timer cannot be stopped.') }}</p>
+        {% endif %}
+        <label class="cr-check"><input type="checkbox" name="rules_accepted" value="1" required> <span>{{ _('I have read the rules and will follow them') }}</span></label>
+        <div class="cr-buttons">
+            <a class="button cr-cancel" href="{{ url('contest_view', contest.key) }}">{{ _('Not now') }}</a>
+            <button type="submit" class="cr-join">{{ _('Join the olympiad') }}</button>
+        </div>
+    </form>
+{% endblock %}

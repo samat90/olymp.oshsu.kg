@@ -66,13 +66,19 @@
                             {% endif %}">
                     </form>
                 {% elif contest.is_live_joinable_by(request.user) %}
+                    {% set ask_rules = not has_joined and contest.asks_integrity_rules(request.user) %}
                     <form action="{{ url('contest_join', contest.key) }}" method="post"
-                          class="contest-join-pseudotab unselectable button">
+                          class="contest-join-pseudotab unselectable button"
+                          {%- if ask_rules %} data-integrity-rules="
+                              {%- if contest.time_limit %}{{ _('Your time starts when you join and the timer cannot be stopped.') }}{% endif %}"{% endif %}>
                         {% csrf_token %}
                         <input type="submit"
-                               class="contest-join{% if not has_joined %} first-join{% endif %}"
+                               class="contest-join{% if not has_joined and not ask_rules %} first-join{% endif %}"
                                value="{{ _('Join contest') }}">
                     </form>
+                    {% if ask_rules %}
+                        {% include "contest/integrity-rules-modal.html" %}
+                    {% endif %}
                 {% elif contest.is_spectatable_by(request.user) %}
                     <form action="{{ url('contest_join', contest.key) }}" method="post"
                           class="contest-join-pseudotab unselectable button">
