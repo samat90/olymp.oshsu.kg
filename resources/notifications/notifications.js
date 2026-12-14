@@ -12,6 +12,7 @@
     var timer = null;
     var busy = false;
     var SHOWN_KEY = 'olymp-notices-shown';
+    var lastMessages = cfg.messages || 0;
 
     function setBadge(name, value) {
         var nodes = document.querySelectorAll('[data-badge="' + name + '"]');
@@ -95,6 +96,13 @@
                 if (data.interval) interval = Math.max(5, data.interval) * 1000;
                 if (data.now) since = data.now;
                 setCounts(data.unread || 0, data.messages || 0);
+                // A new private message: one pop-up, not on the page of a dialog, which shows it by itself.
+                if ((data.messages || 0) > lastMessages && !window.OLYMP_DIALOG && cfg.t.newMessage &&
+                        !shownBefore('msg:' + data.messages + ':' + Math.floor((data.now || 0) / 600))) {
+                    toast({kind: 'message', icon: 'fa-envelope', title: cfg.t.newMessage,
+                           text: cfg.t.openMessages, url: cfg.inbox});
+                }
+                lastMessages = data.messages || 0;
                 (data.items || []).forEach(function (item) {
                     if (!shownBefore(item.id + ':' + item.time)) toast(item);
                 });

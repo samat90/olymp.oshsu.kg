@@ -133,7 +133,8 @@
                 interval: {{ notices.interval }},
                 unread: {{ notices.unread }},
                 messages: {{ notices.messages }},
-                t: {{ {'close': _('Close')}|tojson }}
+                inbox: '{{ url('message_inbox') }}',
+                t: {{ {'close': _('Close'), 'newMessage': _('New message'), 'openMessages': _('Open your messages to read it.')}|tojson }}
             };
         </script>
         <script src="{{ static('notifications/notifications.js') }}?v={{ STATIC_VERSION }}" defer></script>
@@ -318,6 +319,13 @@
                 <ul>
                     {% if notices %}
                         <li class="nav-notice-item">
+                            <a class="nav-notice" href="{{ url('message_inbox') }}" title="{{ _('Messages') }}"
+                               aria-label="{{ _('Messages') }}">
+                                <i class="fa fa-envelope" aria-hidden="true"></i>
+                                <span class="nav-badge" data-badge="messages"{% if not notices.messages %} hidden{% endif %}>{{ notices.messages }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-notice-item">
                             <a class="nav-notice" href="{{ url('notification_list') }}" title="{{ _('Уведомления') }}"
                                aria-label="{{ _('Уведомления') }}">
                                 <i class="fa fa-bell" aria-hidden="true"></i>
@@ -340,6 +348,7 @@
                                 <li><a href="{{ url('my_problems') }}">{{ _('Мои задачи') }}</a></li>
                             {% endif %}
                             <li><a href="{{ url('notification_list') }}">{{ _('Уведомления') }}</a></li>
+                            <li><a href="{{ url('message_inbox') }}">{{ _('Messages') }}</a></li>
                             <li><a href="{{ url('user_edit_profile') }}">{{ _('Edit profile') }}</a></li>
                             {% if request.user.is_impersonate %}
                                 <li><a href="{{ url('impersonate-stop') }}">{{ _('Stop impersonating') }}</a></li>

@@ -8588,3 +8588,129 @@ msgstr "%(user)s эми бул олимпиаданын уюштуруучусу
 
 msgid "%(user)s is no longer an organizer."
 msgstr "%(user)s мындан ары уюштуруучу эмес."
+
+msgid "%(user)s can no longer write to you."
+msgstr "%(user)s мындан ары сизге жаза албайт."
+
+msgid "%(user)s can write to you again."
+msgstr "%(user)s сизге кайра жаза алат."
+
+msgid "All messages"
+msgstr "Бардык билдирүүлөр"
+
+msgid "Back to the olympiad"
+msgstr "Олимпиадага кайтуу"
+
+msgid "Block"
+msgstr "Бөгөттөө"
+
+msgid "Unblock"
+msgstr "Бөгөттөн чыгаруу"
+
+msgid "Dialog with %s"
+msgstr "%s менен маек"
+
+msgid "Messages are closed for now"
+msgstr "Билдирүүлөр азырынча жабык"
+
+msgid "Messages are closed while you take part in an olympiad."
+msgstr "Олимпиадага катышып жатканда билдирүүлөр жабык."
+
+msgid "New message"
+msgstr "Жаңы билдирүү"
+
+msgid "Open your messages to read it."
+msgstr "Окуу үчүн билдирүүлөрдү ачыңыз."
+
+msgid "No messages yet. Open the profile of a user and press «Write» to start a dialog."
+msgstr "Азырынча билдирүүлөр жок. Маек баштоо үчүн колдонуучунун профилин ачып, «Жазуу» баскычын басыңыз."
+
+msgid "No messages yet. Text only: files cannot be sent."
+msgstr "Азырынча билдирүүлөр жок. Текст гана: файл жөнөтүүгө болбойт."
+
+msgid "Older messages"
+msgstr "Мурунку билдирүүлөр"
+
+msgid "Read"
+msgstr "Окулду"
+
+msgid "Reported"
+msgstr "Арыз жөнөтүлдү"
+
+msgid "Send"
+msgstr "Жөнөтүү"
+
+msgid "Send this message to the administrators as a complaint?"
+msgstr "Бул билдирүүнү администраторлорго арыз катары жөнөтөсүзбү?"
+
+msgid "Sending messages is closed for your account."
+msgstr "Сиздин аккаунтуңуз үчүн билдирүү жөнөтүү жабык."
+
+msgid "Stop receiving messages from this user?"
+msgstr "Бул колдонуучудан мындан ары билдирүү албайсызбы?"
+
+msgid "Thank you. The administrators will look at this message."
+msgstr "Рахмат. Администраторлор бул билдирүүнү карап чыгышат."
+
+msgid "The limit of messages for today is reached."
+msgstr "Бүгүнкү билдирүүлөрдүн чеги бүттү."
+
+msgid "The message is empty."
+msgstr "Билдирүү бош."
+
+msgid "The message is too long: at most %(max)d characters."
+msgstr "Билдирүү өтө узун: эң көп %(max)d белги."
+
+msgid "The message was not sent."
+msgstr "Билдирүү жөнөтүлгөн жок."
+
+msgid "This account is closed."
+msgstr "Бул аккаунт жабык."
+
+msgid "This user does not take messages from you."
+msgstr "Бул колдонуучу сизден билдирүү кабыл албайт."
+
+msgid "Too many messages in a minute. Wait a little."
+msgstr "Бир мүнөттө билдирүүлөр өтө көп. Бир аз күтө туруңуз."
+
+msgid "Too many new dialogs today. Try tomorrow."
+msgstr "Бүгүн жаңы маектер өтө көп башталды. Эртең аракет кылыңыз."
+
+msgid "Write"
+msgstr "Жазуу"
+
+msgid "You blocked this user: their new messages do not reach you."
+msgstr "Сиз бул колдонуучуну бөгөттөдүңүз: анын жаңы билдирүүлөрү сизге жетпейт."
+
+msgid "You cannot write to yourself."
+msgstr "Өзүңүзгө жаза албайсыз."
+
+msgid "You take part in the olympiad «%(contest)s». Messages open again when your round ends; what others write to you will wait."
+msgstr "Сиз «%(contest)s» олимпиадасына катышып жатасыз. Туруңуз бүткөндө билдирүүлөр кайра ачылат; сизге жазылгандар күтүп турат."
+
+msgid "You:"
+msgstr "Сиз:"
+
+msgid "Блокировка сообщений"
+msgstr "Билдирүүлөрдү бөгөттөө"
+
+msgid "Блокировки сообщений"
+msgstr "Билдирүүлөрдү бөгөттөөлөр"
+
+msgid "Есть жалоба"
+msgstr "Арыз бар"
+
+msgid "Кого"
+msgstr "Кимди"
+
+msgid "Кто"
+msgstr "Ким"
+
+msgid "Личное сообщение"
+msgstr "Жеке билдирүү"
+
+msgid "Личные сообщения"
+msgstr "Жеке билдирүүлөр"
+
+msgid "От кого"
+msgstr "Кимден"

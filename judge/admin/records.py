@@ -99,6 +99,26 @@ class NotificationAdmin(SiteRecordAdmin):
     readonly_fields = ('created',)
 
 
+class PrivateMessageAdmin(SiteRecordAdmin):
+    list_display = (username('sender', 'от кого'), username('recipient', 'кому'), 'created', 'reported', 'short')
+    list_filter = ('reported',)
+    list_select_related = ('sender__user', 'recipient__user')
+    search_fields = ('sender__user__username', 'recipient__user__username')
+    fields = ('sender', 'recipient', 'text', 'created', 'read_at', 'reported')
+    readonly_fields = ('created',)
+    raw_id_fields = ('sender', 'recipient')
+
+    @admin.display(description='текст')
+    def short(self, obj):
+        return obj.text[:80]
+
+
+class UserBlockAdmin(SiteRecordAdmin):
+    list_display = (username('blocker', 'кто'), username('blocked', 'кого'), 'created')
+    list_select_related = ('blocker__user', 'blocked__user')
+    search_fields = ('blocker__user__username', 'blocked__user__username')
+
+
 class ContestCheatEventAdmin(RecordAdmin):
     list_display = (username('participation__user'), 'contest', 'kind', 'time', 'counted', 'detail')
     list_filter = ('kind', 'counted')

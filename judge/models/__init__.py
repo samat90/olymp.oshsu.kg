@@ -30,6 +30,7 @@ from judge.models.workspace import WorkspaceFile
 from judge.models.classroom import GroupMember, Homework, HomeworkItem, HomeworkMark, StudyGroup  # noqa: I100
 from judge.models.teacher import TeacherProblem, TeacherRequest
 from judge.models.notification import Notification  # noqa: I100
+from judge.models.message import MESSAGE_MAX_LENGTH, PrivateMessage, UserBlock  # noqa: I100
 
 revisions.register(Profile, exclude=['points', 'last_access', 'ip', 'rating'])
 revisions.register(Problem, follow=['language_limits'])

@@ -34,6 +34,11 @@
             <a class="up-link" href="{{ url('all_user_submissions', user.user.username) }}">
                 <i class="fa fa-list-ul" aria-hidden="true"></i> {{ _('Решения') }}
             </a>
+            {% if request.user.is_authenticated and request.profile.id != user.id and user.user.is_active %}
+                <a class="up-link" href="{{ url('message_dialog', user.user.username) }}">
+                    <i class="fa fa-envelope" aria-hidden="true"></i> {{ _('Write') }}
+                </a>
+            {% endif %}
         </aside>
         <div class="user-content">{% block user_content %}{% endblock %}</div>
     </div>

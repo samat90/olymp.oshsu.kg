@@ -21,6 +21,7 @@ from judge.admin.records import CardStateAdmin, CommentVoteAdmin, ContestCheatEv
     ProblemClarificationAdmin, ProblemCodeAliasAdmin, QuestionAdmin, RatingAdmin, RuntimeVersionAdmin, \
     StudyStatsAdmin, TeacherProblemAdmin
 from judge.admin.records import AIUsageAdmin
+from judge.admin.records import PrivateMessageAdmin, UserBlockAdmin
 from judge.admin.runtime import JudgeAdmin, LanguageAdmin
 from judge.admin.study import DailyActivityAdmin, DailyProblemAdmin, DeckAdmin, OrtPassageAdmin, \
     OrtQuestionAdmin, StudyGroupAdmin, UserAchievementAdmin
@@ -40,6 +41,7 @@ from judge.models import AIUsage, CourseMaterial
 from judge.models import PyLandProgress, PyLandProject
 from judge.models import InstitutionRequest
 from judge.models import Notification
+from judge.models import PrivateMessage, UserBlock
 from judge.models import CardState, CommentVote, ContestCheatEvent, ContestMoss, ContestQuestion, CourseAIJob, \
     CourseAttempt, \
     CourseMark, CourseProgress, DeckResult, HintView, Homework, LanguageLimit, OrtAttempt, OrtDayAnswer, OrtSection, \
@@ -104,7 +106,7 @@ for _model, _model_admin in (
         (OrtSection, OrtSectionAdmin), (OrtAttempt, OrtAttemptAdmin), (OrtDayAnswer, OrtDayAnswerAdmin),
         (Homework, HomeworkAdmin), (StudyStats, StudyStatsAdmin), (TeacherProblem, TeacherProblemAdmin),
         (PyLandProgress, PyLandProgressAdmin), (PyLandProject, PyLandProjectAdmin),
-        (Notification, NotificationAdmin)):
+        (Notification, NotificationAdmin), (PrivateMessage, PrivateMessageAdmin), (UserBlock, UserBlockAdmin)):
     admin.site.register(_model, _model_admin)
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)

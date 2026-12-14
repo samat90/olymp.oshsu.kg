@@ -8392,3 +8392,114 @@ msgstr "%(user)s теперь организатор этой олимпиады
 
 msgid "%(user)s is no longer an organizer."
 msgstr "%(user)s больше не организатор."
+
+msgid "%(user)s can no longer write to you."
+msgstr "%(user)s больше не может писать вам."
+
+msgid "%(user)s can write to you again."
+msgstr "%(user)s снова может писать вам."
+
+msgid "All messages"
+msgstr "Все сообщения"
+
+msgid "Back to the olympiad"
+msgstr "Вернуться к олимпиаде"
+
+msgid "Block"
+msgstr "Заблокировать"
+
+msgid "Unblock"
+msgstr "Разблокировать"
+
+msgid "Dialog with %s"
+msgstr "Диалог с %s"
+
+msgid "Message"
+msgstr "Сообщение"
+
+msgid "Messages"
+msgstr "Сообщения"
+
+msgid "Messages are closed for now"
+msgstr "Сообщения пока закрыты"
+
+msgid "Messages are closed while you take part in an olympiad."
+msgstr "Сообщения закрыты, пока вы участвуете в олимпиаде."
+
+msgid "New message"
+msgstr "Новое сообщение"
+
+msgid "Open your messages to read it."
+msgstr "Откройте сообщения, чтобы прочитать его."
+
+msgid "No messages yet. Open the profile of a user and press «Write» to start a dialog."
+msgstr "Сообщений пока нет. Откройте профиль пользователя и нажмите «Написать», чтобы начать диалог."
+
+msgid "No messages yet. Text only: files cannot be sent."
+msgstr "Сообщений пока нет. Только текст: файлы отправить нельзя."
+
+msgid "Older messages"
+msgstr "Более ранние сообщения"
+
+msgid "Read"
+msgstr "Прочитано"
+
+msgid "Report"
+msgstr "Пожаловаться"
+
+msgid "Reported"
+msgstr "Жалоба отправлена"
+
+msgid "Send"
+msgstr "Отправить"
+
+msgid "Send this message to the administrators as a complaint?"
+msgstr "Отправить это сообщение администраторам как жалобу?"
+
+msgid "Sending messages is closed for your account."
+msgstr "Для вашей учётной записи отправка сообщений закрыта."
+
+msgid "Stop receiving messages from this user?"
+msgstr "Больше не получать сообщения от этого пользователя?"
+
+msgid "Thank you. The administrators will look at this message."
+msgstr "Спасибо. Администраторы посмотрят это сообщение."
+
+msgid "The limit of messages for today is reached."
+msgstr "Лимит сообщений на сегодня исчерпан."
+
+msgid "The message is empty."
+msgstr "Сообщение пустое."
+
+msgid "The message is too long: at most %(max)d characters."
+msgstr "Сообщение слишком длинное: не больше %(max)d символов."
+
+msgid "The message was not sent."
+msgstr "Сообщение не отправлено."
+
+msgid "This account is closed."
+msgstr "Эта учётная запись закрыта."
+
+msgid "This user does not take messages from you."
+msgstr "Этот пользователь не принимает от вас сообщения."
+
+msgid "Too many messages in a minute. Wait a little."
+msgstr "Слишком много сообщений за минуту. Подождите немного."
+
+msgid "Too many new dialogs today. Try tomorrow."
+msgstr "Сегодня начато слишком много новых диалогов. Попробуйте завтра."
+
+msgid "Write"
+msgstr "Написать"
+
+msgid "You blocked this user: their new messages do not reach you."
+msgstr "Пользователь заблокирован: новые сообщения от этого пользователя до вас не доходят."
+
+msgid "You cannot write to yourself."
+msgstr "Нельзя написать самому себе."
+
+msgid "You take part in the olympiad «%(contest)s». Messages open again when your round ends; what others write to you will wait."
+msgstr "Вы участвуете в олимпиаде «%(contest)s». Сообщения откроются, когда закончится ваш тур; то, что вам напишут, дождётся вас."
+
+msgid "You:"
+msgstr "Вы:"

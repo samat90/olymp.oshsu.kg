@@ -1,0 +1,34 @@
+{% extends "cards/base.html" %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('messages/messages.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="st st-study pm-page">
+    <h1 class="st-h1">{{ _('Messages') }}</h1>
+    {% if dialogs %}
+        <ul class="pm-dialogs">
+            {% for person, message, unread in dialogs %}
+                <li class="pm-dialog{% if unread %} pm-unread{% endif %}">
+                    <a href="{{ url('message_dialog', person.user.username) }}">
+                        <img class="pm-avatar" src="{{ gravatar(person, 40) }}" alt="">
+                        <span class="pm-who">
+                            <span class="pm-name">{{ person.user.username }}
+                                {%- if person.user.first_name or person.user.last_name %}
+                                    <small>{{ person.user.last_name }} {{ person.user.first_name }}</small>
+                                {%- endif %}</span>
+                            <span class="pm-last">{% if message.sender_id == request.profile.id %}{{ _('You:') }} {% endif %}{{ message.text|truncate(90, True) }}</span>
+                        </span>
+                        <span class="pm-meta">
+                            <span class="pm-time st-muted">{{ relative_time(message.created) }}</span>
+                            {% if unread %}<span class="pm-count">{{ unread }}</span>{% endif %}
+                        </span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="st-muted">{{ _('No messages yet. Open the profile of a user and press «Write» to start a dialog.') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

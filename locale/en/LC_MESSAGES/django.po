@@ -12090,3 +12090,27 @@ msgstr "Notifications"
 
 msgid "Уход со страницы олимпиады: %(detail)s."
 msgstr "Left the olympiad page: %(detail)s."
+
+msgid "Блокировка сообщений"
+msgstr "Message block"
+
+msgid "Блокировки сообщений"
+msgstr "Message blocks"
+
+msgid "Есть жалоба"
+msgstr "Reported"
+
+msgid "Кого"
+msgstr "Whom"
+
+msgid "Кто"
+msgstr "Who"
+
+msgid "Личное сообщение"
+msgstr "Private message"
+
+msgid "Личные сообщения"
+msgstr "Private messages"
+
+msgid "От кого"
+msgstr "From"

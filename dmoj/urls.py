@@ -23,6 +23,7 @@ from judge.views import classroom as class_views, course_ai as course_ai_views, 
 from judge.views import games as game_views, ort_bank as ort_bank_views, question_insert as question_insert_views
 from judge.views import teacher_problems as teacher_views, teacher_request as teacher_request_views
 from judge.views import contest_questions, notifications as notification_views, olympiads as olympiad_views
+from judge.views import messages as message_views
 from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
@@ -336,6 +337,14 @@ urlpatterns = [
         path('poll', notification_views.notification_poll, name='notification_poll'),
         path('read', notification_views.notification_read_all, name='notification_read_all'),
         path('<int:pk>/open', notification_views.notification_open, name='notification_open'),
+    ])),
+    path('messages/', include([
+        path('', message_views.inbox, name='message_inbox'),
+        path('report/<int:pk>', message_views.report, name='message_report'),
+        path('<str:username>/', message_views.dialog, name='message_dialog'),
+        path('<str:username>/poll', message_views.dialog_poll, name='message_poll'),
+        path('<str:username>/send', message_views.dialog_send, name='message_send'),
+        path('<str:username>/block', message_views.block, name='message_block'),
     ])),
     path('my-problems/', include([
         path('', teacher_views.my_problems, name='my_problems'),

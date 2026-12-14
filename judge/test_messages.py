@@ -1,0 +1,167 @@
+"""Private messages: sending, reading, limits, blocking, complaints and the lock during an olympiad."""
+from django.core.cache import cache
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from judge.models import Notification, PrivateMessage, UserBlock
+from judge.models.tests.util import create_contest, create_contest_participation, create_user
+from judge.utils import messages as logic
+
+
+class MessagesTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.ann = create_user(username='pm_ann')
+        self.bob = create_user(username='pm_bob')
+        self.client.force_login(self.ann)
+
+    def send(self, to='pm_bob', text='Привет! Как ты решил задачу?'):
+        return self.client.post(reverse('message_send', args=(to,)), {'text': text})
+
+    def poll_counts(self):
+        return self.client.get(reverse('notification_poll')).json()
+
+    def test_send_read_and_badge(self):
+        data = self.send().json()
+        self.assertTrue(data['ok'])
+        self.assertTrue(data['message']['mine'])
+        self.client.force_login(self.bob)
+        self.assertEqual(self.poll_counts()['messages'], 1)
+        page = self.client.get(reverse('message_dialog', args=('pm_ann',)))
+        self.assertContains(page, 'Как ты решил задачу?')
+        self.assertEqual(self.poll_counts()['messages'], 0)
+        self.assertIsNotNone(PrivateMessage.objects.get().read_at)
+
+    def test_form_post_without_script(self):
+        response = self.client.post(reverse('message_dialog', args=('pm_bob',)), {'text': 'Без скрипта'})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(PrivateMessage.objects.get().text, 'Без скрипта')
+
+    def test_text_is_escaped(self):
+        self.send(text='<script>alert(1)</script>')
+        page = self.client.get(reverse('message_dialog', args=('pm_bob',)))
+        self.assertNotContains(page, '<script>alert(1)</script>')
+        self.assertContains(page, '&lt;script&gt;alert(1)&lt;/script&gt;')
+
+    def test_empty_long_and_self_are_refused(self):
+        self.assertEqual(self.send(text='   \n  ').status_code, 400)
+        self.assertEqual(self.send(text='я' * 2001).status_code, 400)
+        self.assertEqual(self.send(to='pm_ann').status_code, 400)
+        self.assertFalse(PrivateMessage.objects.exists())
+
+    def test_blocked_sender_cannot_write(self):
+        UserBlock.objects.create(blocker=self.bob.profile, blocked=self.ann.profile)
+        response = self.send()
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(PrivateMessage.objects.exists())
+
+    def test_block_and_unblock_from_the_dialog(self):
+        self.client.force_login(self.bob)
+        self.client.post(reverse('message_block', args=('pm_ann',)))
+        self.assertTrue(UserBlock.objects.filter(blocker=self.bob.profile, blocked=self.ann.profile).exists())
+        self.client.post(reverse('message_block', args=('pm_ann',)), {'undo': '1'})
+        self.assertFalse(UserBlock.objects.exists())
+
+    def test_minute_limit(self):
+        for i in range(logic.PER_MINUTE):
+            self.assertEqual(self.send(text='сообщение %d' % i).status_code, 200)
+        self.assertEqual(self.send(text='лишнее').status_code, 400)
+
+    def test_new_dialogs_a_day_are_limited_but_replies_are_not(self):
+        for i in range(logic.NEW_DIALOGS_PER_DAY):
+            create_user(username='pm_new%d' % i)
+            self.assertEqual(self.send(to='pm_new%d' % i, text='привет').status_code, 200)
+        PrivateMessage.objects.update(created=timezone.now() - timezone.timedelta(minutes=5))
+        self.assertEqual(self.send(text='ещё один новый').status_code, 400)
+        PrivateMessage.objects.create(sender=self.bob.profile, recipient=self.ann.profile, text='напиши мне')
+        self.assertEqual(self.send(text='отвечаю').status_code, 200)
+
+    def test_muted_user_cannot_write(self):
+        self.ann.profile.mute = True
+        self.ann.profile.save()
+        self.assertEqual(self.send().status_code, 400)
+
+    def test_report_reaches_administrators(self):
+        root = create_user(username='pm_root', is_superuser=True, is_staff=True)
+        message = PrivateMessage.objects.create(sender=self.bob.profile, recipient=self.ann.profile, text='грубость')
+        self.client.post(reverse('message_report', args=(message.id,)))
+        message.refresh_from_db()
+        self.assertTrue(message.reported)
+        note = Notification.objects.get(recipient=root.profile)
+        self.assertEqual(note.kind, Notification.MESSAGE_REPORT)
+        self.assertEqual(note.data, {'reporter': 'pm_ann', 'user': 'pm_bob'})
+        # Only the recipient can report a message.
+        self.client.force_login(self.bob)
+        self.assertEqual(self.client.post(reverse('message_report', args=(message.id,))).status_code, 404)
+
+    def test_poll_gives_new_messages_only(self):
+        first = PrivateMessage.objects.create(sender=self.bob.profile, recipient=self.ann.profile, text='раз')
+        PrivateMessage.objects.create(sender=self.bob.profile, recipient=self.ann.profile, text='два')
+        data = self.client.get(reverse('message_poll', args=('pm_bob',)), {'after': first.id}).json()
+        self.assertEqual([m['text'] for m in data['messages']], ['два'])
+        self.assertFalse(data['messages'][0]['mine'])
+
+    def test_inbox_lists_dialogs_with_unread(self):
+        PrivateMessage.objects.create(sender=self.bob.profile, recipient=self.ann.profile, text='первое')
+        PrivateMessage.objects.create(sender=self.bob.profile, recipient=self.ann.profile, text='последнее')
+        page = self.client.get(reverse('message_inbox'))
+        self.assertContains(page, 'pm_bob')
+        self.assertContains(page, 'последнее')
+        self.assertContains(page, '<span class="pm-count">2</span>', html=True)
+
+    def test_profile_has_write_link_for_others_only(self):
+        self.assertContains(self.client.get(reverse('user_page', args=('pm_bob',))),
+                            reverse('message_dialog', args=('pm_bob',)))
+        self.assertNotContains(self.client.get(reverse('user_page', args=('pm_ann',))),
+                               reverse('message_dialog', args=('pm_ann',)))
+
+    def test_header_has_the_envelope(self):
+        self.assertContains(self.client.get(reverse('message_inbox')), 'data-badge="messages"')
+
+
+class OlympiadLockTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        now = timezone.now()
+        self.player = create_user(username='lk_player')
+        self.friend = create_user(username='lk_friend')
+        self.contest = create_contest(key='lkx', name='Тур', start_time=now - timezone.timedelta(hours=1),
+                                      end_time=now + timezone.timedelta(hours=1), is_visible=True)
+        self.participation = create_contest_participation(contest=self.contest, user=self.player.profile)
+        self.client.force_login(self.player)
+
+    def test_participant_can_neither_read_nor_write(self):
+        PrivateMessage.objects.create(sender=self.friend.profile, recipient=self.player.profile, text='ответ: 42')
+        self.assertEqual(self.client.get(reverse('message_inbox')).status_code, 403)
+        page = self.client.get(reverse('message_dialog', args=('lk_friend',)))
+        self.assertEqual(page.status_code, 403)
+        self.assertNotContains(page, 'ответ: 42', status_code=403)
+        self.assertTrue(self.client.get(reverse('message_poll', args=('lk_friend',))).json()['locked'])
+        self.assertEqual(self.client.post(reverse('message_send', args=('lk_friend',)), {'text': 'помоги'})
+                         .status_code, 400)
+        self.assertEqual(self.client.get(reverse('notification_poll')).json()['messages'], 0)
+        self.assertIsNone(PrivateMessage.objects.get().read_at)
+
+    def test_messages_to_a_participant_wait(self):
+        self.client.force_login(self.friend)
+        self.assertEqual(self.client.post(reverse('message_send', args=('lk_player',)), {'text': 'удачи'})
+                         .status_code, 200)
+
+    def test_open_again_after_the_round(self):
+        self.contest.end_time = timezone.now() - timezone.timedelta(minutes=1)
+        self.contest.save()
+        cache.clear()
+        self.assertEqual(self.client.get(reverse('message_inbox')).status_code, 200)
+
+    def test_unwatched_contest_does_not_lock(self):
+        self.contest.anticheat_enabled = False
+        self.contest.save()
+        cache.clear()
+        self.assertEqual(self.client.get(reverse('message_inbox')).status_code, 200)
+
+    def test_jury_is_not_locked(self):
+        jury = create_user(username='lk_jury')
+        self.contest.authors.add(jury.profile)
+        self.client.force_login(jury)
+        self.assertEqual(self.client.get(reverse('message_inbox')).status_code, 200)

@@ -166,8 +166,9 @@ def as_json(row):
 
 
 def unread_messages(profile):
-    """Unread private messages for the envelope in the header (0 until messages exist)."""
-    return 0
+    """Unread private messages for the envelope in the header."""
+    from judge.utils.messages import unread_count
+    return unread_count(profile)
 
 
 def badge(request):

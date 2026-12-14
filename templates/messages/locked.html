@@ -1,0 +1,12 @@
+{% extends "cards/base.html" %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('messages/messages.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="st st-study pm-page pm-locked">
+    <h1 class="st-h1"><i class="fa fa-lock" aria-hidden="true"></i> {{ _('Messages are closed for now') }}</h1>
+    <p>{{ _('You take part in the olympiad «%(contest)s». Messages open again when your round ends; what others write to you will wait.', contest=contest.name) }}</p>
+    <a class="st-btn" href="{{ url('contest_view', contest.key) }}">{{ _('Back to the olympiad') }}</a>
+</div>
+{% endblock %}
