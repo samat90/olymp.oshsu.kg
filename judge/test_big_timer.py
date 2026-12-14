@@ -92,6 +92,7 @@ class BigTimerPageTest(TestCase):
         self.assertContains(response, 'Открыта всегда')
         self.assertNotContains(response, 'class="big-timer"')
         self.assertNotContains(response, 'Contest ends in')
+        self.assertNotContains(response, 'id="time"')
 
     def test_short_olympiad_still_counts_down(self):
         now = timezone.now()

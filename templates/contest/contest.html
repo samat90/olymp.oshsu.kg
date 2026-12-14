@@ -70,6 +70,7 @@
                 {% endif %}
             {%- endif -%}
         </a>
+        {% if not always_open %}
         <div id="time">
             {% with start_time=contest.start_time|date(_("F j, Y, G:i T")) %}
                 {% if contest.time_limit %}
@@ -82,6 +83,7 @@
                 {% endif %}
             {% endwith %}
         </div>
+        {% endif %}
         {% if big_timer %}
             <div class="big-timer" role="timer" aria-live="off">
                 <div class="big-timer-label">{{ big_timer_label }}</div>
