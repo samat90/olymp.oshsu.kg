@@ -56,6 +56,8 @@ jobs:
         run: node scripts/dev/test_pyland.js
       - name: Sky of the home page (sunrise and sunset in Osh)
         run: node scripts/dev/test_sun.js
+      - name: Selecting code with the fingers in the editor
+        run: node scripts/dev/test_touch_select.js
       - name: Django system check
         run: python manage.py check
       - name: Every model change has a migration

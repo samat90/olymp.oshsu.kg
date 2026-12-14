@@ -16,6 +16,7 @@
             locale: '{{ LANGUAGE_CODE }}'
         };
     </script>
+    <script src="{{ static('editor/touch-select.js') }}?v={{ STATIC_VERSION }}"></script>
     <script src="{{ static('editor/olymp-editor.js') }}?v={{ STATIC_VERSION }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {

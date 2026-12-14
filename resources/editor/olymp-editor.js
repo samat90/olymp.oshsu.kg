@@ -162,7 +162,9 @@
             options.guides = {bracketPairs: true, indentation: true};
             options.fontFamily = "'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace";
             options.padding = {top: 8};
-            options.contextmenu = true;
+            // On phones the editor's own menu would cover the touch selection bar (touch-select.js).
+            var touchSelect = window.OlympTouchSelect;
+            options.contextmenu = !(touchSelect && touchSelect.isTouchDevice(window));
             options.stickyScroll = {enabled: false};
             var editor = monaco.editor.create(el, options);
             editors.push(editor);
@@ -189,6 +191,9 @@
                 editor.onDidChangeModelContent(function () { opts.onChange(editor.getValue()); });
             }
             if (opts.onExternalPaste) watchPaste(editor, el, opts.onExternalPaste);
+            if (touchSelect) {
+                wrapper.touch = touchSelect.attach(editor, {readOnly: !!opts.readOnly, remember: remember, strings: T});
+            }
             return wrapper;
         });
     }
@@ -210,10 +215,13 @@
         if (!text && active && typeof active.value === 'string') {
             text = active.value.substring(active.selectionStart, active.selectionEnd);
         }
-        if (text) {
-            internalClipboard.push(normalize(text));
-            if (internalClipboard.length > 20) internalClipboard.shift();
-        }
+        remember(text);
+    }
+
+    function remember(text) {
+        if (!text) return;
+        internalClipboard.push(normalize(text));
+        if (internalClipboard.length > 20) internalClipboard.shift();
     }
 
     function normalize(text) {
