@@ -82,13 +82,15 @@ function makeEditor(text, opts) {
         },
         setValue(v) { lines = v.split('\n'); on.content.forEach((f) => f()); }
     };
-    const dom = new El('div');
     let current = model;
     const ed = {
-        dom, model, edits: [], undoStops: 0, triggered: [], selection: null, scrollTop: 0, scrollLeft: 0,
-        getDomNode: () => dom,
+        dom: new El('div'), model, edits: [], undoStops: 0, triggered: [], selection: null, scrollTop: 0, scrollLeft: 0,
+        extraClass: '',
+        // Like Monaco: no view without a file, and a new view (a new element) for each file opened.
+        getDomNode: () => (current ? ed.dom : null),
         getModel: () => current,
-        setModel(m) { current = m; on.model.forEach((f) => f()); },
+        setModel(m) { current = m; ed.dom = new El('div'); on.model.forEach((f) => f()); },
+        updateOptions(o) { if ('extraEditorClassName' in o) ed.extraClass = o.extraEditorClassName; },
         executeEdits(source, edits) {
             ed.edits.push({source, text: edits[0].text, range: edits[0].range});
             edits.forEach((e) => model.replace(e.range, e.text));
@@ -110,6 +112,7 @@ function makeEditor(text, opts) {
             if (id === 7) return {fontFamily: 'JetBrains Mono', fontSize: 16, fontWeight: 'normal', lineHeight: 22,
                 letterSpacing: 0, fontFeatureSettings: '"liga" off, "calt" off'};
             if (id === 9) return {top: 8, bottom: 0};
+            if (id === 39) return ed.extraClass;
             throw new Error('unknown option');
         },
         onDidChangeModelContent: (f) => on.content.push(f),
@@ -121,7 +124,7 @@ function makeEditor(text, opts) {
     return ed;
 }
 
-const OPTIONS = {fontInfo: 7, padding: 9};
+const OPTIONS = {fontInfo: 7, padding: 9, extraEditorClassName: 39};
 
 function setup(text, opts) {
     opts = opts || {};
@@ -352,4 +355,29 @@ test('focus goes to the field so the phone keyboard types into it', () => {
     const {touch, area} = setup('x');
     touch.focus();
     assert.strictEqual(global.document.activeElement, area);
+});
+
+test('the field stays over the code when another file is opened (Monaco builds a new view)', () => {
+    const {ed, area} = setup('a');
+    // The mark is an editor option, so every new view of Monaco keeps it.
+    assert.strictEqual(ed.extraClass, 'ote-on');
+    const second = Object.assign({}, ed.model, {getValue: () => 'Console.WriteLine();'});
+    ed.setModel(null);
+    assert.strictEqual(area.hidden, true);
+    ed.setModel(second);
+    assert.ok(ed.dom.children.includes(area), 'the field is in the new view');
+    assert.strictEqual(area.parentNode, ed.dom);
+    assert.ok(ed.dom.classList.contains('ote-on'));
+    assert.strictEqual(area.hidden, false);
+    assert.strictEqual(area.value, 'Console.WriteLine();');
+});
+
+test('the mark keeps the editor\'s own extra classes', () => {
+    global.document = makeDocument();
+    const ed = makeEditor('x');
+    ed.extraClass = 'mine';
+    TE.attach(ed, {options: OPTIONS});
+    assert.strictEqual(ed.extraClass, 'mine ote-on');
+    TE.attach(ed, {options: OPTIONS});
+    assert.strictEqual(ed.extraClass, 'mine ote-on');
 });

@@ -62,8 +62,7 @@
     function attach(editor, opts) {
         opts = opts || {};
         var doc = typeof document !== 'undefined' ? document : null;
-        var dom = editor.getDomNode && editor.getDomNode();
-        if (!doc || !dom) return null;
+        if (!doc || !editor.getDomNode) return null;
 
         var area = doc.createElement('textarea');
         area.className = 'ote-area';
@@ -75,8 +74,27 @@
         area.setAttribute('translate', 'no');
         if (opts.label) area.setAttribute('aria-label', opts.label);
         area.readOnly = !!opts.readOnly;
-        dom.appendChild(area);
-        dom.classList.add('ote-on');
+
+        /* Monaco builds the code's view anew each time a file is opened (setModel) and rewrites
+         * the view's class list on focus, layout and theme changes. So the field goes back into
+         * each new view, and the mark that hides Monaco's own cursor and selection is one of the
+         * editor's options, which every view takes over. */
+        var mark = 'ote-on';
+        if (editor.updateOptions) {
+            var extra = String(option('extraEditorClassName') || '');
+            if ((' ' + extra + ' ').indexOf(' ' + mark + ' ') < 0) {
+                editor.updateOptions({extraEditorClassName: (extra + ' ' + mark).trim()});
+            }
+        }
+
+        function mount() {
+            var dom = editor.getDomNode();
+            if (!dom) return false;
+            if (area.parentNode !== dom) dom.appendChild(area);
+            if (dom.classList) dom.classList.add(mark);
+            return true;
+        }
+        mount();
 
         var last = '';       // the editor's text as the field last saw it
         var applying = false;
@@ -242,7 +260,7 @@
         }, {passive: true});
         editor.onDidScrollChange(scrollFromEditor);
         editor.onDidChangeModelContent(function () { if (!applying) refresh(); });
-        editor.onDidChangeModel(refresh);
+        editor.onDidChangeModel(function () { mount(); refresh(); });
         if (editor.onDidLayoutChange) editor.onDidLayoutChange(style);
         if (editor.onDidChangeConfiguration) editor.onDidChangeConfiguration(style);
         refresh();
