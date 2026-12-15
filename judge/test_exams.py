@@ -641,6 +641,58 @@ class ExamFlowTest(TestCase):
 # ---------------------------------------------------------------- AI check
 
 @override_settings(LANGUAGE_CODE='ru', EXAM_AI_INLINE=True)
+class ExamShareTest(TestCase):
+    """Every page of a test gives the teacher its link, code and QR code."""
+
+    def setUp(self):
+        cache.clear()
+        self.teacher = teacher('shareteacher')
+        self.exam = make_exam(self.teacher)
+        add(self.exam.pool, Q.SINGLE, [('Да', True), ('Нет', False)])
+        self.client = logged(self.teacher)
+
+    def test_every_tab_has_the_share_window(self):
+        link = 'http://testserver/t/%s/' % self.exam.code
+        for name in ('exam_dashboard', 'exam_questions', 'exam_settings', 'exam_answers'):
+            page = self.client.get(reverse(name, args=[self.exam.key]))
+            self.assertEqual(page.status_code, 200, name)
+            self.assertContains(page, 'id="ex-share"')
+            self.assertContains(page, 'value="%s"' % link)
+            self.assertContains(page, reverse('exam_qr', args=[self.exam.code]))
+            self.assertContains(page, 'download="test-%s.svg"' % self.exam.code)
+
+    def test_qr_code_leads_to_the_test(self):
+        page = self.client.get(reverse('exam_qr', args=[self.exam.code]))
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page['Content-Type'], 'image/svg+xml')
+        self.assertIn(b'<svg', page.content)
+
+    def test_closed_test_offers_to_open_it_and_comes_back(self):
+        Exam.objects.filter(id=self.exam.id).update(is_open=False)
+        url = reverse('exam_questions', args=[self.exam.key])
+        page = self.client.get(url)
+        self.assertContains(page, 'Тест закрыт.')
+        answer = self.client.post(reverse('exam_toggle', args=[self.exam.key]), {'action': 'open', 'next': url})
+        self.assertRedirects(answer, url, fetch_redirect_response=False)
+        self.exam.refresh_from_db()
+        self.assertTrue(self.exam.is_open)
+        self.assertNotContains(self.client.get(url), 'Тест закрыт.')
+
+    def test_list_links_to_the_share_window(self):
+        page = self.client.get(reverse('exam_home'))
+        self.assertContains(page, reverse('exam_dashboard', args=[self.exam.key]) + '#share')
+
+    def test_stranger_sees_no_share_window(self):
+        stranger = logged(teacher('sharestranger'))
+        page = stranger.get(reverse('exam_questions', args=[self.exam.key]))
+        self.assertNotEqual(page.status_code, 200)
+
+    def test_dashboard_counts_read_as_words(self):
+        page = self.client.get(reverse('exam_dashboard', args=[self.exam.key])).content.decode()
+        for label in ('Вопросов', 'Сдано', 'В процессе'):
+            self.assertIn('<span>%s</span>' % label, page)
+
+
 class ExamAITest(TestCase):
     def setUp(self):
         cache.clear()

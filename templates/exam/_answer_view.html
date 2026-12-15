@@ -20,7 +20,7 @@
     {% if show_correct and entry.explanation %}<div class="ex-correct ex-q-text"><span class="ex-muted">{{ _('Пояснение:') }}</span> {{ entry.explanation|safe }}</div>{% endif %}
     {% if answer and answer.teacher_comment %}<div class="ex-ai"><b>{{ _('Учитель:') }}</b> {{ answer.teacher_comment }}</div>{% endif %}
     {% if teacher and answer and answer.ai_points is not none %}
-        <div class="ex-ai"><b>{{ _('ИИ:') }} {{ answer.ai_points|floatformat(-1) }} {{ _('б.') }}</b>{% if answer.ai_confidence is not none %} <span class="ex-muted">({{ _('уверенность %(c)s%%', c=(answer.ai_confidence * 100)|round|int) }})</span>{% endif %}{% if answer.ai_generated %} <span class="ex-badge ex-badge-warn">{{ _('похоже на текст ИИ') }}</span>{% endif %}{% if answer.ai_comment %}<div>{{ answer.ai_comment }}</div>{% endif %}</div>
+        <div class="ex-ai"><b>{{ _('ИИ:') }} {{ answer.ai_points|floatformat(-1) }} {{ _('б.') }}</b>{% if answer.ai_confidence is not none %} <span class="ex-muted">({{ _('уверенность %(c)s%%', c=(answer.ai_confidence * 100)|round|int) }})</span>{% endif %}{% if answer.ai_generated %} <span class="ex-badge ex-badge-warn">{{ _('похоже на сгенерированный текст') }}</span>{% endif %}{% if answer.ai_comment %}<div>{{ answer.ai_comment }}</div>{% endif %}</div>
     {% endif %}
     {% if teacher and answer and entry.scored and attempt.status not in ('active', 'annulled') %}
         <form method="post" action="{{ url('exam_grade', exam.key, answer.id) }}" class="ex-grade-form">
@@ -41,11 +41,11 @@
         {% endfor %}
     {% endif %}
     {% if not teacher and appeal_open and answer and entry.scored and not answer.needs_review and got < entry.points - 0.0001 and not answer.appeals.exists() %}
-        <details class="ex-appeal-box"><summary class="ex-link ex-small"><i class="fa fa-comment-o"></i> {{ _('Оспорить балл') }}</summary>
+        <details class="ex-appeal-box"><summary class="ex-link ex-small"><i class="fa fa-comment-o"></i> {{ _('Подать апелляцию') }}</summary>
             <form method="post" action="{{ url('exam_appeal', exam.code, answer.id) }}" class="ex-form" style="margin-top:8px">
                 <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-                <textarea name="text" rows="3" maxlength="2000" required placeholder="{{ _('Объясните, почему ответ стоит больше баллов') }}" aria-label="{{ _('Текст апелляции') }}"></textarea>
-                <button type="submit" class="ex-btn ex-btn-sm ex-btn-primary" style="margin-top:6px">{{ _('Отправить учителю') }}</button>
+                <textarea name="text" rows="3" maxlength="2000" required placeholder="{{ _('Укажите, с чем вы не согласны') }}" aria-label="{{ _('Текст апелляции') }}"></textarea>
+                <button type="submit" class="ex-btn ex-btn-sm ex-btn-primary" style="margin-top:6px">{{ _('Отправить') }}</button>
             </form>
         </details>
     {% endif %}

@@ -115,3 +115,12 @@ class NoOrtTests(TestCase):
         keys = list(NavigationBar.objects.filter(parent__key='learn').order_by('lft').values_list('key', flat=True))
         self.assertEqual(keys[:2], ['courses', 'tests'])
         self.assertNotIn('ort', NavigationBar.objects.get(key='learn').regex)
+
+    def test_the_section_data_is_gone(self):
+        from django.db import connection
+        tables = connection.introspection.table_names()
+        self.assertFalse([name for name in tables if name.startswith('judge_ort')])
+        columns = [column.name for column in
+                   connection.introspection.get_table_description(connection.cursor(), 'judge_homeworkitem')]
+        self.assertNotIn('ort_section', columns)
+        self.assertNotIn('ort', dict(HomeworkItem.KINDS))

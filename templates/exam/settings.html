@@ -18,7 +18,7 @@
 <div class="ex">
     {% include "exam/_tabs.html" %}
     {% if error %}<div class="ex-msg ex-msg-bad" role="alert">{{ error }}</div>{% endif %}
-    {% if saved %}<div class="ex-msg ex-msg-good" role="status">{{ _('Сохранено') }}</div>{% endif %}
+    {% if saved %}<div class="ex-msg ex-msg-good ex-share-closed" role="status"><span>{{ _('Сохранено') }}</span><button type="button" class="ex-btn ex-btn-sm" data-share-open><i class="fa fa-qrcode"></i> {{ _('Поделиться') }}</button></div>{% endif %}
 
     <form method="post" class="ex-form" id="ex-settings">
         <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
@@ -39,13 +39,13 @@
                     <select id="f-kind" name="kind">
                         {% for code, name in kinds %}<option value="{{ code }}"{% if exam.kind == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
                     </select>
-                    <label class="ex-check" style="margin-top:6px"><input type="checkbox" name="apply_preset"><span class="ex-small">{{ _('Взять настройки этого типа') }}</span></label>
+                    <label class="ex-check" style="margin-top:6px"><input type="checkbox" name="apply_preset"><span class="ex-small">{{ _('Применить стандартные настройки типа') }}</span></label>
                 </div>
                 <div class="ex-field">
-                    <label for="f-mode">{{ _('Как проходит') }}</label>
+                    <label for="f-mode">{{ _('Режим') }}</label>
                     <select id="f-mode" name="mode">
-                        <option value="self"{% if exam.mode == 'self' %} selected{% endif %}>{{ _('Каждый в своём темпе') }}</option>
-                        <option value="live"{% if exam.mode == 'live' %} selected{% endif %}>{{ _('Вживую: учитель листает вопросы') }}</option>
+                        <option value="self"{% if exam.mode == 'self' %} selected{% endif %}>{{ _('Самостоятельно') }}</option>
+                        <option value="live"{% if exam.mode == 'live' %} selected{% endif %}>{{ _('Вживую на занятии') }}</option>
                     </select>
                 </div>
                 <div class="ex-field">
@@ -61,64 +61,64 @@
         <fieldset>
             <legend>{{ _('Доступ и время') }}</legend>
             <div class="ex-two">
-                {{ select('access', _('Кто может писать'), [('link', _('Все, у кого есть код или ссылка')), ('group', _('Только ученики класса')), ('list', _('Только ученики из списка'))]) }}
+                {{ select('access', _('Кто может пройти'), [('link', _('Все, у кого есть код или ссылка')), ('group', _('Только ученики класса')), ('list', _('Только ученики из списка'))]) }}
                 <div class="ex-field">
-                    <label for="f-password">{{ _('Пароль на вход') }}</label>
-                    <input type="text" id="f-password" name="password" maxlength="60" value="{{ cfg.password }}" autocomplete="off" placeholder="{{ _('не нужен') }}">
+                    <label for="f-password">{{ _('Пароль') }}</label>
+                    <input type="text" id="f-password" name="password" maxlength="60" value="{{ cfg.password }}" autocomplete="off" placeholder="{{ _('Без пароля') }}">
                 </div>
             </div>
             <div class="ex-field" id="f-allowed-box"{% if cfg.access != 'list' %} hidden{% endif %}>
                 <label for="f-allowed">{{ _('Логины учеников') }}</label>
-                <textarea id="f-allowed" name="allowed" rows="3" placeholder="{{ _('По одному в строке или через запятую') }}">{{ cfg.allowed|join('\n') }}</textarea>
+                <textarea id="f-allowed" name="allowed" rows="3" placeholder="{{ _('Через запятую или с новой строки') }}">{{ cfg.allowed|join('\n') }}</textarea>
             </div>
             {{ check('guests', _('Можно без входа на сайт')) }}
             <div class="ex-two">
                 <div class="ex-field">
-                    <label for="f-opens">{{ _('Открыть в') }}</label>
+                    <label for="f-opens">{{ _('Начало') }}</label>
                     <input type="datetime-local" id="f-opens" name="opens_at" value="{{ opens }}">
                 </div>
                 <div class="ex-field">
-                    <label for="f-closes">{{ _('Закрыть в') }}</label>
+                    <label for="f-closes">{{ _('Окончание') }}</label>
                     <input type="datetime-local" id="f-closes" name="closes_at" value="{{ closes }}">
-                    <div class="ex-hint">{{ _('Время: %(tz)s', tz='Asia/Bishkek') }}</div>
+                    <div class="ex-hint">{{ _('Часовой пояс: %(tz)s', tz='Asia/Bishkek') }}</div>
                 </div>
             </div>
             <div class="ex-three">
                 <div class="ex-field">
-                    <label for="f-duration">{{ _('Время на работу, мин') }}</label>
+                    <label for="f-duration">{{ _('Длительность, мин') }}</label>
                     <input type="number" id="f-duration" name="duration" min="0" max="600" value="{{ cfg.duration }}">
                     <div class="ex-hint">{{ _('0 — без ограничения') }}</div>
                 </div>
                 <div class="ex-field">
                     <label for="f-attempts">{{ _('Попыток') }}</label>
                     <input type="number" id="f-attempts" name="attempts" min="0" max="20" value="{{ cfg.attempts }}">
-                    <div class="ex-hint">{{ _('0 — сколько угодно') }}</div>
+                    <div class="ex-hint">{{ _('0 — без ограничения') }}</div>
                 </div>
-                {{ select('policy', _('Какая попытка идёт в оценку'), [('best', _('Лучшая')), ('last', _('Последняя')), ('first', _('Первая'))]) }}
+                {{ select('policy', _('Какая попытка засчитывается'), [('best', _('Лучшая')), ('last', _('Последняя')), ('first', _('Первая'))]) }}
             </div>
             <div class="ex-field">
-                <label for="f-closed">{{ _('Текст, когда тест закрыт') }}</label>
+                <label for="f-closed">{{ _('Сообщение, когда тест закрыт') }}</label>
                 <input type="text" id="f-closed" name="closed_text" maxlength="500" value="{{ cfg.closed_text }}">
             </div>
         </fieldset>
 
         <fieldset>
-            <legend>{{ _('Как ученик видит вопросы') }}</legend>
+            <legend>{{ _('Показ вопросов') }}</legend>
             <div class="ex-two">
                 <div>
                     {{ check('shuffle_questions', _('Перемешивать вопросы')) }}
                     {{ check('shuffle_options', _('Перемешивать варианты ответов')) }}
                     {{ check('one_per_page', _('По одному вопросу на экране')) }}
-                    {{ check('progress', _('Показывать, сколько осталось')) }}
+                    {{ check('progress', _('Показывать прогресс')) }}
                     {{ check('required_all', _('Все вопросы обязательны')) }}
                 </div>
                 <div>
-                    {{ select('navigation', _('Переход между вопросами'), [('free', _('Свободно, можно вернуться')), ('forward', _('Только вперёд'))]) }}
+                    {{ select('navigation', _('Переход между вопросами'), [('free', _('Свободный')), ('forward', _('Только вперёд'))]) }}
                     {{ select('theme', _('Оформление'), [('plain', _('Обычное')), ('steppe', _('Степь')), ('lake', _('Иссык-Куль')), ('night', _('Ночь')), ('felt', _('Шырдак'))]) }}
                 </div>
             </div>
             <div class="ex-field">
-                <label for="f-after">{{ _('Сообщение после сдачи') }}</label>
+                <label for="f-after">{{ _('Сообщение после завершения') }}</label>
                 <textarea id="f-after" name="after_message" maxlength="1000" rows="2">{{ cfg.after_message }}</textarea>
             </div>
         </fieldset>
@@ -139,16 +139,16 @@
             </div>
             {{ check('partial', _('Частичные баллы')) }}
             <div class="ex-two">
-                {{ select('ai_check', _('Проверка открытых ответов ИИ'), [('off', _('Выключена')), ('hint', _('ИИ подсказывает, баллы ставлю я')), ('score', _('ИИ ставит баллы, я могу изменить'))], _('Осталось сегодня: %(left)s из %(limit)s', left=ai_left if ai_left is not none else '∞', limit=ai_limit if ai_limit is not none else '∞')) }}
-                {{ select('ai_overflow', _('Если лимит проверок закончился'), [('manual', _('Проверю сам')), ('tomorrow', _('Проверить ИИ завтра'))]) }}
+                {{ select('ai_check', _('Проверка развёрнутых ответов ИИ'), [('off', _('Выключена')), ('hint', _('ИИ предлагает баллы, оценивает учитель')), ('score', _('ИИ оценивает, учитель может исправить'))], _('Осталось сегодня: %(left)s из %(limit)s', left=ai_left if ai_left is not none else '∞', limit=ai_limit if ai_limit is not none else '∞')) }}
+                {{ select('ai_overflow', _('Если лимит проверок исчерпан'), [('manual', _('Проверить вручную')), ('tomorrow', _('Проверить ИИ на следующий день'))]) }}
             </div>
         </fieldset>
 
         <fieldset>
-            <legend>{{ _('Результат для ученика') }}</legend>
+            <legend>{{ _('Результаты') }}</legend>
             <div class="ex-two">
-                {{ select('show_result', _('Что показать'), [('none', _('Ничего, только «работа сдана»')), ('score', _('Баллы и оценку')), ('answers', _('Баллы и его ответы')), ('full', _('Всё: ответы, верные ответы, пояснения'))]) }}
-                {{ select('show_when', _('Когда показать'), [('submit', _('Сразу после сдачи')), ('close', _('После закрытия теста')), ('checked', _('Когда всё проверено'))]) }}
+                {{ select('show_result', _('Что видит ученик'), [('none', _('Только отметку о сдаче')), ('score', _('Баллы и оценку')), ('answers', _('Баллы и свои ответы')), ('full', _('Всё, включая верные ответы и пояснения'))]) }}
+                {{ select('show_when', _('Когда'), [('submit', _('Сразу после сдачи')), ('close', _('После закрытия теста')), ('checked', _('После проверки'))]) }}
             </div>
             {{ check('notify_graded', _('Уведомить ученика, когда работа проверена')) }}
             <div class="ex-two">
@@ -158,27 +158,27 @@
                     <input type="number" id="f-appeal-days" name="appeal_days" min="1" max="30" value="{{ cfg.appeal_days }}">
                 </div>
             </div>
-            {{ select('journal', _('Журнал класса'), [('button', _('Добавлю в журнал сам')), ('auto', _('Добавить при открытии теста'))]) }}
-            {{ check('notify_open', _('Уведомить класс, когда тест открыт')) }}
+            {{ select('journal', _('Журнал класса'), [('button', _('Вручную')), ('auto', _('Автоматически при открытии теста'))]) }}
+            {{ check('notify_open', _('Уведомить класс об открытии теста')) }}
         </fieldset>
 
         <fieldset>
-            <legend>{{ _('Честная работа') }}</legend>
+            <legend>{{ _('Защита от списывания') }}</legend>
             {{ select('protection', _('Уровень'), [('off', _('Выключено')), ('soft', _('Мягкий')), ('strict', _('Строгий'))]) }}
             <div class="ex-two" id="f-protect-items">
                 <div>
-                    {{ check('track_leave', _('Записывать уход со вкладки и потерю фокуса')) }}
-                    {{ check('no_copy', _('Без выделения, копирования и правой кнопки')) }}
-                    {{ check('printscreen', _('Записывать снимок экрана (PrintScreen)')) }}
+                    {{ check('track_leave', _('Фиксировать переход на другие вкладки')) }}
+                    {{ check('no_copy', _('Запретить выделение и копирование')) }}
+                    {{ check('printscreen', _('Фиксировать снимки экрана')) }}
                     {{ check('watermark', _('Водяной знак с именем ученика')) }}
                 </div>
                 <div>
-                    {{ check('fullscreen', _('Просить полноэкранный режим')) }}
+                    {{ check('fullscreen', _('Полноэкранный режим')) }}
                     {{ check('fast_answers', _('Отмечать слишком быстрые ответы')) }}
-                    {{ check('similarity', _('Искать похожие открытые ответы')) }}
-                    {{ check('show_violations', _('Показывать ученику, сколько событий записано')) }}
+                    {{ check('similarity', _('Искать похожие развёрнутые ответы')) }}
+                    {{ check('show_violations', _('Показывать ученику число нарушений')) }}
                     <div class="ex-field">
-                        <label for="f-fast">{{ _('Быстрый ответ, секунд') }}</label>
+                        <label for="f-fast">{{ _('Быстрый ответ, менее чем за (с)') }}</label>
                         <input type="number" id="f-fast" name="fast_seconds" min="1" max="30" value="{{ cfg.fast_seconds }}" style="width:90px">
                     </div>
                 </div>
@@ -186,11 +186,11 @@
         </fieldset>
 
         <fieldset id="blocks">
-            <legend>{{ _('Варианты из блоков') }}</legend>
+            <legend>{{ _('Случайные вопросы') }}</legend>
             <datalist id="ex-topics">{% for topic in topics %}<option value="{{ topic }}">{% endfor %}</datalist>
             <div class="ex-table-wrap" id="ex-blocks-wrap"{% if not block_rows %} hidden{% endif %}>
                 <table class="ex-table ex-blocks">
-                    <thead><tr><th>{{ _('Откуда') }}</th><th>{{ _('Тема') }}</th><th>{{ _('Сложность') }}</th><th>{{ _('Сколько') }}</th><th>{{ _('Баллов за вопрос') }}</th><th class="ex-num">{{ _('Есть') }}</th><th></th></tr></thead>
+                    <thead><tr><th>{{ _('Источник') }}</th><th>{{ _('Тема') }}</th><th>{{ _('Сложность') }}</th><th>{{ _('Нужно') }}</th><th>{{ _('Баллов за вопрос') }}</th><th class="ex-num">{{ _('Подходит') }}</th><th></th></tr></thead>
                     <tbody id="ex-block-rows">
                         {% for block, found in block_rows %}
                             {% with row_source=block.source, row_topic=block.topic, row_level=block.difficulty, row_count=block.count, row_points=block.points if block.points is not none else '', row_found=found %}
@@ -205,8 +205,8 @@
                     {% include "exam/_block_row.html" %}
                 {% endwith %}
             </template>
-            <button type="button" class="ex-btn ex-btn-sm" id="ex-add-block" style="margin:10px 0"><i class="fa fa-plus"></i> {{ _('Блок') }}</button>
-            {% for block, found in block_rows %}{% if found < block.count %}<div class="ex-msg ex-msg-bad ex-small">{{ _('В блоке %(n)s просят %(want)s вопросов, а подходит только %(found)s.', n=loop.index, want=block.count, found=found) }}</div>{% endif %}{% endfor %}
+            <button type="button" class="ex-btn ex-btn-sm" id="ex-add-block" style="margin:10px 0"><i class="fa fa-plus"></i> {{ _('Добавить набор') }}</button>
+            {% for block, found in block_rows %}{% if found < block.count %}<div class="ex-msg ex-msg-bad ex-small">{{ _('В наборе %(n)s нужно вопросов: %(want)s, подходит: %(found)s.', n=loop.index, want=block.count, found=found) }}</div>{% endif %}{% endfor %}
         </fieldset>
 
         <div class="ex-save-bar">

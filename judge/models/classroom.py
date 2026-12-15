@@ -86,11 +86,9 @@ class Homework(models.Model):
 class HomeworkItem(models.Model):
     PROBLEM = 'problem'
     DECK = 'deck'
-    ORT = 'ort'
     LESSON = 'lesson'
     EXAM = 'exam'
-    KINDS = ((PROBLEM, _('Задача сайта')), (DECK, _('Тест по карточкам')), (ORT, _('Раздел ОРТ')),
-             (LESSON, _('Урок курса')), (EXAM, _('Тест')))
+    KINDS = ((PROBLEM, _('Задача сайта')), (DECK, _('Тест по карточкам')), (LESSON, _('Урок курса')), (EXAM, _('Тест')))
 
     homework = models.ForeignKey(Homework, verbose_name=_('homework'), related_name='items', on_delete=CASCADE)
     kind = models.CharField(verbose_name=_('type'), max_length=8, choices=KINDS)
@@ -103,7 +101,6 @@ class HomeworkItem(models.Model):
                                on_delete=SET_NULL)
     exam = models.ForeignKey('Exam', verbose_name=_('test'), null=True, blank=True, related_name='+',
                              on_delete=SET_NULL)
-    ort_section = models.CharField(verbose_name=_('section'), max_length=10, blank=True)
     first_only = models.BooleanField(verbose_name=_('only the first attempt counts'), default=False)
     # Cards of a whole test when the task was set: later changes of the deck do not undo finished tests.
     min_questions = models.PositiveSmallIntegerField(verbose_name=_('questions in a whole test'), default=0)

@@ -26,8 +26,8 @@
 
     {% if attempt.status == 'active' %}
         <div class="ex-msg ex-msg-info ex-inline" style="justify-content:space-between">
-            <span>{{ _('Ученик ещё пишет.') }}{% if attempt.deadline %} {{ _('Время до %(t)s.', t=attempt.deadline|date('H:i')) }}{% endif %}</span>
-            <form method="post" action="{{ url('exam_finish_attempt', exam.key, attempt.id) }}" data-confirm="{{ _('Сдать работу? Сохранённые ответы будут проверены.') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm">{{ _('Сдать работу') }}</button></form>
+            <span>{{ _('Попытка ещё не завершена.') }}{% if attempt.deadline %} {{ _('Срок: до %(t)s.', t=attempt.deadline|date('H:i')) }}{% endif %}</span>
+            <form method="post" action="{{ url('exam_finish_attempt', exam.key, attempt.id) }}" data-confirm="{{ _('Завершить попытку ученика? Сохранённые ответы будут проверены.') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm">{{ _('Сдать работу') }}</button></form>
         </div>
     {% endif %}
 
@@ -39,7 +39,7 @@
         </div>
         <aside>
             <div class="ex-card" id="events">
-                <h3>{{ _('События') }} {% if attempt.events %}<span class="ex-badge ex-badge-warn">{{ attempt.events }}</span>{% endif %}</h3>
+                <h3>{{ _('Нарушения') }} {% if attempt.events %}<span class="ex-badge ex-badge-warn">{{ attempt.events }}</span>{% endif %}</h3>
                 {% if events %}
                     <ul class="ex-events">
                         {% for event in events %}
@@ -47,7 +47,7 @@
                         {% endfor %}
                     </ul>
                 {% else %}
-                    <p class="ex-muted" style="margin:0">{{ _('Ничего не записано.') }}</p>
+                    <p class="ex-muted" style="margin:0">{{ _('Нарушений нет.') }}</p>
                 {% endif %}
                 {% if attempt.ip %}<p class="ex-hint" style="margin-top:8px">IP: {{ attempt.ip }} · {{ attempt.device }}</p>{% endif %}
             </div>

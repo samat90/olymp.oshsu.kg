@@ -5,22 +5,22 @@
     {% include "exam/_tabs.html" %}
 
     {% if not questions_count and not blocks %}
-        <div class="ex-msg ex-msg-info">{{ _('Вопросов нет.') }} <a href="{{ url('exam_questions', exam.key) }}">{{ _('Добавить вопросы') }}</a></div>
+        <div class="ex-msg ex-msg-info">{{ _('В тесте нет вопросов.') }} <a href="{{ url('exam_questions', exam.key) }}">{{ _('Добавить вопросы') }}</a></div>
     {% endif %}
 
     <div class="ex-stats">
-        <div class="ex-stat"><b>{{ length }}</b><span>{{ _('вопросы') }}</span></div>
-        <div class="ex-stat"><b>{{ counts.done }}</b><span>{{ _('сдано') }}</span></div>
-        <div class="ex-stat"><b>{{ counts.active }}</b><span>{{ _('в процессе') }}</span></div>
-        {% if exam.kind != 'survey' or counts.review %}<div class="ex-stat{{ ' ex-alert' if counts.review }}"><b>{{ counts.review }}</b><span>{{ _('на проверке') }}</span></div>{% endif %}
-        {% if cfg.appeals %}<div class="ex-stat{{ ' ex-alert' if counts.appeals }}"><b>{{ counts.appeals }}</b><span>{{ _('апелляции') }}</span></div>{% endif %}
-        {% if counts.events %}<div class="ex-stat"><b>{{ counts.events }}</b><span>{{ _('нарушения') }}</span></div>{% endif %}
+        <div class="ex-stat"><b>{{ length }}</b><span>{{ _('Вопросов') }}</span></div>
+        <div class="ex-stat"><b>{{ counts.done }}</b><span>{{ _('Сдано') }}</span></div>
+        <div class="ex-stat"><b>{{ counts.active }}</b><span>{{ _('В процессе') }}</span></div>
+        {% if exam.kind != 'survey' or counts.review %}<div class="ex-stat{{ ' ex-alert' if counts.review }}"><b>{{ counts.review }}</b><span>{{ _('На проверке') }}</span></div>{% endif %}
+        {% if cfg.appeals %}<div class="ex-stat{{ ' ex-alert' if counts.appeals }}"><b>{{ counts.appeals }}</b><span>{{ _('Апелляций') }}</span></div>{% endif %}
+        {% if counts.events %}<div class="ex-stat"><b>{{ counts.events }}</b><span>{{ _('Нарушений') }}</span></div>{% endif %}
     </div>
 
     <div class="ex-cols">
         <div>
             <div class="ex-card">
-                <h2>{{ _('Доступ для учеников') }}</h2>
+                <h2>{{ _('Ссылка для учеников') }}</h2>
                 <div class="ex-share">
                     <img src="{{ url('exam_qr', exam.code) }}" alt="{{ _('QR-код теста') }}" width="132" height="132">
                     <div style="flex:1 1 260px;min-width:0">
@@ -44,12 +44,13 @@
                         {% endif %}
                     </form>
                     {% if exam.mode == 'live' %}<a class="ex-btn ex-btn-primary" href="{{ url('exam_live', exam.key) }}"><i class="fa fa-television"></i> {{ _('Экран для проектора') }}</a>{% endif %}
-                    <a class="ex-btn" href="{{ url('exam_start', exam.code) }}" target="_blank" rel="noopener"><i class="fa fa-eye"></i> {{ _('Страница ученика') }}</a>
+                    <button type="button" class="ex-btn" data-share-full><i class="fa fa-expand"></i> {{ _('QR-код на весь экран') }}</button>
+                    <a class="ex-btn" href="{{ url('exam_start', exam.code) }}" target="_blank" rel="noopener"><i class="fa fa-eye"></i> {{ _('Открыть как ученик') }}</a>
                 </div>
                 <p class="ex-hint" style="margin-top:10px">
-                    {% if cfg.access == 'group' %}{{ _('Только ученики класса') }}.
-                    {% elif cfg.access == 'list' %}{{ _('Только ученики из списка') }}.
-                    {% elif cfg.guests %}{{ _('Можно без входа на сайт') }}.{% endif %}
+                    {% if cfg.access == 'group' %}{{ _('Доступ: только ученики класса') }}.
+                    {% elif cfg.access == 'list' %}{{ _('Доступ: только ученики из списка') }}.
+                    {% elif cfg.guests %}{{ _('Доступ: без входа на сайт') }}.{% endif %}
                     {% if exam.opens_at %}{{ _('Откроется: %(t)s.', t=exam.opens_at|date('d.m.Y H:i')) }}{% endif %}
                     {% if exam.closes_at %}{{ _('Закроется: %(t)s.', t=exam.closes_at|date('d.m.Y H:i')) }}{% endif %}
                 </p>
@@ -71,7 +72,7 @@
                         </tbody>
                     </table></div>
                 {% else %}
-                    <p class="ex-muted" style="margin:0">{{ _('Работ пока нет.') }}</p>
+                    <p class="ex-muted" style="margin:0">{{ _('Работ нет.') }}</p>
                 {% endif %}
             </div>
         </div>
@@ -81,15 +82,15 @@
                 <h3>{{ _('Настройки') }}</h3>
                 <ul class="ex-small" style="padding-left:18px;margin:0 0 10px">
                     <li>{{ _('Время: %(m)s мин', m=cfg.duration) if cfg.duration else _('Время не ограничено') }}</li>
-                    <li>{{ _('Попыток: %(n)s', n=cfg.attempts) if cfg.attempts else _('Попыток без ограничений') }}</li>
-                    <li>{% if not cfg.graded %}{{ _('Без оценки') }}{% elif cfg.scale == 'five' %}{{ _('Оценка по пятибалльной шкале') }}{% elif cfg.scale == 'hundred' %}{{ _('Оценка по 100-балльной шкале') }}{% else %}{{ _('Оценка в баллах') }}{% endif %}</li>
-                    <li>{% if cfg.ai_check == 'off' %}{{ _('Проверка ИИ выключена') }}{% elif cfg.ai_check == 'hint' %}{{ _('ИИ подсказывает баллы, ставит учитель') }}{% else %}{{ _('ИИ ставит баллы, учитель может изменить') }}{% endif %}</li>
-                    <li>{% if cfg.protection == 'off' %}{{ _('Защита выключена') }}{% elif cfg.protection == 'soft' %}{{ _('Защита: мягкая') }}{% else %}{{ _('Защита: строгая') }}{% endif %}</li>
+                    <li>{{ _('Попыток: %(n)s', n=cfg.attempts) if cfg.attempts else _('Попыток: без ограничений') }}</li>
+                    <li>{% if not cfg.graded %}{{ _('Без оценки') }}{% elif cfg.scale == 'five' %}{{ _('Оценка по пятибалльной шкале') }}{% elif cfg.scale == 'hundred' %}{{ _('Оценка по стобалльной шкале') }}{% else %}{{ _('Оценка в баллах') }}{% endif %}</li>
+                    <li>{% if cfg.ai_check == 'off' %}{{ _('Проверка ИИ выключена') }}{% elif cfg.ai_check == 'hint' %}{{ _('ИИ предлагает баллы, оценивает учитель') }}{% else %}{{ _('ИИ оценивает, учитель может исправить') }}{% endif %}</li>
+                    <li>{% if cfg.protection == 'off' %}{{ _('Защита от списывания выключена') }}{% elif cfg.protection == 'soft' %}{{ _('Защита от списывания: мягкая') }}{% else %}{{ _('Защита от списывания: строгая') }}{% endif %}</li>
                 </ul>
                 <a class="ex-btn ex-btn-sm" href="{{ url('exam_settings', exam.key) }}"><i class="fa fa-cog"></i> {{ _('Изменить') }}</a>
             </div>
             <div class="ex-card">
-                <h3>{{ _('Ещё') }}</h3>
+                <h3>{{ _('Действия') }}</h3>
                 <div class="ex-actions" style="flex-direction:column;align-items:stretch">
                     {% if exam.group %}
                         {% if journal %}
@@ -101,7 +102,7 @@
                     <a class="ex-btn ex-btn-sm" href="{{ url('exam_export', exam.key) }}"><i class="fa fa-file-excel-o"></i> {{ _('Выгрузить в Excel') }}</a>
                     <form method="post" action="{{ url('exam_to_bank', exam.key) }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm" style="width:100%"><i class="fa fa-database"></i> {{ _('Сохранить вопросы в банк') }}</button></form>
                     <form method="post" action="{{ url('exam_copy', exam.key) }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm" style="width:100%"><i class="fa fa-clone"></i> {{ _('Сделать копию') }}</button></form>
-                    <form method="post" action="{{ url('exam_delete', exam.key) }}" data-confirm="{{ _('Удалить тест вместе с работами учеников?') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm ex-btn-danger" style="width:100%"><i class="fa fa-trash"></i> {{ _('Удалить тест') }}</button></form>
+                    <form method="post" action="{{ url('exam_delete', exam.key) }}" data-confirm="{{ _('Удалить тест и все работы учеников?') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm ex-btn-danger" style="width:100%"><i class="fa fa-trash"></i> {{ _('Удалить тест') }}</button></form>
                 </div>
             </div>
         </aside>

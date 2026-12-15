@@ -26,11 +26,6 @@ ELSEWHERE = {
     'social_django.code': 'temporary sign-in records',
     'social_django.partial': 'temporary sign-in records',
     'registration.supervisedregistrationprofile': 'not used by this site',
-    'judge.ortsection': 'the former ORT section: its data is kept until it is deleted on purpose',
-    'judge.ortpassage': 'the former ORT section: its data is kept until it is deleted on purpose',
-    'judge.ortquestion': 'the former ORT section: its data is kept until it is deleted on purpose',
-    'judge.ortattempt': 'the former ORT section: its data is kept until it is deleted on purpose',
-    'judge.ortdayanswer': 'the former ORT section: its data is kept until it is deleted on purpose',
 }
 
 

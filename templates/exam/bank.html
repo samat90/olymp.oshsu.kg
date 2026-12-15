@@ -38,7 +38,7 @@
                     <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
                     <input type="hidden" name="next" value="{{ request.get_full_path() }}">
                     <div class="ex-card ex-card-tight ex-inline" style="position:sticky;top:0;z-index:3">
-                        <label class="ex-check" style="margin:0"><input type="checkbox" id="ex-all"> <span>{{ _('Все на странице') }}</span></label>
+                        <label class="ex-check" style="margin:0"><input type="checkbox" id="ex-all"> <span>{{ _('Выбрать все') }}</span></label>
                         <select name="exam" aria-label="{{ _('Тест') }}" style="flex:1 1 180px;width:auto">
                             {% for exam in my_exams %}<option value="{{ exam.key }}">{{ exam.title }}</option>{% endfor %}
                         </select>
@@ -68,7 +68,7 @@
                     </div>
                 {% endif %}
             {% else %}
-                <div class="ex-card ex-empty">{{ _('Вопросов пока нет') if not total else _('Ничего не нашлось.') }}</div>
+                <div class="ex-card ex-empty">{{ _('Вопросов пока нет') if not total else _('Ничего не найдено') }}</div>
             {% endif %}
         </div>
         <aside>
@@ -77,7 +77,7 @@
                 <form method="post" action="{{ url('exam_bank_import') }}" class="ex-form">
                     <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
                     <div class="ex-field">
-                        <select name="quiz" aria-label="{{ _('Откуда') }}" required>
+                        <select name="quiz" aria-label="{{ _('Источник') }}" required>
                             {% if my_quizzes %}<optgroup label="{{ _('Викторины') }}">{% for quiz in my_quizzes %}<option value="{{ quiz.key }}">{{ quiz.title }} ({{ quiz.n }})</option>{% endfor %}</optgroup>{% endif %}
                             {% if my_exams %}<optgroup label="{{ _('Тесты') }}">{% for exam in my_exams %}<option value="{{ exam.pool.key }}">{{ exam.title }}</option>{% endfor %}</optgroup>{% endif %}
                         </select>

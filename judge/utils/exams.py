@@ -444,20 +444,20 @@ def entry_problem(exam, user, cfg=None, token='', password_ok=False):
     if not exam.accepting():
         if exam.opens_at and timezone.now() < exam.opens_at and exam.is_open:
             return _('Тест откроется %s.') % timezone.localtime(exam.opens_at).strftime('%d.%m.%Y %H:%M')
-        return cfg['closed_text'] or _('Тест сейчас не принимает ответы.')
+        return cfg['closed_text'] or _('Тест закрыт.')
     if not exam.pool.questions.exists() and not exam.blocks.exists():
-        return _('Вопросов нет.')
+        return _('В тесте нет вопросов.')
     authenticated = user.is_authenticated
     if not authenticated and not cfg['guests']:
-        return _('Войдите на сайт, чтобы пройти тест.')
+        return _('Чтобы пройти тест, войдите на сайт.')
     if authenticated and not exam.can_edit(user):
         profile = user.profile
         if cfg['access'] == 'group' and not is_member(exam, profile):
             return _('Тест только для учеников класса.')
         if cfg['access'] == 'list' and user.username.lower() not in {n.lower() for n in cfg['allowed']}:
-            return _('Вас нет в списке участников теста.')
+            return _('Вас нет в списке участников.')
     elif not authenticated and cfg['access'] != 'link':
-        return _('Войдите на сайт, чтобы пройти тест.')
+        return _('Чтобы пройти тест, войдите на сайт.')
     if cfg['password'] and not password_ok and not (authenticated and exam.can_edit(user)):
         return 'password'
     return ''
@@ -517,7 +517,7 @@ def start(exam, request, profile=None, guest_name='', guest_group='', token=''):
         live = exam.mode == Exam.LIVE
         variant = build_variant(exam, seed, cfg, live=live)
         if not variant:
-            raise ExamError(_('Вопросов нет.'))
+            raise ExamError(_('В тесте нет вопросов.'))
         deadline = None
         if cfg['duration'] and not live:
             deadline = now + timedelta(minutes=cfg['duration'])
@@ -589,7 +589,7 @@ def save_answer(attempt, index, raw, time_ms=0):
     raw = match_from_page(entry, raw)
     value = None if raw is None or raw == '' else scoring.clean_value(key, raw)
     if raw not in (None, '', []) and value is None:
-        raise ExamError(_('Ответ не подходит к вопросу.'))
+        raise ExamError(_('Неверный формат ответа.'))
     try:
         time_ms = max(0, min(int(time_ms or 0), 24 * 3600 * 1000))
     except (TypeError, ValueError):
@@ -697,9 +697,9 @@ def grade_answer(answer, teacher, points, comment=''):
     try:
         points = float(str(points).replace(',', '.'))
     except (TypeError, ValueError):
-        raise ExamError(_('Баллы — это число.'))
+        raise ExamError(_('Баллы должны быть числом.'))
     if not math.isfinite(points):
-        raise ExamError(_('Баллы — это число.'))
+        raise ExamError(_('Баллы должны быть числом.'))
     answer.final_points = round(min(max(points, 0), entry['points']), 2)
     answer.teacher_comment = str(comment or '').strip()[:500]
     answer.needs_review = False
@@ -731,11 +731,11 @@ def decide(attempt, teacher, action, points=0, reason=''):
         raise ExamError(_('Неизвестное решение.'))
     reason = str(reason or '').strip()[:500]
     if not reason and action != ExamDecision.NONE:
-        raise ExamError(_('Напишите причину решения.'))
+        raise ExamError(_('Укажите причину.'))
     try:
         points = abs(float(str(points or 0).replace(',', '.')))
     except ValueError:
-        raise ExamError(_('Баллы — это число.'))
+        raise ExamError(_('Баллы должны быть числом.'))
     with transaction.atomic():
         attempt = ExamAttempt.objects.select_for_update().get(id=attempt.id)
         if action == ExamDecision.DEDUCT:
@@ -816,14 +816,14 @@ def appeal_open(attempt, cfg=None):
 def create_appeal(answer, text):
     text = str(text or '').strip()[:2000]
     if len(text) < 10:
-        raise ExamError(_('Напишите, с чем не согласны.'))
+        raise ExamError(_('Укажите, с чем вы не согласны.'))
     attempt = answer.attempt
     if not appeal_open(attempt):
         raise ExamError(_('Апелляции по этой работе уже не принимаются.'))
     if answer.appeals.filter(status=ExamAppeal.OPEN).exists():
         raise ExamError(_('Апелляция по этому вопросу уже подана.'))
     if answer.appeals.count() >= 2:
-        raise ExamError(_('По одному вопросу можно подать не больше двух апелляций.'))
+        raise ExamError(_('По одному вопросу можно подать не более двух апелляций.'))
     appeal = ExamAppeal.objects.create(answer=answer, text=text)
     exam = attempt.exam
     notify([exam.author_id], Notification.EXAM, {'what': 'appeal', 'test': exam.title, 'user': attempt.name},

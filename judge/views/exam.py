@@ -63,7 +63,7 @@ def teacher_only(view):
     @login_required
     def wrapper(request, *args, **kwargs):
         if not Exam.may_create(request.user):
-            return message(request, _('Создание тестов включает администратор.'),
+            return message(request, _('Создавать тесты могут преподаватели с доступом от администратора.'),
                            status=403)
         return view(request, *args, **kwargs)
     return wrapper
@@ -159,7 +159,7 @@ def enter(request):
 def create(request):
     if not request.user.is_superuser and \
             Exam.objects.filter(author=request.profile, is_deleted=False).count() >= MAX_EXAMS:
-        return message(request, _('Не больше %d тестов.') % MAX_EXAMS)
+        return message(request, _('Можно создать не более %d тестов.') % MAX_EXAMS)
     kind = request.POST.get('kind') if request.POST.get('kind') in exams.KIND_NAMES else 'control'
     title = ' '.join(request.POST.get('title', '').split())[:160] or str(exams.KIND_NAMES[kind])
     mode = Exam.LIVE if request.POST.get('mode') == Exam.LIVE else Exam.SELF
@@ -259,7 +259,7 @@ def save_settings(request, exam):
     post = request.POST
     title = ' '.join(post.get('title', '').split())[:160]
     if not title:
-        return _('Введите название теста')
+        return _('Укажите название теста')
     kind = post.get('kind') if post.get('kind') in exams.KIND_NAMES else exam.kind
     raw = {key: post.get(key) for key in exams.BASE if key in post}
     for flag in ('guests', 'required_all', 'shuffle_questions', 'shuffle_options', 'one_per_page', 'progress',
@@ -277,10 +277,10 @@ def save_settings(request, exam):
         return _('Время закрытия должно быть позже открытия')
     group = exams.teacher_groups(exam.author).filter(id=post.get('group') or 0).first()
     if cfg['access'] == 'group' and group is None:
-        return _('Чтобы пускать только учеников класса, выберите класс')
+        return _('Чтобы ограничить доступ классом, выберите класс')
     mode = Exam.LIVE if post.get('mode') == Exam.LIVE else Exam.SELF
     if mode != exam.mode and exam.attempts.filter(status=ExamAttempt.ACTIVE).exists():
-        return _('Режим нельзя поменять, пока тест кто-то пишет')
+        return _('Режим нельзя изменить, пока тест проходят')
     exam.title = title
     exam.description = post.get('description', '').replace('\r\n', '\n').strip()[:3000]
     exam.kind, exam.mode, exam.group, exam.settings = kind, mode, group, cfg
@@ -328,7 +328,7 @@ def toggle(request, exam):
     action = request.POST.get('action')
     if action == 'open':
         if not exam.pool.questions.exists() and not exam.blocks.exists():
-            return message(request, _('Добавьте вопросы, потом открывайте тест.'),
+            return message(request, _('Сначала добавьте вопросы.'),
                            back=reverse('exam_questions', args=[exam.key]))
         first = not exam.is_open and not exam.attempts.exists()
         exam.is_open = True
@@ -361,7 +361,7 @@ def delete(request, exam):
 def duplicate(request, exam):
     if not request.user.is_superuser and \
             Exam.objects.filter(author=request.profile, is_deleted=False).count() >= MAX_EXAMS:
-        return message(request, _('Не больше %d тестов.') % MAX_EXAMS)
+        return message(request, _('Можно создать не более %d тестов.') % MAX_EXAMS)
     with transaction.atomic():
         title = (_('Копия: %s') % exam.title)[:160]
         pool = Quiz.objects.create(author=request.profile, title=title[:120], key=new_key(), purpose=Quiz.EXAM,
@@ -615,7 +615,7 @@ def export(request, exam):
     sheet.title = _('Итоги')[:31]
     bold = Font(bold=True)
     head = [_('Ученик'), _('Логин'), _('Группа'), _('Попытка'), _('Засчитана'), _('Статус'), _('Начало'), _('Сдано'),
-            _('Баллы'), _('Из'), '%', _('Оценка'), _('Снято баллов'), _('Событий')]
+            _('Баллы'), _('Из'), '%', _('Оценка'), _('Снято баллов'), _('Нарушений')]
     sheet.append(head)
     for cell in sheet[1]:
         cell.font = bold
@@ -678,7 +678,7 @@ def live(request, exam):
     context = dashboard_context(request, exam, 'live')
     context.update({'title': _('Вживую: %s') % exam.title, 'live': exams.live_state(exam),
                     'qr': reverse('exam_qr', args=[exam.code]),
-                    'join_url': request.build_absolute_uri(reverse('exam_home')),
+                    'join_url': request.build_absolute_uri(reverse('exam_start', args=[exam.code])).split('://', 1)[-1],
                     'state_url': reverse('exam_live_state', args=[exam.key]),
                     'action_url': reverse('exam_live_action', args=[exam.key])})
     return render(request, 'exam/live.html', context)
@@ -716,9 +716,9 @@ def live_action(request, exam):
     if exam.mode != Exam.LIVE:
         return json_error(_('Тест не в живом режиме'))
     if action == 'start' and not exam.pool.questions.exists() and not exam.blocks.exists():
-        return json_error(_('Вопросов нет.'))
+        return json_error(_('В тесте нет вопросов.'))
     if action == 'reset' and exam.attempts.exists():
-        return json_error(_('Тест уже писали: начните его копию.'))
+        return json_error(_('Тест уже проходили. Сделайте копию, чтобы изменить его.'))
     exams.live_action(exam, action)
     return JsonResponse(live_payload(Exam.objects.get(id=exam.id)))
 
@@ -807,7 +807,7 @@ def bank_to_exam(request):
     ids = [int(i) for i in request.POST.getlist('q') if i.isdigit()]
     chosen = list(bank.questions.filter(id__in=ids).order_by('order', 'id').prefetch_related('options'))
     if not chosen:
-        return message(request, _('Отметьте вопросы, которые нужно добавить.'), back=reverse('exam_bank'))
+        return message(request, _('Выберите вопросы.'), back=reverse('exam_bank'))
     copy_into(chosen, exam.pool)
     feedback.saved(request, _('Добавлено вопросов: %d') % len(chosen))
     return redirect('exam_questions', key=exam.key)
@@ -974,7 +974,7 @@ def go(request, code):
         name = ' '.join(request.POST.get('name', '').split())[:120]
         group = ' '.join(request.POST.get('group', '').split())[:60]
         if len(name) < 3:
-            return redirect(back + '?error=' + _('Напишите фамилию и имя'))
+            return redirect(back + '?error=' + _('Укажите фамилию и имя'))
         if not token:
             token = secrets.token_urlsafe(18)
             new_guest = True

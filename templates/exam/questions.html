@@ -11,15 +11,15 @@
 <div class="ex" style="max-width:1400px">
     {% include "exam/_tabs.html" %}
     {% if has_attempts %}
-        <div class="ex-msg ex-msg-info">{{ _('Изменения войдут только в новые попытки.') }}</div>
+        <div class="ex-msg ex-msg-info">{{ _('Изменения применятся только к новым попыткам.') }}</div>
     {% endif %}
     {% if blocks %}
-        <div class="ex-msg ex-msg-info"><a href="{{ url('exam_settings', exam.key) }}#blocks">{{ _('Варианты из блоков') }}</a></div>
+        <div class="ex-msg ex-msg-info">{{ _('Часть вопросов выбирается случайно.') }} <a href="{{ url('exam_settings', exam.key) }}#blocks">{{ _('Настроить') }}</a></div>
     {% endif %}
     {% include "exam/_editor.html" %}
     <div class="ex-actions" style="margin-top:12px">
         <a class="ex-btn" href="{{ url('exam_bank') }}"><i class="fa fa-database"></i> {{ _('Взять вопросы из банка') }}</a>
-        <a class="ex-btn ex-btn-primary" href="{{ url('exam_settings', exam.key) }}">{{ _('Дальше: настройки') }} <i class="fa fa-angle-right"></i></a>
+        <a class="ex-btn ex-btn-primary" href="{{ url('exam_settings', exam.key) }}">{{ _('Далее: настройки') }} <i class="fa fa-angle-right"></i></a>
     </div>
 </div>
 {% endblock %}

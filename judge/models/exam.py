@@ -41,7 +41,7 @@ def new_exam_key():
 class Exam(models.Model):
     SELF = 'self'
     LIVE = 'live'
-    MODES = ((SELF, _('Самостоятельно')), (LIVE, _('Вживую на паре')))
+    MODES = ((SELF, _('Самостоятельно')), (LIVE, _('Вживую на занятии')))
 
     author = models.ForeignKey(Profile, verbose_name=_('author'), related_name='exams', on_delete=CASCADE)
     title = models.CharField(verbose_name=_('title'), max_length=160)
@@ -142,7 +142,7 @@ class ExamAttempt(models.Model):
     CHECKING = 'checking'
     CHECKED = 'checked'
     ANNULLED = 'annulled'
-    STATUSES = ((ACTIVE, _('Пишет')), (SUBMITTED, _('Сдана')), (CHECKING, _('На проверке')),
+    STATUSES = ((ACTIVE, _('В процессе')), (SUBMITTED, _('Сдана')), (CHECKING, _('На проверке')),
                 (CHECKED, _('Проверена')), (ANNULLED, _('Аннулирована')))
     DONE = (SUBMITTED, CHECKING, CHECKED)
 
@@ -241,8 +241,8 @@ class ExamEvent(models.Model):
     DEVICE = 'device'
     IP = 'ip'
     FAST = 'fast'
-    KINDS = ((HIDDEN, _('Ушёл со вкладки')), (BLUR, _('Окно потеряло фокус')),
-             (FULLSCREEN, _('Вышел из полноэкранного режима')), (COPY, _('Попытка копирования')),
+    KINDS = ((HIDDEN, _('Переход на другую вкладку')), (BLUR, _('Переключение на другое окно')),
+             (FULLSCREEN, _('Выход из полноэкранного режима')), (COPY, _('Попытка копирования')),
              (PASTE, _('Попытка вставки')), (PRINTSCREEN, _('Снимок экрана (PrintScreen)')),
              (CONTEXT, _('Правый клик')), (DEVICE, _('Другое устройство')), (IP, _('Другой IP-адрес')),
              (FAST, _('Слишком быстрый ответ')))

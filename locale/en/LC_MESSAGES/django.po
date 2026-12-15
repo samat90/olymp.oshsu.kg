@@ -13019,7 +13019,7 @@ msgid "Закроется: %(t)s."
 msgstr "Closes: %(t)s."
 
 msgid "Последние работы"
-msgstr "Recent works"
+msgstr "Recent submissions"
 
 msgid "Работ пока нет."
 msgstr "No works yet."
@@ -13755,3 +13755,405 @@ msgstr "Delete the criterion?"
 
 msgid "Удалить вариант?"
 msgstr "Delete the option?"
+
+msgid "Вживую на занятии"
+msgstr "Live in class"
+
+msgid "Запланирован"
+msgstr "Scheduled"
+
+msgid "Проходят: %(n)s"
+msgstr "In progress: %(n)s"
+
+msgid "Ждут проверки: %(n)s"
+msgstr "Awaiting review: %(n)s"
+
+msgid "Тестов нет"
+msgstr "No tests"
+
+msgid "Создавать тесты могут преподаватели с доступом от администратора."
+msgstr "Tests can be created by teachers who have access from the administrator."
+
+msgid "В процессе"
+msgstr "In progress"
+
+msgid "В тесте нет вопросов."
+msgstr "The test has no questions."
+
+msgid "Апелляций"
+msgstr "Appeals"
+
+msgid "Нарушений"
+msgstr "Violations"
+
+msgid "Открыть как ученик"
+msgstr "Open as a student"
+
+msgid "Доступ: только ученики класса"
+msgstr "Access: class students only"
+
+msgid "Доступ: только ученики из списка"
+msgstr "Access: listed students only"
+
+msgid "Доступ: без входа на сайт"
+msgstr "Access: without signing in"
+
+msgid "Работ нет."
+msgstr "No submissions."
+
+msgid "Попыток: без ограничений"
+msgstr "Attempts: unlimited"
+
+msgid "Оценка по стобалльной шкале"
+msgstr "Graded on a 100-point scale"
+
+msgid "ИИ предлагает баллы, оценивает учитель"
+msgstr "AI suggests points, the teacher grades"
+
+msgid "ИИ оценивает, учитель может исправить"
+msgstr "AI grades, the teacher can correct"
+
+msgid "Защита от списывания выключена"
+msgstr "Anti-cheating protection is off"
+
+msgid "Защита от списывания: мягкая"
+msgstr "Anti-cheating protection: soft"
+
+msgid "Защита от списывания: строгая"
+msgstr "Anti-cheating protection: strict"
+
+msgid "Действия"
+msgstr "Actions"
+
+msgid "Удалить тест и все работы учеников?"
+msgstr "Delete the test and all student submissions?"
+
+msgid "Изменения применятся только к новым попыткам."
+msgstr "Changes apply to new attempts only."
+
+msgid "Случайные вопросы"
+msgstr "Random questions"
+
+msgid "Далее: настройки"
+msgstr "Next: settings"
+
+msgid "Источник"
+msgstr "Source"
+
+msgid "Любая"
+msgstr "Any"
+
+msgid "Как в вопросе"
+msgstr "As in the question"
+
+msgid "Набор"
+msgstr "Set"
+
+msgid "В наборе %(n)s нужно вопросов: %(want)s, подходит: %(found)s."
+msgstr "Set %(n)s needs %(want)s questions, %(found)s match."
+
+msgid "Нужно"
+msgstr "Needed"
+
+msgid "Подходит"
+msgstr "Matching"
+
+msgid "Закрывается %(t)s"
+msgstr "Closes %(t)s"
+
+msgid "Правила"
+msgstr "Rules"
+
+msgid "Переход на другие вкладки фиксируется"
+msgstr "Switching to other tabs is recorded"
+
+msgid "Снимки экрана фиксируются"
+msgstr "Screenshots are recorded"
+
+msgid "Управление тестом"
+msgstr "Manage the test"
+
+msgid "Попыток больше нет."
+msgstr "No attempts left."
+
+msgid "Нет связи. Ответ сохранится при подключении"
+msgstr "No connection. The answer will be saved once you are back online"
+
+msgid "Ожидание вопроса"
+msgstr "Waiting for the question"
+
+msgid "Ответ принят. Ожидание следующего вопроса"
+msgstr "Answer received. Waiting for the next question"
+
+msgid "Вопрос закрыт"
+msgstr "The question is closed"
+
+msgid "Переход на другую вкладку зафиксирован"
+msgstr "Switching tabs was recorded"
+
+msgid "Снимок экрана зафиксирован"
+msgstr "The screenshot was recorded"
+
+msgid "Выход из полноэкранного режима зафиксирован"
+msgstr "Leaving full screen was recorded"
+
+msgid "Нарушений: %(n)s"
+msgstr "Violations: %(n)s"
+
+msgid "Время вышло. Работа отправлена."
+msgstr "Time is up. The work has been submitted."
+
+msgid "Сдать работу? Изменить ответы будет нельзя."
+msgstr "Submit the work? You will not be able to change the answers."
+
+msgid "Вопросов без ответа: %(n)s."
+msgstr "Unanswered questions: %(n)s."
+
+msgid "Выберите"
+msgstr "Choose"
+
+msgid "Результат появится после проверки"
+msgstr "The result will appear after review"
+
+msgid "Результат появится после закрытия теста"
+msgstr "The result will appear after the test closes"
+
+msgid "Участников"
+msgstr "Participants"
+
+msgid "Завершить тест"
+msgstr "End the test"
+
+msgid "Завершить тест? Все работы будут отправлены."
+msgstr "End the test? All work will be submitted."
+
+msgid "Ожидание участников"
+msgstr "Waiting for participants"
+
+msgid "Проходят сейчас"
+msgstr "In progress now"
+
+msgid "Завершить попытку ученика? Сохранённые ответы будут проверены."
+msgstr "End the student's attempt? Saved answers will be checked."
+
+msgid "полностью верно: %(n)s"
+msgstr "fully correct: %(n)s"
+
+msgid "Образец ответа:"
+msgstr "Sample answer:"
+
+msgid "Нарушений нет."
+msgstr "No violations."
+
+msgid "Похожих ответов не найдено."
+msgstr "No similar answers found."
+
+msgid "Попытка ещё не завершена."
+msgstr "The attempt is not finished yet."
+
+msgid "Срок: до %(t)s."
+msgstr "Deadline: %(t)s."
+
+msgid "похоже на сгенерированный текст"
+msgstr "looks generated"
+
+msgid "Подать апелляцию"
+msgstr "File an appeal"
+
+msgid "Укажите, с чем вы не согласны"
+msgstr "State what you disagree with"
+
+msgid "Применить стандартные настройки типа"
+msgstr "Apply the default settings of this type"
+
+msgid "Кто может пройти"
+msgstr "Who can take it"
+
+msgid "Без пароля"
+msgstr "No password"
+
+msgid "Через запятую или с новой строки"
+msgstr "Separated by commas or new lines"
+
+msgid "Окончание"
+msgstr "End"
+
+msgid "Часовой пояс: %(tz)s"
+msgstr "Time zone: %(tz)s"
+
+msgid "Длительность, мин"
+msgstr "Duration, min"
+
+msgid "Какая попытка засчитывается"
+msgstr "Which attempt counts"
+
+msgid "Сообщение, когда тест закрыт"
+msgstr "Message when the test is closed"
+
+msgid "Показ вопросов"
+msgstr "Question display"
+
+msgid "Показывать прогресс"
+msgstr "Show progress"
+
+msgid "Свободный"
+msgstr "Free"
+
+msgid "Сообщение после завершения"
+msgstr "Message after finishing"
+
+msgid "Проверка развёрнутых ответов ИИ"
+msgstr "AI checking of open answers"
+
+msgid "Если лимит проверок исчерпан"
+msgstr "If the check limit runs out"
+
+msgid "Проверить вручную"
+msgstr "Check manually"
+
+msgid "Проверить ИИ на следующий день"
+msgstr "Check with AI the next day"
+
+msgid "Результаты"
+msgstr "Results"
+
+msgid "Что видит ученик"
+msgstr "What the student sees"
+
+msgid "Только отметку о сдаче"
+msgstr "Only that it was submitted"
+
+msgid "Баллы и свои ответы"
+msgstr "Points and their answers"
+
+msgid "Всё, включая верные ответы и пояснения"
+msgstr "Everything, including correct answers and explanations"
+
+msgid "Когда"
+msgstr "When"
+
+msgid "После проверки"
+msgstr "After review"
+
+msgid "Вручную"
+msgstr "Manually"
+
+msgid "Автоматически при открытии теста"
+msgstr "Automatically when the test opens"
+
+msgid "Уведомить класс об открытии теста"
+msgstr "Notify the class when the test opens"
+
+msgid "Защита от списывания"
+msgstr "Anti-cheating"
+
+msgid "Фиксировать переход на другие вкладки"
+msgstr "Record switching to other tabs"
+
+msgid "Запретить выделение и копирование"
+msgstr "Block selecting and copying"
+
+msgid "Фиксировать снимки экрана"
+msgstr "Record screenshots"
+
+msgid "Полноэкранный режим"
+msgstr "Full screen mode"
+
+msgid "Искать похожие развёрнутые ответы"
+msgstr "Find similar open answers"
+
+msgid "Показывать ученику число нарушений"
+msgstr "Show the student the number of violations"
+
+msgid "Быстрый ответ, менее чем за (с)"
+msgstr "Fast answer, under (s)"
+
+msgid "Предпросмотр"
+msgstr "Preview"
+
+msgid "Укажите название теста"
+msgstr "Enter the test title"
+
+msgid "Чтобы ограничить доступ классом, выберите класс"
+msgstr "To limit access to a class, choose the class"
+
+msgid "Режим нельзя изменить, пока тест проходят"
+msgstr "The mode cannot be changed while the test is being taken"
+
+msgid "Сначала добавьте вопросы."
+msgstr "Add questions first."
+
+msgid "Тест уже проходили. Сделайте копию, чтобы изменить его."
+msgstr "The test has already been taken. Make a copy to change it."
+
+msgid "Выберите вопросы."
+msgstr "Choose questions."
+
+msgid "Укажите фамилию и имя"
+msgstr "Enter your full name"
+
+msgid "Тест закрыт."
+msgstr "The test is closed."
+
+msgid "Неверный формат ответа."
+msgstr "Invalid answer format."
+
+msgid "Баллы должны быть числом."
+msgstr "Points must be a number."
+
+msgid "Укажите причину."
+msgstr "State the reason."
+
+msgid "Укажите, с чем вы не согласны."
+msgstr "State what you disagree with."
+
+msgid "По одному вопросу можно подать не более двух апелляций."
+msgstr "No more than two appeals per question."
+
+msgid "Чтобы пройти тест, войдите на сайт."
+msgstr "Sign in to take the test."
+
+msgid "Вас нет в списке участников."
+msgstr "You are not on the participant list."
+
+msgid "Можно создать не более %d тестов."
+msgstr "You can create no more than %d tests."
+
+msgid "Переход на другую вкладку"
+msgstr "Switched tabs"
+
+msgid "Переключение на другое окно"
+msgstr "Switched windows"
+
+msgid "Выход из полноэкранного режима"
+msgstr "Left full screen"
+
+msgid "Добавить набор"
+msgstr "Add a set"
+
+msgid "Доступ к тесту"
+msgstr "Test access"
+
+msgid "На весь экран"
+msgstr "Full screen"
+
+msgid "Скачать QR-код"
+msgstr "Download QR code"
+
+msgid "Поделиться"
+msgstr "Share"
+
+msgid "QR-код на весь экран"
+msgstr "QR code full screen"
+
+msgid "Часть вопросов выбирается случайно."
+msgstr "Some questions are picked at random."
+
+msgid "Настроить"
+msgstr "Set up"
+
+msgid "До 5 МБ"
+msgstr "Up to 5 MB"
+
+msgid "Скрыть тест?"
+msgstr "Hide the test?"

@@ -8,16 +8,16 @@
         <div class="ex-code ex-live-code">{{ exam.code }}</div>
         <img src="{{ qr }}" alt="{{ _('QR-код теста') }}" width="150" height="150" style="background:#fff;border-radius:10px;padding:6px">
         <div class="ex-live-nums">
-            <div><b id="lv-joined">0</b>{{ _('подключились') }}</div>
-            <div><b id="lv-answered">0</b>{{ _('ответили') }}</div>
-            <div><b id="lv-pos">—</b>{{ _('вопрос') }}</div>
+            <div><b id="lv-joined">0</b>{{ _('Участников') }}</div>
+            <div><b id="lv-answered">0</b>{{ _('Ответили') }}</div>
+            <div><b id="lv-pos">—</b>{{ _('Вопрос') }}</div>
         </div>
         <div class="ex-live-q" id="lv-question"></div>
         <div class="ex-actions" style="justify-content:center">
             <button type="button" class="ex-btn ex-btn-primary ex-btn-lg" data-act="start" id="lv-start">{{ _('Начать') }}</button>
             <button type="button" class="ex-btn ex-btn-lg" data-act="prev" id="lv-prev"><i class="fa fa-angle-left"></i> {{ _('Назад') }}</button>
             <button type="button" class="ex-btn ex-btn-primary ex-btn-lg" data-act="next" id="lv-next">{{ _('Следующий вопрос') }} <i class="fa fa-angle-right"></i></button>
-            <button type="button" class="ex-btn ex-btn-danger" data-act="finish" id="lv-finish">{{ _('Завершить и собрать работы') }}</button>
+            <button type="button" class="ex-btn ex-btn-danger" data-act="finish" id="lv-finish">{{ _('Завершить тест') }}</button>
         </div>
         <p class="ex-msg ex-msg-bad ex-hidden" id="lv-error" role="alert"></p>
     </div>
@@ -28,9 +28,9 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var stateUrl = {{ state_url|tojson }}, actionUrl = {{ action_url|tojson }}, csrf = '{{ csrf_token }}';
-    var confirmFinish = {{ _('Завершить тест? Все работы будут сданы.')|tojson }};
+    var confirmFinish = {{ _('Завершить тест? Все работы будут отправлены.')|tojson }};
     var finishedText = {{ _('Тест завершён')|tojson }};
-    var waitingText = {{ _('Ученики подключаются')|tojson }};
+    var waitingText = {{ _('Ожидание участников')|tojson }};
     function $(id) { return document.getElementById(id); }
     function show(data) {
         $('lv-joined').textContent = data.writing != null ? data.joined : 0;

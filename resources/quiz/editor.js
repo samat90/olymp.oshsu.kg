@@ -511,9 +511,7 @@
         renderProblems(q);
 
         var main = el('div', {'class': 'qe-panel'});
-        main.appendChild(field(L('Текст вопроса'), textarea(q, {id: 'qe-text', rows: 3, maxLength: 2000,
-            placeholder: q.type === 'truefalse' ? L('Утверждение, например: «Вода кипит при 100 °C»') : L('Например: Сколько байт в килобайте?')}, 'text'),
-            L('Можно **жирный**, *курсив*, `код` и формулы в $...$')));
+        main.appendChild(field(L('Текст вопроса'), textarea(q, {id: 'qe-text', rows: 3, maxLength: 2000}, 'text')));
         main.appendChild(codeBlock(q));
         main.appendChild(imageBlock(q));
         main.appendChild(videoBlock(q));
@@ -525,8 +523,7 @@
         if (EX) {
             form.appendChild(examBlock(q));
             form.appendChild(el('div', {'class': 'qe-panel'}, [
-                field(L('Пояснение после ответа'), textarea(q, {rows: 2, maxLength: 2000,
-                    placeholder: L('Необязательно: почему ответ именно такой')}, 'explanation'))
+                field(L('Пояснение после ответа'), textarea(q, {rows: 2, maxLength: 2000}, 'explanation'))
             ]));
             return;
         }
@@ -559,8 +556,7 @@
             }));
             settings.appendChild(field(L('Очки'), seg));
         }
-        settings.appendChild(field(L('Пояснение после ответа'), textarea(q, {rows: 2, maxLength: 2000,
-            placeholder: L('Необязательно: почему ответ именно такой')}, 'explanation')));
+        settings.appendChild(field(L('Пояснение после ответа'), textarea(q, {rows: 2, maxLength: 2000}, 'explanation')));
         form.appendChild(settings);
     }
 
@@ -644,7 +640,7 @@
             }}, [icon('fa-times'), L(' Убрать')]));
         }
         box.appendChild(row);
-        box.appendChild(el('div', {'class': 'qe-hint', text: L('JPEG, PNG, GIF или WebP до 5 МБ.')}));
+        box.appendChild(el('div', {'class': 'qe-hint', text: L('До 5 МБ')}));
         return box;
     }
 
@@ -700,7 +696,7 @@
                 allow: 'encrypted-media; picture-in-picture; fullscreen', allowfullscreen: 'true'}));
         }
         var entry = el('input', {type: 'text', inputMode: 'url', value: q.video || '', maxLength: 500, 'data-field': 'video',
-            'aria-label': L('Видео с YouTube'), placeholder: L('Ссылка: youtube.com/watch?v=…, youtu.be/… или Shorts'),
+            'aria-label': L('Видео с YouTube'), placeholder: L('Ссылка на YouTube'),
             oninput: function (e) {
                 var value = e.target.value.trim();
                 var ok = !value || !!parseVideo(value);
@@ -731,8 +727,7 @@
         return el('div', {'class': 'qe-field'}, [
             el('span', {'class': 'qe-label', text: L('Видео с YouTube')}),
             el('div', {'class': 'qe-row'}, [el('div', {'class': 'qe-video-input'}, [entry]), remove]),
-            error, frameBox,
-            el('div', {'class': 'qe-hint', text: L('Начало видео задаёт параметр t= в ссылке. Время на ответ должно включать просмотр.')})
+            error, frameBox
         ]);
     }
 
@@ -1004,7 +999,7 @@
                     var inputs = document.querySelectorAll('.qe-opt input[type=text]');
                     if (inputs.length) inputs[inputs.length - 1].focus();
                 }}, [icon('fa-plus'), t === 'order' ? L(' Пункт') : L(' Вариант')]) : null,
-                el('span', {'class': 'qe-hint', style: 'margin:0', text: hints[t] + L(' От ') + limits[0] + L(' до ') + limits[1] + '.'})
+                el('span', {'class': 'qe-hint', style: 'margin:0', text: hints[t]})
             ]));
         }
         return box;

@@ -8,8 +8,8 @@
             <h1>{{ _('Попытка аннулирована') }}</h1>
         {% elif shown == 'none' or not attempt.max_score %}
             <h1><i class="fa fa-check-circle" style="color:#0b7a72"></i> {{ _('Ответы отправлены') if exam.kind == 'survey' else _('Работа сдана') }}</h1>
-            {% if attempt.status == 'checking' or attempt.status == 'submitted' and cfg.show_when == 'checked' %}<p class="ex-muted">{{ _('Результат будет после проверки') }}</p>
-            {% elif cfg.show_when == 'close' and cfg.show_result != 'none' %}<p class="ex-muted">{{ _('Результат будет после закрытия теста') }}</p>{% endif %}
+            {% if attempt.status == 'checking' or attempt.status == 'submitted' and cfg.show_when == 'checked' %}<p class="ex-muted">{{ _('Результат появится после проверки') }}</p>
+            {% elif cfg.show_when == 'close' and cfg.show_result != 'none' %}<p class="ex-muted">{{ _('Результат появится после закрытия теста') }}</p>{% endif %}
         {% else %}
             <h1>{{ _('Результат') }}</h1>
             <div class="ex-stats" style="max-width:520px;margin:12px auto">
@@ -20,10 +20,10 @@
             {% if attempt.status == 'checking' %}<p class="ex-msg ex-msg-info">{{ _('Часть ответов ещё проверяется') }}</p>{% endif %}
             {% if attempt.penalty %}<p class="ex-small ex-muted">{{ _('Снято баллов: %(p)s', p=attempt.penalty|floatformat(-1)) }}</p>{% endif %}
         {% endif %}
-        {% if violations %}<p class="ex-small"><span class="ex-badge ex-badge-warn">{{ _('Записано событий: %(n)s', n=violations) }}</span></p>{% endif %}
+        {% if violations %}<p class="ex-small"><span class="ex-badge ex-badge-warn">{{ _('Нарушений: %(n)s', n=violations) }}</span></p>{% endif %}
         {% if cfg.after_message %}<p style="white-space:pre-wrap">{{ cfg.after_message }}</p>{% endif %}
         <div class="ex-actions" style="justify-content:center;margin-top:10px">
-            {% if retry %}<a class="ex-btn ex-btn-primary" href="{{ url('exam_start', exam.code) }}">{{ _('Ещё попытка') }}</a>{% endif %}
+            {% if retry %}<a class="ex-btn ex-btn-primary" href="{{ url('exam_start', exam.code) }}">{{ _('Пройти ещё раз') }}</a>{% endif %}
             <a class="ex-btn" href="{{ url('exam_home') }}">{{ _('К тестам') }}</a>
         </div>
     </div>

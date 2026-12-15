@@ -1,0 +1,75 @@
+{% set share_link = request.build_absolute_uri(url('exam_start', exam.code)) %}
+<dialog class="ex-dialog" id="ex-share" aria-labelledby="ex-share-title">
+    <div class="ex-dialog-head">
+        <h2 id="ex-share-title">{{ _('Доступ к тесту') }}</h2>
+        <button type="button" class="ex-btn ex-btn-sm ex-dialog-x" data-close aria-label="{{ _('Закрыть') }}"><i class="fa fa-times"></i></button>
+    </div>
+    {% if not exam.is_open %}
+        <div class="ex-msg ex-msg-warn ex-share-closed">
+            <span>{{ _('Тест закрыт.') }}</span>
+            <form method="post" action="{{ url('exam_toggle', exam.key) }}">
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="open">
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit" class="ex-btn ex-btn-sm ex-btn-good"><i class="fa fa-unlock"></i> {{ _('Открыть тест') }}</button>
+            </form>
+        </div>
+    {% endif %}
+    <div class="ex-share-big">
+        <img src="{{ url('exam_qr', exam.code) }}" alt="{{ _('QR-код теста') }}" width="220" height="220">
+        <div class="ex-share-side">
+            <div class="ex-muted ex-small">{{ _('Код') }}</div>
+            <div class="ex-code ex-share-code">{{ exam.code }}</div>
+            <div class="ex-muted ex-small">{{ _('Ссылка') }}</div>
+            <div class="ex-copy">
+                <input type="text" readonly value="{{ share_link }}" id="ex-share-link" aria-label="{{ _('Ссылка на тест') }}">
+                <button type="button" class="ex-btn ex-btn-sm ex-btn-primary" data-share-copy>{{ _('Копировать') }}</button>
+            </div>
+        </div>
+    </div>
+    <div class="ex-actions ex-share-actions">
+        <button type="button" class="ex-btn ex-btn-sm" data-share-full><i class="fa fa-expand"></i> {{ _('На весь экран') }}</button>
+        <a class="ex-btn ex-btn-sm" href="{{ url('exam_qr', exam.code) }}" download="{{ 'test-%s.svg' % exam.code }}"><i class="fa fa-download"></i> {{ _('Скачать QR-код') }}</a>
+        <a class="ex-btn ex-btn-sm" href="{{ url('exam_start', exam.code) }}" target="_blank" rel="noopener"><i class="fa fa-eye"></i> {{ _('Открыть как ученик') }}</a>
+    </div>
+</dialog>
+<div class="ex-qr-full" id="ex-qr-full" hidden>
+    <div class="ex-qr-full-link">{{ share_link.split('://', 1)[-1] }}</div>
+    <img src="{{ url('exam_qr', exam.code) }}" alt="{{ _('QR-код теста') }}">
+    <div class="ex-code ex-qr-full-code">{{ exam.code }}</div>
+    <button type="button" class="ex-btn ex-btn-sm ex-dialog-x" data-full-close aria-label="{{ _('Закрыть') }}"><i class="fa fa-times"></i></button>
+</div>
+<script>(function () {
+    var box = document.getElementById('ex-share'), full = document.getElementById('ex-qr-full');
+    if (!box || box.dataset.ready) return;
+    box.dataset.ready = '1';
+    function closeFull() {
+        full.hidden = true;
+        if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    }
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('[data-share-open]')) {
+            e.preventDefault();
+            if (box.showModal) box.showModal(); else box.setAttribute('open', '');
+        } else if (e.target.closest('#ex-share [data-close]') || e.target === box) {
+            box.close ? box.close() : box.removeAttribute('open');
+        } else if (e.target.closest('[data-share-copy]')) {
+            var input = document.getElementById('ex-share-link'), b = e.target.closest('[data-share-copy]'), old = b.textContent;
+            input.select();
+            (navigator.clipboard ? navigator.clipboard.writeText(input.value) : Promise.reject()).catch(function () {
+                document.execCommand('copy');
+            });
+            b.textContent = {{ _('Скопировано')|tojson }};
+            setTimeout(function () { b.textContent = old; }, 1500);
+        } else if (e.target.closest('[data-share-full]')) {
+            if (box.close) box.close();
+            full.hidden = false;
+            if (full.requestFullscreen) full.requestFullscreen().catch(function () {});
+        } else if (e.target.closest('[data-full-close]') || e.target === full) {
+            closeFull();
+        }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !full.hidden) closeFull(); });
+    document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) full.hidden = true; });
+    if (location.hash === '#share') { history.replaceState(null, '', location.pathname + location.search); box.showModal && box.showModal(); }
+})();</script>

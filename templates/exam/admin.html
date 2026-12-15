@@ -32,7 +32,7 @@
                         <td class="ex-num">{{ exam.n }}</td>
                         <td class="ex-right ex-nowrap"><div class="ex-row-actions">
                             <form method="post"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="exam" value="{{ exam.id }}"><input type="hidden" name="next" value="{{ request.get_full_path() }}">
-                                {% if exam.is_hidden %}<button type="submit" name="action" value="unhide" class="ex-btn ex-btn-sm" title="{{ _('Показать') }}"><i class="fa fa-eye"></i><span class="ex-wide-only"> {{ _('Показать') }}</span></button>{% else %}<button type="submit" name="action" value="hide" class="ex-btn ex-btn-sm ex-btn-danger" data-confirm="{{ _('Скрыть экзамен?') }}" title="{{ _('Скрыть') }}"><i class="fa fa-eye-slash"></i><span class="ex-wide-only"> {{ _('Скрыть') }}</span></button>{% endif %}
+                                {% if exam.is_hidden %}<button type="submit" name="action" value="unhide" class="ex-btn ex-btn-sm" title="{{ _('Показать') }}"><i class="fa fa-eye"></i><span class="ex-wide-only"> {{ _('Показать') }}</span></button>{% else %}<button type="submit" name="action" value="hide" class="ex-btn ex-btn-sm ex-btn-danger" data-confirm="{{ _('Скрыть тест?') }}" title="{{ _('Скрыть') }}"><i class="fa fa-eye-slash"></i><span class="ex-wide-only"> {{ _('Скрыть') }}</span></button>{% endif %}
                             </form>
                             <a class="ex-btn ex-btn-sm" href="/admin/judge/exam/{{ exam.id }}/change/" title="{{ _('Изменить') }}"><i class="fa fa-pencil"></i><span class="ex-wide-only"> {{ _('Изменить') }}</span></a>
                         </div></td>

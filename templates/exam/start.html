@@ -9,18 +9,18 @@
         <ul class="ex-small ex-muted" style="padding-left:18px">
             {% if length %}<li>{{ _('Вопросов: %(n)s', n=length) }}</li>{% endif %}
             {% if cfg.duration %}<li>{{ _('Время: %(m)s мин', m=cfg.duration) }}</li>{% endif %}
-            {% if exam.closes_at %}<li>{{ _('Принимается до %(t)s', t=exam.closes_at|date('d.m.Y H:i')) }}</li>{% endif %}
-            {% if left is not none %}<li>{{ _('Осталось попыток: %(n)s', n=left) }}</li>{% endif %}
+            {% if exam.closes_at %}<li>{{ _('Закрывается %(t)s', t=exam.closes_at|date('d.m.Y H:i')) }}</li>{% endif %}
+            {% if left %}<li>{{ _('Осталось попыток: %(n)s', n=left) }}</li>{% endif %}
             {% if exam.mode == 'live' %}<li>{{ _('Вопросы показывает учитель') }}</li>{% endif %}
             {% if cfg.navigation == 'forward' %}<li>{{ _('Вернуться к прошлому вопросу нельзя.') }}</li>{% endif %}
         </ul>
         {% if cfg.protection != 'off' and (cfg.track_leave or cfg.no_copy or cfg.printscreen or cfg.fullscreen) and (not problem or problem == 'password') and (left is none or left > 0) %}
             <div class="ex-msg ex-msg-info ex-small">
-                <b>{{ _('Правила честной работы') }}</b>
+                <b>{{ _('Правила') }}</b>
                 <ul style="padding-left:18px;margin:6px 0 0">
-                    {% if cfg.track_leave %}<li>{{ _('Учитель видит уход со страницы') }}</li>{% endif %}
+                    {% if cfg.track_leave %}<li>{{ _('Переход на другие вкладки фиксируется') }}</li>{% endif %}
                     {% if cfg.no_copy %}<li>{{ _('Копирование отключено') }}</li>{% endif %}
-                    {% if cfg.printscreen %}<li>{{ _('Учитель видит снимки экрана') }}</li>{% endif %}
+                    {% if cfg.printscreen %}<li>{{ _('Снимки экрана фиксируются') }}</li>{% endif %}
                     {% if cfg.fullscreen %}<li>{{ _('Тест открывается на весь экран') }}</li>{% endif %}
                 </ul>
             </div>
@@ -49,18 +49,18 @@
                 {% endif %}
                 {% if problem == 'password' %}
                     <div class="ex-field">
-                        <label for="g-password">{{ _('Пароль от учителя') }}</label>
+                        <label for="g-password">{{ _('Пароль') }}</label>
                         <input type="password" id="g-password" name="password" maxlength="60" required autocomplete="off">
                     </div>
                 {% endif %}
                 {% if left is none or left > 0 %}
                     <button type="submit" class="ex-btn ex-btn-primary ex-btn-lg">{{ _('Начать') if not previous else _('Начать новую попытку') }}</button>
                 {% else %}
-                    <div class="ex-msg ex-msg-info">{{ _('Попытки закончились.') }}</div>
+                    <div class="ex-msg ex-msg-info">{{ _('Попыток больше нет.') }}</div>
                 {% endif %}
             </form>
         {% endif %}
-        {% if is_author %}<p class="ex-hint" style="margin-top:12px"><a href="{{ url('exam_dashboard', exam.key) }}">{{ _('Страница теста') }}</a></p>{% endif %}
+        {% if is_author %}<p class="ex-hint" style="margin-top:12px"><a href="{{ url('exam_dashboard', exam.key) }}">{{ _('Управление тестом') }}</a></p>{% endif %}
     </div>
 
     {% if previous %}

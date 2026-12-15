@@ -18,8 +18,8 @@
 
     {% if sub == 'summary' %}
         <div class="ex-stats">
-            <div class="ex-stat"><b>{{ counted|length }}</b><span>{{ _('сдано') }}</span></div>
-            <div class="ex-stat"><b>{{ active|length }}</b><span>{{ _('в процессе') }}</span></div>
+            <div class="ex-stat"><b>{{ counted|length }}</b><span>{{ _('Сдано') }}</span></div>
+            <div class="ex-stat"><b>{{ active|length }}</b><span>{{ _('В процессе') }}</span></div>
             <div class="ex-stat"><b>{% if average is not none %}{{ average|floatformat(-1) }}%{% else %}—{% endif %}</b><span>{{ _('средний результат') }}</span></div>
             {% for grade, n in grades %}<div class="ex-stat"><b>{{ n }}</b><span>{{ _('оценка %(g)s', g=grade) }}</span></div>{% endfor %}
         </div>
@@ -53,14 +53,14 @@
         {% endif %}
         {% if active %}
             <div class="ex-card">
-                <h3>{{ _('Пишут сейчас') }}</h3>
+                <h3>{{ _('Проходят сейчас') }}</h3>
                 <div class="ex-table-wrap"><table class="ex-table"><tbody>
                     {% for attempt in active %}
                         <tr>
                             <td><a href="{{ url('exam_attempt', exam.key, attempt.id) }}">{{ attempt.name }}</a></td>
                             <td class="ex-muted ex-nowrap">{{ attempt.started|date('H:i') }}{% if attempt.deadline %}–{{ attempt.deadline|date('H:i') }}{% endif %}</td>
                             <td>{% if attempt.events %}<span class="ex-badge ex-badge-warn"><i class="fa fa-eye"></i> {{ attempt.events }}</span>{% endif %}</td>
-                            <td class="ex-right"><form method="post" action="{{ url('exam_finish_attempt', exam.key, attempt.id) }}" data-confirm="{{ _('Сдать работу? Сохранённые ответы будут проверены.') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ request.get_full_path() }}"><button type="submit" class="ex-btn ex-btn-sm">{{ _('Сдать работу') }}</button></form></td>
+                            <td class="ex-right"><form method="post" action="{{ url('exam_finish_attempt', exam.key, attempt.id) }}" data-confirm="{{ _('Завершить попытку ученика? Сохранённые ответы будут проверены.') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ request.get_full_path() }}"><button type="submit" class="ex-btn ex-btn-sm">{{ _('Сдать работу') }}</button></form></td>
                         </tr>
                     {% endfor %}
                 </tbody></table></div>
@@ -74,7 +74,7 @@
                     <div class="ex-q-head">
                         <span class="ex-badge">{{ row.type|quiz_type }}</span>
                         <span class="ex-muted ex-small">{{ _('ответов: %(n)s', n=row.count) }}</span>
-                        {% if row.max %}<span class="ex-small">{{ _('верно полностью: %(n)s', n=row.right) }}</span>{% endif %}
+                        {% if row.max %}<span class="ex-small">{{ _('полностью верно: %(n)s', n=row.right) }}</span>{% endif %}
                         {% if row.review %}<span class="ex-badge ex-badge-warn">{{ _('ждут проверки: %(n)s', n=row.review) }}</span>{% endif %}
                     </div>
                     <div class="ex-q-text">{{ row.text|safe }}</div>
@@ -146,7 +146,7 @@
                     </div>
                     <details class="ex-appeal-box"><summary class="ex-link ex-small"><i class="fa fa-angle-down"></i> {{ _('Текст вопроса') }}</summary><div class="ex-q-text">{{ entry.text|safe }}</div></details>
                     <div class="ex-answer">{{ answer.value or _('нет ответа') }}</div>
-                    {% if entry.correct %}<div class="ex-correct ex-muted">{{ _('Эталон:') }} {{ entry.correct }}</div>{% endif %}
+                    {% if entry.correct %}<div class="ex-correct ex-muted">{{ _('Образец ответа:') }} {{ entry.correct }}</div>{% endif %}
                     {% if answer.ai_points is not none %}
                         <div class="ex-ai"><b>{{ _('ИИ:') }} {{ answer.ai_points|floatformat(-1) }} {{ _('б.') }}</b>{% if answer.ai_confidence is not none %} <span class="ex-muted">({{ _('уверенность %(c)s%%', c=(answer.ai_confidence * 100)|round|int) }})</span>{% endif %}{% if answer.ai_comment %}<div>{{ answer.ai_comment }}</div>{% endif %}</div>
                     {% endif %}
@@ -166,7 +166,7 @@
     {% elif sub == 'events' %}
         {% if flagged %}
             <div class="ex-card ex-card-tight"><div class="ex-table-wrap"><table class="ex-table">
-                <thead><tr><th>{{ _('Ученик') }}</th><th>{{ _('Статус') }}</th><th class="ex-num">{{ _('Событий') }}</th><th class="ex-num">{{ _('Снято') }}</th></tr></thead>
+                <thead><tr><th>{{ _('Ученик') }}</th><th>{{ _('Статус') }}</th><th class="ex-num">{{ _('Нарушений') }}</th><th class="ex-num">{{ _('Снято') }}</th></tr></thead>
                 <tbody>
                 {% for attempt in flagged %}
                     <tr><td><a href="{{ url('exam_attempt', exam.key, attempt.id) }}#events">{{ attempt.name }}</a></td><td>{% include "exam/_status.html" %}</td><td class="ex-num">{{ attempt.events }}</td><td class="ex-num">{{ attempt.penalty|floatformat(-1) if attempt.penalty else '—' }}</td></tr>
@@ -174,7 +174,7 @@
                 </tbody>
             </table></div></div>
         {% else %}
-            <div class="ex-card ex-empty">{{ _('Событий не записано.') }}</div>
+            <div class="ex-card ex-empty">{{ _('Нарушений нет.') }}</div>
         {% endif %}
 
     {% elif sub == 'appeals' %}
@@ -227,7 +227,7 @@
                 {% endfor %}
             </div>
         {% else %}
-            <div class="ex-card ex-empty">{{ _('Похожих ответов нет.') }}</div>
+            <div class="ex-card ex-empty">{{ _('Похожих ответов не найдено.') }}</div>
         {% endfor %}
     {% endif %}
 </div>

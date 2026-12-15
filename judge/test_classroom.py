@@ -144,10 +144,10 @@ class ClassroomTests(TestCase):
         DeckResult.objects.create(profile=self.student.profile, deck=self.deck, score=2, total=2)
         self.assertTrue(self.cell(homework).late)
 
-    def test_an_old_ort_task_does_not_count(self):
+    def test_a_task_whose_deck_is_gone_does_not_count(self):
         self.member()
         homework = self.homework()
-        HomeworkItem.objects.create(homework=homework, kind=HomeworkItem.ORT, ort_section='math', target=70, order=9)
+        HomeworkItem.objects.create(homework=homework, kind=HomeworkItem.DECK, deck=None, target=70, order=9)
         self.solve()
         cell = self.cell(homework)
         self.assertEqual((cell.grade, cell.count), (50, 2))
