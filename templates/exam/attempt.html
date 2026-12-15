@@ -10,6 +10,7 @@
             <div class="ex-item-meta">
                 {% include "exam/_status.html" %}
                 <span>{{ _('Попытка %(n)s', n=attempt.number) }}</span>
+                {% if attempt.variant_no %}<span>{{ _('Вариант %(n)s', n=attempt.variant_no) }}</span>{% endif %}
                 <span>{{ _('Начало: %(t)s', t=attempt.started|date('d.m.Y H:i')) }}</span>
                 {% if attempt.submitted %}<span>{{ _('Сдано: %(t)s', t=attempt.submitted|date('d.m.Y H:i')) }}</span>{% endif %}
                 {% if attempt.profile_id %}<span>{{ attempt.profile.user.username }}</span>{% else %}<span class="ex-badge">{{ _('гость') }}</span>{% endif %}

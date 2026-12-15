@@ -48,7 +48,7 @@
 {% block body %}
 <div class="ex ex-take ex-theme-{{ cfg.theme }}" id="ex-take">
     <div class="ex-bar-top">
-        <div class="ex-bar-title">{{ exam.title }}</div>
+        <div class="ex-bar-title">{{ exam.title }}{% if attempt.variant_no %} · {{ _('Вариант %(n)s', n=attempt.variant_no) }}{% endif %}</div>
         <div class="ex-inline" style="flex:none">
             <span class="ex-saved" id="ex-saved" role="status" aria-live="polite"></span>
             <span class="ex-badge ex-badge-warn ex-hidden" id="ex-events"></span>

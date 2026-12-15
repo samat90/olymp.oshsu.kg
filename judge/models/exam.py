@@ -164,6 +164,8 @@ class ExamAttempt(models.Model):
     guest_group = models.CharField(verbose_name=_('guest group'), max_length=60, blank=True)
     guest_token = models.CharField(verbose_name=_('guest token'), max_length=32, blank=True, db_index=True)
     number = models.PositiveSmallIntegerField(verbose_name=_('attempt number'), default=1)
+    # The number of the fixed variant (ticket) when the test has them, 0 when every student has a variant of their own.
+    variant_no = models.PositiveSmallIntegerField(verbose_name=_('variant number'), default=0)
     # [{'qid', 'key', 'payload', 'points', ...}] for every question of the variant, in the order shown.
     variant = models.JSONField(verbose_name=_('variant'), default=list, blank=True)
     status = models.CharField(verbose_name=_('status'), max_length=10, choices=STATUSES, default=ACTIVE,
@@ -205,6 +207,24 @@ class ExamAttempt(models.Model):
     @property
     def is_done(self):
         return self.status in self.DONE
+
+
+class ExamTemplate(models.Model):
+    """Settings of a test saved by the teacher to start new tests with."""
+    author = models.ForeignKey(Profile, verbose_name=_('author'), related_name='exam_templates', on_delete=CASCADE)
+    title = models.CharField(verbose_name=_('title'), max_length=80)
+    kind = models.CharField(verbose_name=_('kind'), max_length=12, default='control')
+    mode = models.CharField(verbose_name=_('mode'), max_length=6, choices=Exam.MODES, default=Exam.SELF)
+    settings = models.JSONField(verbose_name=_('settings'), default=dict, blank=True)
+    created = models.DateTimeField(verbose_name=_('created'), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('test template')
+        verbose_name_plural = _('test templates')
+        ordering = ['title', 'id']
+
+    def __str__(self):
+        return self.title
 
 
 class ExamAnswer(models.Model):

@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 
 from judge.models import (AICheckAllowance, AICheckUsage, AIKey, Exam, ExamAnswer, ExamAppeal, ExamAttempt,
-                          ExamBlock, ExamDecision, ExamEvent, ExamSimilarity)
+                          ExamBlock, ExamDecision, ExamEvent, ExamSimilarity, ExamTemplate)
 from judge.utils.exams import KINDS, recount
 
 
@@ -195,6 +195,13 @@ class ExamSimilarityAdmin(admin.ModelAdmin):
     raw_id_fields = ('exam', 'first', 'second')
 
 
+class ExamTemplateAdmin(admin.ModelAdmin):
+    list_display = ('title', 'author', 'kind', 'mode', 'created')
+    search_fields = ('title', 'author__user__username')
+    list_select_related = ('author__user',)
+    raw_id_fields = ('author',)
+
+
 class AIKeyAdmin(admin.ModelAdmin):
     list_display = ('__str__', 'provider', 'model', 'owner', 'priority', 'is_active', 'used_today', 'daily_limit',
                     'day', 'last_error')
@@ -238,5 +245,6 @@ class AICheckAllowanceAdmin(admin.ModelAdmin):
 EXAM_ADMINS = (
     (Exam, ExamAdmin), (ExamAttempt, ExamAttemptAdmin), (ExamAnswer, ExamAnswerAdmin), (ExamEvent, ExamEventAdmin),
     (ExamDecision, ExamDecisionAdmin), (ExamAppeal, ExamAppealAdmin), (ExamSimilarity, ExamSimilarityAdmin),
+    (ExamTemplate, ExamTemplateAdmin),
     (AIKey, AIKeyAdmin), (AICheckUsage, AICheckUsageAdmin), (AICheckAllowance, AICheckAllowanceAdmin),
 )

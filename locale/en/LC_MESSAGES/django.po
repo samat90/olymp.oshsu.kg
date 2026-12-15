@@ -14241,3 +14241,60 @@ msgstr "AI check finished"
 
 msgid "Тест «%(test)s»: ИИ проверил открытые ответы, их можно утвердить."
 msgstr "Test «%(test)s»: open answers are checked by AI and ready to approve."
+
+msgid "Можно сохранить не более %d шаблонов."
+msgstr "You can save up to %d templates."
+
+msgid "вар. %(n)s"
+msgstr "var. %(n)s"
+
+msgid "Вариант %(n)s"
+msgstr "Variant %(n)s"
+
+msgid "Ответов: %(n)s"
+msgstr "Answers: %(n)s"
+
+msgid "Верно: %(p)s%%"
+msgstr "Right: %(p)s%%"
+
+msgid "Шаблон настроек"
+msgstr "Settings template"
+
+msgid "Без шаблона"
+msgstr "No template"
+
+msgid "Все классы"
+msgstr "All classes"
+
+msgid "Вариантов (билетов)"
+msgstr "Variants (tickets)"
+
+msgid "0 — у каждого свой вариант"
+msgstr "0 — a variant for each student"
+
+msgid "Разных наборов вопросов: %(n)s"
+msgstr "Different question sets: %(n)s"
+
+msgid "больше миллиона"
+msgstr "over a million"
+
+msgid "Набор %(n)s берёт все подходящие вопросы: у всех они одинаковые."
+msgstr "Set %(n)s takes every matching question: everyone gets the same ones."
+
+msgid "Шаблоны настроек"
+msgstr "Settings templates"
+
+msgid "Шаблон сохранён"
+msgstr "Template saved"
+
+msgid "Название шаблона"
+msgstr "Template name"
+
+msgid "Сохранить как шаблон"
+msgstr "Save as template"
+
+msgid "Удалить шаблон?"
+msgstr "Delete the template?"
+
+msgid "Удалить шаблон"
+msgstr "Delete template"

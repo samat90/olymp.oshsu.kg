@@ -23,8 +23,8 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
 from judge.models import (AICheckAllowance, AICheckUsage, AIKey, Exam, ExamAnswer, ExamAppeal, ExamAttempt,
-                          ExamBlock, ExamDecision, ExamEvent, GameSession, GroupMember, Notification, Quiz,
-                          QuizQuestion)
+                          ExamBlock, ExamDecision, ExamEvent, ExamTemplate, GameSession, GroupMember, Notification,
+                          Quiz, QuizQuestion)
 from judge.models.exam import CODE_LENGTH, is_exam_code, new_exam_code, new_exam_key
 from judge.models.interface import MiscConfig
 from judge.utils import exam_ai, exams, feedback
@@ -36,6 +36,7 @@ from judge.views.quiz_editor import copy_question, editor_config, new_key, renum
 GUEST_COOKIE = 'ex_guest'
 GUEST_SALT = 'exam-guest'
 MAX_EXAMS = 300
+MAX_TEMPLATES = 30
 PAGE = 30
 EVENT_KINDS = {ExamEvent.HIDDEN, ExamEvent.BLUR, ExamEvent.FULLSCREEN, ExamEvent.COPY, ExamEvent.PASTE,
                ExamEvent.PRINTSCREEN, ExamEvent.CONTEXT}
@@ -118,9 +119,18 @@ def home(request):
             query = request.GET.get('q', '').strip()[:100]
             if query:
                 rows = rows.filter(title__icontains=query)
-            context['query'] = query
+            groups = exams.teacher_groups(request.profile)
+            group = groups.filter(id=request.GET.get('group')).first() if request.GET.get('group', '').isdigit() \
+                else None
+            if group is not None:
+                rows = rows.filter(group=group)
+            status = request.GET.get('status', '')
+            status = status if status in exams.LIST_STATUSES else ''
+            if status:
+                rows = exams.filter_by_status(rows, status)
+            context.update({'query': query, 'group_id': group.id if group else None, 'status': status,
+                            'groups': groups, 'templates': ExamTemplate.objects.filter(author=request.profile)})
             context['page'] = Paginator(rows, PAGE).get_page(request.GET.get('page'))
-            context['groups'] = exams.teacher_groups(request.profile)
             context['review'] = dict(ExamAnswer.objects.filter(
                 attempt__exam__author=request.profile, attempt__exam__is_deleted=False, needs_review=True,
                 attempt__status__in=ExamAttempt.DONE).values('attempt__exam_id').annotate(c=Count('id'))
@@ -172,7 +182,15 @@ def create(request):
     with transaction.atomic():
         pool = Quiz.objects.create(author=request.profile, title=title[:120], key=new_key(), purpose=Quiz.EXAM,
                                    access=Quiz.LINK)
-        cfg = exams.preset(kind)
+        template = ExamTemplate.objects.filter(author=request.profile, id=request.POST.get('template') or 0).first()
+        if template is not None:
+            kind = template.kind if template.kind in exams.KIND_NAMES else kind
+            mode = template.mode
+            cfg = exams.clean_settings(template.settings, kind, base=exams.preset(kind))
+            if request.POST.get('title', '').strip() == '':
+                title = str(exams.KIND_NAMES[kind])
+        else:
+            cfg = exams.preset(kind)
         if group is not None:
             cfg['access'] = 'group'
             cfg['guests'] = False
@@ -240,10 +258,14 @@ def settings_page(request, exam):
         if not error:
             return redirect(reverse('exam_settings', args=[exam.key]) + '?saved=1')
     context = dashboard_context(request, exam, 'settings')
+    block_rows = exams.block_counts(exam)
     context.update({
         'title': _('Настройки: %s') % exam.title, 'error': error, 'saved': request.GET.get('saved'),
         'groups': exams.teacher_groups(exam.author), 'kinds': exams.KINDS,
-        'block_rows': exams.block_counts(exam), 'difficulties': QuizQuestion.DIFFICULTIES,
+        'block_rows': block_rows, 'difficulties': QuizQuestion.DIFFICULTIES,
+        'variant_count': exams.variant_count(block_rows), 'many_variants': exams.MANY_VARIANTS,
+        'same_blocks': exams.same_for_all(block_rows),
+        'templates': ExamTemplate.objects.filter(author=request.profile), 'template_saved': request.GET.get('template'),
         'topics': sorted(set(exam.pool.questions.exclude(topic='').values_list('topic', flat=True)) |
                          set(bank_topics(exam.author))),
         'ai_left': exam_ai.remaining(exam.author), 'ai_limit': exam_ai.daily_limit(exam.author),
@@ -251,6 +273,30 @@ def settings_page(request, exam):
         'closes': timezone.localtime(exam.closes_at).strftime('%Y-%m-%dT%H:%M') if exam.closes_at else '',
     })
     return render(request, 'exam/settings.html', context)
+
+
+@exam_view
+@require_POST
+def template_save(request, exam):
+    title = ' '.join(request.POST.get('title', '').split())[:80]
+    if not title:
+        return redirect(reverse('exam_settings', args=[exam.key]) + '#templates')
+    templates = ExamTemplate.objects.filter(author=request.profile)
+    template = templates.filter(title=title).first()
+    if template is None and templates.count() >= MAX_TEMPLATES:
+        return message(request, _('Можно сохранить не более %d шаблонов.') % MAX_TEMPLATES,
+                       back=reverse('exam_settings', args=[exam.key]))
+    template = template or ExamTemplate(author=request.profile, title=title)
+    template.kind, template.mode, template.settings = exam.kind, exam.mode, exams.settings_of(exam)
+    template.save()
+    return redirect(reverse('exam_settings', args=[exam.key]) + '?template=1#templates')
+
+
+@teacher_only
+@require_POST
+def template_delete(request, template_id):
+    ExamTemplate.objects.filter(author=request.profile, id=template_id).delete()
+    return redirect(safe_next(request, reverse('exam_home')))
 
 
 def bank_topics(profile):
@@ -746,9 +792,11 @@ def bank(request):
     if kind in dict(QuizQuestion.TYPES):
         rows = rows.filter(type=kind)
     topics = bank.questions.exclude(topic='').values('topic').annotate(c=Count('id')).order_by('topic')
+    page = Paginator(rows, 50).get_page(request.GET.get('page'))
+    stats = exams.bank_stats(question.id for question in page)
     return render(request, 'exam/bank.html', {
-        'title': _('Банк вопросов'), 'bank': bank, 'page': Paginator(rows, 50).get_page(request.GET.get('page')),
-        'query': query, 'topic': topic, 'level': level, 'kind': kind, 'topics': topics,
+        'title': _('Банк вопросов'), 'bank': bank, 'page': page,
+        'query': query, 'topic': topic, 'level': level, 'kind': kind, 'topics': topics, 'stats': stats,
         'total': bank.questions.count(), 'types': QuizQuestion.TYPES, 'difficulties': QuizQuestion.DIFFICULTIES,
         'my_exams': Exam.objects.filter(author=request.profile, is_deleted=False).select_related('pool')
         .order_by('-updated')[:100],

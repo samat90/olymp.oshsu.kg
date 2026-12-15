@@ -47,6 +47,15 @@
                                 </select>
                             </div>
                         </div>
+                        {% if templates %}
+                            <div class="ex-field">
+                                <label for="ex-template">{{ _('Шаблон настроек') }}</label>
+                                <select id="ex-template" name="template">
+                                    <option value="">{{ _('Без шаблона') }}</option>
+                                    {% for template in templates %}<option value="{{ template.id }}">{{ template.title }}</option>{% endfor %}
+                                </select>
+                            </div>
+                        {% endif %}
                         <button type="submit" class="ex-btn ex-btn-primary">{{ _('Создать') }}</button>
                     </form>
                 </details>
@@ -55,6 +64,17 @@
                     <h2 style="margin:0">{{ _('Мои тесты') }}</h2>
                     <form method="get" class="ex-inline" role="search">
                         <input type="search" name="q" value="{{ query }}" placeholder="{{ _('Поиск по названию') }}" aria-label="{{ _('Поиск по названию') }}" style="width:220px">
+                        {% if groups %}<select name="group" aria-label="{{ _('Класс') }}" style="width:auto" onchange="this.form.submit()">
+                            <option value="">{{ _('Все классы') }}</option>
+                            {% for group in groups %}<option value="{{ group.id }}"{% if group.id == group_id %} selected{% endif %}>{{ group.title }}</option>{% endfor %}
+                        </select>{% endif %}
+                        <select name="status" aria-label="{{ _('Статус') }}" style="width:auto" onchange="this.form.submit()">
+                            <option value="">{{ _('Все') }}</option>
+                            <option value="open"{% if status == 'open' %} selected{% endif %}>{{ _('Открыт') }}</option>
+                            <option value="scheduled"{% if status == 'scheduled' %} selected{% endif %}>{{ _('Запланирован') }}</option>
+                            <option value="ended"{% if status == 'ended' %} selected{% endif %}>{{ _('Завершён') }}</option>
+                            <option value="closed"{% if status == 'closed' %} selected{% endif %}>{{ _('Закрыт') }}</option>
+                        </select>
                     </form>
                 </div>
                 {% if page and page.object_list %}
@@ -85,13 +105,13 @@
                     </div>
                     {% if page.has_other_pages() %}
                         <div class="ex-actions" style="margin-top:12px">
-                            {% if page.has_previous() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.previous_page_number() }}&q={{ query|urlencode }}">←</a>{% endif %}
+                            {% if page.has_previous() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.previous_page_number() }}&q={{ query|urlencode }}&group={{ group_id or '' }}&status={{ status }}">←</a>{% endif %}
                             <span class="ex-muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
-                            {% if page.has_next() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.next_page_number() }}&q={{ query|urlencode }}">→</a>{% endif %}
+                            {% if page.has_next() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.next_page_number() }}&q={{ query|urlencode }}&group={{ group_id or '' }}&status={{ status }}">→</a>{% endif %}
                         </div>
                     {% endif %}
                 {% else %}
-                    <div class="ex-card ex-empty">{{ _('Тестов нет') if not query else _('Ничего не найдено') }}</div>
+                    <div class="ex-card ex-empty">{{ _('Тестов нет') if not (query or group_id or status) else _('Ничего не найдено') }}</div>
                 {% endif %}
             {% elif is_teacher %}
                 <div class="ex-card ex-msg-info">

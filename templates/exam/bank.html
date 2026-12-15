@@ -54,6 +54,7 @@
                                     {% if question.topic %}<span class="ex-badge ex-badge-info">{{ question.topic }}</span>{% endif %}
                                     {% if question.difficulty %}<span class="ex-badge">{{ question.get_difficulty_display() }}</span>{% endif %}
                                     <span class="ex-muted ex-small">{{ question.points|floatformat(-1) }} {{ _('б.') }}</span>
+                                    {% set st = stats.get(question.id) %}{% if st %}<span class="ex-muted ex-small" title="{{ _('Ответов: %(n)s', n=st[0]) }}">{{ _('Верно: %(p)s%%', p=st[1]) }}</span>{% endif %}
                                 </span>
                                 <span class="ex-q-text" style="display:block">{{ question.text|truncate(300) }}</span>
                             </span>

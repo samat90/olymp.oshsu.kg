@@ -65,11 +65,14 @@ PROTECTION_ITEMS = ('fullscreen', 'watermark', 'no_copy', 'track_leave', 'prints
 LANGUAGES = ('', 'ru', 'ky', 'en')     # '': the language the student chose on the site
 MAX_QUESTION_SECONDS = 600
 MAX_REMIND_HOURS = 72
+MAX_VARIANTS = 30          # fixed variants (tickets) of one test
+MANY_VARIANTS = 10 ** 6    # more different sets than this are shown as "more than"
 
 BASE = {
     # general
     'guests': False, 'access': 'link', 'allowed': [], 'password': '', 'attempts': 1, 'policy': 'best',
     'duration': 0, 'closed_text': '', 'required_all': False, 'require_name': False, 'question_seconds': 0,
+    'variants': 0,
     # presentation
     'shuffle_questions': True, 'shuffle_options': True, 'one_per_page': True, 'navigation': 'free',
     'progress': True, 'theme': 'plain', 'after_message': '', 'language': '',
@@ -164,7 +167,7 @@ def clean_settings(raw, kind='control', base=None):
             cfg[key] = _choice(raw[key], allowed, cfg[key])
     numbers = {'attempts': (0, MAX_ATTEMPTS), 'duration': (0, MAX_DURATION), 'appeal_days': (1, 30),
                'fast_seconds': (1, 30), 'question_seconds': (0, MAX_QUESTION_SECONDS),
-               'remind_hours': (0, MAX_REMIND_HOURS)}
+               'remind_hours': (0, MAX_REMIND_HOURS), 'variants': (0, MAX_VARIANTS)}
     for key, (low, high) in numbers.items():
         if key in raw:
             cfg[key] = _int(raw[key], low, high, cfg[key])
@@ -265,6 +268,36 @@ def block_counts(exam):
             queryset = queryset.filter(difficulty=block.difficulty)
         result.append((block, queryset.count()))
     return result
+
+
+def variant_count(rows):
+    """How many different sets of questions the blocks give ([(block, found)]); None without blocks."""
+    if not rows:
+        return None
+    total = 1
+    for block, found in rows:
+        total *= math.comb(found, min(block.count, found)) if found else 1
+        if total > MANY_VARIANTS:
+            return MANY_VARIANTS + 1
+    return total
+
+
+def same_for_all(rows):
+    """Numbers of the blocks that take every question that fits (every student gets the same ones)."""
+    return [n for n, (block, found) in enumerate(rows, 1) if found and block.count >= found]
+
+
+def fixed_seed(exam, number):
+    return '%s:v%d' % (exam.key, number)
+
+
+def next_variant_no(exam, cfg):
+    """The ticket for a new student: the variants go round in turn, so neighbours get different ones."""
+    count = cfg.get('variants') or 0
+    if not count:
+        return 0
+    taken = exam.attempts.filter(number=1).count()
+    return taken % count + 1
 
 
 def shuffled(items, seed):
@@ -524,7 +557,8 @@ def start(exam, request, profile=None, guest_name='', guest_group='', token=''):
         if current is not None:
             return current
         number = attempts_of(exam, profile, token).count() + 1
-        seed = secrets.token_hex(8)
+        variant_no = next_variant_no(exam, cfg)
+        seed = fixed_seed(exam, variant_no) if variant_no else secrets.token_hex(8)
         live = exam.mode == Exam.LIVE
         variant = build_variant(exam, seed, cfg, live=live)
         if not variant:
@@ -536,7 +570,8 @@ def start(exam, request, profile=None, guest_name='', guest_group='', token=''):
             deadline = exam.closes_at
         attempt = ExamAttempt.objects.create(
             exam=exam, profile=profile, guest_name=guest_name[:120], guest_group=guest_group[:60],
-            guest_token=token if profile is None else '', number=number, variant=variant, deadline=deadline,
+            guest_token=token if profile is None else '', number=number, variant=variant, variant_no=variant_no,
+            deadline=deadline,
             started=now, device=device_of(request), ip=ip_of(request),
             max_score=round(sum(e['points'] for e in variant if e['scored']), 2))
     return attempt
@@ -1190,6 +1225,42 @@ def journal_rows(exam, ids):
         if attempt.status != ExamAttempt.CHECKED and not attempt.score:
             continue
         rows.append((owner, attempt.percent / 100, attempt.submitted or attempt.started))
+    return rows
+
+
+def bank_stats(question_ids, limit=5000):
+    """{question id: (answers, % of answers with full points)} from the handed-in works of the bank's questions."""
+    rows = ExamAnswer.objects.filter(question_key__in=list(question_ids), attempt__status__in=ExamAttempt.DONE) \
+        .order_by('-id').values_list('question_key', 'index', 'auto_points', 'final_points', 'attempt_id')[:limit]
+    rows = list(rows)
+    variants = dict(ExamAttempt.objects.filter(id__in={row[4] for row in rows}).values_list('id', 'variant'))
+    counts = {}
+    for qid, index, auto, final, attempt_id in rows:
+        variant = variants.get(attempt_id) or []
+        if index >= len(variant) or not variant[index].get('points'):
+            continue
+        points = final if final is not None else (auto or 0)
+        done, right = counts.get(qid, (0, 0))
+        counts[qid] = (done + 1, right + (points >= variant[index]['points'] - 1e-9))
+    return {qid: (done, round(100 * right / done)) for qid, (done, right) in counts.items()}
+
+
+LIST_STATUSES = ('open', 'scheduled', 'ended', 'closed')
+
+
+def filter_by_status(rows, status, now=None):
+    """The teacher's tests with this status (the same as Exam.status)."""
+    now = now or timezone.now()
+    shown = Q(is_open=True, is_hidden=False)
+    if status == 'closed':
+        return rows.exclude(shown)
+    if status == 'scheduled':
+        return rows.filter(shown, opens_at__gt=now)
+    started = Q(opens_at__isnull=True) | Q(opens_at__lte=now)
+    if status == 'ended':
+        return rows.filter(shown, started, closes_at__lte=now)
+    if status == 'open':
+        return rows.filter(shown, started).filter(Q(closes_at__isnull=True) | Q(closes_at__gt=now))
     return rows
 
 

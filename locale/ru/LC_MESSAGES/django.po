@@ -8872,3 +8872,12 @@ msgstr "Убрать %(user)s из соорганизаторов?"
 
 msgid "Some tests or files will be deleted or replaced. Continue?"
 msgstr "Часть тестов или файлов будет удалена или заменена. Продолжить?"
+
+msgid "test template"
+msgstr "шаблон теста"
+
+msgid "test templates"
+msgstr "шаблоны тестов"
+
+msgid "variant number"
+msgstr "номер варианта"

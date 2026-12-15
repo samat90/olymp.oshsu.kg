@@ -97,6 +97,11 @@
                 {{ select('policy', _('Какая попытка засчитывается'), [('best', _('Лучшая')), ('last', _('Последняя')), ('first', _('Первая'))]) }}
             </div>
             <div class="ex-field">
+                <label for="f-variants">{{ _('Вариантов (билетов)') }}</label>
+                <input type="number" id="f-variants" name="variants" min="0" max="30" value="{{ cfg.variants }}" style="width:110px">
+                <div class="ex-hint">{{ _('0 — у каждого свой вариант') }}</div>
+            </div>
+            <div class="ex-field">
                 <label for="f-closed">{{ _('Сообщение, когда тест закрыт') }}</label>
                 <input type="text" id="f-closed" name="closed_text" maxlength="500" value="{{ cfg.closed_text }}">
             </div>
@@ -222,6 +227,8 @@
                 {% endwith %}
             </template>
             <button type="button" class="ex-btn ex-btn-sm" id="ex-add-block" style="margin:10px 0"><i class="fa fa-plus"></i> {{ _('Добавить набор') }}</button>
+            {% if variant_count %}<div class="ex-muted ex-small">{{ _('Разных наборов вопросов: %(n)s', n=variant_count if variant_count <= many_variants else _('больше миллиона')) }}</div>{% endif %}
+            {% for n in same_blocks %}<div class="ex-msg ex-msg-warn ex-small">{{ _('Набор %(n)s берёт все подходящие вопросы: у всех они одинаковые.', n=n) }}</div>{% endfor %}
             {% for block, found in block_rows %}{% if found < block.count %}<div class="ex-msg ex-msg-bad ex-small">{{ _('В наборе %(n)s нужно вопросов: %(want)s, подходит: %(found)s.', n=loop.index, want=block.count, found=found) }}</div>{% endif %}{% endfor %}
         </fieldset>
 
@@ -230,6 +237,29 @@
             <a class="ex-btn" href="{{ url('exam_dashboard', exam.key) }}">{{ _('К обзору') }}</a>
         </div>
     </form>
+
+    <details class="ex-card" id="templates" style="margin-top:16px"{% if template_saved %} open{% endif %}>
+        <summary>{{ _('Шаблоны настроек') }}</summary>
+        {% if template_saved %}<div class="ex-msg ex-msg-good ex-small">{{ _('Шаблон сохранён') }}</div>{% endif %}
+        <form method="post" action="{{ url('exam_template_save', exam.key) }}" class="ex-inline" style="margin:10px 0">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+            <input type="text" name="title" maxlength="80" required placeholder="{{ _('Название шаблона') }}" aria-label="{{ _('Название шаблона') }}" style="width:240px">
+            <button type="submit" class="ex-btn ex-btn-sm">{{ _('Сохранить как шаблон') }}</button>
+        </form>
+        {% if templates %}
+            <ul class="ex-events">
+                {% for template in templates %}
+                    <li><span>{{ template.title }}</span>
+                        <form method="post" action="{{ url('exam_template_delete', template.id) }}" style="display:inline">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                            <input type="hidden" name="next" value="{{ url('exam_settings', exam.key) }}#templates">
+                            <button type="submit" class="ex-btn ex-btn-sm ex-btn-danger" data-confirm="{{ _('Удалить шаблон?') }}" aria-label="{{ _('Удалить шаблон') }}"><i class="fa fa-times"></i></button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </details>
 </div>
 {% endblock %}
 

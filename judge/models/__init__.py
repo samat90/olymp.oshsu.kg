@@ -30,7 +30,7 @@ from judge.models.classroom import GroupMember, Homework, HomeworkItem, Homework
 from judge.models.teacher import TeacherProblem, TeacherRequest
 from judge.models.notification import Notification  # noqa: I100
 from judge.models.exam import AICheckAllowance, AICheckUsage, AIKey, Exam, ExamAnswer, ExamAppeal, ExamAttempt, \
-    ExamBlock, ExamDecision, ExamEvent, ExamSimilarity  # noqa: I100
+    ExamBlock, ExamDecision, ExamEvent, ExamSimilarity, ExamTemplate  # noqa: I100
 from judge.models.message import MESSAGE_MAX_LENGTH, PrivateMessage, UserBlock  # noqa: I100
 
 revisions.register(Profile, exclude=['points', 'last_access', 'ip', 'rating'])

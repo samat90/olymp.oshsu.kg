@@ -37,7 +37,7 @@
                     <tbody>
                     {% for attempt in counted %}
                         <tr{% if attempt.status == 'annulled' %} class="ex-row-muted"{% endif %}>
-                            <td><a href="{{ url('exam_attempt', exam.key, attempt.id) }}">{{ attempt.name }}</a>{% if attempt.guest_group %} <span class="ex-muted ex-small">{{ attempt.guest_group }}</span>{% endif %}{% if attempt.number > 1 %} <span class="ex-muted ex-small">{{ _('попытка %(n)s', n=attempt.number) }}</span>{% endif %}</td>
+                            <td><a href="{{ url('exam_attempt', exam.key, attempt.id) }}">{{ attempt.name }}</a>{% if attempt.guest_group %} <span class="ex-muted ex-small">{{ attempt.guest_group }}</span>{% endif %}{% if attempt.number > 1 %} <span class="ex-muted ex-small">{{ _('попытка %(n)s', n=attempt.number) }}</span>{% endif %}{% if attempt.variant_no %} <span class="ex-muted ex-small">{{ _('вар. %(n)s', n=attempt.variant_no) }}</span>{% endif %}</td>
                             <td>{% include "exam/_status.html" %}</td>
                             <td class="ex-num">{% if attempt.max_score %}{{ attempt.score|floatformat(-1) }} / {{ attempt.max_score|floatformat(-1) }}{% endif %}</td>
                             <td class="ex-num">{{ attempt.percent|floatformat(0) }}</td>

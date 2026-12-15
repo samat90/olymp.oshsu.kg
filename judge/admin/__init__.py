@@ -120,7 +120,7 @@ COURSE_MODELS = {'Course', 'CourseLesson', 'CourseBlock', 'CourseQuestion', 'Cou
 STUDY_MODELS = {'DailyProblem', 'DailyActivity', 'UserAchievement', 'Deck', 'StudyGroup', 'CardState', 'DeckResult',
                 'Homework', 'StudyStats', 'HintView', 'TeacherProblem', 'PyLandProgress', 'PyLandProject'}
 EXAM_MODELS = {'Exam', 'ExamAttempt', 'ExamAnswer', 'ExamEvent', 'ExamDecision', 'ExamAppeal', 'ExamSimilarity',
-               'AIKey', 'AICheckUsage', 'AICheckAllowance'}
+               'ExamTemplate', 'AIKey', 'AICheckUsage', 'AICheckAllowance'}
 _judge_app_list = admin.site.get_app_list
 
 
