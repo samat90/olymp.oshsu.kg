@@ -12,6 +12,23 @@ from dmoj.cptbox.handlers import ACCESS_EPERM
 from dmoj.executors.compiled_executor import CompiledExecutor
 
 
+def allow_own_proc_dir(tracer):
+    """The .NET host finds itself with realpath("/proc/self/exe"), which reads the link /proc/self
+    and then looks at /proc/<pid>. The judge allows /proc/self but refuses the same folder under its
+    number, so every compile failed with "Failed to resolve full path of the current executable".
+    The process's own /proc/<pid> (or /proc/<tid>) is checked as /proc/self; other numbers stay refused."""
+    check = tracer._access_check
+
+    def access_check(debugger, file, fs_jail, *args, **kwargs):
+        path = '/' + os.path.normpath(file).lstrip('/')
+        if path in ('/proc/%d' % debugger.pid, '/proc/%d' % debugger.tid):
+            file = '/proc/self'
+        return check(debugger, file, fs_jail, *args, **kwargs)
+
+    tracer._access_check = access_check
+    return tracer
+
+
 def private_membarrier(debugger):
     # CoreCLR's write barrier only needs the calling process, never a global barrier.
     if debugger.uarg0 in (0, 8, 16):  # QUERY, PRIVATE_EXPEDITED, REGISTER_PRIVATE_EXPEDITED
@@ -52,6 +69,12 @@ class Executor(CompiledExecutor):
             'configProperties': {'System.GC.Server': False}}}
         with open(self._file(problem_id + '.runtimeconfig.json'), 'w') as f:
             json.dump(config, f)
+
+    def get_security(self, launch_kwargs=None, extra_fs=None):
+        return allow_own_proc_dir(super().get_security(launch_kwargs=launch_kwargs, extra_fs=extra_fs))
+
+    def get_compiler_security(self):
+        return allow_own_proc_dir(super().get_compiler_security())
 
     def get_compile_args(self):
         root = self.dotnet_root()

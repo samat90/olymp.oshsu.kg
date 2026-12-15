@@ -74,6 +74,8 @@ jobs:
         run: node scripts/dev/test_ui.js
       - name: Exam page tests
         run: node scripts/dev/test_exam_take.js
+      - name: Language of a run right after switching it in the compiler
+        run: node scripts/dev/test_compiler_language.js
       - name: Django system check
         run: python manage.py check
       - name: Every model change has a migration

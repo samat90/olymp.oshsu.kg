@@ -877,6 +877,8 @@ document.addEventListener('DOMContentLoaded', function () {
             createMain(key).catch(fail);
             return;
         }
+        // Run right after the switch already uses the new language, without waiting for the save.
+        file.language = key;
         if (model && isTemplate(model.getValue())) {
             model.setValue(HELLO[key] || '');
             var name = uniqueName(file.parent, mainName(key), id);

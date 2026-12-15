@@ -52,7 +52,12 @@ assert process.is_tle
 process, _, err = run('memory_limit', 'using System.Collections.Generic; var list = new List<byte[]>(); while(true) { var b = new byte[4194304]; System.Array.Fill(b, (byte)1); list.Add(b); }')
 assert process.is_mle, err
 
+# The .NET host resolves its own path through /proc/self -> /proc/<pid>; that must keep working.
+process, out, err = run('own_path', 'System.Console.WriteLine(System.Environment.ProcessPath);')
+assert process.returncode == 0 and out.strip().endswith(b'dotnet'), (out, err)
+
 for name, code in [
+    ('other_process', 'System.IO.File.ReadAllText("/proc/1/status")'),
     ('read_private', 'System.IO.File.ReadAllText("/home/admin/judge-config/judge.yml")'),
     ('write_outside', 'System.IO.File.WriteAllText("/tmp/olymp-sandbox-must-not-exist", "bad")'),
 ]:
