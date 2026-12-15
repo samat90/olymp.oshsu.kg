@@ -501,14 +501,15 @@
 
     function submit(byTimer) {
         if (submitting || finished) return;
-        if (byTimer) return send(true);
+        if (byTimer) return handIn(true);
         var missing = Q.filter(function (q) { return !isAnswered(q.i); }).length;
         var text = T.confirm + (missing ? '\n' + fmt(T.unanswered, {n: missing}) : '');
         var ask = window.OlympUI ? window.OlympUI.confirm(text, {danger: false}) : Promise.resolve(window.confirm(text));
-        ask.then(function (yes) { if (yes) send(false); });
+        ask.then(function (yes) { if (yes) handIn(false); });
     }
 
-    function send(byTimer) {
+    // The whole work goes to the server (one name per function: a second `send` would replace the one above).
+    function handIn(byTimer) {
         if (submitting || finished) return;
         submitting = true;
         trackTime();

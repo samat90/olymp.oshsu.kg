@@ -70,6 +70,8 @@ jobs:
         run: node scripts/dev/test_captcha.js
       - name: Confirmation window and notices
         run: node scripts/dev/test_ui.js
+      - name: Exam page tests
+        run: node scripts/dev/test_exam_take.js
       - name: Django system check
         run: python manage.py check
       - name: Every model change has a migration
