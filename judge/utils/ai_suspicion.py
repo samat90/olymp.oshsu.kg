@@ -1,20 +1,23 @@
 """How likely a written answer was generated, and what that does to its grade.
 
 One scale for every place the site grades by AI (written work in courses, open answers of tests), for text and
-code alike. The level comes from the model's own estimate and from how the answer was entered on the page:
+code alike:
 
     0  no signs        the grade stays as it is
     1  slight          at most 70% of the maximum
     2  strong          at most 40% of the maximum
     3  almost certain  at most 20%, and the answer waits for the teacher
 
+The level rests on how the answer was entered on the page; the model's opinion of the style only adds to that.
+Style alone misjudges learners who simply write well, so without signals from the page it gives level 1 at most,
+and only when the model is very sure. Signals alone (a learner may write code in an editor and paste it) also give
+level 1 at most, and only when two of them agree.
+
 The learner is never told: the grade is lowered silently, and only the teacher sees the level. The teacher's own
 grade always stands.
 
 Signals from the page (all optional, sent by the answer form): `pasted` characters, `typed` characters, `active`
-milliseconds of typing with the page visible, `hidden` times the page was left. Behaviour alone is weak evidence (a
-student may write code in an editor and paste it), so without the model's suspicion it gives level 1 at most, and
-only when two signals agree.
+milliseconds of typing with the page visible, `hidden` times the page was left.
 """
 import json
 import math
@@ -28,26 +31,26 @@ CAPS = {SLIGHT: 70, STRONG: 40, CERTAIN: 20}    # percent of the maximum
 LABELS = {SLIGHT: _('Подозрение на ИИ: слабое'), STRONG: _('Подозрение на ИИ: сильное'),
           CERTAIN: _('Подозрение на ИИ: почти наверняка')}
 
-# The model's estimate, 0–100, from which each level starts.
-PROBABILITY = ((85, CERTAIN), (65, STRONG), (40, SLIGHT))
+# The model's estimate of the style, 0–100: 2 very sure, 1 likely.
+STYLE = ((85, 2), (60, 1))
 
 MIN_LENGTH = 40          # a number, a word or a line is never suspicious
-PASTE_SHARE = 0.6        # most of the answer came from the clipboard
+PASTE_SHARE = 0.8        # most of the answer came from the clipboard
 PASTE_MIN = 80
 FAST_MIN = 150           # characters, before typing speed means anything
 FAST_CHARS_PER_SECOND = 8
-HIDDEN_TIMES = 2
+HIDDEN_TIMES = 3         # a look at the lesson or the compiler is not leaving
 
 SIGNAL_LIMIT = 10 ** 7
 
 
-def from_probability(probability):
+def style_of(probability):
     if probability is None:
-        return NONE
-    for start, level in PROBABILITY:
+        return 0
+    for start, style in STYLE:
         if probability >= start:
-            return level
-    return NONE
+            return style
+    return 0
 
 
 def clean_signals(raw):
@@ -105,11 +108,13 @@ def behaviour(signals, length):
 def level_of(probability, signals, length):
     if length < MIN_LENGTH:
         return NONE
-    base = from_probability(probability)
-    hits = behaviour(signals, length)
-    if base == NONE:
-        return SLIGHT if hits >= 2 else NONE
-    return min(CERTAIN, base + (1 if hits else 0))
+    style = style_of(probability)
+    hits = min(behaviour(signals, length), 2)
+    if not hits:
+        return SLIGHT if style == 2 else NONE
+    if not style:
+        return SLIGHT if hits == 2 else NONE
+    return min(CERTAIN, style + hits - 1)
 
 
 def capped(points, maximum, level):
@@ -129,5 +134,13 @@ def text_length(text):
     return len(' '.join(str(text or '').split()))
 
 
-STRICT = """Если ответ похож на сгенерированный, проверяй особенно строго: баллы только за то, что верно и
-по делу, общие слова и лишние рассуждения не засчитывай."""
+# For the grading prompts: how to judge the style without taking a learner's own work for generated.
+CAREFUL = """Отдельно оцени по 0–100, насколько вероятно, что ответ сгенерирован, а не написан самим учеником (поле
+"ai_probability"). Это мнение только о стиле, на оценку оно не влияет: оценивай ответ как обычно.
+Высокое значение (от 85) — только при явных следах: обращение как в чате («Конечно! Вот решение…», «Надеюсь,
+это поможет»), заголовки и оформление, которых задание не просит, развёрнутые пояснения к каждой строке кода,
+приёмы и библиотеки явно не по уровню урока, текст про всё сразу вместо ответа на вопрос.
+Обычная работа ученика — не выше 30, даже если она верная, аккуратная, грамотная и хорошо оформлена: так
+пишут и сильные ученики. Простой учебный код, стандартные решения из урока, свои слова, ошибки и
+неровности — признаки самостоятельной работы. Короткий ответ (число, слово, пара строк) — 0.
+Сомневаешься — ставь ниже."""

@@ -18,6 +18,9 @@ from judge.utils import course_grader, course_logic as logic, gradebook, quiz_ai
 
 COPIED = '{"percent": 100, "ai_probability": 90}'
 ANSWER = 'def solve(numbers):\n    even = [x for x in numbers if x % 2 == 0]\n    return sum(even) if even else 0'
+# How the page counts an answer copied in, and one written by hand.
+COPY = {'pasted': len(ANSWER), 'typed': 0, 'active': 0, 'hidden': 4}
+HAND = {'pasted': 0, 'typed': len(ANSWER), 'active': 60000, 'hidden': 1}
 
 
 class ParseTests(SimpleTestCase):
@@ -80,7 +83,7 @@ class PenaltyBase(SchoolBase):
         self.enrollment = self.enroll(self.course)
         MiscConfig.objects.create(key='ai_gemini_key', value='test-key')
 
-    def submit(self, reply=COPIED, text=ANSWER, block=None, signals=None, upload=None):
+    def submit(self, reply=COPIED, text=ANSWER, block=None, signals=COPY, upload=None):
         client = self.login(self.student)
         client.get(self.url('course_lesson', self.lesson.id))
         block = block or self.task
@@ -109,10 +112,12 @@ class PenaltyBase(SchoolBase):
 
 class ScaleTests(PenaltyBase):
     def test_no_signs_keep_the_grade(self):
-        self.assertEqual(self.stored(self.submit(self.reply(30))), (CourseWork.GRADED, 10.0, None, 0))
+        self.assertEqual(self.stored(self.submit(self.reply(30), signals=HAND)), (CourseWork.GRADED, 10.0, None, 0))
 
-    def test_slight_suspicion_caps_at_seventy(self):
-        self.assertEqual(self.stored(self.submit(self.reply(50))), (CourseWork.GRADED, 7.0, 10.0, 1))
+    def test_style_alone_is_slight_at_most(self):
+        self.assertEqual(self.stored(self.submit(self.reply(95), signals={})), (CourseWork.GRADED, 7.0, 10.0, 1))
+        CourseWork.objects.all().delete()
+        self.assertEqual(self.stored(self.submit(self.reply(95), signals=HAND)), (CourseWork.GRADED, 7.0, 10.0, 1))
 
     def test_strong_suspicion_caps_at_forty(self):
         self.assertEqual(self.stored(self.submit(self.reply(70))), (CourseWork.GRADED, 4.0, 10.0, 2))
@@ -129,20 +134,34 @@ class ScaleTests(PenaltyBase):
 
     def test_a_plain_text_answer_is_capped_too(self):
         text = 'Фотосинтез — это процесс, при котором растения превращают свет, воду и углекислый газ в сахар.'
-        self.assertEqual(self.stored(self.submit(self.reply(70), text=text)), (CourseWork.GRADED, 4.0, 10.0, 2))
+        signals = dict(COPY, pasted=len(text))
+        self.assertEqual(self.stored(self.submit(self.reply(70), text=text, signals=signals)),
+                         (CourseWork.GRADED, 4.0, 10.0, 2))
+
+    def test_own_work_typed_by_hand_keeps_its_grade(self):
+        texts = (
+            ANSWER,
+            'Цикл for я использую когда знаю сколько раз повторять, например for i in range(10). А while когда '
+            'не знаю, повторяется пока условие верно. В моей программе while нужен потому что вводим числа '
+            'пока не введут 0.',
+            'Алгоритм: 1) вводим n 2) в цикле от 1 до n проверяем делится ли n на i 3) если делится то '
+            'увеличиваем счётчик 4) если счётчик равен 2 то число простое. Проверил на 7 и 12, работает.',
+        )
+        for text in texts:
+            CourseWork.objects.all().delete()
+            hand = dict(HAND, typed=len(text), active=len(text) * 400)
+            for probability in (30, 60, 80):
+                CourseWork.objects.all().delete()
+                work = self.submit(self.reply(probability), text=text, signals=hand)
+                self.assertEqual(self.stored(work), (CourseWork.GRADED, 10.0, None, 0), (text[:20], probability))
 
     def test_a_short_answer_is_never_suspicious(self):
         self.assertEqual(self.stored(self.submit(text='13')), (CourseWork.GRADED, 10.0, None, 0))
 
-    def test_pasting_and_leaving_the_page_raise_the_level(self):
-        signals = {'pasted': len(ANSWER), 'typed': 0, 'active': 0, 'hidden': 3}
-        work = self.submit(self.reply(50), signals=signals)
-        self.assertEqual(self.stored(work), (CourseWork.GRADED, 4.0, 10.0, 2))
-        self.assertEqual(work.signals, signals)
-
-    def test_behaviour_alone_is_slight_at_most(self):
-        signals = {'pasted': len(ANSWER), 'hidden': 3}
-        self.assertEqual(self.stored(self.submit(self.reply(0), signals=signals)), (CourseWork.GRADED, 7.0, 10.0, 1))
+    def test_the_page_alone_is_slight_at_most(self):
+        work = self.submit(self.reply(0))
+        self.assertEqual(self.stored(work), (CourseWork.GRADED, 7.0, 10.0, 1))
+        self.assertEqual(work.signals, COPY)
 
     def test_pasting_alone_changes_nothing(self):
         work = self.submit(self.reply(0), signals={'pasted': len(ANSWER)})
@@ -294,9 +313,10 @@ class RobustnessTests(PenaltyBase):
         work.refresh_from_db()
         self.assertEqual((work.grade, work.ai_original_grade), (6.0, None))
 
-    def test_the_model_is_asked_to_be_strict_with_a_generated_answer(self):
-        self.assertIn('особенно строго', course_grader.SYSTEM)
-        self.assertIn('в обычном тексте', course_grader.SYSTEM)
+    def test_the_style_does_not_change_the_grade_of_the_model(self):
+        self.assertIn('на оценку оно не влияет', course_grader.SYSTEM)
+        self.assertIn('Обычная работа ученика — не выше 30', course_grader.SYSTEM)
+        self.assertNotIn('особенно строго', course_grader.SYSTEM)
 
 
 class SettingsTests(SchoolBase):

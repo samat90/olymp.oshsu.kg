@@ -13,39 +13,53 @@ from judge.utils import ai_suspicion as ai, exam_ai
 LONG = 'Цикл while повторяет тело, пока условие истинно; for проходит по элементам последовательности.'
 
 
+# How the page counts an answer written by hand, and one copied in.
+TYPED = {'pasted': 0, 'typed': 300, 'active': 150000, 'hidden': 1}
+COPIED = {'pasted': 300, 'typed': 0, 'active': 0, 'hidden': 4}
+
+
 class LevelTests(SimpleTestCase):
-    def test_the_models_estimate(self):
-        for probability, level in ((None, 0), (0, 0), (39, 0), (40, 1), (64, 1), (65, 2), (84, 2), (85, 3),
-                                   (100, 3)):
-            self.assertEqual(ai.level_of(probability, {}, 100), level, probability)
+    def test_style_alone_is_slight_at_most(self):
+        for probability, level in ((None, 0), (0, 0), (59, 0), (60, 0), (84, 0), (85, 1), (100, 1)):
+            self.assertEqual(ai.level_of(probability, {}, 300), level, probability)
+            self.assertEqual(ai.level_of(probability, TYPED, 300), level, probability)
 
     def test_short_answers_are_never_suspicious(self):
         self.assertEqual(ai.level_of(100, {'pasted': 39, 'hidden': 9}, 39), 0)
-        self.assertEqual(ai.level_of(100, {}, ai.MIN_LENGTH), 3)
+        self.assertEqual(ai.level_of(100, {}, ai.MIN_LENGTH), 1)
 
-    def test_behaviour_adds_one_level(self):
-        pasted = {'pasted': 100}
-        self.assertEqual(ai.level_of(50, pasted, 100), 2)
-        self.assertEqual(ai.level_of(70, pasted, 100), 3)
-        self.assertEqual(ai.level_of(90, pasted, 100), 3)
-        self.assertEqual(ai.level_of(50, {'pasted': 100, 'hidden': 3}, 100), 2)   # one level, not two
+    def test_style_with_the_page(self):
+        pasted = {'pasted': 300}
+        self.assertEqual(ai.level_of(30, pasted, 300), 0)
+        self.assertEqual(ai.level_of(60, pasted, 300), 1)
+        self.assertEqual(ai.level_of(90, pasted, 300), 2)
+        self.assertEqual(ai.level_of(60, COPIED, 300), 2)
+        self.assertEqual(ai.level_of(90, COPIED, 300), 3)
 
-    def test_behaviour_alone(self):
-        self.assertEqual(ai.level_of(0, {'pasted': 100}, 100), 0)
-        self.assertEqual(ai.level_of(0, {'hidden': 5}, 100), 0)
-        self.assertEqual(ai.level_of(0, {'pasted': 100, 'hidden': 2}, 100), 1)
-        self.assertEqual(ai.level_of(None, {'pasted': 100, 'hidden': 2}, 100), 1)
+    def test_the_page_alone(self):
+        self.assertEqual(ai.level_of(0, {'pasted': 300}, 300), 0)
+        self.assertEqual(ai.level_of(0, {'hidden': 9}, 300), 0)
+        self.assertEqual(ai.level_of(0, COPIED, 300), 1)
+        self.assertEqual(ai.level_of(None, COPIED, 300), 1)
+
+    def test_answers_written_by_hand_are_left_alone(self):
+        # A learner who writes well, looks at the lesson now and then and pastes a line or two from it.
+        for signals in (TYPED, {'pasted': 60, 'typed': 240, 'active': 90000, 'hidden': 2}, {}):
+            for probability in (0, 30, 60, 80):
+                self.assertEqual(ai.level_of(probability, signals, 300), 0, (signals, probability))
 
     def test_signals(self):
-        self.assertEqual(ai.behaviour({'pasted': 59}, 100), 0)
-        self.assertEqual(ai.behaviour({'pasted': 60}, 100), 1)
+        self.assertEqual(ai.behaviour({'pasted': 79}, 100), 0)
+        self.assertEqual(ai.behaviour({'pasted': 80}, 100), 1)
         self.assertEqual(ai.behaviour({'pasted': 79}, 79), 0)                     # too short to tell
         self.assertEqual(ai.behaviour({'typed': 200, 'active': 20000}, 200), 1)   # 10 a second
         self.assertEqual(ai.behaviour({'typed': 200, 'active': 40000}, 200), 0)   # 5 a second
         self.assertEqual(ai.behaviour({'typed': 100, 'active': 1000}, 200), 0)    # too few to tell
         self.assertEqual(ai.behaviour({'typed': 200, 'active': 0}, 200), 0)
-        self.assertEqual(ai.behaviour({'hidden': 1}, 200), 0)
-        self.assertEqual(ai.behaviour({'hidden': 2}, 200), 1)
+        self.assertEqual(ai.behaviour({'hidden': 2}, 200), 0)
+        self.assertEqual(ai.behaviour({'hidden': 3}, 200), 1)
+        self.assertEqual(ai.behaviour(TYPED, 300), 0)
+        self.assertEqual(ai.behaviour(COPIED, 300), 2)
 
     def test_caps(self):
         self.assertEqual(ai.capped(10, 10, 0), 10)
@@ -106,20 +120,25 @@ class ExamSuspicionTest(TestCase):
         return ExamAnswer.objects.get(attempt__exam=self.exam)
 
     def test_no_signs(self):
-        answer = self.answer(10)
+        answer = self.answer(10, signals=TYPED)
         self.assertEqual((answer.final_points, answer.ai_points, answer.ai_level), (10, 10, 0))
 
-    def test_slight_and_strong(self):
-        answer = self.answer(50)
-        self.assertEqual((answer.final_points, answer.ai_level, answer.ai_probability), (7.0, 1, 50))
-        ExamAnswer.objects.all().delete()
-        ExamAttempt.objects.all().delete()
-        answer = self.answer(70)
-        self.assertEqual((answer.final_points, answer.ai_level), (4.0, 2))
+    def test_a_well_written_answer_typed_by_hand_keeps_its_points(self):
+        answer = self.answer(80, signals=TYPED)
+        self.assertEqual((answer.final_points, answer.ai_level, answer.ai_probability), (10, 0, 80))
+
+    def test_style_alone_is_slight(self):
+        answer = self.answer(95)
+        self.assertEqual((answer.final_points, answer.ai_level), (7.0, 1))
         self.assertEqual(answer.attempt.status, ExamAttempt.CHECKED)
 
+    def test_style_and_the_page_together(self):
+        answer = self.answer(70, signals=COPIED)
+        self.assertEqual((answer.final_points, answer.ai_level), (4.0, 2))
+        self.assertEqual(answer.signals, COPIED)
+
     def test_almost_certain_waits_for_the_teacher(self):
-        answer = self.answer(95)
+        answer = self.answer(95, signals=COPIED)
         self.assertEqual((answer.final_points, answer.ai_points, answer.needs_review), (None, 2.0, True))
         self.assertNotEqual(answer.attempt.status, ExamAttempt.CHECKED)
 
@@ -127,18 +146,12 @@ class ExamSuspicionTest(TestCase):
         cfg = dict(self.exam.settings)
         cfg['ai_check'] = 'hint'
         type(self.exam).objects.filter(id=self.exam.id).update(settings=cfg)
-        answer = self.answer(70)
+        answer = self.answer(70, signals=COPIED)
         self.assertEqual((answer.final_points, answer.ai_points, answer.needs_review), (None, 4.0, True))
 
     def test_a_short_answer_is_not_suspicious(self):
-        answer = self.answer(95, text='Цикл for')
+        answer = self.answer(95, text='Цикл for', signals=COPIED)
         self.assertEqual((answer.final_points, answer.ai_level), (10, 0))
-
-    def test_the_page_signals_are_stored_and_count(self):
-        signals = {'pasted': len(LONG), 'typed': 0, 'active': 0, 'hidden': 2}
-        answer = self.answer(50, signals=signals)
-        self.assertEqual(answer.signals, signals)
-        self.assertEqual((answer.final_points, answer.ai_level), (4.0, 2))
 
     def test_a_reload_does_not_wipe_the_signals(self):
         client = logged(self.student)
@@ -149,7 +162,7 @@ class ExamSuspicionTest(TestCase):
         self.assertEqual(ExamAnswer.objects.get().signals, {'pasted': 90, 'hidden': 2})
 
     def test_the_student_never_sees_the_level(self):
-        self.answer(70)
+        self.answer(70, signals=COPIED)
         attempt = ExamAttempt.objects.get()
         client = logged(self.student)
         page = client.get(reverse('exam_result', args=[self.exam.code, attempt.id]))
@@ -157,7 +170,7 @@ class ExamSuspicionTest(TestCase):
         self.assertNotContains(page, 'сгенерирован')
 
     def test_the_teacher_sees_it(self):
-        self.answer(95)
+        self.answer(95, signals=COPIED)
         page = logged(self.teacher).get(reverse('exam_answers', args=[self.exam.key]), {'tab': 'review'})
         self.assertContains(page, 'data-ai-level="3"')
         attempt = ExamAttempt.objects.get()
@@ -167,8 +180,9 @@ class ExamSuspicionTest(TestCase):
     def test_the_model_is_asked_for_a_number_and_not_to_tell(self):
         self.assertIn('ai_probability', exam_ai.prompt_for({'source_text': 'x', 'points': 1, 'rubric': {
             'criteria': [{'text': 'a', 'points': 1}]}}, []))
-        self.assertIn('В комментарии об этом не пиши', exam_ai.SYSTEM)
-        self.assertIn('особенно строго', exam_ai.SYSTEM)
+        self.assertIn('В комментарии не пиши, похож ли ответ на сгенерированный', exam_ai.SYSTEM)
+        self.assertIn('Обычная работа ученика — не выше 30', exam_ai.SYSTEM)
+        self.assertNotIn('особенно строго', exam_ai.SYSTEM)
 
     def test_the_take_page_loads_the_tracker(self):
         client = logged(self.student)
