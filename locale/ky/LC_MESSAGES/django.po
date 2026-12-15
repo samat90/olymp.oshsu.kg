@@ -8361,21 +8361,6 @@ msgstr "Сүрөт жүктөө"
 msgid "Uploading... please wait..."
 msgstr "Жүктөлүүдө… күтө туруңуз…"
 
-msgid "Cut"
-msgstr "Кесүү"
-
-msgid "Paste"
-msgstr "Коюу"
-
-msgid "Select all"
-msgstr "Баарын белгилөө"
-
-msgid "Copied"
-msgstr "Көчүрүлдү"
-
-msgid "The browser did not allow reading the clipboard. Paste the text with the clipboard button of the keyboard."
-msgstr "Браузер алмашуу буферин окууга уруксат берген жок. Текстти клавиатурадагы буфер баскычы менен коюңуз."
-
 msgid "Solve the problems yourself, without help or ready-made solutions."
 msgstr "Маселелерди өзүңүз чыгарыңыз, башкалардын жардамысыз жана даяр чечимдерсиз."
 

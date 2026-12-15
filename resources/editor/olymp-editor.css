@@ -498,27 +498,17 @@ button.cc-tab-close:hover { background: var(--oe-bg-hover); }
 #oe-terminal { flex: 1; min-height: 0; height: 100%; padding: 6px 0 0 10px; }
 #oe-terminal .xterm { height: 100%; }
 
-/* Selecting code with the fingers (touch-select.js). */
-.ots-layer { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 60; }
-.ots-handle {
-    position: absolute; width: 22px; height: 22px; margin-left: -11px; touch-action: none;
-    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+/* Editing code with the fingers (touch-edit.js): the phone's own text field over the code. */
+.ote-area {
+    position: absolute; top: 0; left: 0; z-index: 20; margin: 0; padding: 0; border: 0; border-radius: 0;
+    box-sizing: border-box; background: transparent; color: transparent; -webkit-text-fill-color: transparent;
+    caret-color: #000; outline: none; resize: none; overflow: auto; white-space: pre; overflow-wrap: normal;
+    -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+    font-variant-ligatures: none; text-rendering: auto; scrollbar-width: none;
 }
-.ots-handle::before {
-    content: ''; position: absolute; left: 4px; top: 2px; width: 14px; height: 14px;
-    background: #1a73e8; border-radius: 0 50% 50% 50%; transform: rotate(45deg);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
-}
-.ots-handle[hidden], .ots-bar[hidden] { display: none; }
-.ots-bar {
-    position: absolute; display: flex; flex-wrap: nowrap; max-width: calc(100vw - 16px); overflow-x: auto;
-    background: #263140; color: #fff; border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
-    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-}
-.ots-btn {
-    flex: none; background: none; border: 0; color: inherit; font: 500 14px/1 system-ui, sans-serif;
-    padding: 12px 12px; min-height: 40px; cursor: pointer; white-space: nowrap;
-}
-.ots-btn + .ots-btn { border-left: 1px solid rgba(255, 255, 255, .15); }
-.ots-btn:active { background: rgba(255, 255, 255, .15); }
-.ots-note { padding: 11px 14px; font: 14px/1.3 system-ui, sans-serif; max-width: 280px; white-space: normal; }
+.ote-area::-webkit-scrollbar { display: none; }
+.ote-area[hidden] { display: none; }
+.ote-area::selection { background: rgba(38, 132, 255, .35); color: transparent; }
+.monaco-editor.vs-dark .ote-area, .monaco-editor.hc-black .ote-area { caret-color: #fff; }
+/* The field shows the cursor and the selection; the editor under it shows only the code. */
+.monaco-editor.ote-on .cursors-layer, .monaco-editor.ote-on .view-overlays .selected-text { visibility: hidden; }

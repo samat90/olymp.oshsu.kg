@@ -8255,21 +8255,6 @@ msgstr "Загрузить картинку"
 msgid "Uploading... please wait..."
 msgstr "Загрузка… подождите…"
 
-msgid "Cut"
-msgstr "Вырезать"
-
-msgid "Paste"
-msgstr "Вставить"
-
-msgid "Select all"
-msgstr "Выделить всё"
-
-msgid "Copied"
-msgstr "Скопировано"
-
-msgid "The browser did not allow reading the clipboard. Paste the text with the clipboard button of the keyboard."
-msgstr "Браузер не дал прочитать буфер обмена. Вставьте текст кнопкой буфера на клавиатуре."
-
 msgid "Solve the problems yourself, without help or ready-made solutions."
 msgstr "Решайте задачи сами, без чужой помощи и готовых решений."
 

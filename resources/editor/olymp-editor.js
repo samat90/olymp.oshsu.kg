@@ -104,8 +104,11 @@
 
     var editors = [];
 
+    // On phones and tablets the code is edited in the phone's own text field (touch-edit.js).
+    var touchEdit = window.OlympTouchEdit && window.OlympTouchEdit.isTouchDevice(window) ? window.OlympTouchEdit : null;
+
     function editorOptions(settings) {
-        return {
+        var options = {
             fontSize: settings.fontSize,
             tabSize: settings.tabSize,
             insertSpaces: true,
@@ -118,6 +121,13 @@
             fontLigatures: settings.ligatures,
             lineNumbers: settings.lineNumbers ? 'on' : 'off'
         };
+        if (touchEdit) {
+            // The text field cannot wrap lines the way the editor does; under 16 px iPhones zoom in.
+            options.wordWrap = 'off';
+            options.fontSize = Math.max(settings.fontSize, 16);
+            options.contextmenu = false;
+        }
+        return options;
     }
 
     // Colours of the program console (Compiler and the problem page).
@@ -162,9 +172,7 @@
             options.guides = {bracketPairs: true, indentation: true};
             options.fontFamily = "'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace";
             options.padding = {top: 8};
-            // On phones the editor's own menu would cover the touch selection bar (touch-select.js).
-            var touchSelect = window.OlympTouchSelect;
-            options.contextmenu = !(touchSelect && touchSelect.isTouchDevice(window));
+            options.contextmenu = !touchEdit;
             options.stickyScroll = {enabled: false};
             var editor = monaco.editor.create(el, options);
             editors.push(editor);
@@ -191,8 +199,17 @@
                 editor.onDidChangeModelContent(function () { opts.onChange(editor.getValue()); });
             }
             if (opts.onExternalPaste) watchPaste(editor, el, opts.onExternalPaste);
-            if (touchSelect) {
-                wrapper.touch = touchSelect.attach(editor, {readOnly: !!opts.readOnly, remember: remember, strings: T});
+            if (touchEdit) {
+                var touch = touchEdit.attach(editor, {
+                    readOnly: !!opts.readOnly,
+                    options: monaco.editor.EditorOption,
+                    label: T.codeLabel,
+                    onRun: opts.onRun, onSubmit: opts.onSubmit, onSave: opts.onSave,
+                    onPaste: opts.onExternalPaste ? function (text, undo) {
+                        checkPaste(text, opts.onExternalPaste, undo);
+                    } : null
+                });
+                if (touch) wrapper.touch = touch;
             }
             return wrapper;
         });
@@ -233,14 +250,21 @@
 
     function watchPaste(editor, el, callback) {
         editor.onDidPaste(function (e) {
-            var text = normalize(editor.getModel().getValueInRange(e.range));
-            if (text.length < 40) return;
-            for (var i = 0; i < internalClipboard.length; i++) {
-                var known = internalClipboard[i];
-                if (known.indexOf(text) !== -1 || text.indexOf(known) !== -1 && known.length > text.length * 0.8) return;
-            }
-            callback(text, function undo() { editor.trigger('anticheat', 'undo'); });
+            checkPaste(editor.getModel().getValueInRange(e.range), callback, function undo() {
+                editor.trigger('anticheat', 'undo');
+            });
         });
+    }
+
+    /* A big paste of text not copied on this page goes to the contest check. */
+    function checkPaste(text, callback, undo) {
+        text = normalize(text);
+        if (text.length < 40) return;
+        for (var i = 0; i < internalClipboard.length; i++) {
+            var known = internalClipboard[i];
+            if (known.indexOf(text) !== -1 || text.indexOf(known) !== -1 && known.length > text.length * 0.8) return;
+        }
+        callback(text, undo);
     }
 
     /* ---- Runner ---- */

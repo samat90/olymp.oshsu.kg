@@ -56,8 +56,8 @@ jobs:
         run: node scripts/dev/test_pyland.js
       - name: Sky of the home page (sunrise and sunset in Osh)
         run: node scripts/dev/test_sun.js
-      - name: Selecting code with the fingers in the editor
-        run: node scripts/dev/test_touch_select.js
+      - name: Editing code with the fingers in the editor
+        run: node scripts/dev/test_touch_edit.js
       - name: How a written answer is entered (paste, typing time, leaving the page)
         run: node scripts/dev/test_answer_signals.js
       - name: Fair play rules window before joining a contest
