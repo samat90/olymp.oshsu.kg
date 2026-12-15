@@ -28,7 +28,7 @@
     {% if attempt.status == 'active' %}
         <div class="ex-msg ex-msg-info ex-inline" style="justify-content:space-between">
             <span>{{ _('Попытка ещё не завершена.') }}{% if attempt.deadline %} {{ _('Срок: до %(t)s.', t=attempt.deadline|date('H:i')) }}{% endif %}</span>
-            <form method="post" action="{{ url('exam_finish_attempt', exam.key, attempt.id) }}" data-confirm="{{ _('Завершить попытку ученика? Сохранённые ответы будут проверены.') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm">{{ _('Сдать работу') }}</button></form>
+            {% if not is_assistant %}<form method="post" action="{{ url('exam_finish_attempt', exam.key, attempt.id) }}" data-confirm="{{ _('Завершить попытку ученика? Сохранённые ответы будут проверены.') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm">{{ _('Сдать работу') }}</button></form>{% endif %}
         </div>
     {% endif %}
 
@@ -52,7 +52,7 @@
                 {% endif %}
                 {% if attempt.ip %}<p class="ex-hint" style="margin-top:8px">IP: {{ attempt.ip }} · {{ attempt.device }}</p>{% endif %}
             </div>
-            {% if attempt.status != 'active' %}
+            {% if attempt.status != 'active' and not is_assistant %}
                 <div class="ex-card">
                     <h3>{{ _('Решение') }}</h3>
                     <form method="post" action="{{ url('exam_decide', exam.key, attempt.id) }}" class="ex-form" data-confirm="{{ _('Применить решение к этой попытке?') }}">

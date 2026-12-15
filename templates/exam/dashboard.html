@@ -100,6 +100,7 @@
                         {% endif %}
                     {% endif %}
                     <a class="ex-btn ex-btn-sm" href="{{ url('exam_export', exam.key) }}"><i class="fa fa-file-excel-o"></i> {{ _('Выгрузить в Excel') }}</a>
+                    {% if length %}<a class="ex-btn ex-btn-sm" href="{{ url('exam_print', exam.key) }}" target="_blank" rel="noopener"><i class="fa fa-print"></i> {{ _('Распечатать варианты') }}</a>{% endif %}
                     <form method="post" action="{{ url('exam_to_bank', exam.key) }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm" style="width:100%"><i class="fa fa-database"></i> {{ _('Сохранить вопросы в банк') }}</button></form>
                     <form method="post" action="{{ url('exam_copy', exam.key) }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm" style="width:100%"><i class="fa fa-clone"></i> {{ _('Сделать копию') }}</button></form>
                     <form method="post" action="{{ url('exam_delete', exam.key) }}" data-confirm="{{ _('Удалить тест и все работы учеников?') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="ex-btn ex-btn-sm ex-btn-danger" style="width:100%"><i class="fa fa-trash"></i> {{ _('Удалить тест') }}</button></form>

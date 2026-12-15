@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ title }}</title>
+<style>
+    body { font: 15px/1.45 "Segoe UI", Arial, sans-serif; color: #111; margin: 0; background: #f3f4f6; }
+    .pr-bar { position: sticky; top: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 16px;
+        background: #fff; border-bottom: 1px solid #ddd; }
+    .pr-bar a, .pr-bar button { font: inherit; padding: 6px 12px; border: 1px solid #ccc; border-radius: 8px; background: #fff;
+        color: #111; text-decoration: none; cursor: pointer; }
+    .pr-bar button { background: #1e3a5f; border-color: #1e3a5f; color: #fff; }
+    .pr-page { max-width: 780px; margin: 16px auto; background: #fff; padding: 28px 36px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .pr-head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 14px; }
+    .pr-head h1 { font-size: 18px; margin: 0; }
+    .pr-name { margin: 6px 0 14px; }
+    .pr-q { margin: 0 0 14px; break-inside: avoid; }
+    .pr-q-head { font-weight: 600; }
+    .pr-q img { max-width: 100%; max-height: 260px; }
+    .pr-q pre { background: #f6f6f6; padding: 8px; white-space: pre-wrap; font-size: 13px; }
+    .pr-opts { list-style: none; padding: 0; margin: 6px 0 0 4px; }
+    .pr-opts li { margin: 2px 0; }
+    .pr-box { display: inline-block; width: 12px; height: 12px; border: 1px solid #111; margin-right: 6px; vertical-align: -1px; }
+    .pr-line { border-bottom: 1px solid #999; height: 26px; }
+    .pr-match { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; margin-top: 6px; }
+    .pr-key { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .pr-key td, .pr-key th { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+    @media print {
+        body { background: #fff; }
+        .pr-bar { display: none; }
+        .pr-page { box-shadow: none; margin: 0; padding: 0; max-width: none; break-after: page; }
+        .pr-page:last-child { break-after: auto; }
+    }
+</style>
+</head>
+<body>
+<div class="pr-bar">
+    <a href="{{ url('exam_dashboard', exam.key) }}">{{ _('Назад') }}</a>
+    <button type="button" onclick="window.print()">{{ _('Печать или PDF') }}</button>
+    {% if with_key %}<a href="?{{ 'v=%s&' % variants[0][0] if variants|length == 1 else '' }}">{{ _('Без ответов') }}</a>
+    {% else %}<a href="?{{ 'v=%s&' % variants[0][0] if variants|length == 1 else '' }}key=1">{{ _('С ответами для проверки') }}</a>{% endif %}
+</div>
+{% for number, entries in variants %}
+<div class="pr-page">
+    <div class="pr-head"><h1>{{ exam.title }}</h1><b>{{ _('Вариант %(n)s', n=number) }}</b></div>
+    <div class="pr-name">{{ _('Ф. И. О.') }} ________________________________ {{ _('Группа') }} __________</div>
+    {% for e in entries %}
+        <div class="pr-q">
+            <div class="pr-q-head">{{ loop.index }}.{% if e.scored %} <span style="font-weight:400">({{ e.points|floatformat(-1) }})</span>{% endif %}</div>
+            <div>{{ e.text|safe }}</div>
+            {% if e.image %}<img src="{{ e.image }}" alt="">{% endif %}
+            {% if e.code %}<pre>{{ e.code }}</pre>{% endif %}
+            {% if e.options %}
+                <ul class="pr-opts">{% for o in e.options %}<li><span class="pr-box"></span>{{ e.marks[loop.index0] }}) {{ o.text }}{% if o.image %}<br><img src="{{ o.image }}" alt="" style="max-height:120px">{% endif %}</li>{% endfor %}</ul>
+            {% elif e.match %}
+                <div class="pr-match">{% for left in e.match.left %}<div>{{ loop.index }}. {{ left }}</div><div>{{ 'АБВГДЕЖЗИКЛМНОП'[loop.index0] }}) {{ e.match.right[loop.index0].text }}</div>{% endfor %}</div>
+            {% elif e.fill %}
+                <div>{% for part in e.fill %}{% if part is none %}<b>______</b>{% else %}{{ part }}{% endif %}{% endfor %}</div>
+            {% elif e.letters %}
+                <div>{{ e.letters|join(' ') }}</div><div class="pr-line"></div>
+            {% else %}
+                <div class="pr-line"></div>{% if e.multiline %}<div class="pr-line"></div><div class="pr-line"></div>{% endif %}
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% endfor %}
+{% if with_key %}
+<div class="pr-page">
+    <div class="pr-head"><h1>{{ _('Ответы') }}</h1><b>{{ exam.title }}</b></div>
+    {% for number, entries in variants %}
+        <h3>{{ _('Вариант %(n)s', n=number) }}</h3>
+        <table class="pr-key"><tbody>
+        {% for e in entries %}<tr><td style="width:40px">{{ loop.index }}</td><td>{% if e.options and e.type in ('single', 'multi', 'truefalse', 'code') %}{% set keys = e.key.get('correct') or [] %}{% for o in e.options %}{% if o.id in keys %}{{ e.marks[loop.index0] }} {% endif %}{% endfor %}· {% endif %}{{ e.correct or '—' }}</td></tr>{% endfor %}
+        </tbody></table>
+    {% endfor %}
+</div>
+{% endif %}
+</body>
+</html>

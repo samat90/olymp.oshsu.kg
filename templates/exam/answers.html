@@ -63,7 +63,7 @@
                             <td><a href="{{ url('exam_attempt', exam.key, attempt.id) }}">{{ attempt.name }}</a></td>
                             <td class="ex-muted ex-nowrap">{{ attempt.started|date('H:i') }}{% if attempt.deadline %}–{{ attempt.deadline|date('H:i') }}{% endif %}</td>
                             <td>{% if attempt.events %}<span class="ex-badge ex-badge-warn"><i class="fa fa-eye"></i> {{ attempt.events }}</span>{% endif %}</td>
-                            <td class="ex-right"><form method="post" action="{{ url('exam_finish_attempt', exam.key, attempt.id) }}" data-confirm="{{ _('Завершить попытку ученика? Сохранённые ответы будут проверены.') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ request.get_full_path() }}"><button type="submit" class="ex-btn ex-btn-sm">{{ _('Сдать работу') }}</button></form></td>
+                            <td class="ex-right">{% if not is_assistant %}<form method="post" action="{{ url('exam_finish_attempt', exam.key, attempt.id) }}" data-confirm="{{ _('Завершить попытку ученика? Сохранённые ответы будут проверены.') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ request.get_full_path() }}"><button type="submit" class="ex-btn ex-btn-sm">{{ _('Сдать работу') }}</button></form>{% endif %}</td>
                         </tr>
                     {% endfor %}
                 </tbody></table></div>
@@ -129,7 +129,7 @@
     {% elif sub == 'review' %}
         <div class="ex-actions" style="margin-bottom:12px">
             {% if cfg.ai_check != 'off' and ai_failed %}
-                <form method="post" action="{{ url('exam_ai_recheck', exam.key) }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="next" value="?tab=review"><button type="submit" class="ex-btn ex-btn-sm"><i class="fa fa-refresh"></i> {{ _('Проверить ИИ ещё раз (%(n)s)', n=ai_failed) }}</button></form>
+                {% if not is_assistant %}<form method="post" action="{{ url('exam_ai_recheck', exam.key) }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="next" value="?tab=review"><button type="submit" class="ex-btn ex-btn-sm"><i class="fa fa-refresh"></i> {{ _('Проверить ИИ ещё раз (%(n)s)', n=ai_failed) }}</button></form>{% endif %}
             {% endif %}
             {% if cfg.ai_check != 'off' %}
                 {% if queue|rejectattr('ai_points', 'none')|list %}<form method="post" action="{{ url('exam_accept_ai', exam.key) }}" data-confirm="{{ _('Принять все баллы ИИ?') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="next" value="?tab=review"><button type="submit" class="ex-btn ex-btn-sm"><i class="fa fa-check"></i> {{ _('Принять все баллы ИИ') }}</button></form>{% endif %}
@@ -196,7 +196,7 @@
                     </details>
                     <div class="ex-small" style="margin-top:6px">{{ _('Баллы: %(p)s из %(m)s', p=answer.points|floatformat(-1), m=appeal.entry.points|floatformat(-1)) }}</div>
                     <div class="ex-answer" style="background:none;border:1px solid var(--ui-border)"><b>{{ _('Ученик:') }}</b> {{ appeal.text }}</div>
-                    {% if appeal.status == 'open' %}
+                    {% if appeal.status == 'open' and not is_assistant %}
                         <form method="post" action="{{ url('exam_reply_appeal', exam.key, appeal.id) }}" class="ex-form" style="margin-top:10px">
                             <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
                             <textarea name="reply" rows="2" maxlength="2000" required placeholder="{{ _('Ответ ученику') }}" aria-label="{{ _('Ответ ученику') }}"></textarea>
@@ -206,7 +206,7 @@
                                 <button type="submit" name="decision" value="reject" class="ex-btn ex-btn-sm">{{ _('Отклонить') }}</button>
                             </div>
                         </form>
-                    {% else %}
+                    {% elif appeal.status != 'open' %}
                         <div class="ex-answer" style="background:none"><b>{{ _('Ответ:') }}</b> {{ appeal.reply }}</div>
                     {% endif %}
                 </div>

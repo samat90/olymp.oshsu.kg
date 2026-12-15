@@ -21,11 +21,13 @@
 </div>
 {% include "exam/_share.html" %}
 <div class="ex-tabs" role="navigation" aria-label="{{ _('Разделы теста') }}">
+    {% if not is_assistant %}
     <a href="{{ url('exam_dashboard', exam.key) }}" class="{{ 'ex-on' if tab == 'overview' }}">{{ _('Обзор') }}</a>
     <a href="{{ url('exam_questions', exam.key) }}" class="{{ 'ex-on' if tab == 'questions' }}">{{ _('Вопросы') }}</a>
     <a href="{{ url('exam_settings', exam.key) }}" class="{{ 'ex-on' if tab == 'settings' }}">{{ _('Настройки') }}</a>
+    {% endif %}
     <a href="{{ url('exam_answers', exam.key) }}" class="{{ 'ex-on' if tab == 'answers' }}">{{ _('Ответы') }}{% if counts.review or counts.appeals %}<span class="ex-count">{{ counts.review + counts.appeals }}</span>{% endif %}</a>
-    {% if exam.mode == 'live' %}<a href="{{ url('exam_live', exam.key) }}" class="{{ 'ex-on' if tab == 'live' }}">{{ _('Вживую') }}</a>{% endif %}
+    {% if exam.mode == 'live' and not is_assistant %}<a href="{{ url('exam_live', exam.key) }}" class="{{ 'ex-on' if tab == 'live' }}">{{ _('Вживую') }}</a>{% endif %}
 </div>
 <script>(function () {
     var on = document.querySelector('.ex-tabs .ex-on'), bar = on && on.parentNode;

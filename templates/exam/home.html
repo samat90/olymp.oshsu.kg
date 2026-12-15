@@ -119,6 +119,20 @@
                 </div>
             {% endif %}
 
+            {% if assisting %}
+                <h2 style="margin-top:18px">{{ _('Помогаю проверять') }}</h2>
+                <div class="ex-list">
+                    {% for exam in assisting %}
+                        <div class="ex-item">
+                            <div class="ex-item-main">
+                                <a class="ex-item-title" href="{{ url('exam_answers', exam.key) }}">{{ exam.title }}</a>
+                                <div class="ex-item-meta"><span>{{ exam.author.user.get_full_name() or exam.author.user.username }}</span></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
             {% if works %}
                 <h2 style="margin-top:18px">{{ _('Мои результаты') }}</h2>
                 <div class="ex-list">

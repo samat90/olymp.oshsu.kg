@@ -69,13 +69,14 @@ LANGUAGES = ('', 'ru', 'ky', 'en')     # '': the language the student chose on t
 MAX_QUESTION_SECONDS = 600
 MAX_REMIND_HOURS = 72
 MAX_VARIANTS = 30          # fixed variants (tickets) of one test
-MAX_MATERIAL = 20000       # characters of the text to read before the questions
+MAX_MATERIAL = 20000
+MAX_ASSISTANTS = 10       # characters of the text to read before the questions
 LEVELS = (Question.EASY, Question.MEDIUM, Question.HARD)
 MANY_VARIANTS = 10 ** 6    # more different sets than this are shown as "more than"
 
 BASE = {
     # general
-    'guests': False, 'access': 'link', 'allowed': [], 'password': '', 'attempts': 1, 'policy': 'best',
+    'guests': False, 'access': 'link', 'allowed': [], 'assistants': [], 'password': '', 'attempts': 1, 'policy': 'best',
     'duration': 0, 'closed_text': '', 'required_all': False, 'require_name': False, 'question_seconds': 0,
     'variants': 0, 'baseline': '', 'material': '', 'material_video': '', 'anonymous': False,
     # presentation
@@ -126,7 +127,7 @@ class ExamError(Exception):
 # ---------------------------------------------------------------- settings
 
 def preset(kind):
-    cfg = dict(BASE, thresholds=dict(THRESHOLDS), allowed=[])
+    cfg = dict(BASE, thresholds=dict(THRESHOLDS), allowed=[], assistants=[])
     cfg.update(PRESETS.get(kind, {}))
     if cfg['protection'] == 'off':
         for item in PROTECTION_ITEMS:
@@ -195,6 +196,8 @@ def clean_settings(raw, kind='control', base=None):
         cfg['material_video'] = link if link and youtube.parse(link) else ''
     if 'allowed' in raw:
         cfg['allowed'] = clean_usernames(raw['allowed'])
+    if 'assistants' in raw:
+        cfg['assistants'] = clean_usernames(raw['assistants'])[:MAX_ASSISTANTS]
     thresholds = raw.get('thresholds')
     if isinstance(thresholds, dict):
         five = _int(thresholds.get('5'), 1, 100, cfg['thresholds']['5'])
@@ -311,6 +314,18 @@ def same_for_all(rows):
 
 def fixed_seed(exam, number):
     return '%s:v%d' % (exam.key, number)
+
+
+def print_variants(exam, cfg, numbers):
+    """The variants for paper: [(number, [entry])]; the same tickets the students get online."""
+    letters = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ'
+    result = []
+    for number in numbers:
+        entries = build_variant(exam, fixed_seed(exam, number), cfg)
+        for entry in entries:
+            entry['marks'] = [letters[n] if n < len(letters) else str(n + 1) for n in range(len(entry['options']))]
+        result.append((number, entries))
+    return result
 
 
 def next_variant_no(exam, cfg):

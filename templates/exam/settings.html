@@ -71,6 +71,11 @@
                 <label for="f-allowed">{{ _('Логины учеников') }}</label>
                 <textarea id="f-allowed" name="allowed" rows="3" placeholder="{{ _('Через запятую или с новой строки') }}">{{ cfg.allowed|join('\n') }}</textarea>
             </div>
+            <div class="ex-field">
+                <label for="f-assistants">{{ _('Помощники') }}</label>
+                <input type="text" id="f-assistants" name="assistants" maxlength="1200" value="{{ cfg.assistants|join(', ') }}" placeholder="{{ _('Логины через запятую') }}" autocomplete="off">
+                <div class="ex-hint">{{ _('Проверяют ответы и видят нарушения, настройки не меняют') }}</div>
+            </div>
             {{ check('guests', _('Можно без входа на сайт')) }}
             {{ check('anonymous', _('Анонимно'), _('Имена не спрашиваются и не показываются')) }}
             <div class="ex-two">

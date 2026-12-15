@@ -103,6 +103,16 @@ class Exam(models.Model):
             return True
         return self.author_id == user.profile.id and user.profile.has_teacher_right('tests')
 
+    def is_assistant(self, user):
+        """An assistant checks open answers and sees the violations, but does not change the test."""
+        if not user.is_authenticated or self.is_deleted:
+            return False
+        names = (self.settings or {}).get('assistants') or []
+        return user.username.lower() in {str(n).lower() for n in names}
+
+    def can_check(self, user):
+        return self.can_edit(user) or self.is_assistant(user)
+
     def window_open(self, now=None):
         now = now or timezone.now()
         if self.opens_at and now < self.opens_at:

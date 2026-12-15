@@ -14409,3 +14409,36 @@ msgstr "The answer is already accepted."
 
 msgid "Рост: %s"
 msgstr "Growth: %s"
+
+msgid "Распечатать варианты"
+msgstr "Print variants"
+
+msgid "Помогаю проверять"
+msgstr "I help to check"
+
+msgid "Печать или PDF"
+msgstr "Print or PDF"
+
+msgid "Без ответов"
+msgstr "Without answers"
+
+msgid "С ответами для проверки"
+msgstr "With answers for checking"
+
+msgid "Ф. И. О."
+msgstr "Full name"
+
+msgid "Помощники"
+msgstr "Assistants"
+
+msgid "Логины через запятую"
+msgstr "Logins separated by commas"
+
+msgid "Проверяют ответы и видят нарушения, настройки не меняют"
+msgstr "They check answers and see violations, but do not change settings"
+
+msgid "Печать: %s"
+msgstr "Print: %s"
+
+msgid "Помощников не больше %(n)s"
+msgstr "No more than %(n)s assistants"

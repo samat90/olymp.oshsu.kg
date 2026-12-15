@@ -114,7 +114,8 @@ class MaterialTest(ExamPartsBase):
         cfg = exams.clean_settings({'material_video': 'https://youtu.be/dQw4w9WgXcQ?t=30'}, 'material')
         self.assertTrue(cfg['material_video'])
         self.assertEqual(exams.material_of(cfg)['video'], {'id': 'dQw4w9WgXcQ', 'start': 30})
-        self.assertEqual(exams.clean_settings({'material_video': 'https://example.com/x'}, 'material')['material_video'], '')
+        other = exams.clean_settings({'material_video': 'https://example.com/x'}, 'material')
+        self.assertEqual(other['material_video'], '')
 
 
 class AnonymousTest(ExamPartsBase):
@@ -166,7 +167,8 @@ class GrowthTest(ExamPartsBase):
         self.assertAlmostEqual(before, 33.3, places=0)
         self.assertEqual(after, 100)
         self.assertEqual(report['topics'], [('Дроби', 33, 100)])
-        self.assertContains(client.get(reverse('exam_answers', args=[final.key])), reverse('exam_growth', args=[final.key]))
+        answers = client.get(reverse('exam_answers', args=[final.key]))
+        self.assertContains(answers, reverse('exam_growth', args=[final.key]))
 
     def test_baseline_must_be_own_test(self):
         final = self.exam('final')

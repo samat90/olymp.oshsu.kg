@@ -1,12 +1,14 @@
 """Section "Тесты": the teacher's tests (questions, settings, results, checking, live mode, export) and the
 student's side (entering by code or link, taking a test, the result, appeals)."""
 import json
+import operator
 import secrets
 from datetime import datetime
-from functools import wraps
+from functools import reduce, wraps
 from io import BytesIO
 
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.core import signing
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -72,9 +74,9 @@ def teacher_only(view):
     return wrapper
 
 
-def own_exam(request, key):
+def own_exam(request, key, check=False):
     exam = Exam.objects.select_related('pool', 'group', 'author__user').filter(key=key, is_deleted=False).first()
-    if exam is None or not exam.can_edit(request.user):
+    if exam is None or not (exam.can_check(request.user) if check else exam.can_edit(request.user)):
         raise Http404()
     return exam
 
@@ -85,6 +87,16 @@ def exam_view(view):
     @login_required
     def wrapper(request, key, *args, **kwargs):
         exam = own_exam(request, key)
+        return view(request, exam, *args, **kwargs)
+    return wrapper
+
+
+def check_view(view):
+    """A page of checking: the author, an admin or an assistant of the test."""
+    @wraps(view)
+    @login_required
+    def wrapper(request, key, *args, **kwargs):
+        exam = own_exam(request, key, check=True)
         return view(request, exam, *args, **kwargs)
     return wrapper
 
@@ -136,6 +148,8 @@ def home(request):
                 attempt__status__in=ExamAttempt.DONE).values('attempt__exam_id').annotate(c=Count('id'))
                 .values_list('attempt__exam_id', 'c'))
         context['works'] = my_works(request.profile)
+        context['assisting'] = Exam.objects.filter(is_deleted=False, settings__assistants__contains=[user.username]) \
+            .exclude(author=request.profile).select_related('author__user').order_by('-updated')[:30]
         context['is_admin'] = Exam.is_admin(user)
     return render(request, 'exam/home.html', context)
 
@@ -207,7 +221,7 @@ def dashboard_context(request, exam, tab):
         'exam': exam, 'cfg': cfg, 'tab': tab, 'kind_name': exams.KIND_NAMES.get(exam.kind, exam.kind),
         'link': request.build_absolute_uri(reverse('exam_start', args=[exam.code])),
         'questions_count': exam.pool.questions.count(), 'blocks': exam.blocks.exists(),
-        'counts': exams.overview(exam),
+        'counts': exams.overview(exam), 'is_assistant': not exam.can_edit(request.user),
     }
 
 
@@ -302,6 +316,19 @@ def template_delete(request, template_id):
 
 
 @exam_view
+def print_page(request, exam):
+    cfg = exams.settings_of(exam)
+    count = cfg.get('variants') or 1
+    one = request.GET.get('v', '')
+    numbers = [int(one)] if one.isdigit() and 1 <= int(one) <= count else list(range(1, count + 1))
+    variants = exams.print_variants(exam, cfg, numbers)
+    return render(request, 'exam/print.html', {
+        'exam': exam, 'cfg': cfg, 'variants': variants, 'with_key': request.GET.get('key') == '1',
+        'title': _('Печать: %s') % exam.title,
+    })
+
+
+@exam_view
 def growth_page(request, exam):
     context = dashboard_context(request, exam, 'answers')
     report = exams.growth(exam, context['cfg'])
@@ -329,10 +356,20 @@ def save_settings(request, exam):
         raw[flag] = post.get(flag) == 'on'
     raw['thresholds'] = {'5': post.get('t5'), '4': post.get('t4'), '3': post.get('t3')}
     raw['allowed'] = post.get('allowed', '')
+    names = exams.clean_usernames(post.get('assistants', ''))
+    if len(names) > exams.MAX_ASSISTANTS:
+        return _('Помощников не больше %(n)s') % {'n': exams.MAX_ASSISTANTS}
+    found = {u.lower(): u for u in User.objects.filter(
+        reduce(operator.or_, (Q(username__iexact=n) for n in names), Q(pk__in=[]))).values_list('username', flat=True)}
+    missing = [n for n in names if n.lower() not in found]
+    if missing:
+        return _('Нет пользователя: %s') % ', '.join(missing[:3])
+    raw['assistants'] = [found[n.lower()] for n in names if found[n.lower()] != exam.author.user.username]
     raw['baseline'] = post.get('baseline', '') if Exam.objects.filter(
         author_id=exam.author_id, key=post.get('baseline', ''), is_deleted=False).exclude(id=exam.id).exists() else ''
     if kind != exam.kind and post.get('apply_preset') == 'on':
         cfg = exams.preset(kind)
+        cfg['assistants'] = raw['assistants']
     else:
         cfg = exams.clean_settings(raw, kind, base=exams.settings_of(exam))
     opens, closes = parse_time(post.get('opens_at')), parse_time(post.get('closes_at'))
@@ -454,7 +491,7 @@ def journal(request, exam):
 
 # ---------------------------------------------------------------- results
 
-@exam_view
+@check_view
 def answers(request, exam):
     exams.close_overdue(exam)
     exam_ai.resume_waiting(exam)
@@ -555,7 +592,7 @@ def own_attempt(exam, attempt_id):
     return get_object_or_404(ExamAttempt.objects.select_related('profile__user'), id=attempt_id, exam=exam)
 
 
-@exam_view
+@check_view
 def attempt_page(request, exam, attempt_id):
     attempt = own_attempt(exam, attempt_id)
     if exams.overdue(attempt):
@@ -577,7 +614,7 @@ def attempt_page(request, exam, attempt_id):
     return render(request, 'exam/attempt.html', context)
 
 
-@exam_view
+@check_view
 @require_POST
 def grade(request, exam, answer_id):
     answer = get_object_or_404(ExamAnswer.objects.select_related('attempt'), id=answer_id, attempt__exam=exam)
@@ -599,7 +636,7 @@ def grade(request, exam, answer_id):
     return back_to(request, exam, 'review')
 
 
-@exam_view
+@check_view
 @require_POST
 def accept_ai(request, exam):
     """All AI suggestions of the review queue (or of one question) become the points."""
@@ -664,7 +701,7 @@ def reply_appeal(request, exam, appeal_id):
     return back_to(request, exam, 'appeals')
 
 
-@exam_view
+@check_view
 def export(request, exam):
     """Excel: the results, every answer, the recorded events."""
     from openpyxl import Workbook
