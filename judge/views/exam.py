@@ -265,6 +265,8 @@ def settings_page(request, exam):
         'block_rows': block_rows, 'difficulties': QuizQuestion.DIFFICULTIES,
         'variant_count': exams.variant_count(block_rows), 'many_variants': exams.MANY_VARIANTS,
         'same_blocks': exams.same_for_all(block_rows),
+        'baselines': Exam.objects.filter(author_id=exam.author_id, is_deleted=False).exclude(id=exam.id)
+        .order_by('-updated').values_list('key', 'title')[:100],
         'templates': ExamTemplate.objects.filter(author=request.profile), 'template_saved': request.GET.get('template'),
         'topics': sorted(set(exam.pool.questions.exclude(topic='').values_list('topic', flat=True)) |
                          set(bank_topics(exam.author))),
@@ -299,6 +301,16 @@ def template_delete(request, template_id):
     return redirect(safe_next(request, reverse('exam_home')))
 
 
+@exam_view
+def growth_page(request, exam):
+    context = dashboard_context(request, exam, 'answers')
+    report = exams.growth(exam, context['cfg'])
+    if report is None:
+        return redirect(reverse('exam_settings', args=[exam.key]) + '#f-baseline')
+    context.update({'title': _('Рост: %s') % exam.title, 'report': report})
+    return render(request, 'exam/growth.html', context)
+
+
 def bank_topics(profile):
     bank = exams.bank_of(profile, create=False)
     if bank is None:
@@ -317,6 +329,8 @@ def save_settings(request, exam):
         raw[flag] = post.get(flag) == 'on'
     raw['thresholds'] = {'5': post.get('t5'), '4': post.get('t4'), '3': post.get('t3')}
     raw['allowed'] = post.get('allowed', '')
+    raw['baseline'] = post.get('baseline', '') if Exam.objects.filter(
+        author_id=exam.author_id, key=post.get('baseline', ''), is_deleted=False).exclude(id=exam.id).exists() else ''
     if kind != exam.kind and post.get('apply_preset') == 'on':
         cfg = exams.preset(kind)
     else:
@@ -749,6 +763,8 @@ def live_payload(exam):
         entry = sample.variant[index]
         type_name = str(dict(QuizQuestion.TYPES).get(entry['type'], entry['type']))
         data['question'] = {'text': entry['text'], 'type': type_name, 'points': entry['points']}
+        if exams.settings_of(exam)['show_chart']:
+            data['chart'] = exams.live_chart(exam, index, entry)
     return data
 
 
@@ -1056,7 +1072,9 @@ def go(request, code):
     if profile is None:
         name = ' '.join(request.POST.get('name', '').split())[:120]
         group = ' '.join(request.POST.get('group', '').split())[:60]
-        if len(name) < 3:
+        if cfg['anonymous']:
+            name = group = ''
+        elif len(name) < 3:
             return redirect(back + '?error=' + _('Укажите фамилию и имя'))
         if not token:
             token = secrets.token_urlsafe(18)
@@ -1095,18 +1113,30 @@ def take(request, code):
     live = exam.mode == Exam.LIVE
     if cfg['question_seconds'] and not live:
         exams.open_question(attempt, attempt.position)
-    saved = {a.index: a.value for a in attempt.answers.all()}
+    saved_answers = list(attempt.answers.all())
+    saved = {a.index: a.value for a in saved_answers}
     total = len(attempt.variant)
+    shown_total = (attempt.plan or {}).get('total') or total if cfg['adaptive'] and not live else total
+    feedback = {}
+    if cfg['instant_feedback'] and not live:
+        for answer in saved_answers:
+            if 0 <= answer.index < total:
+                item = exams.feedback_of(answer, attempt.variant[answer.index])
+                if item:
+                    feedback[str(answer.index)] = item
     config = {
         'code': exam.code, 'title': exam.title,
-        'questions': [exams.public_entry(e, i, total) for i, e in enumerate(attempt.variant)],
+        'questions': [exams.public_entry(e, i, shown_total) for i, e in enumerate(attempt.variant)],
+        'total': shown_total, 'feedback': feedback,
+        'material': exams.material_of(cfg), 'materialRead': 'm' in (attempt.timing or {}),
         'answers': {str(k): exams.match_to_page(attempt.variant[k], v) for k, v in saved.items()
                     if 0 <= k < total},
         'position': attempt.position,
         'left': max(int((attempt.deadline - timezone.now()).total_seconds()), 0) if attempt.deadline else None,
         'settings': {k: cfg[k] for k in ('one_per_page', 'navigation', 'progress', 'required_all', 'fullscreen',
                                          'watermark', 'no_copy', 'track_leave', 'printscreen', 'protection',
-                                         'show_violations', 'theme', 'blur', 'question_seconds')},
+                                         'show_violations', 'theme', 'blur', 'question_seconds',
+                                         'instant_feedback', 'adaptive')},
         'questionLeft': exams.shown_left(exams.live_question_left(exam, cfg) if live else
                                          exams.question_left(attempt, attempt.position, cfg)),
         'watermark': watermark_text(request, attempt),
@@ -1141,7 +1171,12 @@ def answer_api(request, code):
         answer = exams.save_answer(attempt, index, body.get('value'), body.get('time_ms'), body.get('signals'))
     except ExamError as e:
         return json_error(e, 409 if attempt.status != ExamAttempt.ACTIVE else 400)
-    return JsonResponse({'ok': True, 'index': answer.index})
+    data = {'ok': True, 'index': answer.index}
+    if getattr(answer, 'feedback', None):
+        data['feedback'] = answer.feedback
+    if getattr(answer, 'next_entry', None):
+        data['next'] = answer.next_entry
+    return JsonResponse(data)
 
 
 @require_POST
@@ -1152,6 +1187,9 @@ def event_api(request, code):
         return JsonResponse({'ok': False})
     body = read_json(request)
     kind = body.get('kind')
+    if kind == 'read':
+        exams.mark_read(attempt)
+        return JsonResponse({'ok': True})
     if kind not in EVENT_KINDS:
         return json_error(_('Неизвестное событие'))
     exams.record_event(attempt, kind, str(body.get('detail') or '')[:200], exams.ip_of(request))

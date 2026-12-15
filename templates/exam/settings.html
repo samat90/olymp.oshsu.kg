@@ -72,6 +72,7 @@
                 <textarea id="f-allowed" name="allowed" rows="3" placeholder="{{ _('Через запятую или с новой строки') }}">{{ cfg.allowed|join('\n') }}</textarea>
             </div>
             {{ check('guests', _('Можно без входа на сайт')) }}
+            {{ check('anonymous', _('Анонимно'), _('Имена не спрашиваются и не показываются')) }}
             <div class="ex-two">
                 <div class="ex-field">
                     <label for="f-opens">{{ _('Начало') }}</label>
@@ -117,6 +118,9 @@
                     {{ check('progress', _('Показывать прогресс')) }}
                     {{ check('required_all', _('Все вопросы обязательны')) }}
                     {{ check('require_name', _('Требовать фамилию и имя в профиле')) }}
+                    {{ check('instant_feedback', _('Разбор сразу после ответа')) }}
+                    {{ check('adaptive', _('Адаптивный порядок'), _('После верного ответа вопрос сложнее, после неверного проще')) }}
+                    {{ check('show_chart', _('Ответы на экране проектора')) }}
                 </div>
                 <div>
                     {{ select('navigation', _('Переход между вопросами'), [('free', _('Свободный')), ('forward', _('Только вперёд'))]) }}
@@ -128,6 +132,14 @@
                         <div class="ex-hint">{{ _('0 — без ограничения') }}</div>
                     </div>
                 </div>
+            </div>
+            <div class="ex-field">
+                <label for="f-material">{{ _('Материал перед вопросами') }}</label>
+                <textarea id="f-material" name="material" maxlength="20000" rows="4" placeholder="{{ _('Текст для чтения') }}">{{ cfg.material }}</textarea>
+            </div>
+            <div class="ex-field">
+                <label for="f-video">{{ _('Видео перед вопросами') }}</label>
+                <input type="url" id="f-video" name="material_video" maxlength="300" value="{{ cfg.material_video }}" placeholder="https://www.youtube.com/watch?v=...">
             </div>
             <div class="ex-field">
                 <label for="f-after">{{ _('Сообщение после завершения') }}</label>
@@ -163,6 +175,14 @@
                 {{ select('show_when', _('Когда'), [('submit', _('Сразу после сдачи')), ('close', _('После закрытия теста')), ('checked', _('После проверки'))]) }}
             </div>
             {{ check('notify_graded', _('Уведомить ученика, когда работа проверена')) }}
+            <div class="ex-field">
+                <label for="f-baseline">{{ _('Сравнить с тестом') }}</label>
+                <select id="f-baseline" name="baseline">
+                    <option value="">{{ _('Не сравнивать') }}</option>
+                    {% for key, title in baselines %}<option value="{{ key }}"{% if cfg.baseline == key %} selected{% endif %}>{{ title }}</option>{% endfor %}
+                </select>
+                <div class="ex-hint">{{ _('Отчёт о росте по ученикам и темам') }}</div>
+            </div>
             <div class="ex-two">
                 {{ check('appeals', _('Разрешить апелляции')) }}
                 <div class="ex-field">

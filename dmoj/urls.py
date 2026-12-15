@@ -322,6 +322,7 @@ urlpatterns = [
         path('<str:key>/questions/', exam_views.questions, name='exam_questions'),
         path('<str:key>/settings/', exam_views.settings_page, name='exam_settings'),
         path('<str:key>/template/', exam_views.template_save, name='exam_template_save'),
+        path('<str:key>/growth/', exam_views.growth_page, name='exam_growth'),
         path('<str:key>/toggle/', exam_views.toggle, name='exam_toggle'),
         path('<str:key>/delete/', exam_views.delete, name='exam_delete'),
         path('<str:key>/copy/', exam_views.duplicate, name='exam_copy'),

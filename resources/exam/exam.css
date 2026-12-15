@@ -350,3 +350,24 @@
     .ex-share-side { flex-basis: 100%; }
     .ex-share-actions .ex-btn { flex: 1 1 100%; }
 }
+
+/* Self-check with explanation, study material, live chart, growth report */
+.ex-check-btn { margin-top: 10px; }
+.ex-locked { border: 0; margin: 0; padding: 0; min-width: 0; opacity: .85; }
+.ex-feedback { margin-top: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid; font-size: 14px; display: grid; gap: 4px; }
+.ex-feedback-good { background: rgba(11, 122, 114, .1); border-color: rgba(11, 122, 114, .35); color: #0b7a72; }
+.ex-feedback-bad { background: rgba(180, 35, 24, .08); border-color: rgba(180, 35, 24, .3); color: #b42318; }
+:root[data-theme="dark"] .ex-feedback-good, :root[data-theme="dark"] .ex-good { color: #5fd3c8; }
+:root[data-theme="dark"] .ex-feedback-bad, :root[data-theme="dark"] .ex-bad { color: #ff8a80; }
+.ex-feedback-text { color: var(--ui-text, #1f2937); }
+.ex-material summary { cursor: pointer; font-weight: 600; }
+.ex-material-text { line-height: 1.6; overflow-wrap: anywhere; }
+.ex-material-text img { max-width: 100%; height: auto; }
+.ex-chart { display: grid; gap: 8px; max-width: 720px; margin: 14px auto 0; text-align: left; }
+.ex-chart-row { display: grid; grid-template-columns: minmax(80px, 30%) 1fr 36px; gap: 10px; align-items: center; }
+.ex-chart-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-chart-track { height: 22px; border-radius: 6px; background: var(--ui-surface-2, #f3f4f6); overflow: hidden; }
+.ex-chart-fill { display: block; height: 100%; background: var(--ui-primary, #1e3a5f); transition: width .3s; }
+.ex-chart-row b { text-align: right; }
+.ex-good { color: #0b7a72; font-weight: 600; }
+.ex-bad { color: #b42318; font-weight: 600; }

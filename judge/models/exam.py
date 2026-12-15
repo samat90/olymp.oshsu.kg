@@ -176,6 +176,8 @@ class ExamAttempt(models.Model):
     position = models.PositiveSmallIntegerField(verbose_name=_('current question'), default=0)
     # {'<question number>': unix time it was first shown}, for the time limit of one question.
     timing = models.JSONField(verbose_name=_('question times'), default=dict, blank=True)
+    # An adaptive test: {'total': questions in all, 'level': difficulty of the last question}.
+    plan = models.JSONField(verbose_name=_('adaptive plan'), default=dict, blank=True)
     auto_score = models.FloatField(verbose_name=_('points by automatic checking'), default=0)
     score = models.FloatField(verbose_name=_('points'), default=0)
     max_score = models.FloatField(verbose_name=_('maximum points'), default=0)
@@ -198,6 +200,8 @@ class ExamAttempt(models.Model):
 
     @property
     def name(self):
+        if (self.exam.settings or {}).get('anonymous'):
+            return _('Участник %(n)s') % {'n': self.id}
         if self.profile_id:
             user = self.profile.user
             full = ' '.join(part for part in (user.last_name, user.first_name) if part)

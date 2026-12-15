@@ -14,6 +14,7 @@
             <div id="lv-timer" hidden><b id="lv-left">0</b>{{ _('Секунд') }}</div>
         </div>
         <div class="ex-live-q" id="lv-question"></div>
+        <div class="ex-chart" id="lv-chart" hidden></div>
         <div class="ex-actions" style="justify-content:center">
             <button type="button" class="ex-btn ex-btn-primary ex-btn-lg" data-act="start" id="lv-start">{{ _('Начать') }}</button>
             <button type="button" class="ex-btn ex-btn-lg" data-act="prev" id="lv-prev"><i class="fa fa-angle-left"></i> {{ _('Назад') }}</button>
@@ -38,7 +39,34 @@ document.addEventListener('DOMContentLoaded', function () {
         if (leftAt != null) $('lv-left').textContent = Math.max(0, Math.round((leftAt - Date.now()) / 1000));
         setTimeout(countdown, 500);
     }
+    function chart(rows) {
+        var box = $('lv-chart');
+        box.hidden = !rows || !rows.length;
+        box.textContent = '';
+        if (box.hidden) return;
+        var top = Math.max.apply(null, rows.map(function (r) { return r.count; }).concat([1]));
+        rows.forEach(function (r) {
+            var row = document.createElement('div');
+            row.className = 'ex-chart-row';
+            var label = document.createElement('span');
+            label.className = 'ex-chart-label';
+            label.textContent = r.text;
+            var track = document.createElement('span');
+            track.className = 'ex-chart-track';
+            var fill = document.createElement('span');
+            fill.className = 'ex-chart-fill';
+            fill.style.width = (100 * r.count / top) + '%';
+            track.appendChild(fill);
+            var n = document.createElement('b');
+            n.textContent = r.count;
+            row.appendChild(label);
+            row.appendChild(track);
+            row.appendChild(n);
+            box.appendChild(row);
+        });
+    }
     function show(data) {
+        chart(data.status === 'question' ? data.chart : null);
         leftAt = data.status === 'question' && data.left != null ? Date.now() + data.left * 1000 : null;
         $('lv-timer').hidden = leftAt == null;
         $('lv-joined').textContent = data.writing != null ? data.joined : 0;

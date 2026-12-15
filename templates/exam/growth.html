@@ -1,0 +1,44 @@
+{% extends "exam/base.html" %}
+
+{% block body %}
+<div class="ex">
+    {% include "exam/_tabs.html" %}
+    <div class="ex-head" style="margin-top:0">
+        <div class="ex-crumb"><a href="{{ url('exam_answers', exam.key) }}"><i class="fa fa-angle-left"></i> {{ _('Ответы') }}</a></div>
+        <span class="ex-muted ex-small">{{ _('Сравнение с тестом') }} <a href="{{ url('exam_dashboard', report.base.key) }}">{{ report.base.title }}</a></span>
+    </div>
+    {% if report.rows %}
+        <div class="ex-stats">
+            <div class="ex-stat"><b>{{ report.rows|length }}</b><span>{{ _('Прошли оба теста') }}</span></div>
+            <div class="ex-stat"><b>{{ report.average[0]|floatformat(-1) }}%</b><span>{{ _('было') }}</span></div>
+            <div class="ex-stat"><b>{{ report.average[1]|floatformat(-1) }}%</b><span>{{ _('стало') }}</span></div>
+        </div>
+        <div class="ex-card ex-card-tight">
+            <div class="ex-table-wrap"><table class="ex-table">
+                <thead><tr><th>{{ _('Ученик') }}</th><th class="ex-num">{{ _('Было, %%') }}</th><th class="ex-num">{{ _('Стало, %%') }}</th><th class="ex-num">{{ _('Рост') }}</th></tr></thead>
+                <tbody>
+                {% for name, before, after, change in report.rows %}
+                    <tr><td>{{ name }}</td><td class="ex-num">{{ before|floatformat(-1) }}</td><td class="ex-num">{{ after|floatformat(-1) }}</td>
+                        <td class="ex-num {{ 'ex-good' if change > 0 else 'ex-bad' if change < 0 }}">{{ '+' if change > 0 }}{{ change|floatformat(-1) }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table></div>
+        </div>
+        {% if report.topics %}
+            <div class="ex-card ex-card-tight">
+                <h3>{{ _('По темам') }}</h3>
+                <div class="ex-table-wrap"><table class="ex-table">
+                    <thead><tr><th>{{ _('Тема') }}</th><th class="ex-num">{{ _('Было, %%') }}</th><th class="ex-num">{{ _('Стало, %%') }}</th></tr></thead>
+                    <tbody>
+                    {% for topic, before, after in report.topics %}
+                        <tr><td>{{ topic or _('Без темы') }}</td><td class="ex-num">{{ before if before is not none else '—' }}</td><td class="ex-num">{{ after if after is not none else '—' }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="ex-card ex-empty">{{ _('Пока никто не прошёл оба теста.') }}</div>
+    {% endif %}
+</div>
+{% endblock %}

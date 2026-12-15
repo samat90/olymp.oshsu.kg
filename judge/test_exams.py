@@ -423,7 +423,7 @@ class ExamFlowTest(TestCase):
         self.assertTrue(response.url.endswith(reverse('exam_take', args=[exam.code])))
 
     def test_guest(self):
-        exam = make_exam(self.teacher, 'survey', guests=True, fullscreen=False)
+        exam = make_exam(self.teacher, 'survey', guests=True, fullscreen=False, anonymous=False)
         poll = add(exam.pool, Q.POLL, [('Да', False), ('Нет', False)])
         client = Client()
         response = client.post(reverse('exam_go', args=[exam.code]), {'name': 'Ай'})

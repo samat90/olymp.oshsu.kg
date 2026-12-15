@@ -22,6 +22,14 @@
     var submitting = false;
     var finished = false;
     var guarded = S.protection && S.protection !== 'off';
+    var instant = !!S.instant_feedback && !live;
+    var adaptive = !!S.adaptive && !live;
+    var deferred = instant || adaptive;   // the answer goes when it is checked or the student moves on, not as typed
+    var feedback = C.feedback || {};
+    var total = adaptive ? Math.max(C.total || 0, Q.length) : Q.length;
+    var advanceFrom = null;
+    var material = C.material || null;
+    var materialRead = !!C.materialRead;
     var root = document.getElementById('ex-take');
     var box = document.getElementById('ex-questions');
     var foot = document.getElementById('ex-foot');
@@ -106,7 +114,7 @@
         answers[String(i)] = value;
         pending[i] = true;
         clearTimeout(timers[i]);
-        timers[i] = setTimeout(function () { send(i); }, delay || 0);
+        if (!deferred) timers[i] = setTimeout(function () { send(i); }, delay || 0);
         renderNav();
         renderProgress();
     }
@@ -121,16 +129,28 @@
         var body = {index: i, value: value === undefined ? null : value, time_ms: spent[i] || 0};
         if (trackers[i]) body.signals = trackers[i].signals;
         return post(C.urls.answer, body)
-            .then(function () {
+            .then(function (data) {
+                saved(i, data || {});
                 if (!Object.keys(pending).some(function (k) { return pending[k]; })) setSaved('ok');
             }).catch(function (e) {
                 if (e.status === 409) { finishedByServer(); return; }
-                if (e.status === 400) { setSaved('bad', e.message); return; }
+                if (e.status === 400) { setSaved('bad', e.message); if (advanceFrom === i) advanceFrom = null; return; }
                 pending[i] = true;
                 setSaved('bad');
                 clearTimeout(timers[i]);
                 timers[i] = setTimeout(function () { send(i); }, 4000);
             });
+    }
+
+    function saved(i, data) {
+        var again = false;
+        if (data.feedback) { feedback[String(i)] = data.feedback; again = true; }
+        if (data.next && data.next.i === Q.length) Q.push(data.next);
+        if (advanceFrom === i) {
+            advanceFrom = null;
+            if (i + 1 < Q.length) { go(i + 1); return; }
+        }
+        if (again && !finished && (!S.one_per_page || i === current)) render();
     }
 
     function flush() {
@@ -209,7 +229,7 @@
         var attrs = {class: 'ex-text-answer', 'aria-label': T.answer, placeholder: T.answer, maxlength: q.multiline ? 5000 : 300,
                      autocomplete: 'off', spellcheck: q.multiline ? 'true' : 'false',
                      oninput: function () { setAnswer(q.i, this.value.trim() ? this.value : null, 900); },
-                     onblur: function () { if (pending[q.i]) { clearTimeout(timers[q.i]); send(q.i); } }};
+                     onblur: function () { if (pending[q.i] && !deferred) { clearTimeout(timers[q.i]); send(q.i); } }};
         var input = q.multiline ? el('textarea', Object.assign(attrs, {rows: 7})) : el('input', Object.assign(attrs, {type: 'text'}));
         input.value = value == null ? '' : value;
         if (window.AnswerSignals) {
@@ -316,7 +336,7 @@
     }
 
     function questionCard(q) {
-        var head = [el('span', {text: fmt(T.question, {n: q.i + 1, t: Q.length})})];
+        var head = [el('span', {text: fmt(T.question, {n: q.i + 1, t: total})})];
         var right = [];
         if (q.required || S.required_all) right.push(el('span', {class: 'ex-badge ex-badge-warn', text: T.required}));
         if (q.scored && q.points) right.push(el('span', {class: 'ex-badge', text: fmt(T.points, {p: q.points})}));
@@ -331,8 +351,60 @@
                 title: 'video'
             })]));
         }
-        body.push(widget(q));
+        var fb = instant && feedback[String(q.i)];
+        if (fb) {
+            body.push(el('fieldset', {class: 'ex-locked', disabled: true}, [widget(q)]));
+            body.push(feedbackBox(fb));
+        } else {
+            body.push(widget(q));
+            if (instant && q.scored) {
+                body.push(el('button', {type: 'button', class: 'ex-btn ex-check-btn', text: T.check, onclick: function () {
+                    if (!isAnswered(q.i)) return;
+                    trackTime();
+                    pending[q.i] = true;
+                    send(q.i);
+                }}));
+            }
+        }
         return el('section', {class: 'ex-question', id: 'q' + (q.i + 1)}, body);
+    }
+
+    function feedbackBox(fb) {
+        var title = fb.right ? T.fb_right : fb.partial ? T.fb_partial : T.fb_wrong;
+        return el('div', {class: 'ex-feedback ' + (fb.right ? 'ex-feedback-good' : 'ex-feedback-bad'), role: 'status'}, [
+            el('b', {text: title}),
+            !fb.right && fb.correct ? el('div', {text: T.fb_correct + ' ' + fb.correct}) : null,
+            fb.explanation ? el('div', {class: 'ex-feedback-text', html: fb.explanation}) : null
+        ]);
+    }
+
+    function materialCard(open) {
+        var parts = [];
+        if (material.video) {
+            parts.push(el('div', {style: 'position:relative;padding-top:56.25%;margin:10px 0'}, [el('iframe', {
+                src: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(material.video.id) + '?start=' + (material.video.start || 0),
+                style: 'position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px', allowfullscreen: true,
+                title: 'video'
+            })]));
+        }
+        if (material.html) parts.push(el('div', {class: 'ex-material-text', html: material.html}));
+        if (open) return el('section', {class: 'ex-card ex-material'}, parts);
+        return el('details', {class: 'ex-card ex-material'}, [el('summary', {text: T.material})].concat(parts));
+    }
+
+    function renderMaterial() {
+        box.appendChild(materialCard(true));
+        foot.appendChild(el('span'));
+        foot.appendChild(el('button', {type: 'button', class: 'ex-btn ex-btn-primary ex-btn-lg', text: T.to_questions, onclick: function () {
+            this.disabled = true;
+            var button = this;
+            post(C.urls.event, {kind: 'read'}).then(function () {
+                materialRead = true;
+                shownAt = Date.now();
+                render();
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            }).catch(function (e) { button.disabled = false; setSaved('bad', e.message); });
+        }}));
     }
 
     // ------------------------------------------------------------ pages
@@ -341,6 +413,20 @@
         if (live) return false;
         if (S.navigation === 'forward') return i >= current;
         return true;
+    }
+
+    function forward() {
+        if (adaptive && current === Q.length - 1 && Q.length < total) {
+            // The next question is chosen by the server from this answer.
+            trackTime();
+            if (!isAnswered(current)) answers[String(current)] = null;
+            pending[current] = true;
+            advanceFrom = current;
+            clearTimeout(timers[current]);
+            send(current);
+            return;
+        }
+        go(current + 1);
     }
 
     function go(i) {
@@ -379,7 +465,7 @@
         if (!S.progress || live) { bar.classList.add('ex-hidden'); return; }
         bar.classList.remove('ex-hidden');
         var done = Q.filter(function (q) { return isAnswered(q.i); }).length;
-        bar.firstChild.style.width = (Q.length ? 100 * done / Q.length : 0) + '%';
+        bar.firstChild.style.width = (total ? 100 * done / total : 0) + '%';
     }
 
     function submitButton() {
@@ -391,14 +477,16 @@
         box.innerHTML = '';
         foot.innerHTML = '';
         if (live) { renderLive(); return; }
+        if (material && !materialRead) { renderMaterial(); return; }
+        if (material) box.appendChild(materialCard(false));
         if (S.one_per_page) {
             box.appendChild(questionCard(Q[current]));
-            var last = current === Q.length - 1;
+            var last = current === total - 1;
             foot.appendChild(el('div', {class: 'ex-actions'}, [
                 S.navigation !== 'forward' && current > 0 ? el('button', {type: 'button', class: 'ex-btn ex-btn-lg', onclick: function () { go(current - 1); }},
                     [el('i', {class: 'fa fa-angle-left'}), ' ' + T.prev]) : null
             ]));
-            foot.appendChild(last ? submitButton() : el('button', {type: 'button', class: 'ex-btn ex-btn-primary ex-btn-lg', onclick: function () { go(current + 1); }},
+            foot.appendChild(last ? submitButton() : el('button', {type: 'button', class: 'ex-btn ex-btn-primary ex-btn-lg', onclick: forward},
                 [T.next + ' ', el('i', {class: 'fa fa-angle-right'})]));
         } else {
             Q.forEach(function (q) { box.appendChild(questionCard(q)); });
@@ -476,9 +564,9 @@
                 questionAt = null;
                 if (live) {
                     if (!isAnswered(current)) warn(T.closed);
-                } else if (current < Q.length - 1) {
+                } else if (current < total - 1) {
                     warn(T.q_over);
-                    go(current + 1);
+                    forward();
                 } else {
                     warn(T.time_up);
                     submit(true);

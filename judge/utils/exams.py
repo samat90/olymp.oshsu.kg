@@ -26,7 +26,7 @@ from django.utils.translation import gettext as _, gettext_lazy
 from judge.jinja2.markdown import markdown
 from judge.models import (Exam, ExamAnswer, ExamAppeal, ExamAttempt, ExamDecision, ExamEvent, ExamSimilarity,
                           GroupMember, Notification, Quiz, QuizQuestion as Question)
-from judge.utils import ai_suspicion, exam_params, quiz_scoring as scoring
+from judge.utils import ai_suspicion, exam_params, quiz_scoring as scoring, youtube
 from judge.utils.gradebook import THRESHOLDS
 from judge.utils.notifications import notify
 
@@ -49,6 +49,9 @@ KINDS = (
     ('homework', gettext_lazy('Домашняя работа')),
     ('entrance', gettext_lazy('Входной тест')),
     ('survey', gettext_lazy('Опрос')),
+    ('final', gettext_lazy('Итоговый тест')),
+    ('adaptive', gettext_lazy('Адаптивный')),
+    ('material', gettext_lazy('По материалу')),
 )
 KIND_NAMES = dict(KINDS)
 SCALES = ('five', 'hundred', 'points')
@@ -66,16 +69,19 @@ LANGUAGES = ('', 'ru', 'ky', 'en')     # '': the language the student chose on t
 MAX_QUESTION_SECONDS = 600
 MAX_REMIND_HOURS = 72
 MAX_VARIANTS = 30          # fixed variants (tickets) of one test
+MAX_MATERIAL = 20000       # characters of the text to read before the questions
+LEVELS = (Question.EASY, Question.MEDIUM, Question.HARD)
 MANY_VARIANTS = 10 ** 6    # more different sets than this are shown as "more than"
 
 BASE = {
     # general
     'guests': False, 'access': 'link', 'allowed': [], 'password': '', 'attempts': 1, 'policy': 'best',
     'duration': 0, 'closed_text': '', 'required_all': False, 'require_name': False, 'question_seconds': 0,
-    'variants': 0,
+    'variants': 0, 'baseline': '', 'material': '', 'material_video': '', 'anonymous': False,
     # presentation
     'shuffle_questions': True, 'shuffle_options': True, 'one_per_page': True, 'navigation': 'free',
-    'progress': True, 'theme': 'plain', 'after_message': '', 'language': '',
+    'progress': True, 'theme': 'plain', 'after_message': '', 'language': '', 'instant_feedback': False,
+    'adaptive': False, 'show_chart': False,
     # grading
     'graded': True, 'scale': 'five', 'thresholds': dict(THRESHOLDS), 'partial': True, 'ai_check': 'off',
     'show_result': 'score', 'show_when': 'submit', 'appeals': False, 'appeal_days': 3, 'journal': 'button',
@@ -88,20 +94,28 @@ BASE = {
     'notify_open': True, 'notify_graded': True, 'remind_hours': 1, 'notify_done': True,
 }
 FLAGS = ('guests', 'required_all', 'require_name', 'shuffle_questions', 'shuffle_options', 'one_per_page', 'progress',
-         'graded', 'partial', 'appeals', 'show_violations', 'notify_open', 'notify_graded', 'notify_done') + \
+         'graded', 'partial', 'appeals', 'show_violations', 'notify_open', 'notify_graded', 'notify_done',
+         'instant_feedback', 'adaptive', 'anonymous', 'show_chart') + \
     PROTECTION_ITEMS
 
 PRESETS = {
     'control': {'attempts': 1, 'duration': 40, 'show_result': 'score', 'show_when': 'checked', 'protection': 'strict',
                 'fullscreen': True, 'navigation': 'free', 'appeals': True, 'require_name': True},
     'practice': {'attempts': 0, 'duration': 0, 'show_result': 'full', 'show_when': 'submit', 'protection': 'off',
-                 'policy': 'best', 'graded': True, 'scale': 'hundred'},
+                 'policy': 'best', 'graded': False, 'scale': 'hundred', 'instant_feedback': True},
     'homework': {'attempts': 2, 'duration': 0, 'show_result': 'answers', 'show_when': 'close', 'protection': 'soft',
                  'policy': 'best'},
     'entrance': {'attempts': 1, 'duration': 30, 'show_result': 'score', 'show_when': 'submit', 'protection': 'soft',
                  'scale': 'hundred'},
     'survey': {'attempts': 1, 'duration': 0, 'graded': False, 'show_result': 'none', 'protection': 'off',
-               'shuffle_questions': False, 'shuffle_options': False, 'guests': True},
+               'shuffle_questions': False, 'shuffle_options': False, 'guests': True, 'anonymous': True,
+               'show_chart': True},
+    'final': {'attempts': 1, 'duration': 30, 'show_result': 'score', 'show_when': 'submit', 'protection': 'soft',
+              'scale': 'hundred'},
+    'adaptive': {'attempts': 1, 'duration': 0, 'show_result': 'score', 'show_when': 'submit', 'protection': 'soft',
+                 'scale': 'hundred', 'adaptive': True},
+    'material': {'attempts': 2, 'duration': 0, 'show_result': 'answers', 'show_when': 'submit', 'protection': 'soft',
+                 'policy': 'best'},
 }
 
 
@@ -171,9 +185,14 @@ def clean_settings(raw, kind='control', base=None):
     for key, (low, high) in numbers.items():
         if key in raw:
             cfg[key] = _int(raw[key], low, high, cfg[key])
-    for key, limit in (('password', 60), ('closed_text', 500), ('after_message', 1000)):
+    for key, limit in (('password', 60), ('closed_text', 500), ('after_message', 1000), ('baseline', 12)):
         if key in raw:
             cfg[key] = str(raw[key] or '').strip()[:limit]
+    if 'material' in raw:
+        cfg['material'] = str(raw['material'] or '').replace('\r\n', '\n').strip()[:MAX_MATERIAL]
+    if 'material_video' in raw:
+        link = str(raw['material_video'] or '').strip()[:300]
+        cfg['material_video'] = link if link and youtube.parse(link) else ''
     if 'allowed' in raw:
         cfg['allowed'] = clean_usernames(raw['allowed'])
     thresholds = raw.get('thresholds')
@@ -191,10 +210,13 @@ def clean_settings(raw, kind='control', base=None):
         cfg['appeals'] = False
     if cfg['access'] == 'group':
         cfg['guests'] = False
-    if cfg['question_seconds']:
-        # A time for every question: one question on the screen, and no way back to a question whose time is over.
+    if cfg['question_seconds'] or cfg['adaptive']:
+        # A time for every question, or the next question chosen by the last answer: one question on the screen,
+        # and no way back.
         cfg['one_per_page'] = True
         cfg['navigation'] = 'forward'
+    if cfg['adaptive']:
+        cfg['variants'] = 0
     return cfg
 
 
@@ -298,6 +320,96 @@ def next_variant_no(exam, cfg):
         return 0
     taken = exam.attempts.filter(number=1).count()
     return taken % count + 1
+
+
+def level_of(question):
+    return question.difficulty or Question.MEDIUM
+
+
+def adaptive_candidates(exam):
+    """(questions to choose from, how many to ask) for an adaptive test: the blocks give the topics and the count,
+    the difficulty of a block is left out (the test chooses it)."""
+    blocks = list(exam.blocks.all())
+    if not blocks:
+        questions = pool_questions(exam.pool)
+        return questions, len(questions)
+    found, total, bank = {}, 0, None
+    for block in blocks:
+        if block.source == block.BANK:
+            bank = bank or bank_of(exam.author, create=False)
+            source = bank
+        else:
+            source = exam.pool
+        if source is None:
+            continue
+        queryset = source.questions.prefetch_related('options')
+        if block.topic:
+            queryset = queryset.filter(topic__iexact=block.topic)
+        for question in queryset.order_by('order', 'id'):
+            found.setdefault(question.id, question)
+        total += block.count
+    return list(found.values()), min(total, len(found))
+
+
+def adaptive_pick(candidates, used, level, rng):
+    """A question of this level not asked yet, else of the nearest level."""
+    at = LEVELS.index(level) if level in LEVELS else 1
+    for step in sorted(range(len(LEVELS)), key=lambda n: (abs(n - at), -n if level == Question.HARD else n)):
+        left = [q for q in candidates if q.id not in used and level_of(q) == LEVELS[step]]
+        if left:
+            return rng.choice(left)
+    return None
+
+
+def adaptive_next(attempt, answer, entry, cfg):
+    """After the answer to the last question: the next one, harder after full points, easier otherwise.
+    Returns the new entry or None."""
+    with transaction.atomic():
+        attempt = ExamAttempt.objects.select_for_update().get(id=attempt.id)
+        plan = attempt.plan or {}
+        if answer.index != len(attempt.variant) - 1 or len(attempt.variant) >= plan.get('total', 0):
+            return None
+        level = plan.get('level', Question.MEDIUM)
+        at = LEVELS.index(level) if level in LEVELS else 1
+        if entry['scored'] and not answer.needs_review:
+            full = answer.value is not None and (answer.auto_points or 0) >= entry['points'] - 1e-9
+            at = min(at + 1, len(LEVELS) - 1) if full else max(at - 1, 0)
+        candidates, _total = adaptive_candidates(attempt.exam)
+        rng = random.Random('%s:%d' % (attempt.id, len(attempt.variant)))
+        question = adaptive_pick(candidates, {e['qid'] for e in attempt.variant}, LEVELS[at], rng)
+        if question is None:
+            attempt.plan = dict(plan, total=len(attempt.variant))
+            attempt.save(update_fields=['plan'])
+            return None
+        new = entry_of(question, '%s:%d' % (attempt.id, question.id), cfg)
+        attempt.variant = attempt.variant + [new]
+        attempt.plan = dict(plan, level=level_of(question))
+        attempt.max_score = round(sum(e['points'] for e in attempt.variant if e['scored']), 2)
+        attempt.save(update_fields=['variant', 'plan', 'max_score'])
+    return new
+
+
+def feedback_of(answer, entry):
+    """What a practice test shows right after an answer: right or not, the right answer and the explanation."""
+    if not entry['scored'] or answer.value is None or answer.auto_points is None or answer.needs_review:
+        return None
+    points = answer.auto_points or 0
+    return {'right': points >= entry['points'] - 1e-9, 'partial': 0 < points < entry['points'] - 1e-9,
+            'points': points, 'max': entry['points'], 'correct': entry.get('correct') or '',
+            'explanation': entry.get('explanation') or ''}
+
+
+def has_material(cfg):
+    return bool(cfg['material'] or cfg['material_video'])
+
+
+def material_of(cfg):
+    """The text (as html) and the video to study before the questions; None without them."""
+    if not has_material(cfg):
+        return None
+    video = youtube.parse(cfg['material_video']) if cfg['material_video'] else None
+    return {'html': html(cfg['material']) if cfg['material'] else '',
+            'video': {'id': video[0], 'start': video[1]} if video else None}
 
 
 def shuffled(items, seed):
@@ -557,10 +669,17 @@ def start(exam, request, profile=None, guest_name='', guest_group='', token=''):
         if current is not None:
             return current
         number = attempts_of(exam, profile, token).count() + 1
-        variant_no = next_variant_no(exam, cfg)
-        seed = fixed_seed(exam, variant_no) if variant_no else secrets.token_hex(8)
         live = exam.mode == Exam.LIVE
-        variant = build_variant(exam, seed, cfg, live=live)
+        variant_no = 0 if cfg['adaptive'] and not live else next_variant_no(exam, cfg)
+        seed = fixed_seed(exam, variant_no) if variant_no else secrets.token_hex(8)
+        plan = {}
+        if cfg['adaptive'] and not live:
+            candidates, total = adaptive_candidates(exam)
+            first = adaptive_pick(candidates, set(), Question.MEDIUM, random.Random(seed))
+            variant = [entry_of(first, '%s:%d' % (seed, first.id), cfg)] if first and total else []
+            plan = {'total': total, 'level': level_of(first) if first else Question.MEDIUM}
+        else:
+            variant = build_variant(exam, seed, cfg, live=live)
         if not variant:
             raise ExamError(_('В тесте нет вопросов.'))
         deadline = None
@@ -571,7 +690,7 @@ def start(exam, request, profile=None, guest_name='', guest_group='', token=''):
         attempt = ExamAttempt.objects.create(
             exam=exam, profile=profile, guest_name=guest_name[:120], guest_group=guest_group[:60],
             guest_token=token if profile is None else '', number=number, variant=variant, variant_no=variant_no,
-            deadline=deadline,
+            plan=plan, deadline=deadline,
             started=now, device=device_of(request), ip=ip_of(request),
             max_score=round(sum(e['points'] for e in variant if e['scored']), 2))
     return attempt
@@ -633,6 +752,8 @@ def save_answer(attempt, index, raw, time_ms=0, signals=None):
     elif cfg['question_seconds'] and question_left(attempt, index, cfg) == 0:
         move_on(attempt, index + 1)
         raise ExamError(_('Время на вопрос вышло.'))
+    if has_material(cfg) and 'm' not in (attempt.timing or {}):
+        raise ExamError(_('Сначала изучите материал.'))
     entry = variant[index]
     key = entry['key']
     raw = match_from_page(entry, raw)
@@ -643,8 +764,10 @@ def save_answer(attempt, index, raw, time_ms=0, signals=None):
         time_ms = max(0, min(int(time_ms or 0), 24 * 3600 * 1000))
     except (TypeError, ValueError):
         time_ms = 0
-    answer, _created = ExamAnswer.objects.get_or_create(attempt=attempt, index=index,
-                                                        defaults={'question_key': entry['qid']})
+    answer, created = ExamAnswer.objects.get_or_create(attempt=attempt, index=index,
+                                                       defaults={'question_key': entry['qid']})
+    if cfg['instant_feedback'] and not created and answer.value is not None and exam.mode != Exam.LIVE:
+        raise ExamError(_('Ответ уже принят.'))
     answer.value = value
     answer.time_ms = time_ms
     if entry['type'] == Question.OPEN:
@@ -657,8 +780,22 @@ def save_answer(attempt, index, raw, time_ms=0, signals=None):
     answer.is_fast = answer.is_fast or is_fast
     answer.save()
     position = index + 1 if cfg['navigation'] == 'forward' else index
+    if cfg['adaptive'] and exam.mode != Exam.LIVE:
+        new = adaptive_next(attempt, answer, entry, cfg)
+        if new is not None:
+            attempt.variant = attempt.variant + [new]
+            answer.next_entry = public_entry(new, len(attempt.variant) - 1, (attempt.plan or {}).get('total', 0))
     move_on(attempt, position)
+    if cfg['instant_feedback'] and exam.mode != Exam.LIVE:
+        answer.feedback = feedback_of(answer, entry)
     return answer
+
+
+def mark_read(attempt):
+    """The student has studied the material: the questions open."""
+    if 'm' not in (attempt.timing or {}):
+        attempt.timing = dict(attempt.timing or {}, m=int(timezone.now().timestamp()))
+        ExamAttempt.objects.filter(id=attempt.id).update(timing=attempt.timing)
 
 
 def move_on(attempt, position):
@@ -1245,6 +1382,83 @@ def bank_stats(question_ids, limit=5000):
         done, right = counts.get(qid, (0, 0))
         counts[qid] = (done + 1, right + (points >= variant[index]['points'] - 1e-9))
     return {qid: (done, round(100 * right / done)) for qid, (done, right) in counts.items()}
+
+
+def baseline_of(exam, cfg=None):
+    """The entrance test that the final test is compared with."""
+    cfg = cfg or settings_of(exam)
+    if not cfg['baseline']:
+        return None
+    return Exam.objects.filter(key=cfg['baseline'], author_id=exam.author_id, is_deleted=False) \
+        .exclude(id=exam.id).first()
+
+
+def topic_shares(attempt, topics):
+    """{topic: [points, maximum]} of one attempt (topics: question id -> topic, for old variants)."""
+    result = {}
+    points = {a.index: a.points for a in attempt.answers.all()}
+    for index, entry in enumerate(attempt.variant):
+        if not entry['scored'] or not entry['points']:
+            continue
+        topic = entry.get('topic') or topics.get(entry['qid']) or ''
+        row = result.setdefault(topic, [0.0, 0.0])
+        row[0] += points.get(index, 0)
+        row[1] += entry['points']
+    return result
+
+
+def growth(exam, cfg=None):
+    """The report of growth: {'base', 'rows': [(name, before %, after %, change)], 'topics': [(topic, before %,
+    after %)]} for the students who did both tests; None without the entrance test."""
+    base = baseline_of(exam, cfg)
+    if base is None:
+        return None
+    before = {owner: a for owner, a in counted_attempts(base).items() if owner[0] == 'p'}
+    after = {owner: a for owner, a in counted_attempts(exam, cfg).items() if owner[0] == 'p'}
+    both = [owner for owner in after if owner in before]
+    qids = {e['qid'] for owner in both for a in (before[owner], after[owner]) for e in a.variant}
+    topics = dict(Question.objects.filter(id__in=qids).values_list('id', 'topic'))
+    rows, sums = [], {}
+    for owner in both:
+        first, last = before[owner], after[owner]
+        rows.append((last.name, first.percent, last.percent, round(last.percent - first.percent, 1)))
+        for side, attempt in ((0, first), (1, last)):
+            for topic, (got, most) in topic_shares(attempt, topics).items():
+                row = sums.setdefault(topic, [[0.0, 0.0], [0.0, 0.0]])
+                row[side][0] += got
+                row[side][1] += most
+    rows.sort(key=lambda r: (-r[3], r[0]))
+    table = [(topic, round(100 * b[0] / b[1]) if b[1] else None, round(100 * a[0] / a[1]) if a[1] else None)
+             for topic, (b, a) in sorted(sums.items())]
+    return {'base': base, 'rows': rows, 'topics': table,
+            'average': (round(sum(r[1] for r in rows) / len(rows), 1), round(sum(r[2] for r in rows) / len(rows), 1))
+            if rows else None}
+
+
+CHART_TYPES = (Question.SINGLE, Question.MULTI, Question.TRUEFALSE, Question.POLL)
+WORD_TYPES = (Question.TEXT, Question.CLOUD, Question.WORD)
+
+
+def live_chart(exam, index, entry):
+    """The answers to the current question for the projector: [{'text', 'count'}]."""
+    values = ExamAnswer.objects.filter(attempt__exam=exam, index=index, value__isnull=False) \
+        .exclude(attempt__status=ExamAttempt.ANNULLED).values_list('value', flat=True)
+    if entry['type'] in CHART_TYPES:
+        counts = {}
+        for value in values:
+            for option in (value if isinstance(value, list) else [value]):
+                counts[option] = counts.get(option, 0) + 1
+        labels = entry.get('labels') or {}
+        order = sorted(entry['options'], key=lambda o: str(labels.get(str(o['id']), '')))
+        return [{'text': o['text'], 'count': counts.get(o['id'], 0)} for o in order]
+    if entry['type'] in WORD_TYPES:
+        counts = {}
+        for value in values:
+            text = ' '.join(str(value).split()).lower()[:40]
+            if text:
+                counts[text] = counts.get(text, 0) + 1
+        return [{'text': text, 'count': n} for text, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:10]]
+    return None
 
 
 LIST_STATUSES = ('open', 'scheduled', 'ended', 'closed')

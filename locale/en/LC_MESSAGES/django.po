@@ -14310,3 +14310,102 @@ msgstr "Possible AI use: almost certain"
 
 msgid "Без снижения: %(g)s"
 msgstr "Before the cap: %(g)s"
+
+msgid "Частично верно"
+msgstr "Partly correct"
+
+msgid "Правильный ответ:"
+msgstr "Correct answer:"
+
+msgid "Материал"
+msgstr "Material"
+
+msgid "К вопросам"
+msgstr "To the questions"
+
+msgid "Участник %(n)s"
+msgstr "Participant %(n)s"
+
+msgid "Сравнение с тестом"
+msgstr "Compared with"
+
+msgid "Прошли оба теста"
+msgstr "Took both tests"
+
+msgid "было"
+msgstr "before"
+
+msgid "стало"
+msgstr "after"
+
+msgid "Было, %%"
+msgstr "Before, %%"
+
+msgid "Стало, %%"
+msgstr "After, %%"
+
+msgid "Рост"
+msgstr "Growth"
+
+msgid "По темам"
+msgstr "By topic"
+
+msgid "Без темы"
+msgstr "No topic"
+
+msgid "Пока никто не прошёл оба теста."
+msgstr "No one has taken both tests yet."
+
+msgid "Анонимно"
+msgstr "Anonymous"
+
+msgid "Имена не спрашиваются и не показываются"
+msgstr "Names are not asked or shown"
+
+msgid "Разбор сразу после ответа"
+msgstr "Explanation right after each answer"
+
+msgid "Адаптивный порядок"
+msgstr "Adaptive order"
+
+msgid "После верного ответа вопрос сложнее, после неверного проще"
+msgstr "Harder after a right answer, easier after a wrong one"
+
+msgid "Ответы на экране проектора"
+msgstr "Answers on the projector screen"
+
+msgid "Материал перед вопросами"
+msgstr "Material before the questions"
+
+msgid "Видео перед вопросами"
+msgstr "Video before the questions"
+
+msgid "Сравнить с тестом"
+msgstr "Compare with test"
+
+msgid "Не сравнивать"
+msgstr "Do not compare"
+
+msgid "Отчёт о росте по ученикам и темам"
+msgstr "Growth report by student and topic"
+
+msgid "Опрос анонимный"
+msgstr "This survey is anonymous"
+
+msgid "Итоговый тест"
+msgstr "Final test"
+
+msgid "Адаптивный"
+msgstr "Adaptive"
+
+msgid "По материалу"
+msgstr "On material"
+
+msgid "Сначала изучите материал."
+msgstr "Study the material first."
+
+msgid "Ответ уже принят."
+msgstr "The answer is already accepted."
+
+msgid "Рост: %s"
+msgstr "Growth: %s"

@@ -8887,3 +8887,6 @@ msgstr "Уровень подозрения на ИИ"
 
 msgid "input signals"
 msgstr "как набран ответ"
+
+msgid "adaptive plan"
+msgstr "план адаптивного теста"

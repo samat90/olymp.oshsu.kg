@@ -38,7 +38,9 @@
         {% else %}
             <form method="post" action="{{ url('exam_go', exam.code) }}" class="ex-form">
                 <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-                {% if not request.user.is_authenticated %}
+                {% if not request.user.is_authenticated and cfg.anonymous %}
+                    <p class="ex-hint">{{ _('Опрос анонимный') }}</p>
+                {% elif not request.user.is_authenticated %}
                     <div class="ex-field">
                         <label for="g-name">{{ _('Фамилия и имя') }}</label>
                         <input type="text" id="g-name" name="name" maxlength="120" required minlength="3" autocomplete="name">

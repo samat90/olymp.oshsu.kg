@@ -13,7 +13,10 @@
             {% if cfg.appeals or counts.appeals %}<a href="?tab=appeals" class="{{ 'ex-on' if sub == 'appeals' }}">{{ _('Апелляции') }}{% if counts.appeals %} ({{ counts.appeals }}){% endif %}</a>{% endif %}
             {% if counts.similar %}<a href="?tab=similar" class="{{ 'ex-on' if sub == 'similar' }}">{{ _('Похожие ответы') }}</a>{% endif %}
         </div>
-        <a class="ex-btn ex-btn-sm" href="{{ url('exam_export', exam.key) }}"><i class="fa fa-file-excel-o"></i> {{ _('Excel') }}</a>
+        <div class="ex-actions">
+            {% if cfg.baseline %}<a class="ex-btn ex-btn-sm" href="{{ url('exam_growth', exam.key) }}"><i class="fa fa-line-chart"></i> {{ _('Рост') }}</a>{% endif %}
+            <a class="ex-btn ex-btn-sm" href="{{ url('exam_export', exam.key) }}"><i class="fa fa-file-excel-o"></i> {{ _('Excel') }}</a>
+        </div>
     </div>
 
     {% if sub == 'summary' %}

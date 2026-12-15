@@ -1,5 +1,7 @@
 /* Tests of the student's test page (resources/exam/take.js) in a small fake page: an answer is saved and the
- * work is not handed in by it, the Submit button hands it in after the question, and the timer hands it in.
+ * work is not handed in by it, the Submit button hands it in after the question, and the timer hands it in;
+ * a self-check sends the answer on Check and shows the explanation, an adaptive test asks the server for the next
+ * question, and a test on material shows the questions after the material.
  *
  *     node scripts/dev/test_exam_take.js
  */
@@ -126,7 +128,8 @@ function page(config) {
         },
     };
     sandbox.window = Object.assign(sandbox, {
-        EXAM: config, EX_L: {question: '%(n)s / %(t)s', submit: 'Submit', next: 'Next', prev: 'Back', confirm: 'Hand in?'},
+        EXAM: config, EX_L: {question: '%(n)s / %(t)s', submit: 'Submit', next: 'Next', prev: 'Back', confirm: 'Hand in?', check: 'Check',
+               fb_right: 'Right', fb_wrong: 'Wrong', fb_correct: 'Answer:', material: 'Material', to_questions: 'To questions'},
         addEventListener() {}, scrollTo() {},
         confirm: () => true,
     });
@@ -208,4 +211,43 @@ test('the end of the time hands the work in', async () => {
     await p.run(6000);
     assert.deepStrictEqual(p.requests.map((r) => r.url), [URLS.submit]);
     assert.strictEqual(p.requests[0].body.timer, true);
+});
+
+test('a self-check sends the answer on Check and shows the explanation', async () => {
+    const p = page(exam({instant_feedback: true}));
+    p.replies[URLS.answer] = () => ({ok: true, feedback: {right: false, correct: 'yes', explanation: 'because'}});
+    choose(p, 2);
+    await p.run(5000);
+    assert.deepStrictEqual(p.requests, []);           // nothing is sent while the student thinks
+    p.button('Check').click();
+    await p.run(10);
+    assert.deepStrictEqual(p.requests.map((r) => r.body.value), [2]);
+    const box = p.box.find((n) => n.classList.contains('ex-feedback'));
+    assert.ok(box, 'no explanation');
+    assert.ok(box.textContent.indexOf('Wrong') >= 0 && box.textContent.indexOf('yes') >= 0);
+    assert.ok(!p.button('Check'));
+});
+
+test('an adaptive test asks the server for the next question', async () => {
+    const p = page(exam({adaptive: true, navigation: 'forward'}, {questions: [question(0, 3)], total: 3}));
+    p.replies[URLS.answer] = () => ({ok: true, next: question(1, 3)});
+    assert.ok(p.box.textContent.indexOf('1 / 3') >= 0);
+    choose(p, 1);
+    await p.run(5000);
+    assert.deepStrictEqual(p.requests, []);
+    p.button('Next').click();
+    await p.run(10);
+    assert.deepStrictEqual(p.requests.map((r) => r.url), [URLS.answer]);
+    assert.ok(p.box.find((n) => n.tagName === 'INPUT' && n.attrs.value === '12'), 'the next question is not shown');
+    assert.ok(p.box.textContent.indexOf('2 / 3') >= 0);
+});
+
+test('a test on material shows the questions after the material', async () => {
+    const p = page(exam({}, {material: {html: 'Ohm law', video: null}, materialRead: false}));
+    assert.ok(!p.box.find((n) => n.tagName === 'INPUT'));
+    assert.ok(p.box.find((n) => n.html.indexOf('Ohm law') >= 0), 'no material');
+    p.button('To questions').click();
+    await p.run(10);
+    assert.deepStrictEqual(p.requests.map((r) => [r.url, r.body.kind]), [[URLS.event, 'read']]);
+    assert.ok(p.box.find((n) => n.tagName === 'INPUT'), 'the questions are not shown');
 });
