@@ -229,6 +229,17 @@ def server_busy(request):
         'Сервер сейчас сильно загружен, попробуйте через пару минут.')}, status=503)
 
 
+def game_in_progress(request, quiz):
+    """While somebody else hosts a game of this quiz, a learner must not open the answers on a host screen of
+    their own (a solo game hides them by itself). Its authors and teachers may always start a game."""
+    if quiz.can_edit(request.user) or request.profile.is_teacher:
+        return None
+    if not engine.running_game(quiz, except_host=request.profile):
+        return None
+    return render(request, 'quiz/message.html', {'title': quiz.title, 'message': _(
+        'Сейчас по этой викторине идёт игра. Запустить её можно после окончания.')}, status=409)
+
+
 @login_required
 @require_POST
 def launch(request, key):
@@ -237,7 +248,7 @@ def launch(request, key):
     disabled = engine.games_disabled()
     if disabled and not request.user.is_superuser:
         return render(request, 'quiz/message.html', {'title': _('Викторина'), 'message': disabled}, status=403)
-    busy = server_busy(request)
+    busy = server_busy(request) or game_in_progress(request, quiz)
     if busy:
         return busy
     mode = request.POST.get('mode')

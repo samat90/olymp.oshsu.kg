@@ -13677,3 +13677,21 @@ msgstr "Mark the place on the picture"
 
 msgid "Отправить ответы?"
 msgstr "Send the answers?"
+
+msgid "Сейчас по этой викторине идёт игра. Запустить её можно после окончания."
+msgstr "A game of this quiz is on right now. You can host it after the game ends."
+
+msgid "Почта, Google и ИИ"
+msgstr "Mail, Google and AI"
+
+msgid "Прокси для запросов к ИИ"
+msgstr "Proxy for AI requests"
+
+msgid "сохранён. Пустое поле оставляет его прежним."
+msgstr "saved. An empty field keeps it."
+
+msgid "удалить"
+msgstr "remove"
+
+msgid "Сохранить ключи ИИ"
+msgstr "Save AI keys"

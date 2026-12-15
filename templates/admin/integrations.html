@@ -63,5 +63,17 @@
         {% endif %}
         <div class="in-actions"><button type="submit" name="action" value="google" class="button default">{% trans "Сохранить ключи Google" %}</button></div>
     </form>
+
+    <form method="post" class="in-box">
+        {% csrf_token %}
+        <h2>{% trans "Ключи ИИ" %}</h2>
+        {{ ai_form.non_field_errors }}
+        <table>{{ ai_form.as_table }}</table>
+        {% for name, label in ai_saved %}
+            <p>{{ label }}: {% trans "сохранён. Пустое поле оставляет его прежним." %}
+                <label><input type="checkbox" name="forget_{{ name }}" value="1"> {% trans "удалить" %}</label></p>
+        {% endfor %}
+        <div class="in-actions"><button type="submit" name="action" value="ai" class="button default">{% trans "Сохранить ключи ИИ" %}</button></div>
+    </form>
 </div>
 {% endblock %}

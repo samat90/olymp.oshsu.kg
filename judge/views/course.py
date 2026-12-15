@@ -641,7 +641,7 @@ def certificate_qr(request, code):
 
 
 def certificate_pdf(request, code):
-    from judge.utils.course_certificate import render_certificate
+    from judge.utils.course_certificate import certificate_pdf as render_pdf
     enrollment = certificate_enrollment(request, code)
     if not logic.holder_name(enrollment):
         # No name to print: the owner is asked for it on the certificate page, nobody else gets a PDF.
@@ -649,7 +649,6 @@ def certificate_pdf(request, code):
             return redirect('course_certificate', code=enrollment.certificate_code)
         raise Http404()
     url = request.build_absolute_uri(reverse('course_certificate', args=[enrollment.certificate_code]))
-    data = render_certificate(enrollment, url)
-    response = HttpResponse(data, content_type='application/pdf')
+    response = HttpResponse(render_pdf(enrollment, url), content_type='application/pdf')
     response['Content-Disposition'] = 'inline; filename="certificate-%s.pdf"' % enrollment.certificate_code
     return response

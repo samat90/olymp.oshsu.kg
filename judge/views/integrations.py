@@ -1,4 +1,5 @@
-"""Administrator page "Mail and Google": the mail server and the keys for signing in with Google."""
+"""Administrator page "Mail, Google and AI": the mail server, the keys for signing in with Google and the keys of
+the language models. All of them go to the secrets file (judge/utils/site_secrets.py), never to the database."""
 from django import forms
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
@@ -11,7 +12,7 @@ from django.views.decorators.debug import sensitive_post_parameters, sensitive_v
 from judge.utils import site_secrets
 
 GOOGLE_REDIRECT_URI = 'https://olymp.oshsu.kg/complete/google-oauth2/'
-SECRET_FIELDS = ('email_password', 'google_client_secret')
+SECRET_FIELDS = ('email_password', 'google_client_secret') + site_secrets.AI_KEYS
 
 
 def secret_field(label):
@@ -48,11 +49,17 @@ class GoogleForm(forms.Form):
     google_client_secret = secret_field('Client secret')
 
 
+class AIForm(forms.Form):
+    ai_gemini_key = secret_field('Google Gemini API key')
+    ai_groq_key = secret_field('Groq API key')
+    ai_proxy = secret_field(gettext_lazy('Прокси для запросов к ИИ'))
+
+
 class TestForm(forms.Form):
     recipient = forms.EmailField(label=gettext_lazy('Куда отправить'), widget=forms.EmailInput(attrs={'size': 40}))
 
 
-FORMS = {'mail': MailForm, 'google': GoogleForm}
+FORMS = {'mail': MailForm, 'google': GoogleForm, 'ai': AIForm}
 
 
 def stored_form(cls, stored):
@@ -114,9 +121,11 @@ def integrations(request):
 
     stored = site_secrets.load()
     return render(request, 'admin/integrations.html', {
-        'title': _('Почта и вход через Google'),
+        'title': _('Почта, Google и ИИ'),
         'mail_form': bound.get('mail') or stored_form(MailForm, stored),
         'google_form': bound.get('google') or stored_form(GoogleForm, stored),
+        'ai_form': bound.get('ai') or AIForm(),
+        'ai_saved': [(name, AIForm.base_fields[name].label) for name in site_secrets.AI_KEYS if stored.get(name)],
         'test_form': bound.get('test') or TestForm(initial={'recipient': request.user.email}),
         'has_password': bool(stored.get('email_password')),
         'has_secret': bool(stored.get('google_client_secret')),

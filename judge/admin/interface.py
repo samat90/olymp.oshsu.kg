@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.models import User
 from django.contrib.flatpages.admin import FlatPageAdmin as OldFlatPageAdmin
 from django.contrib.flatpages.forms import FlatpageForm as OldFlatpageForm
+from django.core.exceptions import ValidationError
 from django.forms import ModelForm
 from django.urls import NoReverseMatch, reverse, reverse_lazy
 from django.utils.html import format_html
@@ -10,7 +11,8 @@ from mptt.admin import DraggableMPTTAdmin
 from reversion.admin import VersionAdmin
 
 from judge.dblock import LockModel
-from judge.models import BlogPost, NavigationBar
+from judge.models import BlogPost, MiscConfig, NavigationBar
+from judge.utils.site_secrets import AI_KEYS
 from judge.widgets import AdminHeavySelect2MultipleWidget, AdminHeavySelect2Widget, AdminMartorWidget
 
 
@@ -166,3 +168,21 @@ class LogEntryAdmin(admin.ModelAdmin):
 
     def queryset(self, request):
         return super().queryset(request).prefetch_related('content_type')
+
+
+class MiscConfigForm(ModelForm):
+    class Meta:
+        model = MiscConfig
+        fields = ('key', 'value')
+
+    def clean_key(self):
+        key = self.cleaned_data['key'].strip()
+        if key in AI_KEYS:
+            raise ValidationError(_('Keys of AI services are kept outside the database: see "Mail, Google and AI".'))
+        return key
+
+
+class MiscConfigAdmin(admin.ModelAdmin):
+    form = MiscConfigForm
+    list_display = ('key', 'value')
+    search_fields = ('key',)

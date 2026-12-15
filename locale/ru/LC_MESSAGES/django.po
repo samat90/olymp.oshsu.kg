@@ -8836,3 +8836,6 @@ msgstr "Подтвердите, что вы не робот."
 
 msgid "I'm not a robot"
 msgstr "Я не робот"
+
+msgid "Keys of AI services are kept outside the database: see \"Mail, Google and AI\"."
+msgstr "Ключи ИИ хранятся вне базы: страница «Почта, Google и ИИ»."

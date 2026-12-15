@@ -27,6 +27,8 @@ SECRET_KEY = '5*9f5q57mqmlz2#f$x1h76&jxy#yortjl1v+l*6hd18$d*yx#0'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
+# The key above is in a public repository: a production server never runs with it (checked below).
+PUBLIC_SECRET_KEY = SECRET_KEY
 
 ALLOWED_HOSTS = []
 
@@ -714,6 +716,18 @@ except IOError:
 # whatever local_settings.py says.
 if SESSION_ENGINE == 'django.contrib.sessions.backends.cache':
     SESSION_ENGINE = 'django.contrib.sessions.backends.cached_db'
+
+if not DEBUG and SECRET_KEY == PUBLIC_SECRET_KEY:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured('SECRET_KEY is the public one from git: set your own in local_settings.py.')
+
+# New passwords are at least 8 characters long, whatever local_settings.py says. Old passwords keep working:
+# the check runs only when a password is set.
+if not any(v.get('NAME', '').endswith('.MinimumLengthValidator') for v in AUTH_PASSWORD_VALIDATORS):
+    AUTH_PASSWORD_VALIDATORS = list(AUTH_PASSWORD_VALIDATORS) + [{
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 8},
+    }]
 
 # Letters go through the mail server from the administrator's page; until it is filled in, through the backend
 # configured above or in local_settings.py.

@@ -7,8 +7,9 @@ set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 STATE=$(mktemp -d)
 trap 'rm -rf "$STATE"' EXIT
-# Only the function under test is taken from the script: the rest of it deploys.
+# Only the functions under test are taken from the script: the rest of it deploys.
 eval "$(sed -n '/^# --- ci gate ---$/,/^# --- end of ci gate ---$/p' "$ROOT/scripts/server/autodeploy.sh" | tr -d '\r')"
+eval "$(sed -n '/^# --- signatures ---$/,/^# --- end of signatures ---$/p' "$ROOT/scripts/server/autodeploy.sh" | tr -d '\r')"
 
 failed=0
 check() {  # check EXPECTED SHORT CI NOW
@@ -53,6 +54,43 @@ check wait lll unreachable 20200
 # A damaged state file starts the wait again instead of breaking the script.
 echo garbage > "$STATE/ci-wait-fff"
 check wait fff pending 5000
+
+# Signatures: every commit between the deployed one and the new one has to be signed by a trusted key.
+W="$STATE/repo"
+# Only git's own defaults: no signing program or identity from this machine's settings.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+git init -q "$W"
+ssh-keygen -q -t ed25519 -N '' -C test -f "$STATE/key"
+ssh-keygen -q -t ed25519 -N '' -C other -f "$STATE/other"
+echo "deploy@test $(cat "$STATE/key.pub")" > "$STATE/signers"
+G="git --git-dir=$W/.git"
+commit() {  # commit KEY|none MESSAGE
+    if [ "$1" = none ]; then
+        git -C "$W" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "$2"
+    else
+        git -C "$W" -c user.name=t -c user.email=t@t -c gpg.format=ssh -c user.signingkey="$STATE/$1" \
+            commit -q -S --allow-empty -m "$2"
+    fi
+    git -C "$W" rev-parse HEAD
+}
+signed() {  # signed EXPECTED_FIRST_UNSIGNED OLD NEW
+    local got
+    got=$(first_unsigned "$STATE/signers" "$2" "$3")
+    if [ "$got" != "$1" ]; then
+        echo "FAIL: $2..$3: expected unsigned ${1:-none}, got ${got:-none}"
+        failed=1
+    fi
+}
+base=$(commit key base)
+good1=$(commit key one)
+good2=$(commit key two)
+signed "" "$base" "$good2"
+hole=$(commit none unsigned)
+top=$(commit key signed-on-top)
+signed "$hole" "$base" "$top"
+signed "" "$base" "$good2"
+foreign=$(commit other foreign-key)
+signed "$foreign" "$top" "$foreign"
 
 [ "$failed" = 0 ] && echo "auto-deploy gate: all checks passed"
 exit "$failed"

@@ -11,6 +11,7 @@ from django.dispatch import receiver
 from .caching import finished_submission
 from .models import BlogPost, Comment, Contest, ContestProblem, ContestSubmission, EFFECTIVE_MATH_ENGINES, Judge, \
     Language, License, MiscConfig, Organization, Problem, Profile, Submission, WebAuthnCredential
+from .utils.institution_search import forget_institutions
 from .utils.languages import LEGACY_LANGUAGES
 from .utils.statement_pdf import delete_file as delete_statement_pdf
 
@@ -189,6 +190,10 @@ def contest_submission_delete(sender, instance, **kwargs):
 def organization_update(sender, instance, **kwargs):
     cache.delete_many([make_template_fragment_key('organization_html', (instance.id, engine))
                        for engine in EFFECTIVE_MATH_ENGINES])
+
+
+post_save.connect(forget_institutions, sender=Organization, dispatch_uid='forget_institutions_save')
+post_delete.connect(forget_institutions, sender=Organization, dispatch_uid='forget_institutions_delete')
 
 
 @receiver(post_save, sender=MiscConfig)

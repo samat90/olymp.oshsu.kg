@@ -11251,3 +11251,29 @@ msgstr "Робот эмес экениңизди ырастаңыз."
 
 msgid "I'm not a robot"
 msgstr "Мен робот эмесмин"
+
+msgid "Сейчас по этой викторине идёт игра. Запустить её можно после окончания."
+msgstr "Азыр бул викторина боюнча оюн жүрүп жатат. Аны оюн бүткөндөн кийин баштаса болот."
+
+msgid "Почта, Google и ИИ"
+msgstr "Почта, Google жана ЖИ"
+
+msgid "Прокси для запросов к ИИ"
+msgstr "ЖИге суроо-талаптар үчүн прокси"
+
+msgid "сохранён. Пустое поле оставляет его прежним."
+msgstr "сакталган. Бош талаа аны өзгөртпөйт."
+
+msgid "удалить"
+msgstr "өчүрүү"
+
+msgid "Сохранить ключи ИИ"
+msgstr "ЖИ ачкычтарын сактоо"
+
+msgid "Keys of AI services are kept outside the database: see \"Mail, Google and AI\"."
+msgstr "ЖИ ачкычтары базада сакталбайт: «Почта, Google жана ЖИ» барагы."
+
+#, python-format
+msgid "This password is too short. It must contain at least %d character."
+msgid_plural "This password is too short. It must contain at least %d characters."
+msgstr[0] "Сырсөз өтө кыска. Ал кеминде %d символдон турушу керек."

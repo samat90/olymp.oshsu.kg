@@ -8,7 +8,8 @@ from judge.admin.contest import ContestAdmin, ContestParticipationAdmin, Contest
 from judge.admin.course import CourseAdmin, CourseBlockAdmin, CourseCommentAdmin, CourseEnrollmentAdmin, \
     CourseLessonAdmin, CourseMaterialAdmin, CourseQuestionAdmin, CourseReviewAdmin, CourseWorkAdmin
 from judge.admin.games import PyLandProgressAdmin, PyLandProjectAdmin
-from judge.admin.interface import BlogPostAdmin, FlatPageAdmin, LicenseAdmin, LogEntryAdmin, NavigationBarAdmin
+from judge.admin.interface import BlogPostAdmin, FlatPageAdmin, LicenseAdmin, LogEntryAdmin, MiscConfigAdmin, \
+    NavigationBarAdmin
 from judge.admin.organization import ClassAdmin, InstitutionRequestAdmin, OrganizationAdmin, OrganizationRequestAdmin
 from judge.admin.problem import ProblemAdmin, ProblemPointsVoteAdmin
 from judge.admin.profile import ProfileAdmin, UserAdmin
@@ -59,7 +60,7 @@ admin.site.register(Judge, JudgeAdmin)
 admin.site.register(Language, LanguageAdmin)
 admin.site.register(License, LicenseAdmin)
 admin.site.register(LogEntry, LogEntryAdmin)
-admin.site.register(MiscConfig)
+admin.site.register(MiscConfig, MiscConfigAdmin)
 admin.site.register(NavigationBar, NavigationBarAdmin)
 admin.site.register(Class, ClassAdmin)
 admin.site.register(Organization, OrganizationAdmin)

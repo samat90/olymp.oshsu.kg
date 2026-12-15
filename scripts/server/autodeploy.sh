@@ -224,6 +224,21 @@ ci_gate() {
 }
 # --- end of ci gate ---
 
+# --- signatures ---
+# Prints the first commit of OLD..NEW (oldest first) that is not signed by a key from the file SIGNERS,
+# nothing when every one is. All of them are checked, not only the newest: an unsigned commit under a signed
+# one would be deployed together with it.
+first_unsigned() {  # first_unsigned SIGNERS OLD NEW
+    local c
+    for c in $($G rev-list --reverse "$2..$3"); do
+        if ! $G -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$1" verify-commit "$c" >/dev/null 2>&1; then
+            echo "$c"
+            return
+        fi
+    done
+}
+# --- end of signatures ---
+
 # write_ci_status COMMIT CI GATE: the last CI answer and the GitHub request limit, for the deploy-status page.
 write_ci_status() {
     python3 - "$CI_STATUS" "$1" "$2" "$3" "$STATE" "$GH_TOKEN_FILE" <<'PY' 2>/dev/null || true
@@ -344,9 +359,15 @@ fi
     sed -e '$a\' "$SIGNERS" 2>/dev/null
     $G show "$current:server-config/allowed_signers" 2>/dev/null
 } > "$STATE/allowed_signers"
-if ! $G -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$STATE/allowed_signers" verify-commit "$new" \
-        2> "$STATE/verify.txt"; then
-    notify "коммит $short не подписан разрешённым ключом, не выкатываю"
+unsigned=$(first_unsigned "$STATE/allowed_signers" "$current" "$new")
+if [ -n "$unsigned" ]; then
+    $G -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$STATE/allowed_signers" verify-commit "$unsigned" \
+        > "$STATE/verify.txt" 2>&1
+    if [ "$unsigned" = "$new" ]; then
+        notify "коммит $short не подписан разрешённым ключом, не выкатываю"
+    else
+        notify "в выкатке $short есть коммит ${unsigned:0:9} без разрешённой подписи, не выкатываю"
+    fi
     cat "$STATE/verify.txt"
     record refused "$new" "$($G log -1 --format=%s "$new")" 0 "not signed by an allowed key"
     touch "$refused"

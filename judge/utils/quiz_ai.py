@@ -1,8 +1,8 @@
 """Quizzes written by a language model: Google Gemini (free tier), Groq as the spare.
 
-Keys live outside git: settings QUIZ_AI_GEMINI_KEY / QUIZ_AI_GROQ_KEY (local_settings.py or the environment)
-or the misc config items `ai_gemini_key` / `ai_groq_key` in the admin. The model answers with JSON; every
-question goes through the editor's own checks (clean_question), broken ones are dropped.
+Keys live outside git and outside the database: settings QUIZ_AI_GEMINI_KEY / QUIZ_AI_GROQ_KEY (local_settings.py
+or the environment) or the administrator's page "Mail, Google and AI" (judge/utils/site_secrets.py).
+The model answers with JSON; every question goes through the editor's own checks (clean_question), broken ones are dropped.
 """
 import json
 import logging
@@ -17,6 +17,7 @@ from django.db import connection
 
 from judge.models.interface import MiscConfig
 from judge.models.quiz import Question
+from judge.utils import site_secrets
 from judge.utils.quiz_import import QuestionError, clean_question, problems
 
 logger = logging.getLogger('judge.quiz_ai')
@@ -50,6 +51,9 @@ class RateLimited(AIError):
 
 def config(name, misc_key=None, default=''):
     value = getattr(settings, name, None) or os.environ.get(name)
+    if not value and misc_key in site_secrets.AI_KEYS:
+        value = site_secrets.load().get(misc_key)
+    # Keys once kept in the database are still read until judge/migrations/0231 has moved them to the file.
     if not value and misc_key:
         value = MiscConfig.objects.filter(key=misc_key).values_list('value', flat=True).first()
     return str(value or default).strip()

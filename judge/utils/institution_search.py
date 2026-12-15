@@ -6,6 +6,7 @@ their own; filler words (школа, имени, №) are dropped; then each que
 its short names and its city, allowing prefixes and small typos.
 """
 import re
+import time
 from difflib import SequenceMatcher
 
 # A query typed with the keyboard switched to the Latin layout: «jituu» is «ошгу» on a Russian keyboard.
@@ -155,14 +156,42 @@ def search(entries, query, limit=20):
     return [entry for value, entry in ranked[:limit] if value >= 0.5]
 
 
+# The list of places is read once a minute per process, not on every key press: anyone may search it.
+# A change saved by this process takes effect at once (forget_institutions, from judge/signals.py); a place added,
+# removed or closed anywhere changes the count or the last id, checked by one small query.
+ENTRIES_SECONDS = 60
+_entries = {'value': None, 'until': 0.0, 'stamp': None}
+# A longer query does not find anything better, it only costs more.
+MAX_QUERY = 60
+MAX_QUERY_WORDS = 6
+
+
+def forget_institutions(*args, **kwargs):
+    _entries['value'] = None
+
+
+def institution_entries():
+    from django.db.models import Count, Max
+
+    from judge.models import Organization
+
+    places = Organization.objects.filter(kind__in=Organization.INSTITUTION_KINDS, is_open=True)
+    stamp = tuple(places.aggregate(count=Count('id'), last=Max('id')).values())
+    now = time.monotonic()
+    if _entries['value'] is None or now >= _entries['until'] or stamp != _entries['stamp']:
+        rows = places.values_list('id', 'name', 'aliases', 'city', 'kind')
+        _entries['value'] = [Entry(pk, name, aliases.split(','), city, kind) for pk, name, aliases, city, kind in rows]
+        _entries['until'] = now + ENTRIES_SECONDS
+        _entries['stamp'] = stamp
+    return _entries['value']
+
+
 def search_institutions(query, limit=20):
     """Schools, colleges and universities on the site that best match the query, best first."""
     from judge.models import Organization
 
-    rows = Organization.objects.filter(kind__in=Organization.INSTITUTION_KINDS, is_open=True) \
-        .values_list('id', 'name', 'aliases', 'city', 'kind')
-    entries = [Entry(pk, name, aliases.split(','), city, kind) for pk, name, aliases, city, kind in rows]
-    keys = [entry.key for entry in search(entries, query, limit)]
+    query = ' '.join((query or '')[:MAX_QUERY].split()[:MAX_QUERY_WORDS])
+    keys = [entry.key for entry in search(institution_entries(), query, limit)]
     found = Organization.objects.in_bulk(keys)
     return [found[key] for key in keys if key in found]
 

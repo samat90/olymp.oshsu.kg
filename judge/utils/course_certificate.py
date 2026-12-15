@@ -1,9 +1,11 @@
 """Course certificate: an A4 landscape page drawn with Pillow (fonts and logo in resources/courses), saved as PDF."""
+import hashlib
 import os
 from functools import lru_cache
 from io import BytesIO
 
 from django.conf import settings
+from django.core.cache import cache
 from PIL import Image, ImageDraw, ImageFont
 
 from judge.utils import gradebook
@@ -235,3 +237,23 @@ def render_certificate(enrollment, verify_url):
     buf = BytesIO()
     image.convert('RGB').save(buf, 'PDF', resolution=300.0, title=course.title[:100])
     return buf.getvalue()
+
+
+PDF_CACHE_SECONDS = 24 * 3600
+
+
+def certificate_pdf(enrollment, verify_url):
+    """render_certificate, kept for a day: drawing one takes a lot of processor time, and anyone may open a
+    published certificate. The key holds everything printed on it, so a new name, grade or title draws it anew."""
+    course = enrollment.course
+    lang = course.language if course.language in TEXTS else 'ru'
+    text = TEXTS[lang]
+    printed = (lang, course.kind, course.title, holder_name(enrollment), completed_line(enrollment, text),
+               grade_line(enrollment, text), str(certificate_date(enrollment)), instructor_name(course),
+               enrollment.certificate_code, verify_url)
+    key = 'cert-pdf:' + hashlib.sha256(repr(printed).encode('utf-8')).hexdigest()
+    data = cache.get(key)
+    if data is None:
+        data = render_certificate(enrollment, verify_url)
+        cache.set(key, data, PDF_CACHE_SECONDS)
+    return data

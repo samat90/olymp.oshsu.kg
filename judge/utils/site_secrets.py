@@ -1,7 +1,7 @@
-"""Mail and Google sign-in settings that must never be in git.
+"""Mail, Google sign-in and AI keys: settings that must never be in git or in the database.
 
 They live in one JSON file on the server (settings.OLYMP_SECRETS_FILE, mode 600), filled in on the
-administrator's page "Mail and Google". The file is read when needed, so a change works without a restart.
+administrator's page "Mail, Google and AI". The file is read when needed, so a change works without a restart.
 Without the file the values from local_settings.py are used.
 """
 import json
@@ -18,6 +18,8 @@ SILENT_BACKENDS = (
     'django.core.mail.backends.filebased.EmailBackend',
 )
 SMTP_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Keys of the language models (judge/utils/quiz_ai.py); the proxy address may hold a password too.
+AI_KEYS = ('ai_gemini_key', 'ai_groq_key', 'ai_proxy')
 
 
 def path():

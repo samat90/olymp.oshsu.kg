@@ -1161,16 +1161,30 @@ class QuizAccessTest(QuizGameTestCase):
         self.launch(mode='solo')                       # not a hosted mode: falls back to the screen
         self.assertEqual(GameSession.objects.get().mode, GameSession.HOST_SCREEN)
 
-    def test_anyone_starts_games_while_another_runs(self):
+    def test_teachers_start_games_while_another_runs(self):
         pin, (player,) = self.game_with_players('Аня')
         url = reverse('quiz_launch', args=[self.quiz.key])
-        player.force_login(self.student)
-        for client in (player, self.login(self.other)):
+        self.other.profile.is_teacher = True
+        self.other.profile.save()
+        teacher = self.login(self.other)
+        for client in (self.host, teacher):
             self.assertEqual(client.post(url, {'mode': 'screen'}).status_code, 302)
             self.assertEqual(client.post(url, {'mode': 'auto'}).status_code, 302)
+        # A solo game hides the answers by itself while a class plays.
         self.assertEqual(Client().post(reverse('quiz_solo', args=[self.quiz.key]), {'nickname': 'Гость'})
                          .status_code, 302)
         self.assertEqual(GameSession.objects.count(), 6)
+
+    def test_a_learner_cannot_host_the_quiz_a_class_plays(self):
+        pin, (player,) = self.game_with_players('Аня')
+        url = reverse('quiz_launch', args=[self.quiz.key])
+        player.force_login(self.student)
+        for mode in ('screen', 'auto'):
+            self.assertEqual(player.post(url, {'mode': mode}).status_code, 409)
+        self.assertEqual(GameSession.objects.count(), 1)
+        # Once that game is over, anyone hosts it again.
+        GameSession.objects.update(status=GameSession.FINISHED)
+        self.assertEqual(player.post(url, {'mode': 'screen'}).status_code, 302)
 
     def solo_game(self, nickname='Соло'):
         player = Client()
