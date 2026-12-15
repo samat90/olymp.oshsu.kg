@@ -71,7 +71,7 @@ class OlympiadScoringMigrationTest(TestCase):
         self.submit(participation, cp, FULL, 5)
         participation.recompute_results()
         participation.refresh_from_db()
-        self.assertEqual(participation.score, 0)  # the worst test of an unbatched problem is a 0-point sample
+        self.assertEqual(participation.score, 100)  # unbatched tests count one by one, 0-point samples too
         monthly = self.contest('olmig_monthly', self.monthly)
 
         self.run_forward()

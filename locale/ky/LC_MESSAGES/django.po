@@ -12060,3 +12060,18 @@ msgstr "Басып чыгаруу: %s"
 
 msgid "Помощников не больше %(n)s"
 msgstr "Жардамчылар %(n)s ашпашы керек"
+
+msgid "IOI (2016 and later)"
+msgstr "IOI (2016-жылдан)"
+
+msgid "IOI (pre-2016)"
+msgstr "IOI (2016-жылга чейин)"
+
+msgid "Default"
+msgstr "Стандарттык"
+
+msgid "Only a full solution of a problem scores."
+msgstr "Упай маселе толук чечилгенде гана берилет."
+
+msgid "A problem loses points with time and with every wrong try before the solution, but keeps at least %d%% of them."
+msgstr "Маселенин упайы убакыт өткөн сайын жана чечилгенге чейинки ар бир туура эмес аракет үчүн азаят, бирок %d%% кем эмес калат."

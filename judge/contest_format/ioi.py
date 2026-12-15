@@ -1,89 +1,61 @@
-from django.db import connection
 from django.utils.translation import gettext as _, gettext_lazy
 
 from judge.contest_format.legacy_ioi import LegacyIOIContestFormat
 from judge.contest_format.registry import register_contest_format
-from judge.timezone import from_database_time
 
 
 @register_contest_format('ioi16')
 class IOIContestFormat(LegacyIOIContestFormat):
-    name = gettext_lazy('IOI')
+    name = gettext_lazy('IOI (2016 and later)')
     config_defaults = {'cumtime': False}
     """
         cumtime: Specify True if time penalties are to be computed. Defaults to False.
     """
 
     def update_participation(self, participation):
+        """Best result of every batch over all submissions. Tests outside batches count one by one."""
+        from judge.models import SubmissionTestCase
+
         cumtime = 0
         score = 0
         format_data = {}
 
-        with connection.cursor() as cursor:
-            cursor.execute("""
-                SELECT q.prob,
-                       MIN(q.sub_date) AS min_date,
-                       MAX(q.batch_points) AS batch_points
-                FROM (
-                         SELECT cp.id          AS prob,
-                                sub.id         AS subid,
-                                sub.date       AS sub_date,
-                                tc.batch       AS batch,
-                                MIN(tc.points) AS batch_points
-                         FROM judge_contestproblem cp
-                                  INNER JOIN
-                              judge_contestsubmission cs
-                              ON (cs.problem_id = cp.id AND cs.participation_id = %s)
-                                  LEFT OUTER JOIN
-                              judge_submission sub
-                              ON (sub.id = cs.submission_id AND sub.status = 'D')
-                                  INNER JOIN judge_submissiontestcase tc
-                              ON sub.id = tc.submission_id
-                         GROUP BY cp.id, tc.batch, sub.id
-                     ) q
-                         INNER JOIN (
-                    SELECT prob, batch, MAX(r.batch_points) as max_batch_points
-                    FROM (
-                             SELECT cp.id          AS prob,
-                                    tc.batch       AS batch,
-                                    MIN(tc.points) AS batch_points
-                             FROM judge_contestproblem cp
-                                      INNER JOIN
-                                  judge_contestsubmission cs
-                                  ON (cs.problem_id = cp.id AND cs.participation_id = %s)
-                                      LEFT OUTER JOIN
-                                  judge_submission sub
-                                  ON (sub.id = cs.submission_id AND sub.status = 'D')
-                                      INNER JOIN judge_submissiontestcase tc
-                                  ON sub.id = tc.submission_id
-                             GROUP BY cp.id, tc.batch, sub.id
-                         ) r
-                    GROUP BY prob, batch
-                ) p
-                ON p.prob = q.prob AND (p.batch = q.batch OR p.batch is NULL AND q.batch is NULL)
-                WHERE p.max_batch_points = q.batch_points
-                GROUP BY q.prob, q.batch
-            """, (participation.id, participation.id))
+        rows = (SubmissionTestCase.objects
+                .filter(submission__contest__participation=participation, submission__status='D')
+                .values_list('submission__contest__problem_id', 'submission_id', 'submission__date',
+                             'batch', 'case', 'points', 'total'))
+        # problem -> submission -> part -> [earned, possible]; a part is a batch or a single unbatched test
+        parts = {}
+        dates = {}
+        for problem_id, sub_id, date, batch, case, points, total in rows:
+            key = ('b', batch) if batch is not None else ('t', case)
+            part = parts.setdefault(problem_id, {}).setdefault(sub_id, {}).setdefault(key, [None, 0.0])
+            points = points or 0.0
+            part[0] = points if part[0] is None or batch is None else min(part[0], points)
+            part[1] = max(part[1], total or 0.0) if batch is not None else (total or 0.0)
+            dates[sub_id] = date
 
-            for problem_id, time, subtask_points in cursor.fetchall():
-                problem_id = str(problem_id)
-                time = from_database_time(time)
-                if self.config['cumtime']:
-                    dt = (time - participation.start).total_seconds()
-                else:
-                    dt = 0
-
-                if format_data.get(problem_id) is None:
-                    format_data[problem_id] = {'points': 0, 'time': 0}
-                format_data[problem_id]['points'] += subtask_points
-                format_data[problem_id]['time'] = max(dt, format_data[problem_id]['time'])
-
-            for problem_data in format_data.values():
-                penalty = problem_data['time']
-                points = problem_data['points']
-                if self.config['cumtime'] and points:
-                    cumtime += penalty
-                score += points
+        contest_points = dict(participation.contest.contest_problems.values_list('id', 'points'))
+        for problem_id, submissions in parts.items():
+            best = {}
+            possible = {}
+            for sub_id, sub_parts in submissions.items():
+                for key, (earned, total) in sub_parts.items():
+                    possible[key] = max(possible.get(key, 0.0), total)
+                    if key not in best or earned > best[key][0] or \
+                            (earned == best[key][0] and dates[sub_id] < best[key][1]):
+                        best[key] = (earned, dates[sub_id])
+            full = sum(possible.values())
+            earned = sum(points for points, date in best.values())
+            if not full:
+                continue
+            points = contest_points.get(problem_id, 0) * earned / full
+            time = max(date for points_, date in best.values() if points_) if earned else None
+            dt = (time - participation.start).total_seconds() if self.config['cumtime'] and time else 0
+            format_data[str(problem_id)] = {'points': round(points, self.contest.points_precision), 'time': dt}
+            if self.config['cumtime'] and points:
+                cumtime += dt
+            score += points
 
         participation.cumtime = max(cumtime, 0)
         participation.score = round(score, self.contest.points_precision)

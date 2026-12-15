@@ -8885,5 +8885,10 @@
   "Логины через запятую": {"ky": "Логиндер үтүр менен", "en": "Logins separated by commas"},
   "Проверяют ответы и видят нарушения, настройки не меняют": {"ky": "Жоопторду текшеришет жана бузууларды көрүшөт, жөндөөлөрдү өзгөртүшпөйт", "en": "They check answers and see violations, but do not change settings"},
   "Печать: %s": {"ky": "Басып чыгаруу: %s", "en": "Print: %s"},
-  "Помощников не больше %(n)s": {"ky": "Жардамчылар %(n)s ашпашы керек", "en": "No more than %(n)s assistants"}
+  "Помощников не больше %(n)s": {"ky": "Жардамчылар %(n)s ашпашы керек", "en": "No more than %(n)s assistants"},
+  "IOI (2016 and later)": {"ru": "IOI (с 2016)", "ky": "IOI (2016-жылдан)"},
+  "IOI (pre-2016)": {"ru": "IOI (до 2016)", "ky": "IOI (2016-жылга чейин)"},
+  "Default": {"ru": "Стандартный", "ky": "Стандарттык"},
+  "Only a full solution of a problem scores.": {"ru": "Баллы дают только за полностью решённую задачу.", "ky": "Упай маселе толук чечилгенде гана берилет.", "en": "Only a full solution of a problem scores."},
+  "A problem loses points with time and with every wrong try before the solution, but keeps at least %d%% of them.": {"ru": "Задача теряет баллы со временем и за каждую неверную попытку до решения, но сохраняет не меньше %d%%.", "ky": "Маселенин упайы убакыт өткөн сайын жана чечилгенге чейинки ар бир туура эмес аракет үчүн азаят, бирок %d%% кем эмес калат.", "en": "A problem loses points with time and with every wrong try before the solution, but keeps at least %d%% of them."}
 }

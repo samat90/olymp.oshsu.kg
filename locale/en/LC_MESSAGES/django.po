@@ -14442,3 +14442,9 @@ msgstr "Print: %s"
 
 msgid "Помощников не больше %(n)s"
 msgstr "No more than %(n)s assistants"
+
+msgid "Only a full solution of a problem scores."
+msgstr "Only a full solution of a problem scores."
+
+msgid "A problem loses points with time and with every wrong try before the solution, but keeps at least %d%% of them."
+msgstr "A problem loses points with time and with every wrong try before the solution, but keeps at least %d%% of them."

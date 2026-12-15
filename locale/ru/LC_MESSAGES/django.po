@@ -592,7 +592,7 @@ msgstr "При равных баллах выше тот, у кого меньш
 
 #: judge/contest_format/ecoo.py:18
 msgid "ECOO"
-msgstr "ОКОО (ECOO)"
+msgstr "ECOO"
 
 #: judge/contest_format/ecoo.py:130
 msgid "The score on your **last** non-CE submission for each problem will be used."
@@ -623,7 +623,7 @@ msgstr "Ничья в счете **не** нарушается."
 
 #: judge/contest_format/icpc.py:19
 msgid "ICPC"
-msgstr "МСОП (ICPC)"
+msgstr "ICPC"
 
 #: judge/contest_format/icpc.py:137
 msgid "Ties will be broken by the sum of the last score altering submission time on problems with a non-zero score, followed by the time of the last score altering submission."
@@ -8875,3 +8875,12 @@ msgstr "как набран ответ"
 
 msgid "adaptive plan"
 msgstr "план адаптивного теста"
+
+msgid "IOI (2016 and later)"
+msgstr "IOI (с 2016)"
+
+msgid "Only a full solution of a problem scores."
+msgstr "Баллы дают только за полностью решённую задачу."
+
+msgid "A problem loses points with time and with every wrong try before the solution, but keeps at least %d%% of them."
+msgstr "Задача теряет баллы со временем и за каждую неверную попытку до решения, но сохраняет не меньше %d%%."

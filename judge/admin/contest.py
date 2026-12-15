@@ -329,10 +329,8 @@ class ContestAdmin(NoBatchDeleteMixin, SortableAdminBase, VersionAdmin):
                 Q(user__user_permissions__codename__in=perms),
             ).distinct()
         if 'format_name' in form.base_fields:
-            # Only the IOI (until 2016) format scores correctly here; keep the current one if it differs.
             field = form.base_fields['format_name']
-            keep = obj.format_name if obj is not None else None
-            field.choices = [c for c in field.choices if c[0] in ('ioi', keep)]
+            field.choices = [c for c in field.choices if c[0]]
         return form
 
 
