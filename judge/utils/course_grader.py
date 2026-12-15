@@ -4,12 +4,12 @@ The result is an ordinary grade the teacher can change at any time; nobody sees 
 stored. A work stays waiting for the teacher when there are no keys, the model does not answer, or the answer cannot
 be read.
 
-The model also says how likely the answer was written by an AI. From the course's threshold on, the grade is
-silently reduced by the course's penalty; the probability and the former grade stay in the database only.
+The model also says how likely the answer was generated; with the signals of the answer form this gives the level
+of judge/utils/ai_suspicion.py, which caps the grade silently. At the highest level the work keeps waiting for the
+teacher with the capped grade as a suggestion. The level, the estimate and the former grade are for the teacher only.
 """
 import io
 import logging
-import math
 import os
 import re
 import secrets
@@ -21,7 +21,7 @@ from django.db import close_old_connections, connection
 from django.utils import timezone
 
 from judge.models import CourseWork
-from judge.utils import course_logic as logic, gradebook, quiz_ai
+from judge.utils import ai_suspicion, course_logic as logic, quiz_ai
 
 logger = logging.getLogger('judge.course_grader')
 
@@ -44,10 +44,12 @@ SYSTEM = """Ты проверяешь работы учеников по инф�
 Отдельно оцени, насколько вероятно, что ответ написан не самим учеником, а нейросетью. Признаки: шаблонный
 «гладкий» стиль, неестественно подробные комментарии и идеальная структура, код или рассуждения заметно сложнее,
 чем требует задание и уровень урока, приёмы, которых на таком уровне ещё не знают, общие формулировки вместо
-ответа по делу, следы диалога с чат-ботом. Верный и аккуратный ответ сам по себе не признак. Короткие ответы
-(число, слово, одна-две строки) подозрительными не считай. На percent эта оценка не влияет.
+ответа по делу, в обычном тексте — лексика и обороты не по возрасту и уровню ученика, следы диалога
+с чат-ботом. Верный и аккуратный ответ сам по себе не признак. Короткие ответы
+(число, слово, одна-две строки) подозрительными не считай.
+%s
 Ответ: ТОЛЬКО JSON-объект без пояснений и комментариев: {"percent": число от 0 до 100,
-"ai_probability": число от 0 до 100}."""
+"ai_probability": число от 0 до 100}.""" % ai_suspicion.STRICT
 
 _slots = threading.BoundedSemaphore(PARALLEL)
 
@@ -139,41 +141,6 @@ def probability(value):
     return int(round(value)) if 0 <= value <= 100 else None
 
 
-def reduced_grade(grade, maximum, penalty, pass_percent, cfg=None):
-    """The grade of a suspicious answer: `penalty` percent less, in steps of 0.1.
-
-    With 5-4-3-2 marks (`cfg`) the mark drops by at least one step. A passed work stays passed: the grade does not
-    go below the pass mark of the assignment, nor a mark of 3 or higher below 3.
-    """
-    if not penalty or maximum <= 0 or grade <= 0:
-        return grade
-
-    def tenths_for(percent):
-        """The smallest grade, in tenths, that reaches `percent`."""
-        return math.ceil(percent * maximum / 10 - 1e-9)
-
-    percent = 100 * grade / maximum
-    lowered = math.floor(grade * (100 - penalty) / 10 + 1e-9)
-    lines = [pass_percent]
-    if cfg:
-        mark = gradebook.mark_of(percent, cfg)
-        if mark > 3:
-            lowered = min(lowered, tenths_for(cfg['thresholds'][str(mark)]) - 1)
-        if mark >= 3:
-            lines.append(cfg['thresholds']['3'])
-    floors = [tenths_for(line) for line in lines if line and percent >= line - 1e-9]
-    return min(grade, max([lowered, *floors]) / 10)
-
-
-def penalized(work, grade):
-    """The grade after the course's penalty for a suspicious answer."""
-    course = work.block.lesson.course
-    cfg = gradebook.config(course)
-    return reduced_grade(grade, logic.block_max(work.block), course.ai_penalty,
-                         int(logic.block_setting(work.block, 'pass_percent', 0)),
-                         cfg if course.kind and cfg['show'] == 'five' else None)
-
-
 def is_replaced(work):
     return CourseWork.objects.filter(enrollment=work.enrollment, block=work.block, id__gt=work.id).exists()
 
@@ -195,18 +162,21 @@ def check(work_id):
     except quiz_ai.AIError:
         logger.warning('work %s was not checked', work_id, exc_info=True)
         return False
-    grade = round(percent * logic.block_max(work.block) / 100, 1)
-    original = None
-    if suspicion is not None and suspicion >= work.block.lesson.course.ai_threshold:
-        lower = penalized(work, grade)
-        if lower < grade:
-            grade, original = lower, grade
+    maximum = logic.block_max(work.block)
+    grade = round(percent * maximum / 100, 1)
+    level = ai_suspicion.level_of(suspicion, work.signals, ai_suspicion.text_length(answer))
+    lower = ai_suspicion.capped(grade, maximum, level)
+    original = grade if lower < grade else None
+    status = CourseWork.PENDING if ai_suspicion.needs_teacher(level) else CourseWork.GRADED
     # Only while it still waits: a teacher may have graded it, or the learner sent a newer version.
     if is_replaced(work):
         return False
     stored = CourseWork.objects.filter(id=work.id, status=CourseWork.PENDING).update(
-        status=CourseWork.GRADED, grade=grade, comment='', checked_by_ai=True, graded_at=timezone.now(),
-        ai_probability=suspicion, ai_original_grade=original)
+        status=status, grade=lower, comment='', checked_by_ai=True,
+        graded_at=timezone.now() if status == CourseWork.GRADED else None,
+        ai_probability=suspicion, ai_original_grade=original, ai_level=level)
+    if status == CourseWork.PENDING:
+        return False
     if stored:
         logic.refresh(work.enrollment)
     return bool(stored)

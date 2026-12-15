@@ -239,7 +239,11 @@ class ExamAnswer(models.Model):
     ai_comment = models.CharField(verbose_name=_('AI comment'), max_length=500, blank=True)
     ai_confidence = models.FloatField(verbose_name=_('AI confidence'), null=True, blank=True)
     ai_criteria = models.JSONField(verbose_name=_('AI points by criteria'), default=list, blank=True)
-    ai_generated = models.BooleanField(verbose_name=_('looks written by a machine'), default=False)
+    ai_probability = models.PositiveSmallIntegerField(verbose_name=_('looks AI-written, %'), null=True, blank=True)
+    # judge/utils/ai_suspicion.py: 0 none, 1 slight, 2 strong, 3 almost certain (waits for the teacher).
+    ai_level = models.PositiveSmallIntegerField(verbose_name=_('AI suspicion level'), default=0)
+    # How the answer was entered on the page: pasted and typed characters, typing time, leaving the page.
+    signals = models.JSONField(verbose_name=_('input signals'), default=dict, blank=True)
     final_points = models.FloatField(verbose_name=_('points'), null=True, blank=True)
     teacher_comment = models.CharField(verbose_name=_('teacher comment'), max_length=500, blank=True)
     graded_by = models.ForeignKey(Profile, verbose_name=_('checked by'), null=True, blank=True, related_name='+',

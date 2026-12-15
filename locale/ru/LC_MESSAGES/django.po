@@ -8881,3 +8881,9 @@ msgstr "шаблоны тестов"
 
 msgid "variant number"
 msgstr "номер варианта"
+
+msgid "AI suspicion level"
+msgstr "Уровень подозрения на ИИ"
+
+msgid "input signals"
+msgstr "как набран ответ"

@@ -30,6 +30,19 @@
     // On phones the settings sections scroll sideways: bring the open one into view.
     var section = document.querySelector('.co-snav .co-on');
     if (section) section.parentNode.scrollLeft = section.offsetLeft - section.parentNode.offsetLeft - 8;
+    // A written answer carries how it was entered (resources/answer_signals.js).
+    if (window.AnswerSignals) {
+        var forms = document.querySelectorAll('form[data-signals]');
+        for (var f = 0; f < forms.length; f++) {
+            (function (form) {
+                var area = form.querySelector('textarea[name=text]');
+                var out = form.querySelector('input[name=signals]');
+                if (!area || !out) return;
+                var signals = window.AnswerSignals.watch(area);
+                form.addEventListener('submit', function () { out.value = JSON.stringify(signals); });
+            })(forms[f]);
+        }
+    }
     var tree = document.querySelector('.co-tree');
     if (tree && window.matchMedia('(max-width: 900px)').matches) tree.classList.add('co-collapsed');
     var current = document.querySelector('.co-tree .co-current');

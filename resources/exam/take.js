@@ -12,6 +12,7 @@
     var current = Math.min(C.position || 0, Math.max(Q.length - 1, 0));
     var shownAt = Date.now();
     var spent = {};
+    var trackers = {};   // how each written answer is entered (resources/answer_signals.js)
     var pending = {};
     var timers = {};
     var leftSeconds = C.left;
@@ -117,7 +118,9 @@
         var value = answers[String(i)];
         pending[i] = false;
         setSaved('busy');
-        return post(C.urls.answer, {index: i, value: value === undefined ? null : value, time_ms: spent[i] || 0})
+        var body = {index: i, value: value === undefined ? null : value, time_ms: spent[i] || 0};
+        if (trackers[i]) body.signals = trackers[i].signals;
+        return post(C.urls.answer, body)
             .then(function () {
                 if (!Object.keys(pending).some(function (k) { return pending[k]; })) setSaved('ok');
             }).catch(function (e) {
@@ -209,6 +212,12 @@
                      onblur: function () { if (pending[q.i]) { clearTimeout(timers[q.i]); send(q.i); } }};
         var input = q.multiline ? el('textarea', Object.assign(attrs, {rows: 7})) : el('input', Object.assign(attrs, {type: 'text'}));
         input.value = value == null ? '' : value;
+        if (window.AnswerSignals) {
+            if (!trackers[q.i]) {
+                trackers[q.i] = new window.AnswerSignals.Tracker({skipPaste: function () { return guarded && S.no_copy; }});
+            }
+            trackers[q.i].attach(input);
+        }
         var parts = [];
         if (q.letters) {
             parts.push(el('div', {class: 'ex-muted ex-small', text: T.letters}));
@@ -645,6 +654,10 @@
             });
         }
     }
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden' && trackers[current]) trackers[current].left();
+    });
 
     function start() {
         if (!Q.length) { finishedByServer(); return; }

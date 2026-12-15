@@ -158,9 +158,9 @@
                             </div>
                         {% endif %}
                         {% if not preview and not closed and (not work or work.status != 'graded') %}
-                            <form method="post" enctype="multipart/form-data" action="{{ url('course_submit_work', course.key, lesson.id, block.id) }}" class="co-form" style="margin-top:12px">
+                            <form method="post" enctype="multipart/form-data" action="{{ url('course_submit_work', course.key, lesson.id, block.id) }}" class="co-form" style="margin-top:12px"{% if item.allow_text %} data-signals{% endif %}>
                                 {% csrf_token %}
-                                {% if item.allow_text %}<textarea class="co-area" name="text" rows="5" maxlength="20000" placeholder="{{ _('Ваш ответ') }}">{% if work and work.status == 'returned' %}{{ work.text }}{% endif %}</textarea>{% endif %}
+                                {% if item.allow_text %}<input type="hidden" name="signals" value=""><textarea class="co-area" name="text" rows="5" maxlength="20000" placeholder="{{ _('Ваш ответ') }}">{% if work and work.status == 'returned' %}{{ work.text }}{% endif %}</textarea>{% endif %}
                                 {% if item.allow_file %}<input type="file" name="file" class="co-input">{% endif %}
                                 <div><button class="co-btn co-btn-primary" type="submit">{% if work %}{{ _('Отправить заново') }}{% else %}{{ _('Отправить') }}{% endif %}</button></div>
                             </form>
@@ -238,5 +238,6 @@
         </div>
     </div>
 </div>
+<script src="{{ static('answer_signals.js') }}?v={{ STATIC_VERSION }}"></script>
 <script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
 {% endblock %}

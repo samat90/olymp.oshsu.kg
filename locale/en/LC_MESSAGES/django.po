@@ -14298,3 +14298,15 @@ msgstr "Delete the template?"
 
 msgid "Удалить шаблон"
 msgstr "Delete template"
+
+msgid "Подозрение на ИИ: слабое"
+msgstr "Possible AI use: slight"
+
+msgid "Подозрение на ИИ: сильное"
+msgstr "Possible AI use: strong"
+
+msgid "Подозрение на ИИ: почти наверняка"
+msgstr "Possible AI use: almost certain"
+
+msgid "Без снижения: %(g)s"
+msgstr "Before the cap: %(g)s"

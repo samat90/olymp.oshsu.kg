@@ -96,10 +96,6 @@ class Course(models.Model):
     kind = models.CharField(verbose_name=_('course kind'), max_length=6, choices=KINDS, blank=True, default='')
     grading = models.JSONField(verbose_name=_('grading system'), default=dict, blank=True)
     ai_check = models.BooleanField(verbose_name=_('AI checks written work'), default=True)
-    ai_penalty = models.PositiveSmallIntegerField(verbose_name=_('penalty for an AI-like answer, %'), default=20,
-                                                  validators=[MaxValueValidator(100)])
-    ai_threshold = models.PositiveSmallIntegerField(verbose_name=_('AI suspicion threshold, %'), default=60,
-                                                    validators=[MaxValueValidator(100)])
     # Enrolment, comments and the test rules of the whole course (judge/utils/course_rules.py).
     options = models.JSONField(verbose_name=_('settings'), default=dict, blank=True)
     invite_code = models.CharField(verbose_name=_('invitation code'), max_length=12, unique=True, null=True,
@@ -371,6 +367,10 @@ class CourseWork(models.Model):
     ai_probability = models.PositiveSmallIntegerField(verbose_name=_('looks AI-written, %'), null=True, blank=True)
     # Set while the grade is reduced for an AI-like answer: the grade the work had before.
     ai_original_grade = models.FloatField(verbose_name=_('grade before the AI penalty'), null=True, blank=True)
+    # judge/utils/ai_suspicion.py: 0 none, 1 slight, 2 strong, 3 almost certain (waits for the teacher).
+    ai_level = models.PositiveSmallIntegerField(verbose_name=_('AI suspicion level'), default=0)
+    # How the answer was entered on the page: pasted and typed characters, typing time, leaving the page.
+    signals = models.JSONField(verbose_name=_('input signals'), default=dict, blank=True)
 
     class Meta:
         verbose_name = _('assignment submission')

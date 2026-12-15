@@ -20,7 +20,7 @@
     {% if show_correct and entry.explanation %}<div class="ex-correct ex-q-text"><span class="ex-muted">{{ _('Пояснение:') }}</span> {{ entry.explanation|safe }}</div>{% endif %}
     {% if answer and answer.teacher_comment %}<div class="ex-ai"><b>{{ _('Учитель:') }}</b> {{ answer.teacher_comment }}</div>{% endif %}
     {% if teacher and answer and answer.ai_points is not none %}
-        <div class="ex-ai"><b>{{ _('ИИ:') }} {{ answer.ai_points|floatformat(-1) }} {{ _('б.') }}</b>{% if answer.ai_confidence is not none %} <span class="ex-muted">({{ _('уверенность %(c)s%%', c=(answer.ai_confidence * 100)|round|int) }})</span>{% endif %}{% if answer.ai_generated %} <span class="ex-badge ex-badge-warn">{{ _('похоже на сгенерированный текст') }}</span>{% endif %}{% if answer.ai_criteria == ['same'] %} <span class="ex-badge ex-ai-same">{{ _('по смыслу верно') }}</span>{% endif %}{% if answer.ai_comment %}<div>{{ answer.ai_comment }}</div>{% endif %}</div>
+        <div class="ex-ai"><b>{{ _('ИИ:') }} {{ answer.ai_points|floatformat(-1) }} {{ _('б.') }}</b>{% if answer.ai_confidence is not none %} <span class="ex-muted">({{ _('уверенность %(c)s%%', c=(answer.ai_confidence * 100)|round|int) }})</span>{% endif %}{% if answer.ai_level %} {% include "exam/_ai_level.html" %}{% endif %}{% if answer.ai_criteria == ['same'] %} <span class="ex-badge ex-ai-same">{{ _('по смыслу верно') }}</span>{% endif %}{% if answer.ai_comment %}<div>{{ answer.ai_comment }}</div>{% endif %}</div>
     {% endif %}
     {% if teacher and answer and entry.scored and attempt.status not in ('active', 'annulled') %}
         <form method="post" action="{{ url('exam_grade', exam.key, answer.id) }}" class="ex-grade-form">

@@ -1,3 +1,4 @@
+import json
 import threading
 import time
 from importlib import import_module
@@ -5,51 +6,18 @@ from unittest.mock import MagicMock, patch
 
 from django.apps import apps
 from django.contrib import admin
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test import SimpleTestCase
 
 from judge.admin.course import CourseWorkAdmin
-from judge.models import Course, CourseBlock, CourseWork, MiscConfig
+from judge.models import Course, CourseWork, MiscConfig
 from judge.test_course_journal import SchoolBase
 from judge.test_courses import make_course
 from judge.utils import course_grader, course_logic as logic, gradebook, quiz_ai
 
 COPIED = '{"percent": 100, "ai_probability": 90}'
-NOTE = 'Оценка снижена: ответ похож на сгенерированный ИИ'
-
-
-class ReducedGradeTests(SimpleTestCase):
-    def reduced(self, grade, penalty=20, maximum=10, pass_percent=0, marks=True):
-        cfg = gradebook.defaults(Course.SCHOOL) if marks else None
-        return course_grader.reduced_grade(grade, maximum, penalty, pass_percent, cfg)
-
-    def test_marks_five_four_three_two(self):
-        # thresholds: 5 from 90 %, 4 from 75 %, 3 from 60 %
-        for grade, expected in ((10, 8.0), (9, 7.2), (7.5, 6.0), (6, 6.0), (5, 4.0), (4, 3.2), (0, 0.0)):
-            self.assertEqual(self.reduced(grade), expected, grade)
-
-    def test_a_mark_drops_at_least_one_step(self):
-        self.assertEqual(self.reduced(10, penalty=5), 8.9)        # 95 % would still be a five
-        self.assertEqual(self.reduced(8, penalty=5), 7.4)         # 76 % would still be a four
-        self.assertEqual(self.reduced(1, penalty=5, maximum=1), 0.8)
-
-    def test_a_passing_mark_never_becomes_two(self):
-        self.assertEqual(self.reduced(10, penalty=100), 6.0)
-
-    def test_points_are_multiplied(self):
-        self.assertEqual(self.reduced(10, marks=False), 8.0)
-        self.assertEqual(self.reduced(7, penalty=25, marks=False), 5.2)
-        self.assertEqual(self.reduced(10, penalty=5, marks=False), 9.5)
-        self.assertEqual(self.reduced(100, maximum=100, penalty=30, marks=False), 70.0)
-
-    def test_a_passed_work_stays_passed(self):
-        self.assertEqual(self.reduced(7, pass_percent=60, marks=False), 6.0)
-        self.assertEqual(self.reduced(5, pass_percent=60, marks=False), 4.0)
-        self.assertEqual(self.reduced(10, pass_percent=100, marks=False), 10.0)
-
-    def test_switched_off_or_nothing_to_reduce(self):
-        self.assertEqual(self.reduced(10, penalty=0), 10.0)
-        self.assertEqual(self.reduced(0, maximum=0), 0.0)
+ANSWER = 'def solve(numbers):\n    even = [x for x in numbers if x % 2 == 0]\n    return sum(even) if even else 0'
 
 
 class ParseTests(SimpleTestCase):
@@ -112,14 +80,19 @@ class PenaltyBase(SchoolBase):
         self.enrollment = self.enroll(self.course)
         MiscConfig.objects.create(key='ai_gemini_key', value='test-key')
 
-    def submit(self, reply=COPIED, text='def solve(): return 13', block=None):
+    def submit(self, reply=COPIED, text=ANSWER, block=None, signals=None, upload=None):
         client = self.login(self.student)
         client.get(self.url('course_lesson', self.lesson.id))
         block = block or self.task
+        data = {'text': text}
+        if upload is not None:
+            data['file'] = upload
+        if signals is not None:
+            data['signals'] = json.dumps(signals)
         with patch.object(course_grader, 'launch', course_grader.check), \
                 patch.object(quiz_ai, 'ask_gemini', return_value=reply), \
                 self.captureOnCommitCallbacks(execute=True):
-            client.post(self.url('course_submit_work', self.lesson.id, block.id), {'text': text})
+            client.post(self.url('course_submit_work', self.lesson.id, block.id), data)
         return CourseWork.objects.get(block=block)
 
     def grade(self, work, **data):
@@ -128,94 +101,143 @@ class PenaltyBase(SchoolBase):
         return work
 
     def stored(self, work):
-        return work.grade, work.ai_original_grade, work.ai_probability
+        return work.status, work.grade, work.ai_original_grade, work.ai_level
+
+    def reply(self, probability, percent=100):
+        return '{"percent": %d, "ai_probability": %d}' % (percent, probability)
 
 
-class PenaltyTests(PenaltyBase):
-    def test_a_new_course_reduces_by_a_fifth_from_sixty(self):
-        self.assertEqual((self.course.ai_penalty, self.course.ai_threshold), (20, 60))
+class ScaleTests(PenaltyBase):
+    def test_no_signs_keep_the_grade(self):
+        self.assertEqual(self.stored(self.submit(self.reply(30))), (CourseWork.GRADED, 10.0, None, 0))
 
-    def test_a_suspicious_answer_gets_a_lower_mark(self):
-        self.assertEqual(self.stored(self.submit()), (8.0, 10.0, 90))
-        self.assertEqual(gradebook.for_enrollment(self.enrollment).lessons[self.lesson.id].mark, 4)
+    def test_slight_suspicion_caps_at_seventy(self):
+        self.assertEqual(self.stored(self.submit(self.reply(50))), (CourseWork.GRADED, 7.0, 10.0, 1))
 
-    def test_a_course_with_points(self):
-        Course.objects.filter(id=self.course.id).update(kind='', ai_penalty=30)
-        self.assertEqual(self.stored(self.submit()), (7.0, 10.0, 90))
+    def test_strong_suspicion_caps_at_forty(self):
+        self.assertEqual(self.stored(self.submit(self.reply(70))), (CourseWork.GRADED, 4.0, 10.0, 2))
 
-    def test_the_hundred_point_scale(self):
-        Course.objects.filter(id=self.course.id).update(grading={'show': 'percent'}, ai_penalty=5)
-        self.assertEqual(self.stored(self.submit()), (9.5, 10.0, 90))
+    def test_almost_certain_waits_for_the_teacher(self):
+        work = self.submit()
+        self.assertEqual(self.stored(work), (CourseWork.PENDING, 2.0, 10.0, 3))
+        self.assertIsNone(work.graded_at)
+        state = logic.build_progress(self.enrollment).states[self.task.id]
+        self.assertEqual((state.score, state.done), (0, False))
 
-    def test_the_threshold_counts_itself(self):
-        work = self.submit('{"percent": 100, "ai_probability": 60}')
-        self.assertEqual(work.grade, 8.0)
+    def test_a_low_grade_stays_as_it_is(self):
+        self.assertEqual(self.stored(self.submit(self.reply(70, percent=30))), (CourseWork.GRADED, 3.0, None, 2))
 
-    def test_below_the_threshold_nothing_changes(self):
-        work = self.submit('{"percent": 100, "ai_probability": 59}')
-        self.assertEqual(self.stored(work), (10.0, None, 59))
+    def test_a_plain_text_answer_is_capped_too(self):
+        text = 'Фотосинтез — это процесс, при котором растения превращают свет, воду и углекислый газ в сахар.'
+        self.assertEqual(self.stored(self.submit(self.reply(70), text=text)), (CourseWork.GRADED, 4.0, 10.0, 2))
 
-    def test_a_penalty_of_zero_switches_it_off(self):
-        Course.objects.filter(id=self.course.id).update(ai_penalty=0)
-        self.assertEqual(self.stored(self.submit()), (10.0, None, 90))
+    def test_a_short_answer_is_never_suspicious(self):
+        self.assertEqual(self.stored(self.submit(text='13')), (CourseWork.GRADED, 10.0, None, 0))
 
-    def test_the_pass_mark_of_the_assignment_is_kept(self):
-        CourseBlock.objects.filter(id=self.task.id).update(data={'pass_percent': 90, 'allow_text': True})
-        self.assertEqual(self.stored(self.submit()), (9.0, 10.0, 90))
+    def test_pasting_and_leaving_the_page_raise_the_level(self):
+        signals = {'pasted': len(ANSWER), 'typed': 0, 'active': 0, 'hidden': 3}
+        work = self.submit(self.reply(50), signals=signals)
+        self.assertEqual(self.stored(work), (CourseWork.GRADED, 4.0, 10.0, 2))
+        self.assertEqual(work.signals, signals)
+
+    def test_behaviour_alone_is_slight_at_most(self):
+        signals = {'pasted': len(ANSWER), 'hidden': 3}
+        self.assertEqual(self.stored(self.submit(self.reply(0), signals=signals)), (CourseWork.GRADED, 7.0, 10.0, 1))
+
+    def test_pasting_alone_changes_nothing(self):
+        work = self.submit(self.reply(0), signals={'pasted': len(ANSWER)})
+        self.assertEqual(self.stored(work), (CourseWork.GRADED, 10.0, None, 0))
+
+    def test_broken_signals_are_dropped(self):
+        work = self.submit(self.reply(0), signals={'pasted': 'много', 'hidden': -5, 'x': 1})
+        self.assertEqual(work.signals, {'hidden': 0})
+
+    def test_a_file_only_answer_keeps_no_signals(self):
+        upload = SimpleUploadedFile('solve.py', ANSWER.encode())
+        work = self.submit(self.reply(0), text='', signals={'pasted': 10}, upload=upload)
+        self.assertEqual(work.signals, {})
 
     def test_there_is_no_daily_limit(self):
         MiscConfig.objects.create(key='ai_check_user_limit', value='0')
         MiscConfig.objects.create(key='ai_check_site_limit', value='0')
-        self.assertEqual(self.submit().status, CourseWork.GRADED)
+        self.assertEqual(self.submit(self.reply(10)).status, CourseWork.GRADED)
 
-    def test_the_grade_of_the_teacher_lifts_the_penalty(self):
-        work = self.grade(self.submit(), result='grade', grade='10')
-        self.assertEqual((self.stored(work), work.checked_by_ai), ((10.0, None, 90), False))
+    def test_the_grade_of_the_teacher_stands(self):
+        work = self.grade(self.submit(self.reply(70)), result='grade', grade='10')
+        self.assertEqual((work.grade, work.ai_original_grade, work.checked_by_ai), (10.0, None, False))
+
+    def test_the_teacher_grades_a_work_that_waits(self):
+        work = self.grade(self.submit(), result='grade', grade='1.5')
+        self.assertEqual((work.status, work.grade, work.checked_by_ai), (CourseWork.GRADED, 1.5, False))
 
     def test_returning_the_work_lifts_the_penalty(self):
-        work = self.grade(self.submit(), result='return')
-        self.assertEqual(self.stored(work), (None, None, 90))
+        work = self.grade(self.submit(self.reply(70)), result='return')
+        self.assertEqual((work.grade, work.ai_original_grade), (None, None))
 
     def test_the_learner_cannot_grade(self):
-        work = self.submit()
+        work = self.submit(self.reply(70))
         self.login(self.student).post(self.url('course_grade', work.id), {'result': 'grade', 'grade': '10'})
         work.refresh_from_db()
-        self.assertEqual(work.grade, 8.0)
+        self.assertEqual(work.grade, 4.0)
+
+    def test_a_marks_course_follows_the_capped_grade(self):
+        self.submit(self.reply(70))
+        self.assertEqual(gradebook.for_enrollment(self.enrollment).lessons[self.lesson.id].mark, 2)
 
 
 class PenaltyPageTests(PenaltyBase):
-    HIDDEN = ('Похоже на ИИ', 'Оценка снижена', 'было 10', 'Снять штраф', 'Проверено ИИ', 'Комментарий ИИ',
-              'ответ похож на сгенерированный')
+    HIDDEN = ('data-ai-level', 'data-ai-before', 'Подозрение на ИИ', 'Possible AI use', 'Похоже на ИИ',
+              'Оценка снижена', 'Без снижения', 'Проверено ИИ', 'Комментарий ИИ', 'ответ похож на сгенерированный')
 
     def assertQuiet(self, page):
         for text in self.HIDDEN:
             self.assertNotContains(page, text)
 
     def test_the_learner_sees_no_trace_of_the_check(self):
-        self.submit()
+        self.submit(self.reply(70))
         page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
         self.assertContains(page, 'Оценено')
         self.assertQuiet(page)
 
-    def test_the_teacher_sees_a_plain_grade(self):
+    def test_the_learner_sees_a_waiting_work_only(self):
         self.submit()
+        page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
+        self.assertContains(page, 'Ждёт проверки')
+        self.assertQuiet(page)
+
+    def test_the_teacher_sees_the_level(self):
+        self.submit(self.reply(70))
         client = self.login(self.teacher)
         page = client.get(self.url('course_grading') + '?show=all')
-        self.assertContains(page, 'Оценено')
-        self.assertQuiet(page)
-        mark_page = client.get(self.url('course_journal_mark') + '?e=%d&l=%d' % (self.enrollment.id, self.lesson.id))
-        self.assertQuiet(mark_page)
-        self.assertQuiet(client.get(self.url('course_students')))
+        self.assertContains(page, 'data-ai-level="2"')
+        self.assertContains(page, 'data-ai-before="10.0"')
+
+    def test_a_work_that_waits_is_in_the_teachers_queue_with_the_suggestion(self):
+        self.submit()
+        page = self.login(self.teacher).get(self.url('course_grading'))
+        self.assertContains(page, 'data-ai-level="3"')
+        self.assertContains(page, 'value="2.0"')
+
+    def test_the_grade_of_the_teacher_removes_the_mark(self):
+        self.grade(self.submit(self.reply(70)), result='grade', grade='9')
+        page = self.login(self.teacher).get(self.url('course_grading') + '?show=all')
+        self.assertNotContains(page, 'data-ai-level')
+
+    def test_the_answer_form_sends_the_signals(self):
+        page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
+        self.assertContains(page, 'data-signals')
+        self.assertContains(page, 'name="signals"')
+        self.assertContains(page, 'answer_signals.js')
 
     def test_an_old_comment_of_the_model_is_not_shown(self):
-        work = self.submit()
+        work = self.submit(self.reply(70))
         CourseWork.objects.filter(id=work.id).update(comment='Старый отзыв модели')
         for client, name in ((self.login(self.student), 'course_lesson'), (self.login(self.teacher), 'course_grading')):
             args = (self.lesson.id,) if name == 'course_lesson' else ()
             self.assertNotContains(client.get(self.url(name, *args) + '?show=all'), 'Старый отзыв модели')
 
     def test_a_comment_of_the_teacher_stays(self):
-        work = self.grade(self.submit(), result='grade', grade='9', comment='Хорошая работа')
+        work = self.grade(self.submit(self.reply(70)), result='grade', grade='9', comment='Хорошая работа')
         self.assertEqual((work.comment, work.checked_by_ai), ('Хорошая работа', False))
         page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
         self.assertContains(page, 'Хорошая работа')
@@ -236,7 +258,7 @@ class EveryCourseTests(PenaltyBase):
 
     def test_a_course_that_counted_unchecked_is_checked_too(self):
         Course.objects.filter(id=self.course.id).update(kind='', auto_mode=True)
-        self.assertEqual(self.stored(self.submit()), (8.0, 10.0, 90))
+        self.assertEqual(self.stored(self.submit(self.reply(70))), (CourseWork.GRADED, 4.0, 10.0, 2))
 
 
 class ConnectionTests(SimpleTestCase):
@@ -257,12 +279,6 @@ class ConnectionTests(SimpleTestCase):
 
 
 class RobustnessTests(PenaltyBase):
-    def test_the_penalty_never_turns_a_passed_work_into_a_failed_one(self):
-        # 100 * 8.2 is a hair below 82 * 10 in floating point
-        CourseBlock.objects.filter(id=self.task.id).update(data={'pass_percent': 82, 'allow_text': True})
-        self.assertEqual(self.submit().grade, 8.2)
-        self.assertTrue(logic.build_progress(self.enrollment).states[self.task.id].done)
-
     def test_a_replaced_version_is_not_sent_to_the_model(self):
         first = CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='1')
         CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text='2')
@@ -271,35 +287,29 @@ class RobustnessTests(PenaltyBase):
         ask.assert_not_called()
 
     def test_a_grade_changed_in_the_admin_lifts_the_penalty(self):
-        work = self.submit()
+        work = self.submit(self.reply(70))
         form = MagicMock(changed_data=['grade'])
         work.grade = 6
         CourseWorkAdmin(CourseWork, admin.site).save_model(MagicMock(), work, form, True)
         work.refresh_from_db()
         self.assertEqual((work.grade, work.ai_original_grade), (6.0, None))
 
+    def test_the_model_is_asked_to_be_strict_with_a_generated_answer(self):
+        self.assertIn('особенно строго', course_grader.SYSTEM)
+        self.assertIn('в обычном тексте', course_grader.SYSTEM)
 
-class PenaltySettingsTests(SchoolBase):
-    def save(self, **data):
-        base = {'action': 'save', 'section': 'grading', 'kind': 'school', 'show': 'five', 'method': 'marks',
-                'periods': '4'}
-        base.update(data)
-        self.login(self.teacher).post(self.url('course_system'), base)
-        self.course.refresh_from_db()
-        return self.course.ai_penalty, self.course.ai_threshold
 
-    def test_the_teacher_sets_the_penalty_and_the_threshold(self):
-        self.assertEqual(self.save(ai_penalty='30', ai_threshold='75'), (30, 75))
-        self.assertEqual(self.save(ai_penalty='0', ai_threshold='75'), (0, 75))
-
-    def test_values_outside_the_range_are_clamped(self):
-        self.assertEqual(self.save(ai_penalty='150', ai_threshold='0'), (100, 1))
-
-    def test_a_form_without_them_keeps_the_stored_values(self):
-        self.save(ai_penalty='30', ai_threshold='75')
-        self.assertEqual(self.save(ai_penalty=''), (30, 75))
-
-    def test_the_settings_page_shows_both_fields(self):
+class SettingsTests(SchoolBase):
+    def test_the_settings_page_has_no_penalty_fields_any_more(self):
         page = self.login(self.teacher).get(self.url('course_system') + '?s=grading')
-        self.assertContains(page, 'name="ai_penalty"')
-        self.assertContains(page, 'name="ai_threshold"')
+        self.assertContains(page, 'name="ai_check"')
+        self.assertNotContains(page, 'name="ai_penalty"')
+        self.assertNotContains(page, 'name="ai_threshold"')
+
+    def test_saving_the_settings_still_works(self):
+        base = {'action': 'save', 'section': 'grading', 'kind': 'school', 'show': 'five', 'method': 'marks',
+                'periods': '4', 'ai_penalty': '30'}
+        response = self.login(self.teacher).post(self.url('course_system'), base)
+        self.assertEqual(response.status_code, 302)
+        self.course.refresh_from_db()
+        self.assertEqual(self.course.kind, 'school')

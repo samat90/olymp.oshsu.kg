@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseMaterial, CourseModule, \
     CourseOption, CourseQuestion, CourseWork, Problem
 from judge.models.course import new_key, youtube_id
-from judge.utils import course_grader, course_logic as logic, course_rules, feedback, gradebook
+from judge.utils import ai_suspicion, course_grader, course_logic as logic, course_rules, feedback, gradebook
 from judge.utils import quiz_images as images
 from judge.utils.excel import safe_cell
 from judge.views.course import can_teach, get_course, guard_write, message, section_closed
@@ -570,6 +570,7 @@ def grading(request, key):
     return render(request, 'courses/grading.html', {
         'title': _('Проверка работ: %s') % course.title, 'course': course, 'page': page, 'show': show or 'new',
         'disabled': section_closed(), 'ai_available': course_grader.is_available(),
+        'ai_levels': ai_suspicion.LABELS,
     })
 
 

@@ -1138,7 +1138,7 @@ def answer_api(request, code):
     except (TypeError, ValueError):
         return json_error(_('Нет такого вопроса.'))
     try:
-        answer = exams.save_answer(attempt, index, body.get('value'), body.get('time_ms'))
+        answer = exams.save_answer(attempt, index, body.get('value'), body.get('time_ms'), body.get('signals'))
     except ExamError as e:
         return json_error(e, 409 if attempt.status != ExamAttempt.ACTIVE else 400)
     return JsonResponse({'ok': True, 'index': answer.index})

@@ -17,7 +17,7 @@ from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
     CourseReview, CourseWork, MiscConfig
-from judge.utils import course_grader, course_logic as logic, course_rules, feedback, gradebook
+from judge.utils import ai_suspicion, course_grader, course_logic as logic, course_rules, feedback, gradebook
 
 CATALOG_PAGE = 24
 WORK_MAX = 10 * 1024 * 1024
@@ -470,7 +470,8 @@ def submit_work(request, key, lesson_id, block_id):
         error = clean_work_file(upload)
         if error:
             return message(request, error, back)
-    work = CourseWork(enrollment=enrollment, block=block, text=text)
+    work = CourseWork(enrollment=enrollment, block=block, text=text,
+                      signals=ai_suspicion.signals_from_post(request.POST.get('signals')) if text else {})
     if upload is not None:
         work.file_name = os.path.basename(upload.name)[:120]
         work.file = upload

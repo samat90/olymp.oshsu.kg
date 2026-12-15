@@ -11922,3 +11922,21 @@ msgstr "тесттердин шаблондору"
 
 msgid "variant number"
 msgstr "варианттын номери"
+
+msgid "Подозрение на ИИ: слабое"
+msgstr "ЖИ шеги: аз"
+
+msgid "Подозрение на ИИ: сильное"
+msgstr "ЖИ шеги: күчтүү"
+
+msgid "Подозрение на ИИ: почти наверняка"
+msgstr "ЖИ шеги: дээрлик анык"
+
+msgid "Без снижения: %(g)s"
+msgstr "Төмөндөтүүсүз: %(g)s"
+
+msgid "AI suspicion level"
+msgstr "ЖИ шегинин деңгээли"
+
+msgid "input signals"
+msgstr "жооп кантип терилген"

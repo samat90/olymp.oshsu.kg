@@ -1,0 +1,2 @@
+{# The teacher's mark of an answer that looks generated (judge/utils/ai_suspicion.py); never shown to students. #}
+<span class="ex-badge ex-badge-warn" data-ai-level="{{ answer.ai_level }}">{% if answer.ai_level == 1 %}{{ _('Подозрение на ИИ: слабое') }}{% elif answer.ai_level == 2 %}{{ _('Подозрение на ИИ: сильное') }}{% else %}{{ _('Подозрение на ИИ: почти наверняка') }}{% endif %}</span>

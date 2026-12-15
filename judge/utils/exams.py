@@ -26,7 +26,7 @@ from django.utils.translation import gettext as _, gettext_lazy
 from judge.jinja2.markdown import markdown
 from judge.models import (Exam, ExamAnswer, ExamAppeal, ExamAttempt, ExamDecision, ExamEvent, ExamSimilarity,
                           GroupMember, Notification, Quiz, QuizQuestion as Question)
-from judge.utils import exam_params, quiz_scoring as scoring
+from judge.utils import ai_suspicion, exam_params, quiz_scoring as scoring
 from judge.utils.gradebook import THRESHOLDS
 from judge.utils.notifications import notify
 
@@ -612,7 +612,7 @@ def live_index(exam):
     return live.get('index', 0)
 
 
-def save_answer(attempt, index, raw, time_ms=0):
+def save_answer(attempt, index, raw, time_ms=0, signals=None):
     """Checks and stores one answer; returns the ExamAnswer. Raises ExamError when it cannot be accepted."""
     if attempt.status != ExamAttempt.ACTIVE:
         raise ExamError(_('Работа уже сдана.'))
@@ -647,6 +647,8 @@ def save_answer(attempt, index, raw, time_ms=0):
                                                         defaults={'question_key': entry['qid']})
     answer.value = value
     answer.time_ms = time_ms
+    if entry['type'] == Question.OPEN:
+        answer.signals = ai_suspicion.merged(answer.signals, signals)
     grade_automatically(answer, entry, cfg)
     is_fast = bool(cfg['fast_answers'] and value is not None and entry['type'] in FAST_TYPES and
                    time_ms and time_ms < cfg['fast_seconds'] * 1000 and len(entry.get('source_text') or '') > 40)

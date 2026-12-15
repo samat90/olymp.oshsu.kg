@@ -148,7 +148,7 @@
                     <div class="ex-answer">{{ answer.value or _('нет ответа') }}</div>
                     {% if entry.correct %}<div class="ex-correct ex-muted">{{ _('Образец ответа:') }} {{ entry.correct }}</div>{% endif %}
                     {% if answer.ai_points is not none %}
-                        <div class="ex-ai"><b>{{ _('ИИ:') }} {{ answer.ai_points|floatformat(-1) }} {{ _('б.') }}</b>{% if answer.ai_confidence is not none %} <span class="ex-muted">({{ _('уверенность %(c)s%%', c=(answer.ai_confidence * 100)|round|int) }})</span>{% endif %}{% if answer.ai_comment %}<div>{{ answer.ai_comment }}</div>{% endif %}</div>
+                        <div class="ex-ai"><b>{{ _('ИИ:') }} {{ answer.ai_points|floatformat(-1) }} {{ _('б.') }}</b>{% if answer.ai_confidence is not none %} <span class="ex-muted">({{ _('уверенность %(c)s%%', c=(answer.ai_confidence * 100)|round|int) }})</span>{% endif %}{% if answer.ai_level %} {% include "exam/_ai_level.html" %}{% endif %}{% if answer.ai_comment %}<div>{{ answer.ai_comment }}</div>{% endif %}</div>
                     {% endif %}
                     <form method="post" action="{{ url('exam_grade', exam.key, answer.id) }}" class="ex-grade-form" data-grade>
                         <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
