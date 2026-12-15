@@ -111,10 +111,17 @@
                     {{ check('one_per_page', _('По одному вопросу на экране')) }}
                     {{ check('progress', _('Показывать прогресс')) }}
                     {{ check('required_all', _('Все вопросы обязательны')) }}
+                    {{ check('require_name', _('Требовать фамилию и имя в профиле')) }}
                 </div>
                 <div>
                     {{ select('navigation', _('Переход между вопросами'), [('free', _('Свободный')), ('forward', _('Только вперёд'))]) }}
                     {{ select('theme', _('Оформление'), [('plain', _('Обычное')), ('steppe', _('Степь')), ('lake', _('Иссык-Куль')), ('night', _('Ночь')), ('felt', _('Шырдак'))]) }}
+                    {{ select('language', _('Язык теста'), [('', _('Как выбрал ученик')), ('ru', 'Русский'), ('ky', 'Кыргызча'), ('en', 'English')]) }}
+                    <div class="ex-field">
+                        <label for="f-qsec">{{ _('Время на вопрос, с') }}</label>
+                        <input type="number" id="f-qsec" name="question_seconds" min="0" max="600" value="{{ cfg.question_seconds }}" style="width:110px">
+                        <div class="ex-hint">{{ _('0 — без ограничения') }}</div>
+                    </div>
                 </div>
             </div>
             <div class="ex-field">
@@ -160,6 +167,14 @@
             </div>
             {{ select('journal', _('Журнал класса'), [('button', _('Вручную')), ('auto', _('Автоматически при открытии теста'))]) }}
             {{ check('notify_open', _('Уведомить класс об открытии теста')) }}
+            <div class="ex-two">
+                <div class="ex-field">
+                    <label for="f-remind">{{ _('Напомнить до закрытия, ч') }}</label>
+                    <input type="number" id="f-remind" name="remind_hours" min="0" max="72" value="{{ cfg.remind_hours }}" style="width:110px">
+                    <div class="ex-hint">{{ _('0 — без напоминания') }}</div>
+                </div>
+                {{ check('notify_done', _('Уведомить меня, когда сдадут все')) }}
+            </div>
         </fieldset>
 
         <fieldset>
@@ -171,6 +186,7 @@
                     {{ check('no_copy', _('Запретить выделение и копирование')) }}
                     {{ check('printscreen', _('Фиксировать снимки экрана')) }}
                     {{ check('watermark', _('Водяной знак с именем ученика')) }}
+                    {{ check('blur', _('Скрывать вопрос, когда окно не активно')) }}
                 </div>
                 <div>
                     {{ check('fullscreen', _('Полноэкранный режим')) }}

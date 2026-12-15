@@ -11,6 +11,7 @@
             <div><b id="lv-joined">0</b>{{ _('Участников') }}</div>
             <div><b id="lv-answered">0</b>{{ _('Ответили') }}</div>
             <div><b id="lv-pos">—</b>{{ _('Вопрос') }}</div>
+            <div id="lv-timer" hidden><b id="lv-left">0</b>{{ _('Секунд') }}</div>
         </div>
         <div class="ex-live-q" id="lv-question"></div>
         <div class="ex-actions" style="justify-content:center">
@@ -32,7 +33,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var finishedText = {{ _('Тест завершён')|tojson }};
     var waitingText = {{ _('Ожидание участников')|tojson }};
     function $(id) { return document.getElementById(id); }
+    var leftAt = null;
+    function countdown() {
+        if (leftAt != null) $('lv-left').textContent = Math.max(0, Math.round((leftAt - Date.now()) / 1000));
+        setTimeout(countdown, 500);
+    }
     function show(data) {
+        leftAt = data.status === 'question' && data.left != null ? Date.now() + data.left * 1000 : null;
+        $('lv-timer').hidden = leftAt == null;
         $('lv-joined').textContent = data.writing != null ? data.joined : 0;
         $('lv-answered').textContent = data.answered;
         var q = $('lv-question');
@@ -78,6 +86,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(function () { b.disabled = false; });
     });
     poll();
+    countdown();
 });
 </script>
 {% endblock %}

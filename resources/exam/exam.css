@@ -235,6 +235,11 @@
 .ex-timer { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 18px; padding: 3px 10px; border-radius: 8px;
     background: var(--ui-surface-2, #f3f4f6); }
 .ex-timer.ex-late { background: #d92d20; color: #fff; }
+.ex-qtimer { font-size: 15px; }
+.ex-blur-note { display: none; }
+.ex-take.ex-blurred #ex-questions, .ex-take.ex-blurred #ex-foot { filter: blur(16px); pointer-events: none; }
+.ex-take.ex-blurred .ex-blur-note { display: block; position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%);
+    z-index: 60; background: #101828; color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 700; }
 .ex-saved { font-size: 13px; color: var(--ui-muted, #6b7280); white-space: nowrap; }
 .ex-progress { height: 6px; border-radius: 3px; background: var(--ui-surface-2, #eef0f3); overflow: hidden; margin: 0 0 14px; }
 .ex-progress i { display: block; height: 100%; background: var(--ui-primary, #1e3a5f); transition: width .2s; }

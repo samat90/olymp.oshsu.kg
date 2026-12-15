@@ -37,6 +37,8 @@
         tap_pin: {{ _('Отметьте место на картинке')|tojson }},
         letters: {{ _('Составьте слово из букв')|tojson }},
         number: {{ _('Число')|tojson }},
+        q_left: {{ _('На вопрос: %(s)s с', s='%(s)s')|tojson }},
+        q_over: {{ _('Время на вопрос вышло')|tojson }},
         error: {{ _('Ошибка')|tojson }}
     };
 </script>
@@ -50,11 +52,13 @@
         <div class="ex-inline" style="flex:none">
             <span class="ex-saved" id="ex-saved" role="status" aria-live="polite"></span>
             <span class="ex-badge ex-badge-warn ex-hidden" id="ex-events"></span>
+            <span class="ex-timer ex-qtimer ex-hidden" id="ex-qtimer" aria-live="off"></span>
             <span class="ex-timer ex-hidden" id="ex-timer" aria-live="off"></span>
         </div>
     </div>
     <div class="ex-progress ex-hidden" id="ex-progress"><i></i></div>
     <div class="ex-nav ex-hidden" id="ex-nav" aria-label="{{ _('Вопросы') }}"></div>
+    <div class="ex-blur-note" aria-hidden="true">{{ _('Вернитесь в окно теста') }}</div>
     <div id="ex-questions"><div class="ex-wait"><i class="fa fa-spinner fa-pulse"></i></div></div>
     <div class="ex-foot" id="ex-foot"></div>
     <noscript><div class="ex-msg ex-msg-bad">{{ _('Для теста нужен JavaScript.') }}</div></noscript>

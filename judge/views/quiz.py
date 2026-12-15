@@ -23,7 +23,7 @@ from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from judge.models import GameSession, Quiz, QuizAnswer, QuizPlayer, QuizQuestion, QuizReport
+from judge.models import Exam, GameSession, Quiz, QuizAnswer, QuizPlayer, QuizQuestion, QuizReport
 from judge.utils import quiz_game as engine, quiz_stats
 from judge.utils.excel import safe_cell
 from judge.utils.quiz_game import GameError
@@ -347,6 +347,10 @@ def join(request):
     if not pin or (request.method != 'POST' and not request.GET.get('pin')):
         return render(request, 'quiz/join.html', context)
     state = engine.get_state(pin) if len(pin) == 6 else None
+    if (state is None or state['mode'] == GameSession.SOLO) and len(pin) == 6 and \
+            Exam.objects.filter(code=pin, is_deleted=False, is_hidden=False).exists():
+        # The code of a test typed where a game PIN goes: both are six digits.
+        return redirect('exam_start', code=pin)
     if state is None or state['mode'] == GameSession.SOLO:
         context['error'] = _('Игра с таким PIN не найдена')
         return render(request, 'quiz/join.html', context, status=404 if request.method == 'POST' else 200)

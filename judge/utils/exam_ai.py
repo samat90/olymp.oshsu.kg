@@ -172,6 +172,44 @@ def prompt_for(entry, answers):
     return '\n'.join(lines)
 
 
+def is_meaning_check(entry):
+    """A short answer that matched no accepted form: AI only says whether it means the same (the teacher decides)."""
+    return entry['type'] == 'text' and entry['points'] > 0 and bool(entry.get('correct'))
+
+
+def meaning_prompt(entry, answers):
+    lines = [
+        'Вопрос: %s' % entry.get('source_text', '')[:2000],
+        'Верные ответы учителя: %s' % str(entry.get('correct') or '')[:1000],
+        'Ответы студентов не совпали с ними буквально (id и текст):',
+    ]
+    for answer in answers:
+        lines.append(json.dumps({'id': answer.id, 'text': str(answer.value or '')[:300]}, ensure_ascii=False))
+    lines.append(
+        'Для каждого ответа реши, означает ли он по смыслу то же, что верный ответ (опечатка, синоним, другая '
+        'форма слова, другой язык). Верни {"results": [{"id": id ответа, "same": true или false, '
+        '"confidence": уверенность от 0 до 1, "comment": "одно короткое предложение на языке ответа"}]}.')
+    return '\n'.join(lines)
+
+
+def apply_meaning(answer, entry, row):
+    try:
+        confidence = min(max(float(row.get('confidence', 0.5)), 0), 1)
+    except (TypeError, ValueError):
+        confidence = 0.5
+    answer.ai_status = 'done'
+    answer.ai_confidence = round(confidence, 2)
+    answer.ai_comment = str(row.get('comment') or '')[:500]
+    if row.get('same') is True and confidence >= 0.5 and answer.graded_by_id is None:
+        answer.ai_points = entry['points']
+        answer.ai_criteria = ['same']
+        answer.needs_review = True       # the teacher sees it in the queue and decides
+    else:
+        answer.ai_points = 0
+        answer.ai_criteria = []
+    answer.save()
+
+
 def parse_results(text):
     data = quiz_ai.parse_object(text)
     results = data.get('results')
@@ -210,10 +248,13 @@ def apply_result(answer, entry, row, mode):
 
 # ---------------------------------------------------------------- running
 
-def schedule(exam, answer_ids):
-    """Marks the answers as waiting for AI and starts the checking in the background."""
+def schedule(exam, answer_ids, meaning_ids=()):
+    """Marks the answers as waiting for AI and starts the checking in the background. `meaning_ids`: short answers
+    that matched no accepted form, for the hint «means the same»."""
     ids = list(ExamAnswer.objects.filter(id__in=answer_ids, needs_review=True)
                .exclude(ai_status='done').values_list('id', flat=True))
+    ids += list(ExamAnswer.objects.filter(id__in=meaning_ids, graded_by=None, ai_status='')
+                .values_list('id', flat=True))
     if not ids:
         return
     ExamAnswer.objects.filter(id__in=ids).update(ai_status='queued')
@@ -256,6 +297,9 @@ def _run(exam_id):
     by_question = {}
     for answer in waiting:
         entry = answer.attempt.variant[answer.index]
+        if is_meaning_check(entry) and answer.value and answer.graded_by_id is None:
+            by_question.setdefault(answer.question_key, []).append((answer, entry))
+            continue
         if not can_check(entry) or not answer.value:
             ExamAnswer.objects.filter(id=answer.id).update(ai_status='skip')
             continue
@@ -269,13 +313,17 @@ def _run(exam_id):
             over = batch[granted:]
             if over:
                 status = 'wait' if cfg['ai_overflow'] == 'tomorrow' else 'limit'
+                if is_meaning_check(batch[0][1]):
+                    status = 'skip'     # only a hint: not worth waiting for a new day
                 ExamAnswer.objects.filter(id__in=[a.id for a, _e in over]).update(ai_status=status)
             batch = batch[:granted]
             if not batch:
                 continue
             entry = batch[0][1]
+            meaning = is_meaning_check(entry)
+            prompt = (meaning_prompt if meaning else prompt_for)(entry, [a for a, _e in batch])
             try:
-                results = ask_pool(exam.author, prompt_for(entry, [a for a, _e in batch]), parse_results)
+                results = ask_pool(exam.author, prompt, parse_results)
             except Exception as error:
                 if not isinstance(error, quiz_ai.AIError):
                     logger.exception('test AI check of exam %s failed', exam.id)
@@ -296,7 +344,10 @@ def _run(exam_id):
                     missing += 1
                     ExamAnswer.objects.filter(id=answer.id).update(ai_status='error')
                     continue
-                apply_result(answer, entry, row, mode)
+                if meaning:
+                    apply_meaning(answer, entry, row)
+                else:
+                    apply_result(answer, entry, row, mode)
                 attempts.add(answer.attempt_id)
                 checked += 1
             give_back(exam.author, missing)

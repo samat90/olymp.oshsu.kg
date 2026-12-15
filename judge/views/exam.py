@@ -16,14 +16,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils import translation
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
 from judge.models import (AICheckAllowance, AICheckUsage, AIKey, Exam, ExamAnswer, ExamAppeal, ExamAttempt,
-                          ExamBlock, ExamDecision, ExamEvent, GroupMember, Notification, Quiz, QuizQuestion)
-from judge.models.exam import CODE_ALPHABET, CODE_LENGTH, new_exam_code, new_exam_key
+                          ExamBlock, ExamDecision, ExamEvent, GameSession, GroupMember, Notification, Quiz,
+                          QuizQuestion)
+from judge.models.exam import CODE_LENGTH, is_exam_code, new_exam_code, new_exam_key
 from judge.models.interface import MiscConfig
 from judge.utils import exam_ai, exams, feedback
 from judge.utils.excel import safe_cell
@@ -143,10 +145,13 @@ def my_works(profile):
 
 
 def enter(request):
-    """A code typed on the home page (or the quiz join page): letters go to a test."""
+    """A code typed on the page of the tests (or the quiz join page): a test, else a game with this PIN."""
     code = ''.join(ch for ch in (request.GET.get('code') or '').upper() if ch.isalnum())[:CODE_LENGTH]
-    if len(code) == CODE_LENGTH and Exam.objects.filter(code=code, is_deleted=False).exists():
+    if is_exam_code(code) and Exam.objects.filter(code=code, is_deleted=False).exists():
         return redirect('exam_start', code=code)
+    if code.isdigit() and len(code) == CODE_LENGTH and \
+            GameSession.objects.filter(pin=code).exclude(status=GameSession.FINISHED).exists():
+        return redirect(reverse('quiz_join') + '?pin=' + code)
     return render(request, 'exam/home.html', {
         'title': _('Тесты'), 'code': code, 'code_error': _('Тест с таким кодом не найден') if code else '',
         'works': my_works(request.profile) if request.user.is_authenticated else [],
@@ -262,9 +267,7 @@ def save_settings(request, exam):
         return _('Укажите название теста')
     kind = post.get('kind') if post.get('kind') in exams.KIND_NAMES else exam.kind
     raw = {key: post.get(key) for key in exams.BASE if key in post}
-    for flag in ('guests', 'required_all', 'shuffle_questions', 'shuffle_options', 'one_per_page', 'progress',
-                 'graded', 'partial', 'appeals', 'show_violations', 'notify_open', 'notify_graded') + \
-            exams.PROTECTION_ITEMS:
+    for flag in exams.FLAGS:
         raw[flag] = post.get(flag) == 'on'
     raw['thresholds'] = {'5': post.get('t5'), '4': post.get('t4'), '3': post.get('t3')}
     raw['allowed'] = post.get('allowed', '')
@@ -286,6 +289,7 @@ def save_settings(request, exam):
     exam.kind, exam.mode, exam.group, exam.settings = kind, mode, group, cfg
     exam.opens_at, exam.closes_at = opens, closes
     exam.reminded = False
+    exam.done_notified = False
     with transaction.atomic():
         exam.save()
         Quiz.objects.filter(id=exam.pool_id).update(title=title[:120])
@@ -693,7 +697,7 @@ def live_payload(exam):
     data = {'status': state['status'], 'index': index, 'total': total, 'joined': joined,
             'writing': attempts.filter(status=ExamAttempt.ACTIVE).count(),
             'answered': exams.live_answered(exam, index) if state['status'] == 'question' else 0,
-            'opened': state.get('opened')}
+            'opened': state.get('opened'), 'left': exams.shown_left(exams.live_question_left(exam))}
     sample = attempts.order_by('started').first()
     if sample is not None and state['status'] == 'question' and index < len(sample.variant):
         entry = sample.variant[index]
@@ -912,7 +916,7 @@ def set_guest_cookie(response, token):
 
 def open_exam(code):
     code = (code or '').upper()
-    if len(code) != CODE_LENGTH or any(ch not in CODE_ALPHABET for ch in code):
+    if not is_exam_code(code):
         raise Http404()
     exam = Exam.objects.select_related('pool', 'author__user', 'group').filter(code=code, is_deleted=False).first()
     if exam is None or exam.is_hidden:
@@ -931,7 +935,29 @@ def password_ok(request, exam):
     return exam.id in request.session.get('exam_pw', [])
 
 
+def in_test_language(view):
+    """The student's pages of a test in the language the teacher chose for it (if any)."""
+    @wraps(view)
+    def wrapper(request, code, *args, **kwargs):
+        exam = open_exam(code)
+        language = exams.settings_of(exam)['language']
+        if not language:
+            return view(request, code, *args, **kwargs)
+        with translation.override(language):
+            response = view(request, code, *args, **kwargs)
+            if hasattr(response, 'render') and not getattr(response, 'is_rendered', True):
+                response.render()
+            return response
+    return wrapper
+
+
+def needs_name(user, cfg):
+    """A test that asks for the surname and the name in the profile before it starts."""
+    return cfg['require_name'] and user.is_authenticated and not (user.first_name.strip() and user.last_name.strip())
+
+
 @ensure_csrf_cookie
+@in_test_language
 def start_page(request, code):
     exam = open_exam(code)
     cfg = exams.settings_of(exam)
@@ -951,11 +977,12 @@ def start_page(request, code):
         'title': exam.title, 'exam': exam, 'cfg': cfg, 'kind_name': exams.KIND_NAMES.get(exam.kind, ''),
         'problem': problem, 'previous': previous, 'left': left,
         'length': length, 'error': request.GET.get('error', '')[:200], 'is_author': exam.can_edit(request.user),
-        'live': exams.live_state(exam),
+        'live': exams.live_state(exam), 'needs_name': needs_name(request.user, cfg),
     })
 
 
 @require_POST
+@in_test_language
 def go(request, code):
     exam = open_exam(code)
     cfg = exams.settings_of(exam)
@@ -970,6 +997,14 @@ def go(request, code):
         return redirect(back + '?error=' + problem)
     new_guest = False
     name = group = ''
+    if needs_name(request.user, cfg) and exams.active_attempt(exam, profile, token) is None:
+        last = ' '.join(request.POST.get('last_name', '').split())[:150]
+        first = ' '.join(request.POST.get('first_name', '').split())[:150]
+        if not last or not first:
+            return redirect(back + '?error=' + _('Укажите фамилию и имя'))
+        user = request.user
+        user.last_name, user.first_name = last, first
+        user.save(update_fields=['last_name', 'first_name'])
     if profile is None:
         name = ' '.join(request.POST.get('name', '').split())[:120]
         group = ' '.join(request.POST.get('group', '').split())[:60]
@@ -1001,6 +1036,7 @@ def my_attempt(request, exam):
 
 @never_cache
 @ensure_csrf_cookie
+@in_test_language
 def take(request, code):
     exam = open_exam(code)
     attempt = my_attempt(request, exam)
@@ -1008,6 +1044,9 @@ def take(request, code):
         return redirect('exam_start', code=exam.code)
     exams.check_presence(attempt, request)
     cfg = exams.settings_of(exam)
+    live = exam.mode == Exam.LIVE
+    if cfg['question_seconds'] and not live:
+        exams.open_question(attempt, attempt.position)
     saved = {a.index: a.value for a in attempt.answers.all()}
     total = len(attempt.variant)
     config = {
@@ -1019,7 +1058,9 @@ def take(request, code):
         'left': max(int((attempt.deadline - timezone.now()).total_seconds()), 0) if attempt.deadline else None,
         'settings': {k: cfg[k] for k in ('one_per_page', 'navigation', 'progress', 'required_all', 'fullscreen',
                                          'watermark', 'no_copy', 'track_leave', 'printscreen', 'protection',
-                                         'show_violations', 'theme')},
+                                         'show_violations', 'theme', 'blur', 'question_seconds')},
+        'questionLeft': exams.shown_left(exams.live_question_left(exam, cfg) if live else
+                                         exams.question_left(attempt, attempt.position, cfg)),
         'watermark': watermark_text(request, attempt),
         'events': attempt.events,
         'urls': {'answer': reverse('exam_answer', args=[exam.code]), 'event': reverse('exam_event', args=[exam.code]),
@@ -1037,6 +1078,7 @@ def watermark_text(request, attempt):
 
 
 @require_POST
+@in_test_language
 def answer_api(request, code):
     exam = open_exam(code)
     attempt = my_attempt(request, exam)
@@ -1070,6 +1112,7 @@ def event_api(request, code):
 
 
 @require_POST
+@in_test_language
 def submit_api(request, code):
     exam = open_exam(code)
     attempt = my_attempt(request, exam)
@@ -1093,6 +1136,7 @@ def state_api(request, code):
     data = {'active': attempt is not None, 'live': exams.live_state(exam)}
     if attempt is not None:
         data['left'] = max(int((attempt.deadline - timezone.now()).total_seconds()), 0) if attempt.deadline else None
+        data['question_left'] = exams.shown_left(exams.live_question_left(exam))
         data['events'] = attempt.events
     else:
         last = exams.attempts_of(exam, *owner_of(request)).order_by('-started').first() \
@@ -1102,6 +1146,7 @@ def state_api(request, code):
     return JsonResponse(data)
 
 
+@in_test_language
 def result(request, code, attempt_id):
     exam = open_exam(code)
     profile, token = owner_of(request)

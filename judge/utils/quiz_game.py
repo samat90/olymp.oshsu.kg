@@ -32,6 +32,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from judge.jinja2.markdown import markdown
+from judge.models.exam import Exam
 from judge.models.interface import MiscConfig
 from judge.models.quiz import Answer, GameSession, Player, Question
 from judge.utils import quiz_scoring as scoring
@@ -114,8 +115,11 @@ def new_pin():
         pin = '%06d' % random.SystemRandom().randint(100000, 999999)
         # Games left unfinished for half a day no longer hold their PIN.
         recent = GameSession.objects.filter(pin=pin, created__gte=timezone.now() - timedelta(hours=12))
-        if not recent.exclude(status=GameSession.FINISHED).exists() and cache.get(k('s', pin)) is None:
-            return pin
+        if recent.exclude(status=GameSession.FINISHED).exists() or cache.get(k('s', pin)) is not None:
+            continue
+        if Exam.objects.filter(code=pin, is_deleted=False).exists():
+            continue    # the code of a test: one field on the site takes both
+        return pin
     raise GameError(_('Не удалось подобрать PIN, попробуйте ещё раз'))
 
 

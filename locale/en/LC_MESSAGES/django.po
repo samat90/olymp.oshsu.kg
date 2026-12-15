@@ -14157,3 +14157,87 @@ msgstr "Up to 5 MB"
 
 msgid "Скрыть тест?"
 msgstr "Hide the test?"
+
+msgid "Время на вопрос вышло."
+msgstr "Time for this question is up."
+
+msgid "Время на вопрос вышло"
+msgstr "Time for this question is up"
+
+msgid "по смыслу верно"
+msgstr "correct in meaning"
+
+msgid "Требовать фамилию и имя в профиле"
+msgstr "Require last and first name in the profile"
+
+msgid "Язык теста"
+msgstr "Test language"
+
+msgid "Как выбрал ученик"
+msgstr "As the student chose"
+
+msgid "Время на вопрос, с"
+msgstr "Time per question, s"
+
+msgid "Напомнить до закрытия, ч"
+msgstr "Remind before closing, h"
+
+msgid "0 — без напоминания"
+msgstr "0 — no reminder"
+
+msgid "Уведомить меня, когда сдадут все"
+msgstr "Notify me when everyone has handed in"
+
+msgid "Скрывать вопрос, когда окно не активно"
+msgstr "Hide the question when the window is not active"
+
+msgid "На вопрос: %(s)s с"
+msgstr "Question: %(s)s s"
+
+msgid "Вопрос скрывается, если окно теста не активно"
+msgstr "The question is hidden when the test window is not active"
+
+msgid "Вернитесь в окно теста"
+msgstr "Return to the test window"
+
+msgid "Открыт тест"
+msgstr "Test opened"
+
+msgid "Тест «%(test)s» открыт, можно начинать."
+msgstr "Test «%(test)s» is open, you can start."
+
+msgid "Тест скоро закроется"
+msgstr "The test closes soon"
+
+msgid "Тест «%(test)s» закроется %(when)s."
+msgstr "Test «%(test)s» closes %(when)s."
+
+msgid "Оценка выставлена"
+msgstr "Grade posted"
+
+msgid "Тест «%(test)s»: %(grade)s."
+msgstr "Test «%(test)s»: %(grade)s."
+
+msgid "Ответ на апелляцию"
+msgstr "Appeal answered"
+
+msgid "Тест «%(test)s»: преподаватель ответил на апелляцию."
+msgstr "Test «%(test)s»: the teacher answered your appeal."
+
+msgid "Все сдали тест"
+msgstr "Everyone handed in the test"
+
+msgid "Тест «%(test)s» сдали все участники класса."
+msgstr "Everyone in the class handed in test «%(test)s»."
+
+msgid "Новая апелляция"
+msgstr "New appeal"
+
+msgid "%(user)s подал(а) апелляцию по тесту «%(test)s»."
+msgstr "%(user)s filed an appeal on test «%(test)s»."
+
+msgid "Проверка ИИ закончена"
+msgstr "AI check finished"
+
+msgid "Тест «%(test)s»: ИИ проверил открытые ответы, их можно утвердить."
+msgstr "Test «%(test)s»: open answers are checked by AI and ready to approve."

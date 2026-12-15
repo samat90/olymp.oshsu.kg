@@ -42,6 +42,7 @@ def make_exam(author, kind='control', **settings):
     pool = Quiz.objects.create(author=author.profile, title='Тест', key=new_key(), purpose=Quiz.EXAM,
                                access=Quiz.LINK)
     cfg = exams.preset(kind)
+    cfg['require_name'] = False      # the students made here have no names; the tests of names set it themselves
     cfg.update(settings)
     return Exam.objects.create(author=author.profile, title='Тест %d' % n, key='ex%07d' % n, code=code_of(n + 99),
                                pool=pool, kind=kind, settings=cfg, is_open=True)

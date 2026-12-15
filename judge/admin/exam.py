@@ -54,7 +54,7 @@ class ExamAdmin(admin.ModelAdmin):
     fieldsets = (
         (None, {'fields': ('title', 'description', 'author', 'site_links', 'key', 'code', 'pool', 'group', 'kind',
                            'mode')}),
-        ('Доступ', {'fields': ('is_open', 'opens_at', 'closes_at', 'is_hidden', 'is_deleted', 'reminded')}),
+        ('Доступ', {'fields': ('is_open', 'opens_at', 'closes_at', 'is_hidden', 'is_deleted', 'reminded', 'done_notified')}),
         ('Настройки (JSON)', {'classes': ('collapse',), 'fields': ('settings', 'live')}),
         ('Время', {'fields': ('created', 'updated')}),
     )

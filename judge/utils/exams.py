@@ -61,29 +61,36 @@ AI_MODES = ('off', 'hint', 'score')
 NAVIGATION = ('free', 'forward')
 THEMES = ('plain', 'steppe', 'lake', 'night', 'felt')
 PROTECTION_ITEMS = ('fullscreen', 'watermark', 'no_copy', 'track_leave', 'printscreen', 'fast_answers',
-                    'similarity')
+                    'similarity', 'blur')
+LANGUAGES = ('', 'ru', 'ky', 'en')     # '': the language the student chose on the site
+MAX_QUESTION_SECONDS = 600
+MAX_REMIND_HOURS = 72
 
 BASE = {
     # general
     'guests': False, 'access': 'link', 'allowed': [], 'password': '', 'attempts': 1, 'policy': 'best',
-    'duration': 0, 'closed_text': '', 'required_all': False,
+    'duration': 0, 'closed_text': '', 'required_all': False, 'require_name': False, 'question_seconds': 0,
     # presentation
     'shuffle_questions': True, 'shuffle_options': True, 'one_per_page': True, 'navigation': 'free',
-    'progress': True, 'theme': 'plain', 'after_message': '',
+    'progress': True, 'theme': 'plain', 'after_message': '', 'language': '',
     # grading
     'graded': True, 'scale': 'five', 'thresholds': dict(THRESHOLDS), 'partial': True, 'ai_check': 'off',
     'show_result': 'score', 'show_when': 'submit', 'appeals': False, 'appeal_days': 3, 'journal': 'button',
     'ai_overflow': 'manual',
     # protection
     'protection': 'soft', 'fullscreen': False, 'watermark': True, 'no_copy': True, 'track_leave': True,
-    'printscreen': True, 'fast_answers': True, 'similarity': True, 'fast_seconds': 3, 'show_violations': False,
+    'printscreen': True, 'fast_answers': True, 'similarity': True, 'blur': True, 'fast_seconds': 3,
+    'show_violations': False,
     # notifications
-    'notify_open': True, 'notify_graded': True,
+    'notify_open': True, 'notify_graded': True, 'remind_hours': 1, 'notify_done': True,
 }
+FLAGS = ('guests', 'required_all', 'require_name', 'shuffle_questions', 'shuffle_options', 'one_per_page', 'progress',
+         'graded', 'partial', 'appeals', 'show_violations', 'notify_open', 'notify_graded', 'notify_done') + \
+    PROTECTION_ITEMS
 
 PRESETS = {
     'control': {'attempts': 1, 'duration': 40, 'show_result': 'score', 'show_when': 'checked', 'protection': 'strict',
-                'fullscreen': True, 'navigation': 'free', 'appeals': True},
+                'fullscreen': True, 'navigation': 'free', 'appeals': True, 'require_name': True},
     'practice': {'attempts': 0, 'duration': 0, 'show_result': 'full', 'show_when': 'submit', 'protection': 'off',
                  'policy': 'best', 'graded': True, 'scale': 'hundred'},
     'homework': {'attempts': 2, 'duration': 0, 'show_result': 'answers', 'show_when': 'close', 'protection': 'soft',
@@ -145,19 +152,19 @@ def clean_settings(raw, kind='control', base=None):
     for key, value in BASE.items():
         cfg.setdefault(key, value)
     raw = raw if isinstance(raw, dict) else {}
-    for key in ('guests', 'required_all', 'shuffle_questions', 'shuffle_options', 'one_per_page', 'progress',
-                'graded', 'partial', 'appeals', 'show_violations', 'notify_open', 'notify_graded') + \
-            PROTECTION_ITEMS:
+    for key in FLAGS:
         if key in raw:
             cfg[key] = _flag(raw[key])
     choices = {'access': ACCESS, 'policy': POLICIES, 'navigation': NAVIGATION, 'theme': THEMES, 'scale': SCALES,
                'ai_check': AI_MODES, 'show_result': SHOW_RESULT, 'show_when': SHOW_WHEN,
-               'journal': ('auto', 'button'), 'ai_overflow': ('manual', 'tomorrow'), 'protection': PROTECTION}
+               'journal': ('auto', 'button'), 'ai_overflow': ('manual', 'tomorrow'), 'protection': PROTECTION,
+               'language': LANGUAGES}
     for key, allowed in choices.items():
         if key in raw:
             cfg[key] = _choice(raw[key], allowed, cfg[key])
     numbers = {'attempts': (0, MAX_ATTEMPTS), 'duration': (0, MAX_DURATION), 'appeal_days': (1, 30),
-               'fast_seconds': (1, 30)}
+               'fast_seconds': (1, 30), 'question_seconds': (0, MAX_QUESTION_SECONDS),
+               'remind_hours': (0, MAX_REMIND_HOURS)}
     for key, (low, high) in numbers.items():
         if key in raw:
             cfg[key] = _int(raw[key], low, high, cfg[key])
@@ -181,6 +188,10 @@ def clean_settings(raw, kind='control', base=None):
         cfg['appeals'] = False
     if cfg['access'] == 'group':
         cfg['guests'] = False
+    if cfg['question_seconds']:
+        # A time for every question: one question on the screen, and no way back to a question whose time is over.
+        cfg['one_per_page'] = True
+        cfg['navigation'] = 'forward'
     return cfg
 
 
@@ -580,10 +591,13 @@ def save_answer(attempt, index, raw, time_ms=0):
     cfg = settings_of(exam)
     if exam.mode == Exam.LIVE:
         current = live_index(exam)
-        if current is None or current != index:
+        if current is None or current != index or live_question_left(exam, cfg) == 0:
             raise ExamError(_('Этот вопрос сейчас закрыт.'))
     elif cfg['navigation'] == 'forward' and index < attempt.position:
         raise ExamError(_('К прошлым вопросам вернуться нельзя.'))
+    elif cfg['question_seconds'] and question_left(attempt, index, cfg) == 0:
+        move_on(attempt, index + 1)
+        raise ExamError(_('Время на вопрос вышло.'))
     entry = variant[index]
     key = entry['key']
     raw = match_from_page(entry, raw)
@@ -606,10 +620,55 @@ def save_answer(attempt, index, raw, time_ms=0):
     answer.is_fast = answer.is_fast or is_fast
     answer.save()
     position = index + 1 if cfg['navigation'] == 'forward' else index
+    move_on(attempt, position)
+    return answer
+
+
+def move_on(attempt, position):
     if position > attempt.position:
         ExamAttempt.objects.filter(id=attempt.id, position__lt=position).update(position=position)
         attempt.position = position
-    return answer
+    if settings_of(attempt.exam)['question_seconds'] and attempt.exam.mode != Exam.LIVE:
+        open_question(attempt, attempt.position)
+
+
+# ---------------------------------------------------------------- time for one question
+
+def open_question(attempt, index):
+    """Remembers when the question was first shown: its time counts from then, a reload does not restart it."""
+    if not 0 <= index < len(attempt.variant):
+        return
+    timing = dict(attempt.timing or {})
+    if str(index) in timing:
+        return
+    timing[str(index)] = timezone.now().timestamp()
+    attempt.timing = timing
+    ExamAttempt.objects.filter(id=attempt.id).update(timing=timing)
+
+
+def question_left(attempt, index, cfg):
+    """Seconds left for one question of a self-paced attempt (None: no limit or not shown yet)."""
+    limit = cfg['question_seconds']
+    opened = (attempt.timing or {}).get(str(index))
+    if not limit or opened is None:
+        return None
+    left = opened + limit + GRACE_SECONDS - timezone.now().timestamp()
+    return max(math.ceil(left), 0)
+
+
+def live_question_left(exam, cfg=None):
+    """Seconds left for the question open in a live test (None: no limit)."""
+    cfg = cfg or settings_of(exam)
+    live = exam.live or {}
+    if not cfg['question_seconds'] or live.get('status') != 'question' or not live.get('opened'):
+        return None
+    left = live['opened'] + cfg['question_seconds'] + GRACE_SECONDS - timezone.now().timestamp()
+    return max(math.ceil(left), 0)
+
+
+def shown_left(left):
+    """What the page counts down: the grace for the network is not shown."""
+    return None if left is None else max(left - GRACE_SECONDS, 0)
 
 
 def grade_automatically(answer, entry, cfg):
@@ -646,16 +705,20 @@ def submit(attempt, by_timer=False):
     exam = attempt.exam
     cfg = settings_of(exam)
     pending = attempt.answers.filter(needs_review=True)
-    if pending.exists() and cfg['ai_check'] != 'off':
+    missed = [a.id for a in attempt.answers.filter(final_points=None, value__isnull=False)
+              if a.index < len(attempt.variant) and attempt.variant[a.index]['type'] == Question.TEXT and
+              attempt.variant[a.index]['scored'] and (a.auto_points or 0) < attempt.variant[a.index]['points']]
+    if (pending.exists() or missed) and cfg['ai_check'] != 'off':
         from judge.utils import exam_ai
         try:
-            exam_ai.schedule(exam, list(pending.values_list('id', flat=True)))
+            exam_ai.schedule(exam, list(pending.values_list('id', flat=True)), missed)
         except Exception:
             # The work is already handed in; answers the AI didn't check stay for the teacher.
             logger.exception('test AI check of exam %s could not start', exam.id)
             pending.filter(ai_status='queued').update(ai_status='error')
     if cfg['similarity']:
         find_similar(attempt)
+    check_all_done(exam, cfg)
     return attempt
 
 
@@ -881,6 +944,86 @@ def find_similar(attempt, limit=300):
                                                      first=other, second=answer, defaults={'score': round(score, 3)})
                 found += 1
     return found
+
+
+# ---------------------------------------------------------------- reminders
+
+def participants(exam, cfg=None):
+    """Profile ids of the people expected to take the test: the class, or the list of logins."""
+    from judge.models import Profile
+    cfg = cfg or settings_of(exam)
+    if exam.group_id:
+        ids = set(GroupMember.objects.filter(group_id=exam.group_id, is_removed=False)
+                  .values_list('profile_id', flat=True))
+    elif cfg['access'] == 'list' and cfg['allowed']:
+        query = Q()
+        for name in cfg['allowed']:
+            query |= Q(user__username__iexact=name)
+        ids = set(Profile.objects.filter(query).values_list('id', flat=True))
+    else:
+        ids = set()
+    ids.discard(exam.author_id)
+    return ids
+
+
+def handed_in(exam):
+    return set(exam.attempts.filter(status__in=ExamAttempt.DONE).exclude(profile=None)
+               .values_list('profile_id', flat=True))
+
+
+def check_all_done(exam, cfg=None):
+    """Tells the teacher once when everybody of the class (or the list) has handed the work in."""
+    cfg = cfg or settings_of(exam)
+    if exam.done_notified or not cfg['notify_done']:
+        return False
+    expected = participants(exam, cfg)
+    if not expected or not expected <= handed_in(exam):
+        return False
+    if not Exam.objects.filter(id=exam.id, done_notified=False).update(done_notified=True):
+        return False
+    exam.done_notified = True
+    notify([exam.author_id], Notification.EXAM, {'what': 'all_done', 'test': exam.title},
+           url=reverse('exam_answers', args=[exam.key]), group='exam-done-%d' % exam.id)
+    return True
+
+
+def send_reminders(now=None):
+    """«The test closes soon» to those who have not handed it in, N hours before the closing (once a test)."""
+    now = now or timezone.now()
+    sent = 0
+    rows = Exam.objects.filter(is_open=True, reminded=False, is_deleted=False, is_hidden=False,
+                               closes_at__gt=now, closes_at__lte=now + timedelta(hours=MAX_REMIND_HOURS)) \
+        .filter(Q(opens_at=None) | Q(opens_at__lte=now))
+    for exam in rows:
+        cfg = settings_of(exam)
+        if not cfg['remind_hours'] or exam.closes_at - now > timedelta(hours=cfg['remind_hours']):
+            continue
+        if not Exam.objects.filter(id=exam.id, reminded=False).update(reminded=True):
+            continue
+        waiting = participants(exam, cfg) - handed_in(exam)
+        if waiting:
+            notify(sorted(waiting), Notification.EXAM,
+                   {'what': 'closing', 'test': exam.title,
+                    'when': timezone.localtime(exam.closes_at).strftime('%d.%m %H:%M')},
+                   url=reverse('exam_start', args=[exam.code]), group='exam-closing-%d' % exam.id)
+            sent += len(waiting)
+    return sent
+
+
+def tick(now=None):
+    """The regular round (every few minutes from cron): late work handed in, reminders, AI waiting for a new day."""
+    now = now or timezone.now()
+    limit = now - timedelta(seconds=GRACE_SECONDS)
+    late = Exam.objects.filter(attempts__status=ExamAttempt.ACTIVE).filter(
+        Q(attempts__deadline__lt=limit) | Q(closes_at__lt=limit)).distinct()
+    for exam in late[:200]:
+        close_overdue(exam)
+    reminded = send_reminders(now)
+    from judge.utils import exam_ai
+    waiting = Exam.objects.filter(attempts__answers__ai_status='wait', is_deleted=False).distinct()
+    for exam in waiting[:50]:
+        exam_ai.resume_waiting(exam)
+    return reminded
 
 
 # ---------------------------------------------------------------- teacher's views of the results

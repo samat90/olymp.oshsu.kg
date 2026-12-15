@@ -16,6 +16,8 @@
     var timers = {};
     var leftSeconds = C.left;
     var deadlineAt = leftSeconds == null ? null : Date.now() + leftSeconds * 1000;
+    var questionAt = C.questionLeft == null ? null : Date.now() + C.questionLeft * 1000;
+    var questionFor = current;
     var submitting = false;
     var finished = false;
     var guarded = S.protection && S.protection !== 'off';
@@ -335,8 +337,16 @@
     function go(i) {
         if (i < 0 || i >= Q.length || !canGoTo(i)) return;
         trackTime();
+        if (S.navigation === 'forward' && i > current && !isAnswered(current) && !pending[current]) {
+            pending[current] = true;   // an empty answer: the server moves on too, the question stays unanswered
+            answers[String(current)] = null;
+        }
         if (pending[current]) { clearTimeout(timers[current]); send(current); }
         current = i;
+        if (S.question_seconds && !live) {
+            questionAt = Date.now() + S.question_seconds * 1000;
+            questionFor = current;
+        }
         render();
         window.scrollTo({top: 0, behavior: 'smooth'});
     }
@@ -413,6 +423,10 @@
             var st = data.live || {};
             var changed = st.status !== liveState.status || st.index !== liveState.index;
             liveState = st;
+            if (S.question_seconds) {
+                questionAt = data.question_left == null ? null : Date.now() + data.question_left * 1000;
+                questionFor = st.index;
+            }
             if (data.events != null) showEvents(data.events);
             if (changed) {
                 if (pending[current]) send(current);
@@ -438,6 +452,31 @@
             return;
         }
         setTimeout(tick, 1000);
+    }
+
+    function questionTick() {
+        var node = document.getElementById('ex-qtimer');
+        if (finished || !S.question_seconds || questionAt == null) {
+            node.classList.add('ex-hidden');
+        } else {
+            var left = Math.max(0, Math.round((questionAt - Date.now()) / 1000));
+            node.classList.remove('ex-hidden');
+            node.textContent = fmt(T.q_left, {s: left});
+            node.classList.toggle('ex-late', left <= 5);
+            if (left <= 0 && questionFor === current) {
+                questionAt = null;
+                if (live) {
+                    if (!isAnswered(current)) warn(T.closed);
+                } else if (current < Q.length - 1) {
+                    warn(T.q_over);
+                    go(current + 1);
+                } else {
+                    warn(T.time_up);
+                    submit(true);
+                }
+            }
+        }
+        if (!finished) setTimeout(questionTick, 500);
     }
 
     function syncState() {
@@ -517,9 +556,27 @@
         if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
     }
 
+    function hideQuestions(hidden) {
+        root.classList.toggle('ex-blurred', !!hidden);
+    }
+
     function guard() {
         if (!guarded) return;
         if (S.no_copy) root.classList.add('ex-guarded');
+        if (S.blur) {
+            // Snipping tools take the focus first: the picture they make has no question on it.
+            window.addEventListener('blur', function () {
+                var active = document.activeElement;
+                if (active && active.tagName === 'IFRAME') return;   // the video of the question took the focus
+                hideQuestions(true);
+            });
+            window.addEventListener('focus', function () { hideQuestions(false); });
+            document.addEventListener('visibilitychange', function () {
+                hideQuestions(document.visibilityState === 'hidden');
+            });
+            if (!document.hasFocus()) hideQuestions(true);
+            root.addEventListener('pointerdown', function () { hideQuestions(false); });
+        }
         if (S.track_leave) {
             document.addEventListener('visibilitychange', function () {
                 if (document.visibilityState === 'hidden') {
@@ -594,6 +651,7 @@
         showEvents(C.events || 0);
         render();
         tick();
+        questionTick();
         if (live) pollLive();
         else setTimeout(syncState, 30000);
     }

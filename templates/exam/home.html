@@ -127,7 +127,7 @@
             <div class="ex-card">
                 <h2>{{ _('Войти по коду') }}</h2>
                 <form method="get" action="{{ url('exam_enter') }}" class="ex-join">
-                    <input type="text" name="code" maxlength="6" value="{{ code }}" autocomplete="off" autocapitalize="characters" placeholder="ABCDEF" aria-label="{{ _('Код теста') }}" required>
+                    <input type="text" name="code" maxlength="6" value="{{ code }}" autocomplete="off" inputmode="numeric" placeholder="123456" aria-label="{{ _('Код теста') }}" required>
                     <button type="submit" class="ex-btn ex-btn-primary">{{ _('Войти') }}</button>
                 </form>
                 {% if code_error %}<div class="ex-msg ex-msg-bad" style="margin-top:10px">{{ code_error }}</div>{% endif %}

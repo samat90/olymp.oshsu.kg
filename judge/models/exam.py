@@ -19,16 +19,26 @@ from judge.models.classroom import StudyGroup
 from judge.models.profile import EncryptedNullCharField, Profile
 from judge.models.quiz import Quiz
 
-CODE_ALPHABET = 'ABCDEFGHJKLMNPRSTUVWXYZ'   # letters only: a quiz PIN is digits only, so the two never mix
+CODE_ALPHABET = 'ABCDEFGHJKLMNPRSTUVWXYZ'   # letters of the first codes (December 2026): they still open their tests
 CODE_LENGTH = 6
 KEY_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789'
 
 
+def is_exam_code(code):
+    """Six digits (as a quiz PIN), or six letters of the first codes."""
+    return len(code) == CODE_LENGTH and (code.isdigit() or all(ch in CODE_ALPHABET for ch in code))
+
+
 def new_exam_code():
+    """Six digits, as a quiz PIN, and never the PIN of a game being played: one field on the site takes both."""
+    from judge.models.quiz import GameSession
     while True:
-        code = ''.join(secrets.choice(CODE_ALPHABET) for _unused in range(CODE_LENGTH))
-        if not Exam.objects.filter(code=code).exists():
-            return code
+        code = '%06d' % secrets.SystemRandom().randint(100000, 999999)
+        if Exam.objects.filter(code=code).exists():
+            continue
+        if GameSession.objects.filter(pin=code).exclude(status=GameSession.FINISHED).exists():
+            continue
+        return code
 
 
 def new_exam_key():
@@ -63,6 +73,7 @@ class Exam(models.Model):
     is_hidden = models.BooleanField(verbose_name=_('hidden by admin'), default=False)
     is_deleted = models.BooleanField(verbose_name=_('deleted by the author'), default=False)
     reminded = models.BooleanField(verbose_name=_('closing reminder sent'), default=False)
+    done_notified = models.BooleanField(verbose_name=_('"all handed in" sent'), default=False)
     created = models.DateTimeField(verbose_name=_('created'), auto_now_add=True)
     updated = models.DateTimeField(verbose_name=_('updated'), auto_now=True, db_index=True)
 
@@ -161,6 +172,8 @@ class ExamAttempt(models.Model):
     deadline = models.DateTimeField(verbose_name=_('deadline'), null=True, blank=True)
     submitted = models.DateTimeField(verbose_name=_('handed in'), null=True, blank=True)
     position = models.PositiveSmallIntegerField(verbose_name=_('current question'), default=0)
+    # {'<question number>': unix time it was first shown}, for the time limit of one question.
+    timing = models.JSONField(verbose_name=_('question times'), default=dict, blank=True)
     auto_score = models.FloatField(verbose_name=_('points by automatic checking'), default=0)
     score = models.FloatField(verbose_name=_('points'), default=0)
     max_score = models.FloatField(verbose_name=_('maximum points'), default=0)
