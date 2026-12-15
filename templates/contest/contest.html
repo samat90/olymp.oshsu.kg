@@ -91,7 +91,6 @@
             </div>
         {% endif %}
         {% if can_edit %}
-            {% include "messages.html" %}
             <div class="organizer-tools">
                 <form method="post" action="{{ url('contest_extend', contest.key) }}">
                     {% csrf_token %}

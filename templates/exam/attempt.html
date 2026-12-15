@@ -54,7 +54,7 @@
             {% if attempt.status != 'active' %}
                 <div class="ex-card">
                     <h3>{{ _('Решение') }}</h3>
-                    <form method="post" action="{{ url('exam_decide', exam.key, attempt.id) }}" class="ex-form">
+                    <form method="post" action="{{ url('exam_decide', exam.key, attempt.id) }}" class="ex-form" data-confirm="{{ _('Применить решение к этой попытке?') }}">
                         <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
                         <div class="ex-field">
                             <select name="action" aria-label="{{ _('Решение') }}">

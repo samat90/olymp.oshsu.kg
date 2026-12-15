@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy
 
 from judge.models import Course, CourseBlock, CourseLesson, CourseModule, Organization, Profile
-from judge.utils import course_grader, course_logic as logic, course_rules, gradebook
+from judge.utils import course_grader, course_logic as logic, course_rules, feedback, gradebook
 from judge.utils import quiz_images as images
 from judge.views.course import get_course, guard_write, message
 from judge.views.course_edit import EditError, checked, number, store_image
@@ -309,6 +309,7 @@ def settings_page(request, key):
         except EditError as error:
             return message(request, str(error), back)
         Course.objects.filter(id=course.id).update(updated=timezone.now())
+        feedback.saved(request)
         return redirect(back)
     section = request.GET.get('s')
     section = section if section in codes else codes[0]

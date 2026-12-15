@@ -83,6 +83,8 @@ DMOJ_SUBMISSIONS_REJUDGE_LIMIT = 10
 # Rate limit submissions to prevent abuse
 DMOJ_SUBMISSION_RATELIMIT_TIMEFRAME = datetime.timedelta(days=1)
 DMOJ_SUBMISSION_RATELIMIT = 500
+# Seconds between two submissions of one user (any problem). Users with `spam_submission` (admins) are not held.
+OLYMP_SUBMISSION_COOLDOWN = 30
 
 # Whether to allow users to view source code: 'all' | 'all-solved' | 'only-own'
 DMOJ_SUBMISSION_SOURCE_VISIBILITY = 'all-solved'

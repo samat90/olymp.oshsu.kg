@@ -75,7 +75,7 @@
                 {% elif block.type == 'image' %}
                     {% if block.image %}<img src="{{ block.image.url }}" alt="" style="max-width:260px;border-radius:8px">{% endif %}
                     <div class="co-field"><label>{{ _('Картинка') }} (JPEG, PNG, GIF, WebP, до 5 МБ)</label><input class="co-input" type="file" name="image" accept="image/*"></div>
-                    {% if block.image %}<label class="co-check"><input type="checkbox" name="remove_image" value="1"> {{ _('Убрать картинку') }}</label>{% endif %}
+                    {% if block.image %}<label class="co-check"><input type="checkbox" name="remove_image" value="1" data-confirm-check="{{ _('Убрать картинку?') }}"> {{ _('Убрать картинку') }}</label>{% endif %}
                     <div class="co-field"><label>{{ _('Подпись') }}</label><textarea class="co-area" name="text" rows="2" maxlength="30000">{{ block.text }}</textarea></div>
                 {% elif block.type == 'file' %}
                     {% if block.file %}<div class="co-small"><i class="fa fa-file-o"></i> {{ block.file.name.split('/')[-1] }}</div>{% endif %}

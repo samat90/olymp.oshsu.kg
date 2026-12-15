@@ -3,6 +3,15 @@
     'use strict';
     // Interface strings in the page language (see judge/utils/quiz_i18n.py).
     var L = window.QZ_L || function (s) { return s; };
+    // The site's confirmation window (resources/ui.js).
+    function ask(text) {
+        return window.OlympUI ? window.OlympUI.confirm(text) : Promise.resolve(window.confirm(text));
+    }
+    // Asks only when there is something to lose.
+    function askIf(needed, text, then) {
+        if (!needed) { then(); return; }
+        ask(text).then(function (yes) { if (yes) then(); });
+    }
 
     var C = window.QUIZ_EDITOR;
     if (!C) return;
@@ -367,7 +376,10 @@
     }
 
     function deleteQuestion(q) {
-        if (!window.confirm(L('Удалить вопрос?'))) return;
+        ask(L('Удалить вопрос?')).then(function (yes) { if (yes) dropQuestion(q); });
+    }
+
+    function dropQuestion(q) {
         if (timers[q.id]) { clearTimeout(timers[q.id]); delete timers[q.id]; pending--; }
         var index = questions.indexOf(q);
         (chains[q.id] || Promise.resolve()).catch(function () {}).then(function () {
@@ -579,7 +591,9 @@
         box.appendChild(el('div', {'class': 'qe-row', style: 'margin-bottom:5px'}, [
             el('span', {'class': 'qe-label', style: 'margin:0', text: L('Код')}), lang,
             !need ? el('button', {type: 'button', 'class': 'qe-btn qe-small qe-danger', onclick: function () {
-                q.code = ''; q._showCode = false; changed(q); renderForm();
+                askIf((q.code || '').trim(), L('Убрать код?'), function () {
+                    q.code = ''; q._showCode = false; changed(q); renderForm();
+                });
             }}, [icon('fa-times'), L(' Убрать код')]) : null
         ]));
         box.appendChild(area);
@@ -626,7 +640,7 @@
         }}, [icon('fa-picture-o'), q.image ? L(' Заменить') : L(' Загрузить')]));
         if (q.image) {
             row.appendChild(el('button', {type: 'button', 'class': 'qe-btn qe-small qe-danger', onclick: function () {
-                uploadImage(q, null, null, true);
+                askIf(true, L('Убрать картинку?'), function () { uploadImage(q, null, null, true); });
             }}, [icon('fa-times'), L(' Убрать')]));
         }
         box.appendChild(row);
@@ -814,7 +828,11 @@
                     el('input', {type: 'text', maxLength: 200, value: pair[1], placeholder: L('Правая часть'), 'aria-label': L('Правая часть'),
                         oninput: function (e) { pair[1] = e.target.value; changed(q); }}),
                     el('button', {type: 'button', 'class': 'qe-btn qe-small qe-icon qe-danger', title: L('Убрать пару'), 'aria-label': L('Убрать пару'),
-                        disabled: q.data.pairs.length <= 2, onclick: function () { q.data.pairs.splice(i, 1); changed(q); draw(); }},
+                        disabled: q.data.pairs.length <= 2, onclick: function () {
+                            askIf((pair[0] || '').trim() || (pair[1] || '').trim(), L('Удалить пару?'), function () {
+                                q.data.pairs.splice(q.data.pairs.indexOf(pair), 1); changed(q); draw();
+                            });
+                        }},
                         [icon('fa-times')])
                 ]));
             });
@@ -917,7 +935,14 @@
                     el('input', {type: 'number', min: 0, max: 100, step: 'any', value: c.points, 'aria-label': L('Баллы'), title: L('Баллы'),
                         oninput: function (e) { c.points = e.target.value === '' ? 0 : Number(e.target.value); q.points = total(); sum.textContent = fmt(q.points); changed(q); }}),
                     el('button', {type: 'button', 'class': 'qe-btn qe-small qe-icon qe-danger', title: L('Убрать'), 'aria-label': L('Убрать'),
-                        onclick: function () { q.rubric.criteria.splice(i, 1); if (q.rubric.criteria.length) q.points = total(); changed(q); renderForm(); }},
+                        onclick: function () {
+                            askIf((c.text || '').trim(), L('Удалить критерий?'), function () {
+                                q.rubric.criteria.splice(q.rubric.criteria.indexOf(c), 1);
+                                if (q.rubric.criteria.length) q.points = total();
+                                changed(q);
+                                renderForm();
+                            });
+                        }},
                         [icon('fa-times')])
                 ]));
             });
@@ -999,7 +1024,7 @@
                 row.appendChild(el('span', {'class': 'qe-opt-img'}, [
                     el('img', {src: o.image, alt: ''}),
                     el('button', {type: 'button', 'class': 'qe-x', title: L('Убрать картинку'), html: '&times;',
-                        onclick: function () { uploadImage(q, i, null, true); }})
+                        onclick: function () { askIf(true, L('Убрать картинку?'), function () { uploadImage(q, i, null, true); }); }})
                 ]));
             } else {
                 row.appendChild(el('button', {type: 'button', 'class': 'qe-btn qe-icon', title: L('Картинка к варианту'),
@@ -1027,9 +1052,11 @@
         if (t !== 'truefalse' && q.options.length > OPTION_LIMITS[t][0]) {
             row.appendChild(el('button', {type: 'button', 'class': 'qe-btn qe-icon qe-danger', title: L('Удалить вариант'),
                 'aria-label': L('Удалить вариант'), onclick: function () {
-                    q.options.splice(i, 1);
-                    changed(q);
-                    renderForm();
+                    askIf((o.text || '').trim() || o.image, L('Удалить вариант?'), function () {
+                        q.options.splice(q.options.indexOf(o), 1);
+                        changed(q);
+                        renderForm();
+                    });
                 }}, [icon('fa-trash-o')]));
         }
         return row;
@@ -1254,18 +1281,26 @@
             });
         });
         $('#qe-cover-remove').addEventListener('click', function () {
-            var form = new FormData();
-            form.append('remove', '1');
-            track(api('cover/', {form: form})).then(function (data) { quiz = data.quiz; markSettings(); }).catch(alertError);
+            ask(L('Убрать обложку?')).then(function (yes) {
+                if (!yes) return;
+                var form = new FormData();
+                form.append('remove', '1');
+                track(api('cover/', {form: form})).then(function (data) { quiz = data.quiz; markSettings(); }).catch(alertError);
+            });
         });
         $('#qe-settings-btn').addEventListener('click', function () {
             var panel = $('#qe-settings');
             panel.hidden = !panel.hidden;
             this.classList.toggle('qe-on', !panel.hidden);
         });
-        $('#qe-delete-form').addEventListener('submit', function (e) {
-            if (!window.confirm(L('Удалить викторину «') + quiz.title + L('» со всеми вопросами? Это нельзя отменить.'))) e.preventDefault();
-        });
+        // The window itself is shown by resources/ui.js for data-confirm; the title can change while editing.
+        var deleteForm = $('#qe-delete-form');
+        var askDelete = function () {
+            deleteForm.setAttribute('data-confirm', L('Удалить викторину «') + quiz.title + L('» со всеми вопросами? Это нельзя отменить.'));
+        };
+        askDelete();
+        deleteForm.addEventListener('pointerdown', askDelete);
+        deleteForm.addEventListener('keydown', askDelete);
         markSettings();
     }
 

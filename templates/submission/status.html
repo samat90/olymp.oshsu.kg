@@ -78,9 +78,9 @@
         {% compress js %}
             <script type="text/javascript">
                 window.confirm_and_rejudge = function (form) {
-                    if (confirm({{ _('Are you sure you want to rejudge?')|htmltojs }})) {
-                        form.submit();
-                    }
+                    OlympUI.confirm({{ _('Are you sure you want to rejudge?')|htmltojs }}, {danger: false}).then(function (yes) {
+                        if (yes) form.submit();
+                    });
                 };
             </script>
         {% endcompress %}
@@ -107,6 +107,7 @@
                 <hr class="half-hr">
                 <br>
                 <form action="{{ url('submission_abort', submission.id) }}" method="post"
+                      data-confirm="{{ _('Abort this submission?') }}"
                       title="{{ _('Press Ctrl-Enter or Command-Enter to abort.') }}">
                     {% csrf_token %}
                     <input style="float:left" type="submit" value="{{ _('Abort') }}" class="button">

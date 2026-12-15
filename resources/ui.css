@@ -1,0 +1,88 @@
+/* Confirmation window and notices (resources/ui.js). Loaded on the site and in the admin;
+ * the fallbacks are for the admin, which has no --ui-* colours. */
+
+html.ui-modal-open { overflow: hidden; }
+.ui-backdrop {
+    position: fixed; inset: 0; z-index: 100000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(12, 16, 24, .55);
+    animation: ui-fade .12s ease-out;
+}
+.ui-modal {
+    width: 100%; max-width: 400px; box-sizing: border-box;
+    padding: 22px 22px 18px; border-radius: 14px;
+    background: var(--ui-surface, #fff); color: var(--ui-text, #1b2430);
+    border: 1px solid var(--ui-border, #e1e6ed);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, .3);
+    font-size: 16px; line-height: 1.5; text-align: left;
+    animation: ui-pop .14s ease-out;
+}
+.ui-modal-text { margin-bottom: 18px; white-space: pre-line; overflow-wrap: anywhere; font-weight: 500; }
+.ui-modal-buttons { display: flex; gap: 10px; justify-content: flex-end; }
+.ui-btn {
+    min-width: 88px; padding: 9px 16px; border-radius: 9px;
+    border: 1px solid var(--ui-border, #e1e6ed); background: var(--ui-surface-2, #f0f3f7); color: var(--ui-text, #1b2430);
+    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+/* The site's own button rules (white text, blue on hover) must not reach these buttons. */
+.ui-btn.ui-no, .ui-btn.ui-no:hover {
+    color: var(--ui-text, #1b2430) !important; background: var(--ui-surface-2, #f0f3f7) !important;
+    border-color: var(--ui-border, #e1e6ed) !important;
+}
+.ui-btn.ui-yes, .ui-btn.ui-yes:hover {
+    color: #fff !important; background: var(--ui-primary, #1e3a5f) !important; border-color: var(--ui-primary, #1e3a5f) !important;
+}
+.ui-btn.ui-yes.ui-danger, .ui-btn.ui-yes.ui-danger:hover { background: #d93a3a !important; border-color: #d93a3a !important; }
+.ui-btn:hover { filter: brightness(.95); box-shadow: none; }
+.ui-btn:focus-visible { outline: 2px solid var(--ui-accent, #4c8dff); outline-offset: 2px; }
+.ui-yes { background: var(--ui-primary, #1e3a5f); border-color: var(--ui-primary, #1e3a5f); color: #fff; }
+.ui-yes.ui-danger { background: #d93a3a; border-color: #d93a3a; }
+@media (max-width: 480px) {
+    .ui-backdrop { align-items: flex-end; padding: 0; }
+    .ui-modal { max-width: none; border-radius: 16px 16px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
+    .ui-modal-buttons .ui-btn { flex: 1; padding: 12px 16px; }
+}
+.ui-toasts {
+    position: fixed; z-index: 100001; right: 16px; bottom: 16px;
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    max-width: calc(100vw - 32px); pointer-events: none;
+}
+.ui-toast {
+    display: flex; align-items: center; gap: 10px; max-width: 420px;
+    padding: 11px 10px 11px 14px; border-radius: 10px;
+    background: var(--ui-surface, #fff); color: var(--ui-text, #1b2430);
+    border: 1px solid var(--ui-border, #e1e6ed); border-left: 4px solid #2e9e5b;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+    font-size: 15px; line-height: 1.4; pointer-events: auto;
+    animation: ui-pop .16s ease-out; transition: opacity .25s, transform .25s;
+}
+.ui-toast > .fa { font-size: 18px; color: #2e9e5b; flex: none; }
+.ui-toast-error { border-left-color: #d93a3a; }
+.ui-toast-error > .fa { color: #d93a3a; }
+.ui-toast-info { border-left-color: var(--ui-accent, #4c8dff); }
+.ui-toast-info > .fa { color: var(--ui-accent, #4c8dff); }
+.ui-toast-text { flex: 1; overflow-wrap: anywhere; white-space: pre-line; }
+.ui-toast-close, .ui-toast-close:hover {
+    flex: none; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--ui-muted, #667085) !important;
+    font-size: 20px; line-height: 1; padding: 0 4px; min-height: 0; cursor: pointer;
+}
+.ui-toast-close:hover { color: var(--ui-text, #1b2430) !important; }
+.ui-toast-out { opacity: 0; transform: translateY(6px); }
+@media (max-width: 480px) {
+    .ui-toasts { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); align-items: stretch; max-width: none; }
+    .ui-toast { max-width: none; }
+    /* The window takes the bottom of the screen: notices go to the top meanwhile. */
+    html.ui-modal-open .ui-toasts, html.ui-modal-open body:has(#bottom-nav) .ui-toasts { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
+}
+@keyframes ui-fade { from { opacity: 0; } }
+@keyframes ui-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .ui-backdrop, .ui-modal, .ui-toast { animation: none; } }
+/* The admin has its own dark mode (data-theme="dark" without the site's variables). */
+html[data-theme="dark"] .ui-modal { background: var(--ui-surface, #1f2227); color: var(--ui-text, #e3e6ea); border-color: var(--ui-border, #33383f); }
+html[data-theme="dark"] .ui-toast {
+    background: var(--ui-surface, #1f2227); color: var(--ui-text, #e3e6ea);
+    border-top-color: var(--ui-border, #33383f); border-right-color: var(--ui-border, #33383f); border-bottom-color: var(--ui-border, #33383f);
+}
+html[data-theme="dark"] .ui-btn.ui-no, html[data-theme="dark"] .ui-btn.ui-no:hover {
+    background: var(--ui-surface-2, #262a30) !important; color: var(--ui-text, #e3e6ea) !important; border-color: var(--ui-border, #33383f) !important;
+}

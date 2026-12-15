@@ -25,7 +25,7 @@ from judge.models import (AICheckAllowance, AICheckUsage, AIKey, Exam, ExamAnswe
                           ExamBlock, ExamDecision, ExamEvent, GroupMember, Notification, Quiz, QuizQuestion)
 from judge.models.exam import CODE_ALPHABET, CODE_LENGTH, new_exam_code, new_exam_key
 from judge.models.interface import MiscConfig
-from judge.utils import exam_ai, exams
+from judge.utils import exam_ai, exams, feedback
 from judge.utils.excel import safe_cell
 from judge.utils.exams import ExamError
 from judge.utils.notifications import notify
@@ -352,6 +352,7 @@ def toggle(request, exam):
 def delete(request, exam):
     Exam.objects.filter(id=exam.id).update(is_deleted=True, is_open=False)
     Quiz.objects.filter(id=exam.pool_id).update(is_deleted=True)
+    feedback.deleted(request)
     return redirect('exam_home')
 
 
@@ -373,6 +374,7 @@ def duplicate(request, exam):
         ExamBlock.objects.bulk_create([ExamBlock(exam=copy, order=b.order, source=b.source, topic=b.topic,
                                                  difficulty=b.difficulty, count=b.count, points=b.points)
                                        for b in exam.blocks.all()])
+    feedback.saved(request, _('Копия создана'))
     return redirect('exam_dashboard', key=copy.key)
 
 
@@ -529,6 +531,7 @@ def grade(request, exam, answer_id):
     if request.headers.get('x-requested-with') == 'fetch':
         attempt = ExamAttempt.objects.get(id=answer.attempt_id)
         return JsonResponse({'ok': True, 'score': attempt.score, 'grade': attempt.grade, 'status': attempt.status})
+    feedback.saved(request)
     return back_to(request, exam, 'review')
 
 
@@ -542,6 +545,7 @@ def accept_ai(request, exam):
         queue = queue.filter(question_key=request.POST.get('question'))
     for answer in queue.select_related('attempt')[:500]:
         exams.grade_answer(answer, request.profile, answer.ai_points, answer.teacher_comment)
+    feedback.saved(request)
     return back_to(request, exam, 'review')
 
 
@@ -568,6 +572,7 @@ def decide(request, exam, attempt_id):
                      request.POST.get('reason'))
     except ExamError as e:
         return message(request, str(e), back=reverse('exam_attempt', args=[exam.key, attempt.id]))
+    feedback.saved(request)
     return redirect('exam_attempt', key=exam.key, attempt_id=attempt.id)
 
 
@@ -577,6 +582,7 @@ def finish_attempt(request, exam, attempt_id):
     """The teacher hands in a student's work (a student who left the room, a frozen phone)."""
     attempt = own_attempt(exam, attempt_id)
     exams.submit(attempt)
+    feedback.saved(request, _('Работа сдана'))
     return redirect(safe_next(request, reverse('exam_attempt', args=[exam.key, attempt.id])))
 
 
@@ -590,6 +596,7 @@ def reply_appeal(request, exam, appeal_id):
                            request.POST.get('reply'), request.POST.get('points'))
     except ExamError as e:
         return message(request, str(e), back=reverse('exam_answers', args=[exam.key]) + '?tab=appeals')
+    feedback.saved(request)
     return back_to(request, exam, 'appeals')
 
 
@@ -802,6 +809,7 @@ def bank_to_exam(request):
     if not chosen:
         return message(request, _('Отметьте вопросы, которые нужно добавить.'), back=reverse('exam_bank'))
     copy_into(chosen, exam.pool)
+    feedback.saved(request, _('Добавлено вопросов: %d') % len(chosen))
     return redirect('exam_questions', key=exam.key)
 
 
@@ -821,6 +829,7 @@ def bank_delete(request):
     ids = [int(i) for i in request.POST.getlist('q') if i.isdigit()]
     bank.questions.filter(id__in=ids).delete()
     renumber(bank)
+    feedback.deleted(request)
     return redirect(safe_next(request, reverse('exam_bank')))
 
 
@@ -859,6 +868,7 @@ def admin_page(request):
                                                           defaults={'daily_limit': min(int(value), 100000)})
             else:   # empty: back to the common limit
                 AICheckAllowance.objects.filter(profile_id=profile_id).delete()
+        feedback.saved(request)
         return redirect(safe_next(request, reverse('exam_admin')))
     rows = Exam.objects.select_related('author__user').annotate(n=Count('attempts')).order_by('-updated')
     query = request.GET.get('q', '').strip()[:100]

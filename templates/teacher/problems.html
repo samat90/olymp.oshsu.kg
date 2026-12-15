@@ -6,9 +6,6 @@
         <span class="st-spacer"></span>
         <a class="st-btn st-btn-primary" href="{{ url('my_problem_new') }}"><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Новая задача') }}</a>
     </div>
-    {% for message in flash %}
-        <div class="st-banner {% if message.tags == 'error' %}st-bad{% else %}st-ok{% endif %}" role="status">{{ message }}</div>
-    {% endfor %}
     <form class="st-search" method="get" role="search">
         <input class="st-input" type="search" name="q" value="{{ query }}" placeholder="{{ _('Поиск по коду или названию') }}" maxlength="100">
         <button class="st-btn" type="submit">{{ _('Найти') }}</button>

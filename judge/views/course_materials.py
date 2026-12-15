@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from judge.models import CourseLesson, CourseMaterial, CourseModule
-from judge.utils import course_logic as logic
+from judge.utils import course_logic as logic, feedback
 from judge.views.course import get_course, get_enrollment, guard_write, message, send_file
 from judge.views.course_edit import FILE_EXT, FILE_MAX, EditError, new_order, number, renumber
 
@@ -82,17 +82,20 @@ def materials(request, key):
         try:
             if action == 'add':
                 add(request, course)
+                feedback.saved(request)
             else:
                 material = get_object_or_404(CourseMaterial, id=number(request.POST.get('id'), 0, 10 ** 9, 0),
                                              course=course)
                 if action == 'delete':
                     material.delete()
+                    feedback.deleted(request)
                 elif action in ('up', 'down'):
                     renumber(siblings(material), material.id, action)
                 elif action == 'save':
                     material.title = request.POST.get('title', '').strip()[:200] or material.title
                     material.description = request.POST.get('description', '').strip()[:2000]
                     material.save(update_fields=['title', 'description'])
+                    feedback.saved(request)
                 else:
                     raise Http404()
         except EditError as error:

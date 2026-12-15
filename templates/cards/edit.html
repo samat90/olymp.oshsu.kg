@@ -19,12 +19,12 @@
             <div class="st-panel st-edit-card">
                 <textarea class="st-area" name="front_{{ card.id }}" rows="2" maxlength="1000" aria-label="{{ _('Вопрос') }}">{{ card.front }}</textarea>
                 <textarea class="st-area" name="back_{{ card.id }}" rows="2" maxlength="1000" aria-label="{{ _('Ответ') }}">{{ card.back }}</textarea>
-                <label class="st-check"><input type="checkbox" name="delete_{{ card.id }}"> {{ _('Удалить') }}</label>
+                <label class="st-check"><input type="checkbox" name="delete_{{ card.id }}" data-confirm-check="{{ _('Удалить карточку при сохранении?') }}"> {{ _('Удалить') }}</label>
             </div>
         {% endfor %}
         <div class="st-actions st-sticky"><button type="submit" class="st-btn st-btn-primary">{{ _('Сохранить') }}</button></div>
     </form>
-    <form method="post" action="{{ url('deck_delete', deck.key) }}" class="st-actions" onsubmit="return confirm(this.dataset.ask)" data-ask="{{ _('Удалить набор?') }}">
+    <form method="post" action="{{ url('deck_delete', deck.key) }}" class="st-actions" data-confirm="{{ _('Удалить набор?') }}">
         {% csrf_token %}
         <button type="submit" class="st-btn st-btn-danger">{{ _('Удалить набор') }}</button>
     </form>

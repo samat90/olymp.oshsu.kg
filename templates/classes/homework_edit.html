@@ -15,7 +15,7 @@
             <div class="st-panel">
                 <h2 class="st-h3">{{ _('В задании') }}</h2>
                 {% for item in items %}
-                    <p><span class="st-tag">{{ item.get_kind_display() }}</span> {{ item.title }} <label class="st-check"><input type="checkbox" name="remove" value="{{ item.id }}"> {{ _('Убрать') }}</label></p>
+                    <p><span class="st-tag">{{ item.get_kind_display() }}</span> {{ item.title }} <label class="st-check"><input type="checkbox" name="remove" value="{{ item.id }}" data-confirm-check="{{ _('Убрать из задания при сохранении?') }}"> {{ _('Убрать') }}</label></p>
                 {% endfor %}
             </div>
         {% endif %}

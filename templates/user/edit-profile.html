@@ -92,15 +92,17 @@
 
             $('#generate-api-token-button').click(function (event) {
                 event.preventDefault();
-                if (confirm({{ _('Are you sure you want to generate or regenerate your API token?')|htmltojs }} + '\n'
+                var link = this;
+                OlympUI.confirm({{ _('Are you sure you want to generate or regenerate your API token?')|htmltojs }} + '\n'
                           + {{ _('This will invalidate any previous API tokens.')|htmltojs }} + ' '
                           + {{ _('It also allows access to your account without Two-factor Authentication.')|htmltojs }} + '\n\n'
-                          + {{ _('You will not be able to view your API token after you leave this page!')|htmltojs }})) {
+                          + {{ _('You will not be able to view your API token after you leave this page!')|htmltojs }}).then(function (yes) {
+                    if (!yes) return;
                     $('#api-token').text({{ _('Generating...')|htmltojs }});
 
                     $.ajax({
                         type: 'POST',
-                        url: $(this).attr('href'),
+                        url: $(link).attr('href'),
                         dataType: 'json',
                         success: function(data) {
                             $('#api-token').text(data.data.token);
@@ -114,16 +116,18 @@
                             }
                         },
                     });
-                }
+                });
             });
 
             // Delegated event handler because the remove button may have been added on-the-fly
             $('#api-token-td').on('click', '#remove-api-token-button', function (event) {
                 event.preventDefault();
-                if (confirm({{ _('Are you sure you want to remove your API token?')|htmltojs }})) {
+                var link = this;
+                OlympUI.confirm({{ _('Are you sure you want to remove your API token?')|htmltojs }}).then(function (yes) {
+                    if (!yes) return;
                     $.ajax({
                         type: 'POST',
-                        url: $(this).attr('href'),
+                        url: $(link).attr('href'),
                         dataType: 'json',
                         success: function(data) {
                             $('#api-token').text('');
@@ -131,7 +135,7 @@
                             $('#remove-api-token-button').remove();
                         },
                     });
-                }
+                });
             });
         });
     </script>
@@ -173,11 +177,12 @@
 
             $('.webauthn-delete').click(function (event) {
                 event.preventDefault();
-                if (confirm({{ _('Are you sure you want to delete this security key?')|htmltojs }})) {
+                OlympUI.confirm({{ _('Are you sure you want to delete this security key?')|htmltojs }}).then(yes => {
+                    if (!yes) return;
                     $.post($(this).attr('data-delete-url'))
                         .then(() => window.location.reload())
                         .fail((jqXHR) => alert(jqXHR.responseText));
-                }
+                });
             });
         });
     </script>
@@ -187,9 +192,11 @@
         $(function () {
             $('#generate-scratch-codes-button').click(function(event) {
                 event.preventDefault();
-                if (confirm({{ _('Are you sure you want to generate or regenerate a new set of scratch codes?')|htmltojs }} + '\n'
+                var link = this;
+                OlympUI.confirm({{ _('Are you sure you want to generate or regenerate a new set of scratch codes?')|htmltojs }} + '\n'
                           + {{ _('This will invalidate any previous scratch codes you have.')|htmltojs }} + '\n\n'
-                          + {{ _('You will not be able to view your scratch codes after you leave this page!')|htmltojs }})) {
+                          + {{ _('You will not be able to view your scratch codes after you leave this page!')|htmltojs }}).then(function (yes) {
+                    if (!yes) return;
                     $('#scratch-codes').text({{ _('Generating...')|htmltojs }});
 
                     $('pre code').each(function () {
@@ -221,7 +228,7 @@
 
                     $.ajax({
                         type: 'POST',
-                        url: $(this).attr('href'),
+                        url: $(link).attr('href'),
                         dataType: 'json',
                         success: function(data) {
                             $('#scratch-codes').text(data.data.codes.join('\n'));
@@ -231,7 +238,7 @@
                             $('#scratch-codes-regen').show();
                         },
                     });
-                }
+                });
             });
         });
     </script>
@@ -361,7 +368,7 @@
         </form>
         <form id="avatar-upload-form" action="{{ url('user_avatar_upload') }}" method="post"
               enctype="multipart/form-data" hidden>{% csrf_token %}</form>
-        <form id="avatar-delete-form" action="{{ url('user_avatar_delete') }}" method="post" hidden>
+        <form id="avatar-delete-form" action="{{ url('user_avatar_delete') }}" method="post" hidden data-confirm="{{ _('Удалить фото?') }}">
             {%- csrf_token -%}
         </form>
     </div>

@@ -6,11 +6,12 @@
         django.jQuery(function ($) {
             $('.rerate-link').appendTo('div#bottombar').show();
             $('.rejudge-link').click(function (event) {
-                if (confirm('{{ _('Are you sure you want to rejudge ALL the submissions?') }}')) {
-                    return true;
-                }
+                event.preventDefault();
                 event.stopImmediatePropagation();
-                return false;
+                var href = this.href;
+                OlympUI.confirm('{{ _('Are you sure you want to rejudge ALL the submissions?')|escapejs }}', {danger: false}).then(function (yes) {
+                    if (yes) $('#empty-action-form').attr('action', href).trigger('submit');
+                });
             });
         });
     </script>

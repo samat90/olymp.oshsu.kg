@@ -14,7 +14,9 @@
             {% endif %}
         </div>
     {% endif %}
-    {{ form.non_field_errors() }}
+    {% for error in form.non_field_errors() %}
+        <div class="alert alert-info">{{ error }}</div>
+    {% endfor %}
     {{ form.source.errors }}
     {{ form.language.errors }}
 
@@ -37,6 +39,7 @@
             {{ form.judge }}
             <div class="qs-actions">
                 <button type="submit" class="button"
+                        data-submit-wait="{{ submit_wait }}" data-submit-wait-text="{{ _('Next submission in %(seconds)s s', seconds='%d') }}"
                         {% if request.in_contest and submission_limit and not submissions_left %}disabled{% endif %}>
                     <i class="fa fa-paper-plane"></i> {{ _('Submit solution') }}
                 </button>
@@ -75,5 +78,6 @@
                 });
             })();
         </script>
+        <script src="{{ static('submit-wait.js') }}?v={{ STATIC_VERSION }}"></script>
     {% endif %}
 {% endblock %}

@@ -150,15 +150,16 @@
             var $comments = $('.comments');
             $comments.find('a.hide-comment').click(function (e) {
                 e.preventDefault();
-                if (!(e.ctrlKey || e.metaKey || confirm({{ _('Are you sure you want to hide this comment?')|htmltojs }})))
-                    return;
-
                 var id = $(this).attr('data-id');
-                $.post('{{ url('comment_hide') }}', {id: id}).then(function () {
-                    $('#comment-' + id).remove();
-                    $('#comment-' + id + '-children').remove();
-                }).catch(function () {
-                    alert({{ _('Could not hide comment.')|htmltojs }});
+                (e.ctrlKey || e.metaKey ? Promise.resolve(true) :
+                    OlympUI.confirm({{ _('Are you sure you want to hide this comment?')|htmltojs }})).then(function (yes) {
+                    if (!yes) return;
+                    $.post('{{ url('comment_hide') }}', {id: id}).then(function () {
+                        $('#comment-' + id).remove();
+                        $('#comment-' + id + '-children').remove();
+                    }).catch(function () {
+                        alert({{ _('Could not hide comment.')|htmltojs }});
+                    });
                 });
             });
 
@@ -217,11 +218,15 @@
 
             var code_regex = [/input\(/, /#include/, /void\s+main/, /fn\s+main/, /func\s+main/];
             $(document).on('click', 'form.comment-warn-code .button[type=submit]', function (e) {
+                var button = this;
                 var text = $(this).parents('form').find('#id_body').val();
                 if (code_regex.some(function (regex) {return regex.test(text);})) {
-                    if (!confirm({{ _('This looks like source code. Comments are not for solutions. Post anyway?')|htmltojs }})) {
-                        e.preventDefault();
-                    }
+                    e.preventDefault();
+                    OlympUI.confirm({{ _('This looks like source code. Comments are not for solutions. Post anyway?')|htmltojs }}, {danger: false}).then(function (yes) {
+                        if (!yes) return;
+                        if (button.form.requestSubmit) button.form.requestSubmit(button);
+                        else button.form.submit();
+                    });
                 }
             });
         });

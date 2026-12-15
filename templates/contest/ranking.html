@@ -43,13 +43,19 @@
             $(function () {
                 $('a.disqualify-participation').click(function (e) {
                     e.preventDefault();
-                    if (e.ctrlKey || e.metaKey || confirm({{ _('Are you sure you want to disqualify this participation?')|htmltojs }}))
-                        $(this).closest('form').submit();
+                    var form = $(this).closest('form');
+                    if (e.ctrlKey || e.metaKey) form.submit();
+                    else OlympUI.confirm({{ _('Are you sure you want to disqualify this participation?')|htmltojs }}).then(function (yes) {
+                        if (yes) form.submit();
+                    });
                 })
                 $('a.un-disqualify-participation').click(function (e) {
                     e.preventDefault();
-                    if (e.ctrlKey || e.metaKey || confirm({{ _('Are you sure you want to un-disqualify this participation?')|htmltojs }}))
-                        $(this).closest('form').submit();
+                    var form = $(this).closest('form');
+                    if (e.ctrlKey || e.metaKey) form.submit();
+                    else OlympUI.confirm({{ _('Are you sure you want to un-disqualify this participation?')|htmltojs }}, {danger: false}).then(function (yes) {
+                        if (yes) form.submit();
+                    });
                 })
             });
         </script>

@@ -3,13 +3,6 @@
 (function (window, document) {
     'use strict';
 
-    // Forms that ask before they act (block, complaint).
-    document.addEventListener('submit', function (e) {
-        var form = e.target;
-        var question = form && form.getAttribute && form.getAttribute('data-confirm');
-        if (question && !window.confirm(question)) e.preventDefault();
-    }, true);
-
     var cfg = window.OLYMP_DIALOG;
     var chat = document.getElementById('pm-chat');
     if (!cfg || !chat) return;

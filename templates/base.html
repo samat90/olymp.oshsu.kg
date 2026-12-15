@@ -67,6 +67,7 @@
       })();
     </script>
     <link rel="stylesheet" href="{{ static('modern.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('ui.css') }}?v={{ STATIC_VERSION }}">
     {% if INLINE_FONTAWESOME %}<link rel="stylesheet" href="{{ static('libs/fontawesome/font-awesome.css') }}">{% endif %}
     <link rel="stylesheet" type="text/css" href="{{ static('libs/clipboard/tooltip.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ static('libs/select2/select2.css') }}">
@@ -104,6 +105,14 @@
             });
         </script>
     {% endcompress %}
+    <script>
+        window.OLYMP_UI = {
+            yes: {{ _('Yes')|htmltojs }}, no: {{ _('No')|htmltojs }}, close: {{ _('Close')|htmltojs }},
+            saved: {{ _('Changes saved')|htmltojs }}, deleted: {{ _('Deleted')|htmltojs }},
+            messages: [{% for message in messages %}[{{ message|string|htmltojs }}, {{ ('error' if message.level >= 40 else 'info' if message.level == 30 or message.level < 25 else 'success')|htmltojs }}]{% if not loop.last %}, {% endif %}{% endfor %}]
+        };
+    </script>
+    <script src="{{ static('ui.js') }}?v={{ STATIC_VERSION }}"></script>
     <script src="{{ static('infinite-scroll.js') }}?v={{ STATIC_VERSION }}" defer></script>
     {% if request.user.is_authenticated %}
         <script>

@@ -43,7 +43,7 @@
                             {% for exam in my_exams %}<option value="{{ exam.key }}">{{ exam.title }}</option>{% endfor %}
                         </select>
                         <button type="submit" formaction="{{ url('exam_bank_to_exam') }}" class="ex-btn ex-btn-sm ex-btn-primary"{% if not my_exams %} disabled{% endif %}>{{ _('Добавить в тест') }}</button>
-                        <button type="submit" formaction="{{ url('exam_bank_delete') }}" class="ex-btn ex-btn-sm ex-btn-danger" data-confirm-click="{{ _('Удалить отмеченные вопросы из банка?') }}">{{ _('Удалить') }}</button>
+                        <button type="submit" formaction="{{ url('exam_bank_delete') }}" class="ex-btn ex-btn-sm ex-btn-danger" data-confirm="{{ _('Удалить отмеченные вопросы из банка?') }}">{{ _('Удалить') }}</button>
                     </div>
                     {% for question in page %}
                         <label class="ex-q" style="display:flex;gap:10px;cursor:pointer">
@@ -97,10 +97,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var all = document.getElementById('ex-all');
     if (all) all.addEventListener('change', function () {
         document.querySelectorAll('#ex-bank-form input[name="q"]').forEach(function (b) { b.checked = all.checked; });
-    });
-    document.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-confirm-click]');
-        if (b && !window.confirm(b.getAttribute('data-confirm-click'))) e.preventDefault();
     });
 });
 </script>

@@ -17,7 +17,7 @@ from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
     CourseReview, CourseWork, MiscConfig
-from judge.utils import course_grader, course_logic as logic, course_rules, gradebook
+from judge.utils import course_grader, course_logic as logic, course_rules, feedback, gradebook
 
 CATALOG_PAGE = 24
 WORK_MAX = 10 * 1024 * 1024
@@ -224,6 +224,7 @@ def rate(request, key):
         rating = 5
     CourseReview.objects.update_or_create(course=course, profile=request.profile, defaults={
         'rating': rating, 'text': request.POST.get('text', '').strip()[:2000]})
+    feedback.saved(request)
     return redirect(reverse('course_detail', args=[key]) + '#reviews')
 
 
@@ -624,6 +625,7 @@ def certificate_name(request, code):
     logic.save_name(request.user, surname, name, patronymic)
     CourseEnrollment.objects.filter(id=enrollment.id, certificate_name='').update(
         certificate_name=logic.full_name(request.user)[:200])
+    feedback.saved(request)
     return redirect('course_certificate', code=enrollment.certificate_code)
 
 

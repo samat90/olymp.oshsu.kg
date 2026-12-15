@@ -1,10 +1,9 @@
 {% extends "base.html" %}
 {% block body %}
-    {% include "messages.html" %}
     {% include "organization/requests/tabs.html" %}
 
     {% if formset.forms %}
-        <form action="" method="post">
+        <form action="" method="post" data-confirm="{{ _('Delete the selected requests?') }}" data-confirm-if="input[name$=&quot;-DELETE&quot;]:checked">
             {% csrf_token %}
             {{ formset.management_form }}
             <table>

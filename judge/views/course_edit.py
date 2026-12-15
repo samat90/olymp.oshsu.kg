@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseMaterial, CourseModule, \
     CourseOption, CourseQuestion, CourseWork, Problem
 from judge.models.course import new_key, youtube_id
-from judge.utils import course_grader, course_logic as logic, course_rules, gradebook
+from judge.utils import course_grader, course_logic as logic, course_rules, feedback, gradebook
 from judge.utils import quiz_images as images
 from judge.utils.excel import safe_cell
 from judge.views.course import can_teach, get_course, guard_write, message, section_closed
@@ -460,6 +460,11 @@ def edit_do(request, key):
         return message(request, str(error), request.POST.get('back') if is_local(request.POST.get('back')) else
                        reverse('course_edit', args=[key]))
     Course.objects.filter(id=course.id).update(updated=timezone.now())
+    action = request.POST.get('action', '')
+    if action.endswith('_save') or action == 'lesson_publish':
+        feedback.saved(request)
+    elif action.endswith('_delete'):
+        feedback.deleted(request)
     back = request.POST.get('back')
     return redirect(target or (back if is_local(back) else reverse('course_edit', args=[key])))
 
@@ -597,6 +602,7 @@ def grade(request, key, work_id):
     work.save()
     logic.refresh(work.enrollment)
     gradebook.keep_certificate_marks(work.enrollment)
+    feedback.saved(request)
     return done
 
 
@@ -666,6 +672,7 @@ def copy_course(request, key):
             if attached:
                 material.file.save(attached.name, attached, save=False)
             material.save()
+    feedback.saved(request, _('Копия создана'))
     return redirect('course_edit', key=copy.key)
 
 
@@ -679,4 +686,5 @@ def delete_course(request, key):
     if blocked:
         return blocked
     Course.objects.filter(id=course.id).update(is_deleted=True)
+    feedback.deleted(request)
     return redirect('course_my')

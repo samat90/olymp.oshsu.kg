@@ -16,7 +16,7 @@
                     <label class="st-field">{{ _('или минут после первой') }}<input class="st-input" type="number" min="0" name="{{ p }}minutes" value="{{ hint.after_minutes if hint.after_minutes is not none else '' }}"></label>
                 </div>
                 <textarea class="st-area" name="{{ p }}text" rows="4" maxlength="20000" aria-label="{{ _('Текст') }}">{{ hint.text }}</textarea>
-                <label class="st-check"><input type="checkbox" name="{{ p }}delete"> {{ _('Удалить') }}</label>
+                <label class="st-check"><input type="checkbox" name="{{ p }}delete" data-confirm-check="{{ _('Удалить подсказку при сохранении?') }}"> {{ _('Удалить') }}</label>
             </div>
         {% endfor %}
         {% for row in new_rows %}

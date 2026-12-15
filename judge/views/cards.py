@@ -15,7 +15,7 @@ from django.views.decorators.http import require_POST
 
 from judge.models import Card, CardState, Deck, DeckResult, Quiz
 from judge.models.cards import new_deck_key
-from judge.utils import achievements, cards as logic, study
+from judge.utils import achievements, cards as logic, feedback, study
 from judge.utils.quiz_game import running_game
 
 PAGE = 24
@@ -197,6 +197,7 @@ def new_deck(request):
                 logic.add_cards(deck, pairs)
             cache.add(counter, 0, 86400)
             cache.incr(counter)
+            feedback.saved(request)
             if pairs and not bad:
                 return redirect('deck_detail', deck.key)
             return redirect('deck_edit', deck.key)
@@ -277,4 +278,5 @@ def delete(request, key):
     # Kept in the database (results of tests stay), only gone from the site.
     deck.is_deleted = True
     deck.save(update_fields=['is_deleted', 'updated'])
+    feedback.deleted(request)
     return redirect('deck_my')

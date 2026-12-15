@@ -37,6 +37,7 @@ from judge.forms import CustomAuthenticationForm, DownloadDataForm, EmailChangeF
 from judge.models import Profile, Quiz, Submission
 from judge.ratings import rating_class, rating_progress
 from judge.tasks import prepare_user_data
+from judge.utils import feedback
 from judge.utils.avatar import AvatarError, remove_avatar, set_avatar
 from judge.utils.celery import task_status_by_id, task_status_url_by_id
 from judge.utils.infinite_paginator import InfinitePaginationMixin
@@ -368,6 +369,7 @@ def edit_profile(request):
             else:
                 request.user.user_permissions.remove(perm)
 
+            feedback.saved(request)
             return HttpResponseRedirect(request.path)
     else:
         form = ProfileForm(instance=request.profile, user=request.user)
@@ -404,6 +406,7 @@ def upload_avatar(request):
         set_avatar(request.profile, upload)
     except AvatarError as e:
         return generic_message(request, _('Avatar'), str(e), status=400)
+    feedback.saved(request, _('Photo updated'))
     return HttpResponseRedirect(reverse('user_edit_profile'))
 
 
@@ -413,6 +416,7 @@ def delete_avatar(request):
     if request.profile.mute:
         return generic_message(request, _("Can't edit profile"), _('Your account is muted.'), status=403)
     remove_avatar(request.profile)
+    feedback.deleted(request, _('Photo deleted'))
     return HttpResponseRedirect(reverse('user_edit_profile'))
 
 

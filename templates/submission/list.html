@@ -31,8 +31,9 @@
         {% if request.user.is_authenticated and perms.judge.rejudge_submission %}
             <script type="text/javascript">
                 window.rejudge_submission = function (id, e) {
-                    if ((typeof e !== 'undefined' && (e.ctrlKey || e.metaKey)) ||
-                        confirm({{ _('Are you sure you want to rejudge?')|htmltojs }})) {
+                    var quick = typeof e !== 'undefined' && (e.ctrlKey || e.metaKey);
+                    (quick ? Promise.resolve(true) : OlympUI.confirm({{ _('Are you sure you want to rejudge?')|htmltojs }}, {danger: false})).then(function (yes) {
+                        if (!yes) return;
                         $.ajax({
                             url: '{{ url('submission_rejudge') }}',
                             type: "POST",
@@ -40,7 +41,7 @@
                                 id: id
                             }
                         });
-                    }
+                    });
                 };
             </script>
         {% endif %}

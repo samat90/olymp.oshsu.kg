@@ -8839,3 +8839,36 @@ msgstr "Я не робот"
 
 msgid "Keys of AI services are kept outside the database: see \"Mail, Google and AI\"."
 msgstr "Ключи ИИ хранятся вне базы: страница «Почта, Google и ИИ»."
+
+msgid "Yes"
+msgstr "Да"
+
+msgid "No"
+msgstr "Нет"
+
+msgid "Changes saved"
+msgstr "Изменения сохранены"
+
+msgid "Deleted"
+msgstr "Удалено"
+
+msgid "Photo updated"
+msgstr "Фото обновлено"
+
+msgid "Photo deleted"
+msgstr "Фото удалено"
+
+msgid "Next submission in %(seconds)s s"
+msgstr "Следующая посылка через %(seconds)s с"
+
+msgid "Abort this submission?"
+msgstr "Прервать проверку этой посылки?"
+
+msgid "Delete the selected requests?"
+msgstr "Удалить отмеченные заявки?"
+
+msgid "Remove %(user)s from co-organizers?"
+msgstr "Убрать %(user)s из соорганизаторов?"
+
+msgid "Some tests or files will be deleted or replaced. Continue?"
+msgstr "Часть тестов или файлов будет удалена или заменена. Продолжить?"

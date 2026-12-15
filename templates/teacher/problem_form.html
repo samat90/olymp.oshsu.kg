@@ -13,15 +13,12 @@
 <div class="st st-study">
     <a class="st-back" href="{{ url('my_problems') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Мои задачи') }}</a>
     <h1 class="st-h1">{{ title }}{% if record %} · {{ record.problem.code }}{% endif %}</h1>
-    {% for message in flash %}
-        <div class="st-banner {% if message.tags == 'error' %}st-bad{% else %}st-ok{% endif %}" role="status">{{ message }}</div>
-    {% endfor %}
     {% if feedback %}<div class="st-banner st-bad" role="alert">{{ feedback }}</div>{% endif %}
     {% if locked %}<div class="st-banner st-bad">{{ _('Задача в незаконченной олимпиаде, изменить её пока нельзя.') }}</div>{% endif %}
     {% if form.errors %}<div class="st-banner st-bad" role="alert">{{ _('Проверьте отмеченные поля. Архив нужно выбрать ещё раз.') }}
         {% for error in form.non_field_errors() %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
 
-    <form method="post" enctype="multipart/form-data" class="st-panel tp-form">
+    <form method="post" enctype="multipart/form-data" class="st-panel tp-form" data-confirm="{{ _('Удалить PDF-условие?') }}" data-confirm-if="input[name=&quot;remove_pdf&quot;]:checked">
         {% csrf_token %}
         {{ field(form['name']) }}
         {{ field(form['description']) }}

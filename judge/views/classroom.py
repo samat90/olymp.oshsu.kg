@@ -16,7 +16,7 @@ from django.views.decorators.http import require_POST
 from judge.models import Course, CourseLesson, Deck, Exam, GroupMember, Homework, HomeworkItem, HomeworkMark, Problem, \
     StudyGroup
 from judge.models.classroom import new_join_code
-from judge.utils import classroom as logic, study
+from judge.utils import classroom as logic, feedback, study
 from judge.utils.cards import TEST_SIZE
 
 MAX_GROUPS = 50
@@ -172,6 +172,7 @@ def manage_class(request, group_id):
         value = request.POST.get('member', '')
         if value.isdecimal() and len(value) < 10:
             GroupMember.objects.filter(group=group, id=int(value)).update(is_removed=action == 'remove')
+    feedback.saved(request)
     return redirect('class_detail_study', group.id)
 
 
@@ -281,6 +282,7 @@ def edit_homework(request, group_id, homework_id=None):
                 homework.items.filter(id__in=remove).delete()
                 errors = new_items(request, homework, homework.items.count())
             if not errors:
+                feedback.saved(request)
                 return redirect('class_homework', group.id, homework.id)
             # The homework exists now: continue on its own page, or saving again would make a second one.
             request.session['homework_errors'] = [str(error) for error in errors]
@@ -301,6 +303,7 @@ def delete_homework(request, group_id, homework_id):
     homework = get_homework(group, homework_id)
     homework.is_deleted = True
     homework.save(update_fields=['is_deleted'])
+    feedback.deleted(request)
     return redirect('class_detail_study', group.id)
 
 
@@ -336,6 +339,7 @@ def save_marks(request, group_id, homework_id):
         else:
             HomeworkMark.objects.update_or_create(homework=homework, profile_id=member.profile_id,
                                                   defaults={'grade': grade, 'comment': comment})
+    feedback.saved(request)
     return redirect('class_homework', group.id, homework.id)
 
 

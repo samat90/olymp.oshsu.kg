@@ -3,6 +3,9 @@
     'use strict';
     // Interface strings in the page language (see judge/utils/quiz_i18n.py).
     var L = window.QZ_L || function (s) { return s; };
+    function ask(text) {
+        return window.OlympUI ? window.OlympUI.confirm(text) : Promise.resolve(window.confirm(text));
+    }
 
     var C = window.QUIZ;
     var stage = document.getElementById('qz-stage');
@@ -1583,7 +1586,7 @@
             controls.classList.toggle('qz-controls-done', st.ph === 'finished');
         }
 
-        function act(name, extra) {
+        function act(name, extra, asked) {
             sound.unlock();
             if (name === 'sound') {
                 sound.toggle();
@@ -1593,7 +1596,10 @@
                 toggleFullscreen();
                 return;
             }
-            if (name === 'end' && !window.confirm(L('Завершить игру для всех?'))) return;
+            if (name === 'end' && !asked) {
+                ask(L('Завершить игру для всех?')).then(function (yes) { if (yes) act(name, extra, true); });
+                return;
+            }
             var st = game.st;
             if (!st) return;
             if (name === 'next' && st.ph === 'lobby') name = 'start';
@@ -1675,13 +1681,15 @@
             return h('button', {type: 'button', cls: 'qz-name' + (pop ? ' qz-pop' : ''), title: L('Удалить игрока'),
                 'data-id': String(row.id), onclick: function () {
                     var chip = this;
-                    if (!window.confirm(L('Удалить игрока «') + row.nickname + '»?')) return;
-                    request('POST', U.host_action, {action: 'kick', player: String(row.id)}, true).then(function (r) {
-                        if (r.status === 200) {
-                            chip.remove();
-                            H.names = H.names.filter(function (n) { return n.id !== row.id; });
-                            poller.now();
-                        } else toast(r.data.error || L('Не получилось'));
+                    ask(L('Удалить игрока «') + row.nickname + '»?').then(function (yes) {
+                        if (!yes) return;
+                        request('POST', U.host_action, {action: 'kick', player: String(row.id)}, true).then(function (r) {
+                            if (r.status === 200) {
+                                chip.remove();
+                                H.names = H.names.filter(function (n) { return n.id !== row.id; });
+                                poller.now();
+                            } else toast(r.data.error || L('Не получилось'));
+                        });
                     });
                 }}, avatar(row, 's'), h('span', {text: row.nickname}));
         }

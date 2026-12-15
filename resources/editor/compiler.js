@@ -178,6 +178,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Translated strings come with the gap as %s or, after the template's formatting, as {}.
     function fill(text, value) { return text.replace(/%s|\{\}/, value); }
+    // The site's confirmation window; a plain one where the page has none.
+    function ask(text, opts) {
+        return window.OlympUI ? window.OlympUI.confirm(text, opts) : Promise.resolve(window.confirm(text));
+    }
 
     var statusTimer = null;
     function setStatus(text, sticky) {
@@ -185,7 +189,11 @@ document.addEventListener('DOMContentLoaded', function () {
         clearTimeout(statusTimer);
         if (text && !sticky) statusTimer = setTimeout(function () { $('#cc-status').textContent = ''; }, 3000);
     }
-    function fail(err) { setStatus(''); alert(err.message || err); }
+    function fail(err) {
+        setStatus('');
+        if (window.OlympUI) window.OlympUI.toast(String(err.message || err), 'error');
+        else alert(err.message || err);
+    }
 
     /* ======================= file tree ======================= */
 
@@ -475,7 +483,10 @@ document.addEventListener('DOMContentLoaded', function () {
         // A folder takes its contents with it: say how much that is before asking.
         var inside = file.folder ? countInside(file.id) : 0;
         var question = fill(S.deleteConfirm, file.name) + (inside ? '\n' + S.deleteInside + ' ' + inside : '');
-        if (!confirm(question)) return;
+        ask(question).then(function (yes) {
+            if (yes) drop();
+        });
+        function drop() {
         request(api + file.id + '/delete/', {}).then(function () {
             var gone = {};
             (function mark(id) {
@@ -492,6 +503,7 @@ document.addEventListener('DOMContentLoaded', function () {
             render();
             if (done) done();
         }).catch(fail);
+        }
     }
 
     function currentFolder() {
@@ -1347,9 +1359,9 @@ document.addEventListener('DOMContentLoaded', function () {
         var names = list.map(function (f) { return f.name; }).join(', ');
         // Taken out of the browser before saving, so that a reload in the middle does not save twice;
         // put back if the saving fails.
-        var yes = confirm(fill(S.guestImport, names));
+        return ask(fill(S.guestImport, names), {danger: false}).then(function (yes) {
         drop();
-        if (!yes) return Promise.resolve();
+        if (!yes) return;
         var restore = function () { storageSet(GUEST_KEY, JSON.stringify(store)); };
         var made = [];
         var chain = Promise.resolve();
@@ -1372,6 +1384,7 @@ document.addEventListener('DOMContentLoaded', function () {
             list.forEach(function (f) { store.files[f.id] = f; });
             restore();
             fail(err);
+        });
         });
     }
 

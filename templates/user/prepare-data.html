@@ -60,9 +60,7 @@
             $('#id_submission_download').change(function() {
                 check($(this), 300);
             });
-            $('#prepare-download').click(function() {
-                return confirm({{ _('Are you sure you want to prepare a download?')|htmltojs }});
-            });
+
         });
         $(document).ready(function () {
             $('.time-remaining').each(function () {
@@ -114,7 +112,7 @@
                     </div>
                 </div>
                 <div id="submit-bar" class="form-submit-group">
-                    <button id="prepare-download" type="submit" class="main-download-action">
+                    <button id="prepare-download" type="submit" class="main-download-action" data-confirm="{{ _('Are you sure you want to prepare a download?') }}" data-confirm-safe>
                         {% if can_download_data %}
                             {{ _('Prepare new download') }}
                         {% else %}

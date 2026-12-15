@@ -45,7 +45,7 @@
             <div class="co-field"><label for="m-note">{{ _('Комментарий') }}</label><input id="m-note" class="co-input" name="note" maxlength="300"></div>
             <div class="co-row">
                 <button class="co-btn co-btn-primary" type="submit">{{ _('Сохранить') }}</button>
-                {% if marks %}<button class="co-btn" type="submit" name="remove" value="1" formnovalidate>{{ _('Убрать оценку учителя') }}</button>{% endif %}
+                {% if marks %}<button class="co-btn" type="submit" name="remove" value="1" formnovalidate data-confirm="{{ _('Убрать оценку учителя?') }}">{{ _('Убрать оценку учителя') }}</button>{% endif %}
             </div>
         </form>
         <form class="co-row" method="post">

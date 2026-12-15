@@ -327,9 +327,13 @@
             list.hidden = false;
         });
         $('pl-clear').addEventListener('click', function () {
-            if (editor.getCode().trim() && !root.confirm(s.confirmClear)) return;
-            editor.setCode(level.start || '');
-            reset(0);
+            var clear = function () {
+                editor.setCode(level.start || '');
+                reset(0);
+            };
+            if (!editor.getCode().trim()) return clear();
+            var ask = root.OlympUI ? root.OlympUI.confirm(s.confirmClear) : Promise.resolve(root.confirm(s.confirmClear));
+            ask.then(function (yes) { if (yes) clear(); });
         });
         if (!page.signedIn) {
             page.stars = JSON.parse(store('pyland:0:stars') || '{}')[level.id] || 0;

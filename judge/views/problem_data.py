@@ -239,6 +239,7 @@ class ProblemDataView(TitleMixin, ProblemManagerMixin):
             for case in cases_formset.deleted_objects:
                 case.delete()
             ProblemDataCompiler.generate(problem, data, problem.cases.order_by('order'), valid_files)
+            messages.success(request, _('Changes saved'))
             return HttpResponseRedirect(request.get_full_path())
         return self.render_to_response(self.get_context_data(data_form=data_form, cases_formset=cases_formset,
                                                              valid_files=valid_files))

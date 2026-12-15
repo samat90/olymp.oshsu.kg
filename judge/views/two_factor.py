@@ -20,6 +20,7 @@ from django.views.generic.detail import SingleObjectMixin
 from judge.forms import TOTPEnableForm, TOTPForm, TwoFactorLoginForm
 from judge.jinja2.gravatar import gravatar
 from judge.models import WebAuthnCredential
+from judge.utils import feedback
 from judge.utils.two_factor import WebAuthnJSONEncoder, webauthn_encode
 from judge.utils.views import TitleMixin
 
@@ -89,6 +90,7 @@ class TOTPEnableView(TOTPView):
         # Make sure users don't get prompted to enter code right after enabling
         self.request.session['2fa_passed'] = True
         del self.request.session['totp_enable_key']
+        feedback.saved(self.request)
         return self.next_page()
 
     @classmethod

@@ -1,5 +1,5 @@
 /* Tests of the dialog page script (resources/messages/messages.js): new messages are added as plain text,
- * a message is never added twice, a locked answer reloads the page, forms with data-confirm ask first.
+ * a message is never added twice, a locked answer reloads the page.
  *
  *     node scripts/dev/test_messages_dialog.js
  */
@@ -47,11 +47,9 @@ function setup(answers) {
     };
     const calls = [];
     let reloaded = false;
-    let confirmAnswer = true;
     const win = {
         OLYMP_DIALOG: {poll: '/messages/bob/poll', send: '/messages/bob/send', csrf: 't', newest: 5, t: {}},
         location: {reload() { reloaded = true; }},
-        confirm: () => confirmAnswer,
     };
     const sandbox = {
         window: win, document: doc, Promise, JSON, Math, Date,
@@ -59,7 +57,7 @@ function setup(answers) {
         fetch: (url) => { calls.push(url); return Promise.resolve({json: () => answers.shift() || {messages: []}}); },
     };
     vm.runInNewContext(SOURCE, sandbox);
-    return {chat, listeners, calls, win, isReloaded: () => reloaded, setConfirm: (v) => { confirmAnswer = v; }};
+    return {chat, listeners, calls, win, isReloaded: () => reloaded};
 }
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -94,19 +92,4 @@ test('a locked answer reloads the page', async () => {
     const env = setup([{locked: true, messages: []}]);
     await poll(env);
     assert.ok(env.isReloaded());
-});
-
-test('a form with data-confirm is stopped when the answer is no', () => {
-    const env = setup([]);
-    const form = new El('form');
-    form.setAttribute('data-confirm', 'Sure?');
-    let stopped = false;
-    const event = {target: form, preventDefault() { stopped = true; }};
-    env.setConfirm(false);
-    env.listeners.submit.forEach((fn) => fn(event));
-    assert.ok(stopped);
-    stopped = false;
-    env.setConfirm(true);
-    env.listeners.submit.forEach((fn) => fn(event));
-    assert.ok(!stopped);
 });

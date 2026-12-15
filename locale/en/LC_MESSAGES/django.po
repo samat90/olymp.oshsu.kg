@@ -13695,3 +13695,63 @@ msgstr "remove"
 
 msgid "Сохранить ключи ИИ"
 msgstr "Save AI keys"
+
+msgid "Добавлено вопросов: %d"
+msgstr "Questions added: %d"
+
+msgid "Заявка отправлена"
+msgstr "Request sent"
+
+msgid "Копия создана"
+msgstr "Copy created"
+
+msgid "Отправить класс в архив?"
+msgstr "Move the class to the archive?"
+
+msgid "Применить решение к этой попытке?"
+msgstr "Apply the decision to this attempt?"
+
+msgid "Скрыть экзамен?"
+msgstr "Hide the test?"
+
+msgid "Сменить код? Старый код перестанет работать."
+msgstr "Change the code? The old code will stop working."
+
+msgid "Убрать блок?"
+msgstr "Remove the block?"
+
+msgid "Убрать из задания при сохранении?"
+msgstr "Remove from the homework on save?"
+
+msgid "Убрать картинку?"
+msgstr "Remove the picture?"
+
+msgid "Убрать обложку?"
+msgstr "Remove the cover?"
+
+msgid "Убрать оценку учителя?"
+msgstr "Remove the teacher's mark?"
+
+msgid "Удалить PDF-условие?"
+msgstr "Delete the PDF statement?"
+
+msgid "Удалить карточку при сохранении?"
+msgstr "Delete the card on save?"
+
+msgid "Удалить подсказку при сохранении?"
+msgstr "Delete the hint on save?"
+
+msgid "Удалить фото?"
+msgstr "Delete the photo?"
+
+msgid "Убрать код?"
+msgstr "Remove the code?"
+
+msgid "Удалить пару?"
+msgstr "Delete the pair?"
+
+msgid "Удалить критерий?"
+msgstr "Delete the criterion?"
+
+msgid "Удалить вариант?"
+msgstr "Delete the option?"

@@ -1,4 +1,4 @@
-/* Courses: lesson tree on phones, confirmation of dangerous buttons. No WebSocket, no polling. */
+/* Courses: lesson tree on phones. Dangerous buttons ask through data-confirm (resources/ui.js). */
 (function () {
     'use strict';
     document.addEventListener('click', function (e) {
@@ -27,15 +27,6 @@
         var other = name && e.target.checked && e.target.form && e.target.form.elements[name];
         if (other) other.checked = false;
     });
-    // Capture phase: a cancelled confirmation must stop before the site's handler disables the buttons.
-    document.addEventListener('submit', function (e) {
-        var message = e.target.getAttribute('data-confirm') ||
-            (e.submitter && e.submitter.getAttribute('data-confirm'));
-        if (message && !window.confirm(message)) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-    }, true);
     // On phones the settings sections scroll sideways: bring the open one into view.
     var section = document.querySelector('.co-snav .co-on');
     if (section) section.parentNode.scrollLeft = section.offsetLeft - section.parentNode.offsetLeft - 8;

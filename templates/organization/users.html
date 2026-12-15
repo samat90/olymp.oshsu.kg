@@ -26,9 +26,10 @@
     <script type="text/javascript">
         $(function () {
             $('form.kick-form').find('a.button').click(function () {
-                if (confirm({{ _('Are you sure you want to kick this user?')|htmltojs }})) {
-                    $(this).parent().submit();
-                }
+                var form = $(this).parent();
+                OlympUI.confirm({{ _('Are you sure you want to kick this user?')|htmltojs }}).then(function (yes) {
+                    if (yes) form.submit();
+                });
                 return false;
             })
         });

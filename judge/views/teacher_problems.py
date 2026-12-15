@@ -169,7 +169,7 @@ def my_problems(request):
         problem.is_own = problem.id in owned
     return render(request, 'teacher/problems.html', {
         'title': _('Мои задачи'), 'rows': rows, 'page': page, 'query': query,
-        'categories': dict(CATEGORY_CHOICES), 'flash': list(messages.get_messages(request)),
+        'categories': dict(CATEGORY_CHOICES),
     })
 
 
@@ -196,7 +196,6 @@ def form_page(request, record=None):
         'locked': locked, 'tests_count': record.problem.cases.filter(type='C').count() if record else 0,
         'has_archive': bool(data and data.zipfile), 'feedback': data.feedback if data else '',
         'has_pdf': bool(record and record.problem.statement_pdf),
-        'flash': list(messages.get_messages(request)),
     })
 
 

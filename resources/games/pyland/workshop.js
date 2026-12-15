@@ -78,9 +78,12 @@
         var remove = $('pl-delete');
         if (remove) {
             remove.addEventListener('click', function () {
-                if (!root.confirm(s.confirmDelete)) return;
-                api.send(page.deleteUrl, {}).then(function (data) {
-                    if (data.ok) location.href = page.myUrl;
+                var ask = root.OlympUI ? root.OlympUI.confirm(s.confirmDelete) : Promise.resolve(root.confirm(s.confirmDelete));
+                ask.then(function (yes) {
+                    if (!yes) return;
+                    api.send(page.deleteUrl, {}).then(function (data) {
+                        if (data.ok) location.href = page.myUrl;
+                    });
                 });
             });
         }

@@ -59,7 +59,15 @@ document.addEventListener('DOMContentLoaded', function () {
         var b = e.target.closest('[data-act]');
         if (!b) return;
         var act = b.getAttribute('data-act');
-        if (act === 'finish' && !window.confirm(confirmFinish)) return;
+        if (act === 'finish' && !b._confirmed) {
+            OlympUI.confirm(confirmFinish).then(function (yes) {
+                if (!yes) return;
+                b._confirmed = true;
+                b.click();
+                b._confirmed = false;
+            });
+            return;
+        }
         b.disabled = true;
         fetch(actionUrl, {method: 'POST', credentials: 'same-origin',
                           headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},

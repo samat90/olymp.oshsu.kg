@@ -397,7 +397,9 @@ class EditOrganization(LoginRequiredMixin, TitleMixin, OrganizationMixin, Update
         with revisions.create_revision(atomic=True):
             revisions.set_comment(_('Edited from site'))
             revisions.set_user(self.request.user)
-            return super(EditOrganization, self).form_valid(form)
+            response = super(EditOrganization, self).form_valid(form)
+        messages.success(self.request, _('Changes saved'))
+        return response
 
     def dispatch(self, request, *args, **kwargs):
         try:

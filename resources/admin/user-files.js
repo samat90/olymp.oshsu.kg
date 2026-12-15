@@ -55,7 +55,10 @@
             return data;
         });
     }
-    function fail(error) { window.alert(error.message || S.failed); }
+    function fail(error) {
+        if (window.OlympUI) window.OlympUI.toast(error.message || S.failed, 'error');
+        else window.alert(error.message || S.failed);
+    }
 
     /* ---- the list ---- */
 
@@ -202,6 +205,7 @@
             if (ids.length > data.names.length) list.appendChild(el('li', {text: '…'}));
             dialog(S.deleteTitle, [el('p', {text: summary}), list], S['delete'], function () {
                 return request(root.dataset['delete'], {ids: ids, confirm: true}).then(function () {
+                    if (window.OlympUI) window.OlympUI.toast(window.OLYMP_UI.deleted);
                     if (after) after();
                     // The folder being looked at may be gone with the rest.
                     if (ids.indexOf(state.folder) >= 0) state.folder = null;
@@ -258,15 +262,22 @@
     var editing = null;   // {area, original} while the text is being changed
 
     function closeView() {
-        if (editing && editing.area.value !== editing.original && !window.confirm(S.unsaved)) return false;
+        if (editing && editing.area.value !== editing.original) {
+            var ask = window.OlympUI ? window.OlympUI.confirm(S.unsaved) : Promise.resolve(window.confirm(S.unsaved));
+            return ask.then(function (yes) {
+                if (!yes) return;
+                editing = null;
+                view.close();
+            });
+        }
         editing = null;
         view.close();
-        return true;
     }
 
     function changed(data) {
         editing = null;
         view.close();
+        if (window.OlympUI) window.OlympUI.toast(S.saved);
         reload();
         preview(data.item.id);
     }

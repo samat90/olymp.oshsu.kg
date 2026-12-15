@@ -15,7 +15,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseMark, CourseWork
-from judge.utils import course_grader, course_logic as logic, course_rules, gradebook
+from judge.utils import course_grader, course_logic as logic, course_rules, feedback, gradebook
 from judge.utils.excel import safe_cell
 from judge.views.course import get_course, get_enrollment, guard_write, message
 from judge.views.course_edit import number, student_rows
@@ -266,6 +266,7 @@ def journal_mark(request, key):
             save_mark(request, enrollment, lesson, period, cfg)
             logic.refresh(enrollment)
             gradebook.keep_certificate_marks(enrollment)
+        feedback.saved(request)
         return redirect(back)
     progress = logic.build_progress(enrollment)
     book = gradebook.for_enrollment(enrollment, progress)

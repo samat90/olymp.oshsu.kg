@@ -24,12 +24,8 @@
 {% block content_js_media %}
     <script type="text/javascript">
         $(function () {
-            $('.contest-moss').click(function () {
-                return confirm({{ _('Are you sure you want to MOSS the contest?')|htmltojs }});
-            });
-            $('.contest-moss-delete').click(function () {
-                return confirm({{ _('Are you sure you want to delete the MOSS results?')|htmltojs }});
-            });
+            $('.contest-moss').attr('data-confirm', {{ _('Are you sure you want to MOSS the contest?')|htmltojs }}).attr('data-confirm-safe', '');
+            $('.contest-moss-delete').attr('data-confirm', {{ _('Are you sure you want to delete the MOSS results?')|htmltojs }});
         });
     </script>
 {% endblock %}

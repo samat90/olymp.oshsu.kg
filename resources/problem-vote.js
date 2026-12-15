@@ -10,6 +10,7 @@ function init_problem_vote_form() {
             success: function () {
                 $('#problem-vote-button').text(gettext('Vote on problem points'));
                 $.featherlight.close();
+                if (window.OlympUI) OlympUI.toast(window.OLYMP_UI.deleted);
             },
             error: function (data) {
                 var msg = 'responseJSON' in data ? data.responseJSON.message : data.statusText;
@@ -27,6 +28,7 @@ function init_problem_vote_form() {
             success: function (data) {
                 $('#problem-vote-button').text(interpolate(gettext('Edit points vote (%s)'), [data.points]));
                 $.featherlight.close();
+                if (window.OlympUI) OlympUI.toast(window.OLYMP_UI.saved);
             },
             error: function (data) {
                 var errors = 'responseJSON' in data ? data.responseJSON : {'message': data.statusText};

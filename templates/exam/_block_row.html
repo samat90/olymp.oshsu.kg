@@ -11,5 +11,5 @@
     <td><input type="number" name="block_count" min="0" max="100" value="{{ row_count }}" style="width:80px" aria-label="{{ _('Сколько вопросов') }}"></td>
     <td><input type="number" name="block_points" min="0" max="100" step="0.5" value="{{ row_points }}" placeholder="{{ _('как в вопросе') }}" style="width:110px" aria-label="{{ _('Баллов за вопрос') }}"></td>
     <td class="ex-num">{{ row_found }}</td>
-    <td><button type="button" class="ex-btn ex-btn-sm ex-btn-danger" data-remove-row aria-label="{{ _('Убрать блок') }}"><i class="fa fa-times"></i></button></td>
+    <td><button type="button" class="ex-btn ex-btn-sm ex-btn-danger" data-remove-row data-confirm="{{ _('Убрать блок?') }}" aria-label="{{ _('Убрать блок') }}"><i class="fa fa-times"></i></button></td>
 </tr>

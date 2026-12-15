@@ -38,7 +38,7 @@
                 {% if can_edit %}
                     <a class="qz-btn" href="{{ url('quiz_edit', quiz.key) }}"><i class="fa fa-pencil"></i> {{ _('Редактировать') }}</a>
                     <form method="post" action="{{ url('quiz_delete', quiz.key) }}" class="qz-inline qz-delete-form"
-                          data-confirm="{{ _('Удалить викторину «%(title)s»? Это нельзя отменить.', title=quiz.title) }}" onsubmit="return confirm(this.dataset.confirm)"
+                          data-confirm="{{ _('Удалить викторину «%(title)s»? Это нельзя отменить.', title=quiz.title) }}"
                           data-title="{{ quiz.title }}">
                         {% csrf_token %}
                         <button type="submit" class="qz-btn qz-btn-danger"><i class="fa fa-trash"></i> {{ _('Удалить') }}</button>

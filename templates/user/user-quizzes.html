@@ -7,16 +7,6 @@
     <link rel="stylesheet" href="{{ static('quiz/quiz.css') }}?v={{ STATIC_VERSION }}">
 {% endblock %}
 
-{% block user_js_media %}
-    {% if own %}
-        <script>
-            document.addEventListener('submit', function (e) {
-                var form = e.target.closest('.qz-delete-form');
-                if (form && !window.confirm({{ _('Удалить викторину «%(title)s»? Это нельзя отменить.', title='{title}')|tojson }}.replace('{title}', form.dataset.title))) e.preventDefault();
-            });
-        </script>
-    {% endif %}
-{% endblock %}
 
 {% block title_row %}
     {% set tab = 'quiz' %}
@@ -77,7 +67,7 @@
                         <a class="qz-btn qz-btn-primary" href="{{ url('quiz_detail', quiz.key) }}" title="{{ _('Играть') }}"><i class="fa fa-play"></i><span class="qz-hide-sm"> {{ _('Играть') }}</span></a>
                         {% if own %}
                             <form method="post" action="{{ url('quiz_delete', quiz.key) }}" class="qz-inline qz-delete-form"
-                                  data-title="{{ quiz.title }}">
+                                  data-confirm="{{ _('Удалить викторину «%(title)s»? Это нельзя отменить.', title=quiz.title) }}">
                                 {% csrf_token %}
                                 <button type="submit" class="qz-btn qz-btn-danger" title="{{ _('Удалить') }}"><i class="fa fa-trash"></i></button>
                             </form>

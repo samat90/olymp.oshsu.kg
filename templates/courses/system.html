@@ -61,7 +61,7 @@
                             <option value="published" {% if course.status == 'published' %}selected{% endif %}>{{ _('Опубликован') }}</option>
                         </select></div>
                     <div class="co-field"><label for="s-cover">{{ _('Обложка') }}</label><input id="s-cover" class="co-input" type="file" name="cover" accept="image/*">
-                        {% if course.cover %}<label class="co-check co-small"><input type="checkbox" name="remove_cover" value="1"> {{ _('Убрать обложку') }}</label>{% endif %}</div>
+                        {% if course.cover %}<label class="co-check co-small"><input type="checkbox" name="remove_cover" value="1" data-confirm-check="{{ _('Убрать обложку?') }}"> {{ _('Убрать обложку') }}</label>{% endif %}</div>
                 </div>
                 <div class="co-field"><label for="s-desc">{{ _('Описание курса') }} (Markdown)</label><textarea id="s-desc" class="co-area" name="description" rows="8" maxlength="10000">{{ course.description }}</textarea></div>
                 {{ save_button() }}

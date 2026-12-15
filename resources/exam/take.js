@@ -462,11 +462,15 @@
 
     function submit(byTimer) {
         if (submitting || finished) return;
-        if (!byTimer) {
-            var missing = Q.filter(function (q) { return !isAnswered(q.i); }).length;
-            var text = T.confirm + (missing ? '\n' + fmt(T.unanswered, {n: missing}) : '');
-            if (!window.confirm(text)) return;
-        }
+        if (byTimer) return send(true);
+        var missing = Q.filter(function (q) { return !isAnswered(q.i); }).length;
+        var text = T.confirm + (missing ? '\n' + fmt(T.unanswered, {n: missing}) : '');
+        var ask = window.OlympUI ? window.OlympUI.confirm(text, {danger: false}) : Promise.resolve(window.confirm(text));
+        ask.then(function (yes) { if (yes) send(false); });
+    }
+
+    function send(byTimer) {
+        if (submitting || finished) return;
         submitting = true;
         trackTime();
         setSaved('busy', T.sending);

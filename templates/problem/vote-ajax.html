@@ -11,7 +11,7 @@
             <span class="problem-vote-form-title">{{ _('Cast vote') }}</span>
         {% endif %}
     </div>
-    <form id="delete-problem-vote-form" action="{{ url('delete_problem_vote', problem.code) }}" method="post">
+    <form id="delete-problem-vote-form" action="{{ url('delete_problem_vote', problem.code) }}" method="post" data-confirm="{{ _('Delete vote') }}?">
         {% csrf_token %}
     </form>
     <br>

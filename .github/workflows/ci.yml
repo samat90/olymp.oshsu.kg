@@ -68,6 +68,8 @@ jobs:
         run: node scripts/dev/test_notice_badges.js
       - name: «I'm not a robot» on the registration form
         run: node scripts/dev/test_captcha.js
+      - name: Confirmation window and notices
+        run: node scripts/dev/test_ui.js
       - name: Django system check
         run: python manage.py check
       - name: Every model change has a migration

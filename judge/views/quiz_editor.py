@@ -22,7 +22,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
 from judge.models import Quiz, QuizOption, QuizQuestion
-from judge.utils import ai_quota, quiz_ai, quiz_images as images, youtube
+from judge.utils import ai_quota, feedback, quiz_ai, quiz_images as images, youtube
 from judge.utils.quiz_images import ImageError
 from judge.utils.quiz_import import LANGUAGES, MAX_QUESTIONS, QuestionError, clean_question, problems, read_rows, \
     template_bytes
@@ -236,6 +236,7 @@ def copy_quiz(request, key):
             cover=images.copy_file(source.cover))
         for question in questions_of(source):
             copy_question(question, quiz, question.order)
+    feedback.saved(request, _('Копия создана'))
     return redirect('quiz_edit', key=quiz.key)
 
 
@@ -250,6 +251,7 @@ def delete_quiz(request, key):
         Quiz.objects.filter(id=quiz.id).update(is_deleted=True)
     else:
         quiz.delete()
+    feedback.deleted(request)
     return redirect('quiz_my')
 
 

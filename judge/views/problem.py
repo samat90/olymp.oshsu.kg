@@ -33,7 +33,7 @@ from reversion import revisions
 from judge.comments import CommentedDetailView
 from judge.forms import ProblemCloneForm, ProblemPointsVoteForm, ProblemSubmitForm
 from judge.models import ContestSubmission, Judge, Language, Problem, ProblemGroup, ProblemPointsVote, \
-    ProblemTranslation, ProblemType, RuntimeVersion, Solution, Submission, SubmissionSource
+    Profile, ProblemTranslation, ProblemType, RuntimeVersion, Solution, Submission, SubmissionSource
 from judge.utils.statement_math import clean_math
 from judge.utils.diggpaginator import DiggPaginator
 from judge.utils.opengraph import generate_opengraph
@@ -678,6 +678,18 @@ class RandomProblem(ProblemList):
 user_logger = logging.getLogger('judge.user')
 
 
+def submission_wait(user, profile):
+    """Seconds left before this user may submit again (0 when they may)."""
+    cooldown = getattr(settings, 'OLYMP_SUBMISSION_COOLDOWN', 0)
+    if not cooldown or user.has_perm('judge.spam_submission'):
+        return 0
+    last = Submission.objects.filter(user=profile).order_by('-id').values_list('date', flat=True).first()
+    if last is None:
+        return 0
+    left = cooldown - (timezone.now() - last).total_seconds()
+    return max(0, int(left + 0.999))
+
+
 class ProblemSubmit(LoginRequiredMixin, ProblemMixin, TitleMixin, SingleObjectFormView):
     template_name = 'problem/submit.html'
     form_class = ProblemSubmitForm
@@ -702,6 +714,10 @@ class ProblemSubmit(LoginRequiredMixin, ProblemMixin, TitleMixin, SingleObjectFo
                 self.object, self.request.profile, self.request.profile.current_contest.virtual,
             ),
         )
+
+    @cached_property
+    def submit_wait(self):
+        return submission_wait(self.request.user, self.request.profile)
 
     @cached_property
     def default_language(self):
@@ -796,6 +812,15 @@ class ProblemSubmit(LoginRequiredMixin, ProblemMixin, TitleMixin, SingleObjectFo
                                    _('You have exceeded the submission limit for this problem.'))
 
         with transaction.atomic():
+            # One submission per user every OLYMP_SUBMISSION_COOLDOWN seconds. The profile row is locked,
+            # so two forms sent at once cannot both slip through.
+            Profile.objects.select_for_update().filter(id=self.request.profile.id).first()
+            wait = submission_wait(self.request.user, self.request.profile)
+            if wait:
+                self.submit_wait = wait
+                form.add_error(None, _('Next submission in %(seconds)s s') % {'seconds': wait})
+                return self.form_invalid(form)
+
             self.new_submission = form.save(commit=False)
 
             contest_problem = self.contest_problem
@@ -829,6 +854,7 @@ class ProblemSubmit(LoginRequiredMixin, ProblemMixin, TitleMixin, SingleObjectFo
         context['no_judges'] = not context['form'].fields['language'].queryset
         context['submission_limit'] = self.contest_problem and self.contest_problem.max_submissions
         context['submissions_left'] = self.remaining_submission_count
+        context['submit_wait'] = self.submit_wait
         context['ACE_URL'] = settings.ACE_URL
         context['default_lang'] = self.default_language
 

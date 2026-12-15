@@ -64,9 +64,10 @@
 
             $('#rescore-all').click(function (e) {
                 e.preventDefault();
-                if (confirm(this.dataset.warning)) {
-                    $(this).parents('form').submit();
-                }
+                var $form = $(this).parents('form');
+                OlympUI.confirm(this.dataset.warning, {danger: false}).then(function (yes) {
+                    if (yes) $form.submit();
+                });
             });
 
             var $use_id = $('#by-range-check');
@@ -89,15 +90,15 @@
                 var $form = $(this).parents('form');
                 $.post('{{ url('problem_submissions_rejudge_preview', problem.code) }}', $form.serialize(), 'text')
                     .done(function (count) {
-                        if (confirm({{ _('You are about to rejudge {count} submissions. Are you sure you want to do this?')|htmltojs }}
-                            .replace('{count}', count))) {
-                            $form.submit();
-                        }
+                        OlympUI.confirm({{ _('You are about to rejudge {count} submissions. Are you sure you want to do this?')|htmltojs }}
+                            .replace('{count}', count), {danger: false}).then(function (yes) {
+                            if (yes) $form.submit();
+                        });
                     })
                     .fail(function () {
-                        if (confirm({{ _('You are about to rejudge a few submissions. Are you sure you want to do this?')|htmltojs }})) {
-                            $form.submit();
-                        }
+                        OlympUI.confirm({{ _('You are about to rejudge a few submissions. Are you sure you want to do this?')|htmltojs }}, {danger: false}).then(function (yes) {
+                            if (yes) $form.submit();
+                        });
                     });
             });
 
@@ -109,7 +110,6 @@
 {% endblock %}
 
 {% block body %}
-    {% include "messages.html" %}
 
     <div class="panes">
         {% if request.user.has_perm('judge.rejudge_submission_lot') %}

@@ -561,6 +561,7 @@ footer #footer-content { gap: 0; }
     body:has(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=file]):focus,
         textarea:focus, [contenteditable=true]:focus) #bottom-nav { display: none; }
     body:has(#bottom-nav) .st.st-toasts { bottom: calc(var(--bottom-nav) + 15px); }
+    body:has(#bottom-nav) .ui-toasts { bottom: calc(var(--bottom-nav) + 12px); }
     body:has(#bottom-nav) :is(.st-sticky, .qz-sticky-actions, .submit-bar-sticky) { bottom: var(--bottom-nav); }
     body:has(#bottom-nav) :is(#announcement, #contest-info, .ac-badge) { bottom: calc(var(--bottom-nav) + 8px); }
 }
@@ -773,3 +774,4 @@ td.problem .statement-pdf-link {
 @media (max-width: 600px) {
     .big-timer .time-remaining { font-size: 34px; }
 }
+

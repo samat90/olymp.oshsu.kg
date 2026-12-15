@@ -11277,3 +11277,93 @@ msgstr "ЖИ ачкычтары базада сакталбайт: «Почта,
 msgid "This password is too short. It must contain at least %d character."
 msgid_plural "This password is too short. It must contain at least %d characters."
 msgstr[0] "Сырсөз өтө кыска. Ал кеминде %d символдон турушу керек."
+
+msgid "Changes saved"
+msgstr "Өзгөрүүлөр сакталды"
+
+msgid "Deleted"
+msgstr "Өчүрүлдү"
+
+msgid "Photo updated"
+msgstr "Сүрөт жаңыланды"
+
+msgid "Photo deleted"
+msgstr "Сүрөт өчүрүлдү"
+
+msgid "Next submission in %(seconds)s s"
+msgstr "Кийинки жөнөтүү %(seconds)s секунддан кийин"
+
+msgid "Abort this submission?"
+msgstr "Бул жөнөтүүнүн текшерүүсүн токтотосузбу?"
+
+msgid "Delete the selected requests?"
+msgstr "Белгиленген арыздарды өчүрөсүзбү?"
+
+msgid "Remove %(user)s from co-organizers?"
+msgstr "%(user)s тең уюштуруучулардан чыгарылсынбы?"
+
+msgid "Some tests or files will be deleted or replaced. Continue?"
+msgstr "Айрым тесттер же файлдар өчүрүлөт же алмаштырылат. Улантасызбы?"
+
+msgid "Delete vote"
+msgstr "Добушту өчүрүү"
+
+msgid "Добавлено вопросов: %d"
+msgstr "Кошулган суроолор: %d"
+
+msgid "Заявка отправлена"
+msgstr "Арыз жөнөтүлдү"
+
+msgid "Копия создана"
+msgstr "Көчүрмө түзүлдү"
+
+msgid "Отправить класс в архив?"
+msgstr "Классты архивге жөнөтөсүзбү?"
+
+msgid "Применить решение к этой попытке?"
+msgstr "Чечимди бул аракетке колдоносузбу?"
+
+msgid "Скрыть экзамен?"
+msgstr "Тестти жашырасызбы?"
+
+msgid "Сменить код? Старый код перестанет работать."
+msgstr "Кодду алмаштырасызбы? Эски код иштебей калат."
+
+msgid "Убрать блок?"
+msgstr "Блокту алып саласызбы?"
+
+msgid "Убрать из задания при сохранении?"
+msgstr "Сактаганда тапшырмадан алынсынбы?"
+
+msgid "Убрать картинку?"
+msgstr "Сүрөттү алып саласызбы?"
+
+msgid "Убрать обложку?"
+msgstr "Мукабаны алып саласызбы?"
+
+msgid "Убрать оценку учителя?"
+msgstr "Мугалимдин баасын алып саласызбы?"
+
+msgid "Удалить PDF-условие?"
+msgstr "PDF-шартты өчүрөсүзбү?"
+
+msgid "Удалить карточку при сохранении?"
+msgstr "Сактаганда карточка өчүрүлсүнбү?"
+
+msgid "Удалить подсказку при сохранении?"
+msgstr "Сактаганда кеңеш өчүрүлсүнбү?"
+
+msgid "Удалить фото?"
+msgstr "Сүрөттү өчүрөсүзбү?"
+
+msgid "Убрать код?"
+msgstr "Кодду алып саласызбы?"
+
+msgid "Удалить пару?"
+msgstr "Жупту өчүрөсүзбү?"
+
+msgid "Удалить критерий?"
+msgstr "Критерийди өчүрөсүзбү?"
+
+msgid "Удалить вариант?"
+msgstr "Вариантты өчүрөсүзбү?"

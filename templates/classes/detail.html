@@ -45,7 +45,7 @@
                 <li>
                     <a href="{{ url('user_page', member.profile.username) }}">{{ member.name }}</a>
                     <span class="st-muted st-small">{{ member.profile.username }}</span>
-                    <form method="post" action="{{ url('class_manage', group.id) }}" class="st-inline" onsubmit="return confirm(this.dataset.ask)" data-ask="{{ _('Исключить из класса?') }}">
+                    <form method="post" action="{{ url('class_manage', group.id) }}" class="st-inline" data-confirm="{{ _('Исключить из класса?') }}">
                         {% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="member" value="{{ member.id }}">
                         <button type="submit" class="st-btn st-btn-sm st-btn-danger" aria-label="{{ _('Исключить') }}: {{ member.name }}"><i class="fa fa-user-times" aria-hidden="true"></i></button>
                     </form>
@@ -70,12 +70,12 @@
             {% for action, label in [('close' if group.joining_open else 'open', _('Закрыть набор') if group.joining_open else _('Открыть набор')), ('newcode', _('Сменить код')), ('restore' if group.is_archived else 'archive', _('Вернуть из архива') if group.is_archived else _('В архив'))] %}
                 <form method="post" action="{{ url('class_manage', group.id) }}" class="st-inline">
                     {% csrf_token %}<input type="hidden" name="action" value="{{ action }}">
-                    <button type="submit" class="st-btn st-btn-sm">{{ label }}</button>
+                    <button type="submit" class="st-btn st-btn-sm"{% if action == 'newcode' %} data-confirm="{{ _('Сменить код? Старый код перестанет работать.') }}" data-confirm-safe{% elif action == 'archive' %} data-confirm="{{ _('Отправить класс в архив?') }}" data-confirm-safe{% endif %}>{{ label }}</button>
                 </form>
             {% endfor %}
         </div>
     {% else %}
-        <form method="post" action="{{ url('class_leave', group.id) }}" class="st-actions" onsubmit="return confirm(this.dataset.ask)" data-ask="{{ _('Выйти из класса?') }}">
+        <form method="post" action="{{ url('class_leave', group.id) }}" class="st-actions" data-confirm="{{ _('Выйти из класса?') }}">
             {% csrf_token %}<button type="submit" class="st-btn st-btn-sm">{{ _('Выйти из класса') }}</button>
         </form>
     {% endif %}
