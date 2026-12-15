@@ -10,8 +10,10 @@
 #   bash scripts/server/sync_judge.sh --check   # only show what differs, change nothing
 #
 # The judges are restarted only when no submission is being graded and no olympiad is running;
-# otherwise nothing is copied and the next run tries again. Old files go to
-# /home/admin/judge-backup/<date>/ on the judge. The code runner is handled by sync_runner.sh.
+# otherwise nothing is copied and the next run tries again. The code runner of the editor loads the
+# same executors once at its start, so it is restarted too whenever it started before the executors
+# it uses were last changed (also when the judges got them in an earlier run). Old files go to
+# /home/admin/judge-backup/<date>/ on the judge. The runner's own code is updated by sync_runner.sh.
 set -uo pipefail
 
 APP=${OLYMP_APP:-/var/www/olymp.oshsu.kg}
@@ -19,7 +21,8 @@ PY=${OLYMP_PY:-$APP/venv/bin/python}
 JUDGE=${OLYMP_JUDGE:-admin@10.10.8.227}
 SSH=${OLYMP_JUDGE_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=4 -o StrictHostKeyChecking=accept-new}
 JS=${OLYMP_JUDGE_SERVER:-/home/admin/judge-server}
-STAMP_FILE=/home/admin/.olymp-judge-version
+STAMP_FILE=${OLYMP_JUDGE_STAMP:-/home/admin/.olymp-judge-version}
+BACKUP=${OLYMP_JUDGE_BACKUP:-/home/admin/judge-backup}
 EXECUTORS="CSHARP.py FSHARP.py SB3.py"
 JUDGE_UNITS="olymp-judge.service olymp-judge2.service olymp-runner.service olymp-runner-firewall.service"
 CHECK=0
@@ -49,8 +52,15 @@ if ! $SSH "$JUDGE" true 2>/dev/null; then
     exit 1
 fi
 current=$($SSH "$JUDGE" "cat $STAMP_FILE 2>/dev/null")
+# "stale" when the runner started before the newest change of the executors it uses.
+RUNNER_STALE="ts=\$(systemctl show -p ActiveEnterTimestamp --value olymp-runner 2>/dev/null)
+    [ -n \"\$ts\" ] || exit 0; started=\$(date -d \"\$ts\" +%s 2>/dev/null) || exit 0
+    newest=\$(cd $JS/dmoj/executors && stat -c %Y $EXECUTORS 2>/dev/null | sort -n | tail -1)
+    [ -n \"\$newest\" ] && [ \"\$newest\" -gt \"\$started\" ] && echo stale"
+runner_only=0
 if [ "$current" = "$version" ] && [ "$CHECK" = 0 ]; then
-    exit 0
+    [ "$($SSH "$JUDGE" "$RUNNER_STALE")" = stale ] || exit 0
+    runner_only=1
 fi
 
 if [ "$CHECK" = 1 ]; then
@@ -77,10 +87,19 @@ if [ -n "$busy" ]; then
     exit 0
 fi
 
+if [ "$runner_only" = 1 ]; then
+    if $SSH "$JUDGE" "sudo -n systemctl restart olymp-runner"; then
+        log "OK: code runner restarted, it now uses the executors of version $version"
+        exit 0
+    fi
+    log "the code runner could not be restarted (sudo without a password needed there)"
+    exit 1
+fi
+
 log "installing version $version (was ${current:-none})"
 # On the judge: back up what is replaced, install what differs, then reload/restart only what is needed.
 if (cd "$bundle/files" && tar cf - .) | $SSH "$JUDGE" "set -u
-    b=/home/admin/judge-backup/\$(date +%Y%m%d-%H%M%S); t=\$(mktemp -d); tar xf - -C \$t; cd \$t
+    b=$BACKUP/\$(date +%Y%m%d-%H%M%S); t=\$(mktemp -d); tar xf - -C \$t; cd \$t
     units=0; execs=0; runner=0; sysctl=0; fail=0
     for f in \$(find . -type f | sort); do
         p=\${f#.}
@@ -101,6 +120,8 @@ if (cd "$bundle/files" && tar cf - .) | $SSH "$JUDGE" "set -u
     rm -rf \$t
     [ \$units = 1 ] && { sudo -n systemctl daemon-reload || fail=1; }
     [ \$sysctl = 1 ] && { sudo -n sysctl -q --system || fail=1; }
+    # The runner of the editor uses the same executors.
+    [ \$execs = 1 ] && runner=1
     [ \$runner = 1 ] && { sudo -n systemctl restart olymp-runner || fail=1; }
     if [ \$execs = 1 ]; then
         js=\$(systemctl list-units --plain --no-legend 'olymp-judge*.service' | awk '{print \$1}')

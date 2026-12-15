@@ -98,3 +98,5 @@ jobs:
         run: bash scripts/dev/test_backups.sh
       - name: Auto-deploy gate tests
         run: bash scripts/dev/test_autodeploy.sh
+      - name: New executors reach the judges and the code runner
+        run: bash scripts/dev/test_sync_judge.sh
