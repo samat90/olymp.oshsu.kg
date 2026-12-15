@@ -38,7 +38,7 @@ def closed(request):
 def sharing_closed(request):
     """Other people's programs stay closed while the user takes part in a contest."""
     if study.in_contest(request):
-        return study.closed_page(request, _('Игры'), _('Во время олимпиады проекты недоступны.'))
+        return study.closed_page(request, _('Игры'), _('Во время соревнования проекты недоступны.'))
     return closed(request)
 
 

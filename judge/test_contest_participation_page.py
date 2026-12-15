@@ -102,14 +102,14 @@ class ParticipationTabTest(TestCase):
         response = self.page()
         self.assertContains(response, 'id="ranking-table"')
         self.assertContains(response, 'pp_user')
-        self.assertContains(response, 'In the olympiad')
+        self.assertContains(response, 'In the contest')
         self.assertContains(response, 'Virtual, attempt 1')
         self.assertNotContains(response, 'class="participation-empty"')
 
     def test_other_users_empty_participation(self):
         create_user(username='pp_other')
         response = self.page('pp_other')
-        self.assertContains(response, 'This user has not taken part in this olympiad.')
+        self.assertContains(response, 'This user has not taken part in this contest.')
 
     def test_has_participation_ignores_spectating(self):
         profile = self.user.profile

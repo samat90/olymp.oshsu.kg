@@ -21,8 +21,8 @@ class Notification(models.Model):
     KINDS = (
         (TEACHER_REQUEST, _('Заявка преподавателя')),
         (TEACHER_DECISION, _('Решение по заявке преподавателя')),
-        (VIOLATION, _('Нарушение на олимпиаде')),
-        (CO_ORGANIZER, _('Организатор олимпиады')),
+        (VIOLATION, _('Нарушение на соревновании')),
+        (CO_ORGANIZER, _('Организатор соревнования')),
         (MESSAGE_REPORT, _('Жалоба на сообщение')),
         (EXAM, _('Тест')),
     )

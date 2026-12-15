@@ -290,7 +290,7 @@ def big_timer(contest, live_participation, now):
         return end - now, _('Ваше время')
     if contest.end_time - contest.start_time > BIG_TIMER_MAX_WINDOW:
         return None
-    return contest.end_time - now, _('До конца олимпиады')
+    return contest.end_time - now, _('До конца соревнования')
 
 
 class ContestDetail(ContestMixin, TitleMixin, CommentedDetailView):

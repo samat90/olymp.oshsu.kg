@@ -8,10 +8,10 @@
 {% block body %}
 {% set next = upcoming[0] %}
 <div class="st ol">
-    <h1 class="st-h1 page-title">{{ _('Олимпиады') }}</h1>
+    <h1 class="st-h1 page-title">{{ _('Соревнования') }}</h1>
 
     <section class="st-panel ol-next" aria-labelledby="ol-next-title">
-        <p class="ol-kicker">{% if next.running %}{{ _('Идёт сейчас') }}{% else %}{{ _('Ближайшая открытая олимпиада') }}{% endif %}</p>
+        <p class="ol-kicker">{% if next.running %}{{ _('Идёт сейчас') }}{% else %}{{ _('Ближайшее открытое соревнование') }}{% endif %}</p>
         <h2 id="ol-next-title" class="ol-next-name">{{ next.name }}</h2>
         <p class="ol-next-date"><i class="fa fa-calendar" aria-hidden="true"></i> {{ next.label }}–{{ next.end|date('H:i') }}</p>
         <p class="ol-countdown" data-start="{{ next.start.isoformat() }}" data-end="{{ next.end.isoformat() }}"
@@ -19,7 +19,7 @@
            data-days="{{ _('дн.') }}" aria-live="polite"></p>
         <div class="ol-actions">
             {% if next.contest %}
-                <a class="st-btn st-btn-primary" href="{{ url('contest_view', next.contest.key) }}">{% if next.running %}{{ _('Перейти к олимпиаде') }}{% else %}{{ _('Страница олимпиады') }}{% endif %}</a>
+                <a class="st-btn st-btn-primary" href="{{ url('contest_view', next.contest.key) }}">{% if next.running %}{{ _('Перейти к соревнованию') }}{% else %}{{ _('Страница соревнования') }}{% endif %}</a>
             {% endif %}
             {% if not request.user.is_authenticated %}
                 <a class="st-btn" href="{{ url('registration_register') }}">{{ _('Зарегистрироваться') }}</a>
@@ -58,7 +58,7 @@
         {% endfor %}
     </ul>
 
-    <h2 class="st-h2">{{ _('Прошедшие олимпиады') }}</h2>
+    <h2 class="st-h2">{{ _('Прошедшие соревнования') }}</h2>
     {% if past %}
         <ul class="st-list ol-past">
             {% for item in past %}
@@ -75,9 +75,9 @@
             {% endfor %}
         </ul>
     {% else %}
-        <p class="st-muted">{{ _('Прошедших олимпиад пока нет.') }}</p>
+        <p class="st-muted">{{ _('Прошедших соревнований пока нет.') }}</p>
     {% endif %}
-    <p><a class="st-btn" href="{{ url('contest_list') }}"><i class="fa fa-list" aria-hidden="true"></i> {{ _('Все олимпиады') }}</a></p>
+    <p><a class="st-btn" href="{{ url('contest_list') }}"><i class="fa fa-list" aria-hidden="true"></i> {{ _('Все соревнования') }}</a></p>
 </div>
 <script src="{{ static('olympiads/olympiads.js') }}?v={{ STATIC_VERSION }}" defer></script>
 {% endblock %}

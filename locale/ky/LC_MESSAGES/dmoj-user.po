@@ -19,7 +19,7 @@ msgid "Users"
 msgstr "Колдонуучулар"
 
 msgid "Contests"
-msgstr "Олимпиадалар"
+msgstr "Мелдештер"
 
 msgid "About"
 msgstr "Биз жөнүндө"
@@ -40,7 +40,7 @@ msgid "Osh State University"
 msgstr "Ош мамлекеттик университети"
 
 msgid "Online programming olympiad platform"
-msgstr "Программалоо олимпиадаларынын онлайн платформасы"
+msgstr "Программалоо мелдештеринин онлайн платформасы"
 
 msgid "Change language"
 msgstr "Тилди өзгөртүү"

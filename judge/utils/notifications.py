@@ -155,13 +155,13 @@ def describe(row):
         if d.get('what') == 'paste':
             text = _('Вставка текста в редактор: %(detail)s.') % {'detail': d.get('detail', '')}
         else:
-            text = _('Уход со страницы олимпиады: %(detail)s.') % {'detail': d.get('detail', '')}
+            text = _('Уход со страницы соревнования: %(detail)s.') % {'detail': d.get('detail', '')}
         text = '%s · %s' % (d.get('contest', ''), text)
         if count > 1:
             text += ' ' + _('Повторов: %(count)d.') % {'count': count}
     elif row.kind == Notification.CO_ORGANIZER:
-        title = _('Вы организатор олимпиады')
-        text = _('Вас добавили в организаторы олимпиады «%(contest)s» (%(user)s).') % {
+        title = _('Вы организатор соревнования')
+        text = _('Вас добавили в организаторы соревнования «%(contest)s» (%(user)s).') % {
             'user': d.get('by', ''), 'contest': d.get('contest', '')}
     elif row.kind == Notification.MESSAGE_REPORT:
         title = _('Жалоба на сообщение')

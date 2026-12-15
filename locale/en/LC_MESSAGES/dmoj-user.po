@@ -19,7 +19,7 @@ msgid "Users"
 msgstr "Users"
 
 msgid "Contests"
-msgstr "Olympiads"
+msgstr ""
 
 msgid "About"
 msgstr "About"
@@ -40,7 +40,7 @@ msgid "Osh State University"
 msgstr "Osh State University"
 
 msgid "Online programming olympiad platform"
-msgstr "Online programming olympiad platform"
+msgstr "Online programming contest platform"
 
 msgid "Change language"
 msgstr "Change language"

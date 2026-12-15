@@ -5,7 +5,7 @@
 <a href="#profile">Profile and questionnaire</a>
 <a href="#problems">Problems and solutions</a>
 <a href="#compiler">Compiler</a>
-<a href="#contests">Olympiads</a>
+<a href="#contests">Contests</a>
 <a href="#games">Games: PyLand</a>
 <a href="#quiz-play">Play a quiz</a>
 <a href="#quiz-make">Create a quiz</a>
@@ -77,15 +77,15 @@
 {{ shot('compiler-run', 'Running a program: output, time and memory') }}
 <p>“Share” makes a link to your file, “Format” tidies the code, “Save” stores the project in your account. The left panel lets you add files and folders.</p>
 
-<h2 id="contests">Olympiads</h2>
+<h2 id="contests">Contests</h2>
 <ol>
-    <li>Open “Olympiads”: running and upcoming olympiads are on top, past ones below.</li>
-    <li>Open an olympiad and click the join button. For closed olympiads the teacher gives you a login and password or a link.</li>
+    <li>Open “Contests”: running and upcoming contests are on top, past ones below.</li>
+    <li>Open a contest and click the join button. For closed contests the teacher gives you a login and password or a link.</li>
     <li>Once it starts, the problems appear on its page. Solve them as usual: in the editor or by submitting code.</li>
-    <li>The scoreboard updates during the olympiad; the final results open when it ends.</li>
+    <li>The scoreboard updates during the contest; the final results open when it ends.</li>
 </ol>
-{{ shot('contests', 'List of olympiads') }}
-<div class="gd-tip">Anti-cheating is on during olympiads: switching to other tabs and pasting foreign code are recorded. Solve the problems on your own.</div>
+{{ shot('contests', 'List of contests') }}
+<div class="gd-tip">Anti-cheating is on during contests: switching to other tabs and pasting foreign code are recorded. Solve the problems on your own.</div>
 
 <h2 id="games">Games: PyLand</h2>
 <p>The "Games" section teaches Python: a hero carries out your program right in the browser. You can play without signing in, but progress and projects are kept only in an account.</p>
@@ -181,7 +181,7 @@
 <ul>
     <li>Every day the site picks one problem. Solve it completely on that day (Bishkek time), and the day counts for your streak.</li>
     <li>A streak is days in a row. Miss a day and the count starts again.</li>
-    <li>Solved problems, streaks, courses, olympiads and other results give badges and experience, and experience raises your level. The “Achievements” page shows every badge and how far you are from it.</li>
+    <li>Solved problems, streaks, courses, contests and other results give badges and experience, and experience raises your level. The “Achievements” page shows every badge and how far you are from it.</li>
     <li>Your profile shows the level, streak, badges, courses and solved problems by topic. Only you and an administrator see the certificate links there.</li>
 </ul>
 
@@ -208,7 +208,7 @@
 <h2 id="hints">Hints for problems</h2>
 <ul>
     <li>When a problem has hints, they open after a few unsuccessful submissions or some time after the first one. The walkthrough opens later, or once you have solved the problem.</li>
-    <li>There are no hints during an olympiad.</li>
+    <li>There are no hints during a contest.</li>
     <li>The problem author writes hints with the “Edit” link in the hints block on the problem page.</li>
 </ul>
 
@@ -224,14 +224,14 @@
 <p>Only teachers see this section (the administrator gives the status). Open it from the menu under your name or from your profile page. It shows and changes only the problems you created here.</p>
 <ol>
     <li>Click “New problem”. Write the name and the statement (Markdown): input, output and an example.</li>
-    <li>Choose the category (training or olympiad), topics, time and memory limits. The limit is the same for every language.</li>
+    <li>Choose the category (training or contest), topics, time and memory limits. The limit is the same for every language.</li>
     <li>Attach a zip archive with tests: 1.in and 1.out, 2.in and 2.out and so on (up to 200 tests, up to 64 MB).</li>
     <li>Save. The number is given automatically. Until the problem is public only you see it: submit your own solution to check the tests. New tests reach the judge in about a minute.</li>
     <li>Tick “Public in the problem archive” so that students see it.</li>
 </ol>
 {{ shot('my-problems', 'The “My problems” list') }}
 {{ shot('my-problem-form', 'The problem form') }}
-<p>A problem is worth 100 points: each passed test gives a part. If others have already solved it or it is used in an olympiad, homework or a course, deleting only hides it: solutions and points stay. While the problem is in an olympiad that has not ended it cannot be changed or deleted. This section cannot create olympiads.</p>
+<p>A problem is worth 100 points: each passed test gives a part. If others have already solved it or it is used in a contest, homework or a course, deleting only hides it: solutions and points stay. While the problem is in a contest that has not ended it cannot be changed or deleted. This section cannot create contests.</p>
 {% endblock %}
 
 {% block shots_note %}Questions: <a href="mailto:skarabaev@oshsu.kg">skarabaev@oshsu.kg</a>. The screenshots show the Russian interface; the names on them are made up.{% endblock %}

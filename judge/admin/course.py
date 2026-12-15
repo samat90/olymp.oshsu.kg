@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseModule, CourseOption, CourseQuestion
 from judge.utils import quiz_images  # noqa: F401  (removes picture files together with their rows)
 
-DISABLE_NOTE = ('Чтобы временно закрыть запись, сдачу работ и правки (например, на время олимпиады), добавьте в '
+DISABLE_NOTE = ('Чтобы временно закрыть запись, сдачу работ и правки (например, на время соревнования), добавьте в '
                 '«Misc configs» ключ courses_disabled со значением — текстом для пользователей. '
                 'Удалите ключ, чтобы снова разрешить.')
 

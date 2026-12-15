@@ -51,7 +51,7 @@ def olympiads_page(request):
             mine[participation.contest_id] = participation
 
     return render(request, 'olympiads.html', {
-        'title': _('Олимпиады'),
+        'title': _('Соревнования'),
         'upcoming': upcoming,
         'trainings': [{'contest': contest, 'minutes': int(contest.time_limit.total_seconds() // 60)
                        if contest.time_limit else None, 'mine': mine.get(contest.id)} for contest in trainings],

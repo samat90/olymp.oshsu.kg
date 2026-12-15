@@ -29,7 +29,7 @@ from judge.utils.languages import problem_languages
 from judge.utils.problem_data import ProblemDataCompiler
 
 GROUP_NAME = 'olympiad'
-GROUP_FULL_NAME = 'Олимпиадные задачи'
+GROUP_FULL_NAME = 'Задачи соревнований'
 IMAGE_DIR = os.path.join('problems', 'kg2026')  # inside MEDIA_ROOT; statements link to /media/problems/kg2026/
 
 

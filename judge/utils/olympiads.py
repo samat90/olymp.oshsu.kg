@@ -12,10 +12,10 @@ TRAINING_TAG = 'training'
 TAG_COLORS = {MONTHLY_TAG: '#d9822b', TRAINING_TAG: '#1d8a5c'}
 TAG_DESCRIPTIONS = {
     MONTHLY_TAG: 'Открытая олимпиада ОшГУ: каждый месяц 14 числа.',
-    TRAINING_TAG: 'Тренировочная олимпиада: открыта всегда.',
+    TRAINING_TAG: 'Тренировка: открыта всегда.',
 }
 # What the tag shows on the site: the tag names themselves are Latin slugs.
-TAG_LABELS = {MONTHLY_TAG: 'ежемесячная', TRAINING_TAG: 'тренировка'}
+TAG_LABELS = {MONTHLY_TAG: 'ежемесячное', TRAINING_TAG: 'тренировка'}
 
 OSH = ZoneInfo('Asia/Bishkek')
 MONTHLY_DAY = 14
@@ -36,10 +36,10 @@ MONTHLY_DESCRIPTION = '''Открытая олимпиада ОшГУ по пр�
 - 7 задач, от простых до сложных.
 - Баллы начисляются за каждый пройденный тест.
 - Вопросы жюри — на вкладке «Вопросы».
-- После окончания результаты открыты всем, олимпиаду можно пройти виртуально.
+- После окончания результаты открыты всем, соревнование можно пройти виртуально.
 '''
 
-TRAINING_DESCRIPTION = '''Тренировочная олимпиада: открыта всегда, время у каждого своё. В рейтинг не идёт.
+TRAINING_DESCRIPTION = '''Тренировка: открыта всегда, время у каждого своё. В рейтинг не идёт.
 '''
 
 # Levels of the training olympiads: name, share of the archive sorted by difficulty, minutes per participant.
@@ -162,7 +162,7 @@ def ensure_training(Contest, ContestTag, ContestProblem, Problem, Profile, now):
             number = keys.index(key) + 1
             contest = Contest.objects.create(
                 key=key, name='Тренировка: %s, вариант %d' % (title, number), description=TRAINING_DESCRIPTION,
-                summary='Тренировочная олимпиада, уровень «%s». Открыта всегда.' % title,
+                summary='Тренировка, уровень «%s». Открыта всегда.' % title,
                 start_time=now, end_time=now + timedelta(days=365 * TRAINING_YEARS),
                 time_limit=timedelta(minutes=minutes), format_name=MONTHLY_FORMAT, is_visible=True,
                 is_rated=False, use_clarifications=True, publish_problems_after_end=False,

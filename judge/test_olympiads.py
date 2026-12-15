@@ -156,9 +156,84 @@ class OlympiadsPageTest(TestCase):
             from django.utils import translation
             with translation.override('ru'):
                 self.assertEqual(tag.label, 'тренировка')
-                self.assertEqual(ContestTag.objects.get(name=olympiads.MONTHLY_TAG).label, 'ежемесячная')
+                self.assertEqual(ContestTag.objects.get(name=olympiads.MONTHLY_TAG).label, 'ежемесячное')
         self.assertEqual(ContestTag(name='other-tag', color='#000').label, 'other-tag')
         with self.settings(LANGUAGE_CODE='ru'):
             html = self.client.get(reverse('contest_list'), HTTP_ACCEPT_LANGUAGE='ru').content.decode()
         self.assertIn('>тренировка<', html)
         self.assertNotIn('>training<', html)
+
+
+class ContestWordingTest(TestCase):
+    """Olympiads are called contests on the site; the names of the olympiads themselves stay."""
+    fixtures = ['language_small.json']
+
+    def setUp(self):
+        Contest.objects.all().delete()
+        for i in range(40):
+            create_problem(code='olw%02d' % i, is_public=True, difficulty=i + 1)
+        olympiads.ensure_training(Contest, ContestTag, ContestProblem, Problem, Profile, timezone.now())
+        olympiads.ensure_monthly(Contest, ContestTag, Profile, timezone.now())
+
+    def page(self, name, language):
+        with self.settings(LANGUAGE_CODE=language):
+            response = self.client.get(reverse(name), HTTP_ACCEPT_LANGUAGE=language)
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def test_contests_page_in_three_languages(self):
+        for language, title, everything in (('ru', 'Соревнования', 'Все соревнования'),
+                                            ('ky', 'Мелдештер', 'Бардык мелдештер'),
+                                            ('en', 'Contests', 'All contests')):
+            html = self.page('olympiads', language)
+            self.assertIn('>%s</h1>' % title, html)
+            self.assertIn(everything, html)
+            # Only the name of the monthly olympiad keeps the word.
+            rest = re.sub(r'Открытая олимпиада ОшГУ[^<"]*', '', html)
+            self.assertNotRegex(rest, r'(?i)олимпиад|olympiad(?!s/|s\.css|s\.js|s/olympiads)')
+
+    def test_menu_and_home(self):
+        for language, word in (('ru', 'Соревнования'), ('ky', 'Мелдештер'), ('en', 'Contests')):
+            html = self.page('home', language)
+            self.assertIn(word, html)
+            self.assertNotIn('>Олимпиады<', html)
+
+    def test_new_trainings_say_training(self):
+        contest = Contest.objects.get(key='trainnovice1')
+        self.assertTrue(contest.summary.startswith('Тренировка, уровень «Новичок»'))
+        self.assertNotIn('олимпиад', contest.description)
+        self.assertEqual(ContestTag.objects.get(name=olympiads.TRAINING_TAG).description,
+                         'Тренировка: открыта всегда.')
+
+    def test_migration_rewords_open_contests_only(self):
+        import importlib
+        from django.apps import apps
+        from django.db import connection
+        migration = importlib.import_module('judge.migrations.0238_contest_wording')
+        now = timezone.now()
+        old = Contest.objects.create(
+            key='oldtrain', name='Тренировка: Новичок, вариант 9', start_time=now - timedelta(days=1),
+            end_time=now + timedelta(days=30), description=migration.OLD_TRAINING + '\n',
+            summary='Тренировочная олимпиада, уровень «Новичок». Открыта всегда.')
+        past = Contest.objects.create(
+            key='pasttrain', name='Тренировка', start_time=now - timedelta(days=3),
+            end_time=now - timedelta(days=2), description=migration.OLD_TRAINING,
+            summary='Тренировочная олимпиада, уровень «Новичок». Открыта всегда.')
+        monthly = Contest.objects.create(
+            key='monthly209912', name='Открытая олимпиада ОшГУ, декабрь 2099', start_time=now + timedelta(days=1),
+            end_time=now + timedelta(days=1, hours=3),
+            description='Открытая олимпиада ОшГУ по программированию.\n\n- После окончания результаты открыты всем, '
+                        'олимпиаду можно пройти виртуально.\n')
+        ContestTag.objects.filter(name=olympiads.TRAINING_TAG).update(
+            description='Тренировочная олимпиада: открыта всегда.')
+        migration.forward(apps, connection.schema_editor())
+        old.refresh_from_db()
+        past.refresh_from_db()
+        monthly.refresh_from_db()
+        self.assertEqual(old.description, migration.NEW_TRAINING)
+        self.assertEqual(old.summary, 'Тренировка, уровень «Новичок». Открыта всегда.')
+        self.assertEqual(past.description, migration.OLD_TRAINING)
+        self.assertTrue(monthly.description.startswith('Открытая олимпиада ОшГУ'))
+        self.assertIn('соревнование можно пройти виртуально', monthly.description)
+        self.assertEqual(monthly.name, 'Открытая олимпиада ОшГУ, декабрь 2099')
+        self.assertEqual(ContestTag.objects.get(name=olympiads.TRAINING_TAG).description, 'Тренировка: открыта всегда.')

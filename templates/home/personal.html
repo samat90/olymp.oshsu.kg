@@ -44,7 +44,7 @@
     {% if contest %}
         <article class="hm-card hm-contest hm-reveal">
             <div class="hm-grow">
-                <h2>{% if live %}{{ _('Идёт олимпиада') }}{% else %}{{ _('Ближайшая олимпиада') }}{% endif %}</h2>
+                <h2>{% if live %}{{ _('Идёт соревнование') }}{% else %}{{ _('Ближайшее соревнование') }}{% endif %}</h2>
                 <a class="hm-name" href="{{ url('contest_view', contest.key) }}">{{ contest.name }}</a>
                 <p class="time">
                     {% if live %}{{ _('Ends in %(countdown)s.', countdown=as_countdown(contest.time_before_end)) }}

@@ -24,7 +24,7 @@ class BigTimerRuleTest(TestCase):
         contest = self.contest('bt_run', -timedelta(hours=1), timedelta(hours=2))
         left, label = big_timer(contest, None, self.now)
         self.assertEqual(left, timedelta(hours=2))
-        self.assertEqual(label, 'До конца олимпиады')
+        self.assertEqual(label, 'До конца соревнования')
 
     def test_nothing_before_the_start_or_after_the_end(self):
         self.assertIsNone(big_timer(self.contest('bt_soon', timedelta(hours=1), timedelta(hours=4)), None, self.now))
@@ -63,7 +63,7 @@ class BigTimerPageTest(TestCase):
         response = self.client.get(reverse('contest_view', args=('bt_page',)), HTTP_ACCEPT_LANGUAGE='ru')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'class="big-timer"')
-        self.assertContains(response, 'До конца олимпиады')
+        self.assertContains(response, 'До конца соревнования')
 
     def test_page_of_a_finished_olympiad_has_no_timer(self):
         now = timezone.now()

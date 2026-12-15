@@ -14,7 +14,7 @@
     <a class="st-back" href="{{ url('my_problems') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Мои задачи') }}</a>
     <h1 class="st-h1">{{ title }}{% if record %} · {{ record.problem.code }}{% endif %}</h1>
     {% if feedback %}<div class="st-banner st-bad" role="alert">{{ feedback }}</div>{% endif %}
-    {% if locked %}<div class="st-banner st-bad">{{ _('Задача в незаконченной олимпиаде, изменить её пока нельзя.') }}</div>{% endif %}
+    {% if locked %}<div class="st-banner st-bad">{{ _('Задача в незаконченном соревновании, изменить её пока нельзя.') }}</div>{% endif %}
     {% if form.errors %}<div class="st-banner st-bad" role="alert">{{ _('Проверьте отмеченные поля. Архив нужно выбрать ещё раз.') }}
         {% for error in form.non_field_errors() %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
 

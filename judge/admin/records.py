@@ -130,7 +130,7 @@ class ContestCheatEventAdmin(RecordAdmin):
     def has_add_permission(self, request):
         return False
 
-    @admin.display(description='Олимпиада')
+    @admin.display(description='Соревнование')
     def contest(self, obj):
         return obj.participation.contest.name
 

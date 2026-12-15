@@ -8,7 +8,7 @@ from judge.models import Quiz
 from judge.utils import quiz_images  # noqa: F401  (deletes picture files together with quizzes)
 from judge.utils import quiz_stats  # noqa: F401  (recounts statistics when a game is deleted)
 
-DISABLE_NOTE = ('Чтобы временно запретить новые игры (например, на время олимпиады), добавьте в «Misc configs» '
+DISABLE_NOTE = ('Чтобы временно запретить новые игры (например, на время соревнования), добавьте в «Misc configs» '
                 'ключ quiz_disabled со значением — текстом, который увидят пользователи. Удалите ключ, '
                 'чтобы снова разрешить игры.')
 

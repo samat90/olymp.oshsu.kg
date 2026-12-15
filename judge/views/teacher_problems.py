@@ -20,7 +20,7 @@ from judge.utils.statement_pdf import set_statement_pdf, validate_pdf
 
 CATEGORY_CHOICES = [
     ('training', gettext_lazy('Тренировочные задачи')),
-    ('olympiad', gettext_lazy('Олимпиадные задачи')),
+    ('olympiad', gettext_lazy('Задачи соревнований')),
 ]
 CHECKER_CHOICES = [
     ('standard', gettext_lazy('Обычное (пробелы в конце строк не важны)')),

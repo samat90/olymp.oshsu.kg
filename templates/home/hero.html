@@ -25,7 +25,7 @@
     </div>
     <div class="hm-hero-body">
         <h1 id="hm-title">OshSU Olymp</h1>
-        <p class="hm-lead">{{ _('Задачи, олимпиады и курсы программирования') }}</p>
+        <p class="hm-lead">{{ _('Задачи, соревнования и курсы программирования') }}</p>
         <div class="hm-actions">
             {% if not request.user.is_authenticated %}
                 <a class="hm-btn hm-btn-main" href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}">{{ _('Войти и начать') }}</a>
@@ -49,7 +49,7 @@
 </p>
 {% endif %}
 <nav class="hm-sections" aria-label="{{ _('Разделы') }}">
-    <a href="{{ url('olympiads') }}" style="--hm-c:#d9822b"><i class="fa fa-trophy" aria-hidden="true"></i>{{ _('Олимпиады') }}{% if current_contests|list %}<em class="hm-badge">{{ _('идёт') }}</em>{% elif next_olympiad %}<em class="hm-badge">{{ next_olympiad.start|date('d.m') }}</em>{% endif %}</a>
+    <a href="{{ url('olympiads') }}" style="--hm-c:#d9822b"><i class="fa fa-trophy" aria-hidden="true"></i>{{ _('Соревнования') }}{% if current_contests|list %}<em class="hm-badge">{{ _('идёт') }}</em>{% elif next_olympiad %}<em class="hm-badge">{{ next_olympiad.start|date('d.m') }}</em>{% endif %}</a>
     <a href="{{ url('course_catalog') }}" style="--hm-c:#1d8a5c"><i class="fa fa-graduation-cap" aria-hidden="true"></i>{{ _('Courses') }}</a>
     <a href="{{ url('quiz_catalog') }}" style="--hm-c:#b4439a"><i class="fa fa-gamepad" aria-hidden="true"></i>{{ _('Викторины') }}{% if hm.new_quiz %}<em class="hm-badge">{{ _('новая') }}</em>{% endif %}</a>
     <a href="{{ url('daily_problem') }}" style="--hm-c:#e8660c"><i class="fa fa-fire" aria-hidden="true"></i>{{ _('Задача дня') }}{% if hm.daily and hm.daily.streak and not hm.daily.streak.done_today %}<em class="hm-badge">{{ _('не решена') }}</em>{% endif %}</a>

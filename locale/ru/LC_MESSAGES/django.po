@@ -146,7 +146,7 @@ msgstr "связанная страница"
 
 #: judge/admin/contest.py:33
 msgid "Included contests"
-msgstr "Включённые олимпиады"
+msgstr "Включённые соревнования"
 
 #: judge/admin/contest.py:67 templates/contest/contest.html:195
 #: templates/contest/moss.html:41 templates/problem/list.html:188
@@ -204,10 +204,10 @@ msgstr "Сделать видимыми"
 #, python-format
 msgid "%d contest successfully marked as visible."
 msgid_plural "%d contests successfully marked as visible."
-msgstr[0] "%d олимпиада успешно помечена как видимая."
-msgstr[1] "%d олимпиады успешно помечены как скрытые."
-msgstr[2] "%d олимпиад успешно помечены как скрытые."
-msgstr[3] "%d олимпиад успешно помечены как скрытые."
+msgstr[0] "%d соревнование помечено как видимое."
+msgstr[1] "%d соревнования помечены как видимые."
+msgstr[2] "%d соревнований помечены как видимые."
+msgstr[3] "%d соревнования помечены как видимые."
 
 #: judge/admin/contest.py:236
 msgid "Mark contests as hidden"
@@ -217,36 +217,36 @@ msgstr "Скрыть"
 #, python-format
 msgid "%d contest successfully marked as hidden."
 msgid_plural "%d contests successfully marked as hidden."
-msgstr[0] "%d олимпиада успешно помечена как скрытая."
-msgstr[1] "%d олимпиад помечены как скрытые."
-msgstr[2] "%d олимпиад помечены как скрытые."
-msgstr[3] "%d олимпиады успешно помечены как скрытые."
+msgstr[0] "%d соревнование помечено как скрытое."
+msgstr[1] "%d соревнования помечены как скрытые."
+msgstr[2] "%d соревнований помечены как скрытые."
+msgstr[3] "%d соревнования помечены как скрытые."
 
 #: judge/admin/contest.py:245
 msgid "Lock contest submissions"
-msgstr "Заблокировать посылки олимпиады"
+msgstr "Заблокировать посылки соревнования"
 
 #: judge/admin/contest.py:250
 #, python-format
 msgid "%d contest successfully locked."
 msgid_plural "%d contests successfully locked."
-msgstr[0] "%d олимпиада успешно скрыта."
-msgstr[1] "%d олимпиад успешно скрыто."
-msgstr[2] "%d олимпиад успешно скрыто."
-msgstr[3] "%d олимпиады успешно скрыты."
+msgstr[0] "%d соревнование заблокировано."
+msgstr[1] "%d соревнования заблокированы."
+msgstr[2] "%d соревнований заблокировано."
+msgstr[3] "%d соревнования заблокированы."
 
 #: judge/admin/contest.py:254
 msgid "Unlock contest submissions"
-msgstr "Разблокировать посылки олимпиады"
+msgstr "Разблокировать посылки соревнования"
 
 #: judge/admin/contest.py:259
 #, python-format
 msgid "%d contest successfully unlocked."
 msgid_plural "%d contests successfully unlocked."
-msgstr[0] "%d олимпиада успешно разблокирована."
-msgstr[1] "%d олимпиад успешно разблокировано."
-msgstr[2] "%d олимпиад успешно разблокировано."
-msgstr[3] "%d олимпиады успешно разблокированы."
+msgstr[0] "%d соревнование разблокировано."
+msgstr[1] "%d соревнования разблокированы."
+msgstr[2] "%d соревнований разблокировано."
+msgstr[3] "%d соревнования разблокированы."
 
 #: judge/admin/contest.py:286 judge/admin/submission.py:179
 #, python-format
@@ -265,10 +265,10 @@ msgstr "Пересчитать результаты"
 #, python-format
 msgid "%d participation recalculated."
 msgid_plural "%d participations recalculated."
-msgstr[0] "%d участие в олимпиаде пересчитано."
-msgstr[1] "%d участия в олимпиадах пересчитано."
-msgstr[2] "%d участий в олимпиадах пересчитано."
-msgstr[3] "%d участий в олимпиадах пересчитано."
+msgstr[0] "%d участие в соревновании пересчитано."
+msgstr[1] "%d участия в соревнованиях пересчитано."
+msgstr[2] "%d участий в соревнованиях пересчитано."
+msgstr[3] "%d участий в соревнованиях пересчитано."
 
 #: judge/admin/contest.py:371 judge/admin/organization.py:110
 msgid "username"
@@ -541,7 +541,7 @@ msgstr "Задачи этого типа."
 
 #: judge/apps.py:8
 msgid "Online Judge"
-msgstr "Олимпиады"
+msgstr "Соревнования"
 
 #: judge/comments.py:41
 msgid "Comment body"
@@ -668,7 +668,7 @@ msgstr "Неверный резервный код."
 
 #: judge/forms.py:48
 msgid "Subscribe to contest updates"
-msgstr "Уведомлять об изменениях в олимпиаде"
+msgstr "Уведомлять об изменениях в соревновании"
 
 #: judge/forms.py:49
 msgid "Enable experimental features"
@@ -769,11 +769,11 @@ msgstr "Задача с кодом уже существует."
 
 #: judge/forms.py:304 judge/models/contest.py:68
 msgid "Contest id must be ^[a-z0-9]+$"
-msgstr "Идентификатор олимпиады должен быть ^[a-z0-9]+$"
+msgstr "Идентификатор соревнования должен быть ^[a-z0-9]+$"
 
 #: judge/forms.py:309
 msgid "Contest with key already exists."
-msgstr "Олимпиада с ключом уже существует."
+msgstr "Соревнование с ключом уже существует."
 
 #: judge/jinja2/datetime.py:29 templates/blog/content.html:27
 #: templates/problem/vote-ajax.html:6 templates/submission/info-base.html:6
@@ -913,11 +913,11 @@ msgstr "описание тега"
 
 #: judge/models/contest.py:52
 msgid "contest tag"
-msgstr "тег олимпиады"
+msgstr "тег соревнования"
 
 #: judge/models/contest.py:53 judge/models/contest.py:153
 msgid "contest tags"
-msgstr "теги олимпиады"
+msgstr "теги соревнования"
 
 #: judge/models/contest.py:62
 msgid "Visible"
@@ -925,7 +925,7 @@ msgstr "Видимый"
 
 #: judge/models/contest.py:63
 msgid "Hidden for duration of contest"
-msgstr "Скрыто на время проведения олимпиады"
+msgstr "Скрыто на время проведения соревнования"
 
 #: judge/models/contest.py:64
 msgid "Hidden for duration of participation"
@@ -937,15 +937,15 @@ msgstr "Скрытые навсегда"
 
 #: judge/models/contest.py:67
 msgid "contest id"
-msgstr "код олимпиады"
+msgstr "код соревнования"
 
 #: judge/models/contest.py:69
 msgid "contest name"
-msgstr "название олимпиады"
+msgstr "название соревнования"
 
 #: judge/models/contest.py:71
 msgid "These users will be able to edit the contest."
-msgstr "Эти пользователи смогут редактировать олимпиаду."
+msgstr "Эти пользователи смогут редактировать соревнование."
 
 #: judge/models/contest.py:73 judge/models/problem.py:127
 msgid "curators"
@@ -953,7 +953,7 @@ msgstr "кураторы"
 
 #: judge/models/contest.py:74
 msgid "These users will be able to edit the contest, but will not be listed as authors."
-msgstr "Могут редактировать олимпиаду, но не указаны как авторы."
+msgstr "Могут редактировать соревнование, но не указаны как авторы."
 
 #: judge/models/contest.py:77 judge/models/problem.py:130
 msgid "testers"
@@ -961,7 +961,7 @@ msgstr "тестировщики"
 
 #: judge/models/contest.py:78
 msgid "These users will be able to view the contest, but not edit it."
-msgstr "Могут смотреть олимпиаду, но не редактировать."
+msgstr "Могут смотреть соревнование, но не редактировать."
 
 #: judge/models/contest.py:80
 msgid "testers see scoreboard"
@@ -977,7 +977,7 @@ msgstr "тестировщики видят посылки"
 
 #: judge/models/contest.py:83
 msgid "If testers can see in-contest submissions."
-msgstr "Тестировщики видят посылки во время олимпиады."
+msgstr "Тестировщики видят посылки во время соревнования."
 
 #: judge/models/contest.py:84
 msgid "spectators"
@@ -985,7 +985,7 @@ msgstr "зрители"
 
 #: judge/models/contest.py:85
 msgid "These users will be able to spectate the contest, but not see the problems ahead of time."
-msgstr "Могут наблюдать за олимпиадой, но не видят задачи заранее."
+msgstr "Могут наблюдать за соревнованием, но не видят задачи заранее."
 
 #: judge/models/contest.py:88 judge/models/runtime.py:142
 msgid "description"
@@ -1015,39 +1015,39 @@ msgstr "публично видимый"
 
 #: judge/models/contest.py:94
 msgid "Should be set even for organization-private contests, where it determines whether the contest is visible to members of the specified organizations."
-msgstr "Нужно и для олимпиад организаций: без этого их пользователи олимпиаду не увидят."
+msgstr "Нужно и для соревнований организаций: без этого их пользователи соревнование не увидят."
 
 #: judge/models/contest.py:97
 msgid "contest rated"
-msgstr "олимпиада рейтинговая"
+msgstr "рейтинговое соревнование"
 
 #: judge/models/contest.py:97
 msgid "Whether this contest can be rated."
-msgstr "Будет ли олимпиада рейтинговой."
+msgstr "Будет ли соревнование рейтинговым."
 
 #: judge/models/contest.py:99
 msgid "view contest scoreboard"
-msgstr "просмотреть таблицу результатов олимпиады"
+msgstr "просмотреть таблицу результатов соревнования"
 
 #: judge/models/contest.py:101
 msgid "These users will be able to view the scoreboard."
-msgstr "Эти пользователи смогут просматривать таблицу результатов олимпиады."
+msgstr "Эти пользователи смогут просматривать таблицу результатов соревнования."
 
 #: judge/models/contest.py:102
 msgid "can see contest submissions"
-msgstr "могут видеть посылки олимпиады"
+msgstr "могут видеть посылки соревнования"
 
 #: judge/models/contest.py:104
 msgid "These users will be able to see in-contest submissions."
-msgstr "Видят посылки во время олимпиады."
+msgstr "Видят посылки во время соревнования."
 
 #: judge/models/contest.py:106
 msgid "scoreboard visibility"
-msgstr "видимость результатов олимпиады"
+msgstr "видимость результатов соревнования"
 
 #: judge/models/contest.py:107
 msgid "Scoreboard visibility through the duration of the contest."
-msgstr "Видимость таблицы результатов во время олимпиады."
+msgstr "Видимость таблицы результатов во время соревнования."
 
 #: judge/models/contest.py:109
 msgid "no comments"
@@ -1091,11 +1091,11 @@ msgstr "приватный для определенных пользовате�
 
 #: judge/models/contest.py:121
 msgid "private contestants"
-msgstr "приватные пользователи олимпиады"
+msgstr "приватные пользователи соревнования"
 
 #: judge/models/contest.py:122
 msgid "If non-empty, only these users may see the contest."
-msgstr "Если не пусто, только эти пользователи могут видеть олимпиаду."
+msgstr "Если не пусто, только эти пользователи могут видеть соревнование."
 
 #: judge/models/contest.py:124
 msgid "hide problem tags"
@@ -1119,7 +1119,7 @@ msgstr "запустить только претесты"
 
 #: judge/models/contest.py:131
 msgid "Whether judges should grade pretests only, versus all testcases. Commonly set during a contest, then unset prior to rejudging user submissions when the contest ends."
-msgstr "Проверять только на претестах. Обычно включают на время олимпиады и выключают перед перепроверкой."
+msgstr "Проверять только на претестах. Обычно включают на время соревнования и выключают перед перепроверкой."
 
 #: judge/models/contest.py:135
 msgid "show short form settings display"
@@ -1127,7 +1127,7 @@ msgstr "показать отображение настроек краткой 
 
 #: judge/models/contest.py:136
 msgid "Whether to show a section containing contest settings on the contest page or not."
-msgstr "Показывать настройки олимпиады на её странице."
+msgstr "Показывать настройки соревнования на его странице."
 
 #: judge/models/contest.py:139 judge/models/problem.py:181
 msgid "private to organizations"
@@ -1140,7 +1140,7 @@ msgstr "организации"
 
 #: judge/models/contest.py:141
 msgid "If non-empty, only these organizations may see the contest."
-msgstr "Если поле не пустое, только эти организации могут видеть олимпиаду."
+msgstr "Если поле не пустое, только эти организации могут видеть соревнование."
 
 #: judge/models/contest.py:142
 msgid "limit organizations that can join"
@@ -1160,7 +1160,7 @@ msgstr "классы"
 
 #: judge/models/contest.py:147
 msgid "If organization private, only these classes may see the contest."
-msgstr "Для закрытой олимпиады организации: видят только эти классы."
+msgstr "Для закрытого соревнования организации: видят только эти классы."
 
 #: judge/models/contest.py:148 judge/models/interface.py:74
 #: judge/models/problem.py:165
@@ -1173,7 +1173,7 @@ msgstr "изображение, заменяющее логотип"
 
 #: judge/models/contest.py:151
 msgid "This image will replace the default site logo for users inside the contest."
-msgstr "Заменяет логотип сайта во время олимпиады."
+msgstr "Заменяет логотип сайта во время соревнования."
 
 #: judge/models/contest.py:154
 msgid "the amount of live participants"
@@ -1181,7 +1181,7 @@ msgstr "количество пользователей"
 
 #: judge/models/contest.py:155
 msgid "contest summary"
-msgstr "краткое описание олимпиады"
+msgstr "краткое описание соревнования"
 
 #: judge/models/contest.py:156 judge/models/problem.py:167
 msgid "Plain-text, shown in meta description tag, e.g. for social media."
@@ -1194,7 +1194,7 @@ msgstr "код доступа"
 
 #: judge/models/contest.py:158
 msgid "An optional code to prompt contestants before they are allowed to join the contest. Leave it blank to disable."
-msgstr "Код для входа в олимпиаду. Пусто — без кода."
+msgstr "Код для входа в соревнование. Пусто — без кода."
 
 #: judge/models/contest.py:160 judge/models/problem.py:161
 msgid "personae non gratae"
@@ -1202,19 +1202,19 @@ msgstr "неизвестные лица"
 
 #: judge/models/contest.py:161
 msgid "Bans the selected users from joining this contest."
-msgstr "Этим пользователям вход в олимпиаду запрещён."
+msgstr "Этим пользователям вход в соревнование запрещён."
 
 #: judge/models/contest.py:162
 msgid "contest format"
-msgstr "формат олимпиады"
+msgstr "формат соревнования"
 
 #: judge/models/contest.py:163
 msgid "The contest format module to use."
-msgstr "Используемый модуль формата олимпиады."
+msgstr "Используемый модуль формата соревнования."
 
 #: judge/models/contest.py:164
 msgid "contest format configuration"
-msgstr "конфигурация формата олимпиады"
+msgstr "конфигурация формата соревнования"
 
 #: judge/models/contest.py:165
 msgid "A JSON object to serve as the configuration for the chosen contest format module. Leave empty to use None. Exact format depends on the contest format selected."
@@ -1230,11 +1230,11 @@ msgstr "Функция Lua: получает номер задачи (с 0) и �
 
 #: judge/models/contest.py:172
 msgid "contest lock"
-msgstr "олимпиада заблокирована"
+msgstr "соревнование заблокировано"
 
 #: judge/models/contest.py:173
 msgid "Prevent submissions from this contest from being rejudged after this date."
-msgstr "После этой даты посылки олимпиады не перепроверяются."
+msgstr "После этой даты посылки соревнования не перепроверяются."
 
 #: judge/models/contest.py:175
 msgid "precision points"
@@ -1246,19 +1246,19 @@ msgstr "Количество цифр для округления баллов."
 
 #: judge/models/contest.py:479
 msgid "See private contests"
-msgstr "Видеть приватные олимпиады"
+msgstr "Видеть приватные соревнования"
 
 #: judge/models/contest.py:480
 msgid "Edit own contests"
-msgstr "Редактировать свои олимпиады"
+msgstr "Редактировать свои соревнования"
 
 #: judge/models/contest.py:481
 msgid "Edit all contests"
-msgstr "Редактировать все олимпиады"
+msgstr "Редактировать все соревнования"
 
 #: judge/models/contest.py:482
 msgid "Clone contest"
-msgstr "Клонировать олимпиаду"
+msgstr "Клонировать соревнование"
 
 #: judge/models/contest.py:483 templates/contest/moss.html:76
 msgid "MOSS contest"
@@ -1266,41 +1266,41 @@ msgstr "Проверить через MOSS"
 
 #: judge/models/contest.py:484
 msgid "Rate contests"
-msgstr "Оценить олимпиады"
+msgstr "Оценить соревнования"
 
 #: judge/models/contest.py:485
 msgid "Contest access codes"
-msgstr "Коды доступа к олимпиадам"
+msgstr "Коды доступа к соревнованиям"
 
 #: judge/models/contest.py:486
 msgid "Create private contests"
-msgstr "Создать приватную олимпиаду"
+msgstr "Создать приватное соревнование"
 
 #: judge/models/contest.py:487
 msgid "Change contest visibility"
-msgstr "Изменить видимость олимпиады"
+msgstr "Изменить видимость соревнования"
 
 #: judge/models/contest.py:488
 msgid "Edit contest problem label script"
-msgstr "Редактировать сценарий задачи олимпиады"
+msgstr "Редактировать сценарий задачи соревнования"
 
 #: judge/models/contest.py:489
 msgid "Change lock status of contest"
-msgstr "Изменить статус блокировки олимпиады"
+msgstr "Изменить статус блокировки соревнования"
 
 #: judge/models/contest.py:491 judge/models/contest.py:593
 #: judge/models/contest.py:633 judge/models/contest.py:656
 #: judge/models/submission.py:88
 msgid "contest"
-msgstr "олимпиада"
+msgstr "соревнование"
 
 #: judge/models/contest.py:492
 msgid "contests"
-msgstr "олимпиады"
+msgstr "соревнования"
 
 #: judge/models/contest.py:499
 msgid "associated contest"
-msgstr "связанная олимпиада"
+msgstr "связанное соревнование"
 
 #: judge/models/contest.py:502
 msgid "score"
@@ -1332,7 +1332,7 @@ msgstr "0 — обычное участие, иначе номер виртуа�
 
 #: judge/models/contest.py:509
 msgid "contest format specific data"
-msgstr "конкретные данные о формате олимпиады"
+msgstr "конкретные данные о формате соревнования"
 
 #: judge/models/contest.py:577
 #, python-format
@@ -1351,11 +1351,11 @@ msgstr "%(user)s в %(contest)s"
 
 #: judge/models/contest.py:585
 msgid "contest participation"
-msgstr "участие в олимпиаде"
+msgstr "участие в соревновании"
 
 #: judge/models/contest.py:586
 msgid "contest participations"
-msgstr "участие в олимпиаде"
+msgstr "участие в соревновании"
 
 #: judge/models/contest.py:594 judge/models/contest.py:621
 #: judge/models/problem.py:148
@@ -1392,11 +1392,11 @@ msgstr "Зачем включать задачу, с которой вы не м
 
 #: judge/models/contest.py:609
 msgid "contest problem"
-msgstr "задача олимпиады"
+msgstr "задача соревнования"
 
 #: judge/models/contest.py:610
 msgid "contest problems"
-msgstr "задачи олимпиады"
+msgstr "задачи соревнования"
 
 #: judge/models/contest.py:615 judge/models/submission.py:231
 msgid "submission"
@@ -1412,11 +1412,11 @@ msgstr "Посылка проверена только на претестах."
 
 #: judge/models/contest.py:627
 msgid "contest submission"
-msgstr "посылка в олимпиаде"
+msgstr "посылка в соревновании"
 
 #: judge/models/contest.py:628
 msgid "contest submissions"
-msgstr "посылки в олимпиаде"
+msgstr "посылки в соревновании"
 
 #: judge/models/contest.py:636
 msgid "rank"
@@ -1432,7 +1432,7 @@ msgstr "исходный рейтинг"
 
 #: judge/models/contest.py:639
 msgid "contest performance"
-msgstr "производительность олимпиады"
+msgstr "производительность соревнования"
 
 #: judge/models/contest.py:640
 msgid "last rated"
@@ -1440,19 +1440,19 @@ msgstr "последняя оценённая"
 
 #: judge/models/contest.py:644
 msgid "contest rating"
-msgstr "рейтинг олимпиады"
+msgstr "рейтинг соревнования"
 
 #: judge/models/contest.py:645
 msgid "contest ratings"
-msgstr "рейтинги олимпиады"
+msgstr "рейтинги соревнования"
 
 #: judge/models/contest.py:664
 msgid "contest moss result"
-msgstr "результат MOSS олимпиады"
+msgstr "результат MOSS соревнования"
 
 #: judge/models/contest.py:665
 msgid "contest moss results"
-msgstr "результаты MOSS олимпиады"
+msgstr "результаты MOSS соревнования"
 
 #: judge/models/interface.py:17 judge/models/problem.py:60
 msgid "key"
@@ -2035,7 +2035,7 @@ msgstr "Название организации, отображаемое в URL
 
 #: judge/models/profile.py:46
 msgid "Displayed beside user name during contests."
-msgstr "Отображается рядом с именем пользователя во время олимпиад."
+msgstr "Отображается рядом с именем пользователя во время соревнований."
 
 #: judge/models/profile.py:47
 msgid "organization description"
@@ -2231,7 +2231,7 @@ msgstr "Пользовательский JavaScript для настройки с
 
 #: judge/models/profile.py:180
 msgid "current contest"
-msgstr "текущая олимпиада"
+msgstr "текущее соревнование"
 
 #: judge/models/profile.py:182
 msgid "math engine"
@@ -2885,7 +2885,7 @@ msgstr "Цели"
 
 #: judge/tasks/contest.py:19
 msgid "Recalculating contest scores"
-msgstr "Пересчет баллов за олимпиада"
+msgstr "Пересчет баллов за соревнование"
 
 #: judge/tasks/contest.py:40
 msgid "Running MOSS"
@@ -3065,43 +3065,43 @@ msgstr "Редактировать комментарий"
 #: judge/views/contests.py:58 judge/views/contests.py:248
 #: judge/views/contests.py:251 judge/views/contests.py:458
 msgid "No such contest"
-msgstr "Олимпиада не найдена"
+msgstr "Соревнование не найдено"
 
 #: judge/views/contests.py:59 judge/views/contests.py:249
 #, python-format
 msgid "Could not find a contest with the key \"%s\"."
-msgstr "Олимпиада «%s» не найдена."
+msgstr "Соревнование «%s» не найдено."
 
 #: judge/views/contests.py:72
 msgid "Contests"
-msgstr "Олимпиады"
+msgstr "Соревнования"
 
 #: judge/views/contests.py:252
 msgid "Could not find such contest."
-msgstr "Не удалось найти олимпиаду."
+msgstr "Не удалось найти соревнование."
 
 #: judge/views/contests.py:255
 #, python-format
 msgid "Access to contest \"%s\" denied"
-msgstr "Нет доступа к олимпиаде «%s»"
+msgstr "Нет доступа к соревнованию «%s»"
 
 #: judge/views/contests.py:302
 msgid "Clone Contest"
-msgstr "Копировать олимпиаду"
+msgstr "Копировать соревнование"
 
 #: judge/views/contests.py:336
 #, python-format
 msgid "Cloned contest from %s"
-msgstr "Копия олимпиады %s"
+msgstr "Копия соревнования %s"
 
 #: judge/views/contests.py:372
 msgid "Contest not ongoing"
-msgstr "Олимпиада не проводится"
+msgstr "Соревнование не проводится"
 
 #: judge/views/contests.py:373
 #, python-format
 msgid "\"%s\" is not currently ongoing."
-msgstr "Олимпиада «%s» сейчас не идёт."
+msgstr "Соревнование «%s» сейчас не идёт."
 
 #: judge/views/contests.py:378
 msgid "Banned from joining"
@@ -3109,7 +3109,7 @@ msgstr "Участие запрещено"
 
 #: judge/views/contests.py:379
 msgid "You are barred from joining this olympiad."
-msgstr "Вам запрещено участвовать в этой олимпиаде."
+msgstr "Вам запрещено участвовать в этом соревновании."
 
 #: judge/views/contests.py:409
 msgid "Cannot enter"
@@ -3117,7 +3117,7 @@ msgstr "Войти нельзя"
 
 #: judge/views/contests.py:410
 msgid "You are not able to join this contest."
-msgstr "Войти в эту олимпиаду нельзя."
+msgstr "Войти в это соревнование нельзя."
 
 #: judge/views/contests.py:448
 #, python-format
@@ -3127,12 +3127,12 @@ msgstr "Код доступа: %s"
 #: judge/views/contests.py:459
 #, python-format
 msgid "You are not in contest \"%s\"."
-msgstr "Вы не участвуете в олимпиаде «%s»."
+msgstr "Вы не участвуете в соревновании «%s»."
 
 #: judge/views/contests.py:517
 #, python-format
 msgid "Contests in %(month)s"
-msgstr "Олимпиады: %(month)s"
+msgstr "Соревнования: %(month)s"
 
 #: judge/views/contests.py:517
 msgid "F Y"
@@ -3183,7 +3183,7 @@ msgstr "Выполняется MOSS для %s..."
 #: judge/views/contests.py:890
 #, python-format
 msgid "Contest tag: %s"
-msgstr "Теги олимпиады: %s"
+msgstr "Теги соревнования: %s"
 
 #: judge/views/error.py:14
 msgid "404 error"
@@ -3504,12 +3504,12 @@ msgstr "Лучшие посылки: %s"
 #: judge/views/ranked_submission.py:84 judge/views/ranked_submission.py:93
 #, python-format
 msgid "Best solutions for %(problem)s in %(contest)s"
-msgstr "Лучшие посылки задачи %(problem)s в олимпиаде %(contest)s"
+msgstr "Лучшие посылки задачи %(problem)s в соревновании %(contest)s"
 
 #: judge/views/ranked_submission.py:87 judge/views/ranked_submission.py:99
 #, python-format
 msgid "Best solutions for problem %(number)s in %(contest)s"
-msgstr "Лучшие посылки задачи %(number)s в олимпиаде %(contest)s"
+msgstr "Лучшие посылки задачи %(number)s в соревновании %(contest)s"
 
 #: judge/views/register.py:23
 msgid "A username must contain letters, numbers, or underscores."
@@ -3620,12 +3620,12 @@ msgstr "Посылки %(user)s в %(contest)s"
 #: judge/views/submission.py:646 judge/views/submission.py:664
 #, python-brace-format
 msgid "{user}'s submissions for {problem} in {contest}"
-msgstr "Посылки {user} по задаче {problem} в олимпиаде {contest}"
+msgstr "Посылки {user} по задаче {problem} в соревновании {contest}"
 
 #: judge/views/submission.py:651 judge/views/submission.py:672
 #, python-brace-format
 msgid "{user}'s submissions for problem {number} in {contest}"
-msgstr "Посылки {user} по задаче {number} в олимпиаде {contest}"
+msgstr "Посылки {user} по задаче {number} в соревновании {contest}"
 
 #: judge/views/ticket.py:33 judge/views/ticket.py:39
 msgid "Ticket title"
@@ -3839,7 +3839,7 @@ msgstr "Оценить"
 
 #: templates/admin/judge/contest/change_list.html:9
 msgid "Rate all ratable contests"
-msgstr "Пересчитать рейтинг всех олимпиад"
+msgstr "Пересчитать рейтинг всех соревнований"
 
 #: templates/admin/judge/judge/change_form.html:16
 #: templates/admin/judge/judge/change_form.html:19
@@ -3967,7 +3967,7 @@ msgstr "Разъяснений нет"
 
 #: templates/blog/list.html:119 templates/contest/list.html:189
 msgid "Ongoing contests"
-msgstr "Текущие олимпиады"
+msgstr "Текущие соревнования"
 
 #: templates/blog/list.html:127
 #, python-format
@@ -3976,7 +3976,7 @@ msgstr "Закончится через %(countdown)s."
 
 #: templates/blog/list.html:137 templates/contest/list.html:226
 msgid "Upcoming contests"
-msgstr "Предстоящие олимпиады"
+msgstr "Предстоящие соревнования"
 
 #: templates/blog/list.html:145 templates/contest/contest.html:41
 #, python-format
@@ -4144,7 +4144,7 @@ msgstr "Код доступа:"
 
 #: templates/contest/access_code.html:32
 msgid "Join Contest"
-msgstr "Войти в олимпиаду"
+msgstr "Войти в соревнование"
 
 #: templates/contest/calendar.html:12
 msgid "Sunday"
@@ -4176,7 +4176,7 @@ msgstr "Суббота"
 
 #: templates/contest/clone.html:37
 msgid "Enter a new key for the cloned contest:"
-msgstr "Ключ новой олимпиады:"
+msgstr "Ключ нового соревнования:"
 
 #: templates/contest/clone.html:40 templates/problem/clone.html:40
 msgid "Clone!"
@@ -4234,7 +4234,7 @@ msgstr "Клонировать"
 #: templates/contest/contest-tabs.html:38
 #: templates/contest/contest-tabs.html:58
 msgid "Leave contest"
-msgstr "Покинуть олимпиаду"
+msgstr "Покинуть соревнование"
 
 #: templates/contest/contest-tabs.html:45 templates/contest/list.html:294
 msgid "Virtual join"
@@ -4247,15 +4247,15 @@ msgstr "Прекратить наблюдение"
 #: templates/contest/contest-tabs.html:67
 #: templates/contest/contest-tabs.html:81
 msgid "Join contest"
-msgstr "Присоединиться к олимпиаде"
+msgstr "Присоединиться к соревнованию"
 
 #: templates/contest/contest-tabs.html:73
 msgid "Spectate contest"
-msgstr "Наблюдать за олимпиадой"
+msgstr "Наблюдать за соревнованием"
 
 #: templates/contest/contest-tabs.html:80 templates/contest/list.html:137
 msgid "You cannot join this contest."
-msgstr "Войти в эту олимпиаду нельзя."
+msgstr "Войти в это соревнование нельзя."
 
 #: templates/contest/contest-tabs.html:90
 msgid "Log in to participate"
@@ -4264,7 +4264,7 @@ msgstr "Войдите, чтобы участвовать"
 #: templates/contest/contest.html:33
 #, python-format
 msgid "Spectating, contest ends in %(countdown)s."
-msgstr "Вы наблюдаете; олимпиада закончится через %(countdown)s."
+msgstr "Вы наблюдаете; соревнование закончится через %(countdown)s."
 
 #: templates/contest/contest.html:35
 #, python-format
@@ -4277,12 +4277,12 @@ msgstr "Виртуальное участие."
 
 #: templates/contest/contest.html:43
 msgid "Contest is over."
-msgstr "Олимпиада завершена."
+msgstr "Соревнование завершено."
 
 #: templates/contest/contest.html:47
 #, python-format
 msgid "Your time is up! Contest ends in %(countdown)s."
-msgstr "Ваше время истекло! Олимпиада закончится через %(countdown)s."
+msgstr "Ваше время истекло! Соревнование закончится через %(countdown)s."
 
 #: templates/contest/contest.html:49
 #, python-format
@@ -4292,7 +4292,7 @@ msgstr "Осталось %(countdown)s."
 #: templates/contest/contest.html:52
 #, python-format
 msgid "Contest ends in %(countdown)s."
-msgstr "Олимпиада закончится через %(countdown)s."
+msgstr "Соревнование закончится через %(countdown)s."
 
 #: templates/contest/contest.html:58 templates/contest/contest.html:60
 msgid "F j, Y, G:i T"
@@ -4312,10 +4312,10 @@ msgstr "длительность %(length)s, начало %(start_time)s"
 #, python-format
 msgid "The author of this contest is %(link_authors)s."
 msgid_plural "The authors of this contest are %(link_authors)s."
-msgstr[0] "Автор этой олимпиады — %(link_authors)s."
-msgstr[1] "Авторы этой олимпиады — %(link_authors)s."
-msgstr[2] "Авторы этой олимпиады — %(link_authors)s."
-msgstr[3] "Авторы этой олимпиады — %(link_authors)s."
+msgstr[0] "Автор этого соревнования — %(link_authors)s."
+msgstr[1] "Авторы этого соревнования — %(link_authors)s."
+msgstr[2] "Авторы этого соревнования — %(link_authors)s."
+msgstr[3] "Авторы этого соревнования — %(link_authors)s."
 
 #: templates/contest/contest.html:86
 #, python-format
@@ -4329,53 +4329,53 @@ msgstr[3] "Отдельная благодарность %(link_testers)s за �
 #: templates/contest/contest.html:98
 #, python-format
 msgid "This contest will be **rated** for **all** participants who have a rating between **%(rating_floor)d** and **%(rating_ceiling)d**, inclusive."
-msgstr "Эта олимпиада будет **рейтинговой** для **всех** пользователей с рейтингом от **%(rating_floor)d** до **%(rating_ceiling)d** включительно."
+msgstr "Это соревнование будет **рейтинговым** для **всех** пользователей с рейтингом от **%(rating_floor)d** до **%(rating_ceiling)d** включительно."
 
 #: templates/contest/contest.html:100
 #, python-format
 msgid "This contest will be **rated** for **all** participants who have a rating of at least **%(rating_floor)d**."
-msgstr "Эта олимпиада будет **рейтинговой** для **всех** пользователей с рейтингом не ниже **%(rating_floor)d**."
+msgstr "Это соревнование будет **рейтинговым** для **всех** пользователей с рейтингом не ниже **%(rating_floor)d**."
 
 #: templates/contest/contest.html:102
 #, python-format
 msgid "This contest will be **rated** for **all** participants who have a rating of at most **%(rating_ceiling)d**."
-msgstr "Эта олимпиада будет **рейтинговой** для **всех** пользователей с рейтингом не выше **%(rating_ceiling)d**."
+msgstr "Это соревнование будет **рейтинговым** для **всех** пользователей с рейтингом не выше **%(rating_ceiling)d**."
 
 #: templates/contest/contest.html:104
 msgid "This contest will be **rated** for **all** participants."
-msgstr "Эта олимпиада будет **рейтинговой** для **всех** пользователей."
+msgstr "Это соревнование будет **рейтинговым** для **всех** пользователей."
 
 #: templates/contest/contest.html:108
 #, python-format
 msgid "This contest will be **rated** for participants who submit at least once and have a rating between **%(rating_floor)d** and **%(rating_ceiling)d**, inclusive."
-msgstr "Эта олимпиада будет **рейтинговой** для пользователей, отправивших хотя бы одно решение и имеющих рейтинг от **%(rating_floor)d** до **%(rating_ceiling)d** включительно."
+msgstr "Это соревнование будет **рейтинговым** для пользователей, отправивших хотя бы одно решение и имеющих рейтинг от **%(rating_floor)d** до **%(rating_ceiling)d** включительно."
 
 #: templates/contest/contest.html:110
 #, python-format
 msgid "This contest will be **rated** for participants who submit at least once and have a rating of at least **%(rating_floor)d**."
-msgstr "Эта олимпиада будет **рейтинговой** для пользователей, отправивших хотя бы одно решение и имеющих рейтинг не ниже **%(rating_floor)d**."
+msgstr "Это соревнование будет **рейтинговым** для пользователей, отправивших хотя бы одно решение и имеющих рейтинг не ниже **%(rating_floor)d**."
 
 #: templates/contest/contest.html:112
 #, python-format
 msgid "This contest will be **rated** for participants who submit at least once and have a rating of at most **%(rating_ceiling)d**."
-msgstr "Эта олимпиада будет **рейтинговой** для пользователей, отправивших хотя бы одно решение и имеющих рейтинг не выше **%(rating_ceiling)d**."
+msgstr "Это соревнование будет **рейтинговым** для пользователей, отправивших хотя бы одно решение и имеющих рейтинг не выше **%(rating_ceiling)d**."
 
 #: templates/contest/contest.html:114
 msgid "This contest will be **rated** for participants who submit at least once."
-msgstr "Эта олимпиада будет **рейтинговой** для пользователей, отправивших хотя бы одно решение."
+msgstr "Это соревнование будет **рейтинговым** для пользователей, отправивших хотя бы одно решение."
 
 #: templates/contest/contest.html:118
 msgid "This contest will **not** be rated."
-msgstr "Эта олимпиада **не будет** рейтинговой."
+msgstr "Это соревнование **не будет** рейтинговым."
 
 #: templates/contest/contest.html:123
 #, python-format
 msgid "There is **%(count)s** problem in this contest."
 msgid_plural "There are **%(count)s** problems in this contest."
-msgstr[0] "В этой олимпиаде **%(count)s** задача."
-msgstr[1] "В этой олимпиаде **%(count)s** задачи."
-msgstr[2] "В этой олимпиаде **%(count)s** задач."
-msgstr[3] "В этой олимпиаде **%(count)s** задачи."
+msgstr[0] "В этом соревновании **%(count)s** задача."
+msgstr[1] "В этом соревновании **%(count)s** задачи."
+msgstr[2] "В этом соревновании **%(count)s** задач."
+msgstr[3] "В этом соревновании **%(count)s** задачи."
 
 #: templates/contest/contest.html:132
 msgid "**Partial scoring is enabled** for some or all of these problems."
@@ -4383,7 +4383,7 @@ msgstr "**Частичное начисление баллов** включен�
 
 #: templates/contest/contest.html:134
 msgid "This contest **will not use partial scoring**."
-msgstr "В этой олимпиаде **частичное начисление баллов не используется**."
+msgstr "В этом соревновании **частичное начисление баллов не используется**."
 
 #: templates/contest/contest.html:139
 msgid "The pretest system **will be used** for some or all of these problems."
@@ -4391,7 +4391,7 @@ msgstr "Система предварительных тестов **будет 
 
 #: templates/contest/contest.html:141
 msgid "The pretest system **will not be used** for this contest."
-msgstr "Система предварительных тестов **не будет использована** в этой олимпиаде."
+msgstr "Система предварительных тестов **не будет использована** в этом соревновании."
 
 #: templates/contest/contest.html:146
 msgid "Some or all of these problems **have a submission limit**."
@@ -4404,11 +4404,11 @@ msgstr "Число посылок **не ограничено**."
 #: templates/contest/contest.html:154
 #, python-format
 msgid "The contest format is **%(format)s**."
-msgstr "Формат олимпиады — **%(format)s**."
+msgstr "Формат соревнования — **%(format)s**."
 
 #: templates/contest/contest.html:163
 msgid "The scoreboard will be **visible** for the duration of the contest."
-msgstr "Таблица результатов будет **видна** на протяжении всей олимпиады."
+msgstr "Таблица результатов будет **видна** на протяжении всего соревнования."
 
 #: templates/contest/contest.html:165
 msgid "The scoreboard will be **hidden** until your window is over."
@@ -4416,11 +4416,11 @@ msgstr "Таблица результатов будет **скрыта** до �
 
 #: templates/contest/contest.html:167
 msgid "The scoreboard will be **hidden** for the entire duration of the contest."
-msgstr "Таблица результатов будет **скрыта** до конца олимпиады."
+msgstr "Таблица результатов будет **скрыта** до конца соревнования."
 
 #: templates/contest/contest.html:169
 msgid "The scoreboard will be **hidden**, even after the contest is over."
-msgstr "Таблица результатов будет **скрыта** и после окончания олимпиады."
+msgstr "Таблица результатов будет **скрыта** и после окончания соревнования."
 
 #: templates/contest/contest.html:174
 msgid "An **access code is required** to join the contest."
@@ -4447,7 +4447,7 @@ msgstr "Разбор"
 #: templates/contest/list.html:17 templates/contest/media-js.html:9
 #: templates/contest/media-js.html:15
 msgid "Are you sure you want to join?"
-msgstr "Войти в олимпиаду?"
+msgstr "Войти в соревнование?"
 
 #: templates/contest/list.html:18
 msgid "Joining a contest for the first time starts your timer, after which it becomes unstoppable."
@@ -4481,12 +4481,12 @@ msgstr "Наблюдать"
 
 #: templates/contest/list.html:147
 msgid "Active contests"
-msgstr "Активные олимпиады"
+msgstr "Активные соревнования"
 
 #: templates/contest/list.html:151 templates/contest/list.html:193
 #: templates/contest/list.html:231 templates/contest/list.html:268
 msgid "Contest"
-msgstr "Олимпиада"
+msgstr "Соревнование"
 
 #: templates/contest/list.html:168
 #, python-format
@@ -4505,15 +4505,15 @@ msgstr "Начнётся через %(countdown)s"
 
 #: templates/contest/list.html:254
 msgid "There are no scheduled contests at this time."
-msgstr "Запланированных олимпиад нет."
+msgstr "Запланированных соревнований нет."
 
 #: templates/contest/list.html:260
 msgid "Past contests"
-msgstr "Прошедшие олимпиады"
+msgstr "Прошедшие соревнования"
 
 #: templates/contest/media-js.html:4
 msgid "Are you sure you want to leave?"
-msgstr "Выйти из олимпиады?"
+msgstr "Выйти из соревнования?"
 
 #: templates/contest/media-js.html:5
 msgid "You cannot come back to a virtual participation. You will have to start a new one."
@@ -4526,11 +4526,11 @@ msgstr "Время пойдёт с момента входа, остановит
 #: templates/contest/media-js.html:16
 #, python-format
 msgid "Joining this contest will leave %(contest)s."
-msgstr "Вы выйдете из олимпиады «%(contest)s»."
+msgstr "Вы выйдете из соревнования «%(contest)s»."
 
 #: templates/contest/moss.html:28
 msgid "Are you sure you want to MOSS the contest?"
-msgstr "Проверить олимпиаду через MOSS?"
+msgstr "Проверить соревнование через MOSS?"
 
 #: templates/contest/moss.html:31
 msgid "Are you sure you want to delete the MOSS results?"
@@ -4559,7 +4559,7 @@ msgstr "Удалить результаты MOSS"
 
 #: templates/contest/private.html:5
 msgid "This contest is private to specific users."
-msgstr "Эта олимпиада доступна только выбранным пользователям."
+msgstr "Это соревнование доступно только выбранным пользователям."
 
 #: templates/contest/private.html:11
 msgid "Additionally, only the following organizations may access this contest:"
@@ -4567,7 +4567,7 @@ msgstr "Кроме того, только организациям:"
 
 #: templates/contest/private.html:13
 msgid "Only the following organizations may access this contest:"
-msgstr "Олимпиада доступна только организациям:"
+msgstr "Соревнование доступно только организациям:"
 
 #: templates/contest/private.html:24
 msgid "Additionally, only the following classes may access this contest:"
@@ -4575,11 +4575,11 @@ msgstr "Кроме того, только классам:"
 
 #: templates/contest/private.html:26
 msgid "Only the following classes may access this contest:"
-msgstr "Олимпиада доступна только классам:"
+msgstr "Соревнование доступно только классам:"
 
 #: templates/contest/private.html:28
 msgid "Alternatively, the following classes may access this contest:"
-msgstr "Также олимпиада доступна классам:"
+msgstr "Также соревнование доступно классам:"
 
 #: templates/contest/ranking-table.html:7
 msgid "Organization"
@@ -5557,7 +5557,7 @@ msgstr "Организации"
 #: templates/registration/registration_form.html:195
 #: templates/user/edit-profile.html:321
 msgid "Notify me about upcoming contests"
-msgstr "Уведомлять меня о предстоящих олимпиадах"
+msgstr "Уведомлять меня о предстоящих соревнованиях"
 
 #: templates/registration/registration_form.html:209
 msgid "By registering, you agree to our [Terms & Conditions][0]."
@@ -6289,10 +6289,10 @@ msgstr "Всего баллов:"
 #, python-format
 msgid "%(counter)s contest written"
 msgid_plural "%(counter)s contests written"
-msgstr[0] "%(counter)s олимпиада пройдено"
-msgstr[1] "%(counter)s олимпиады пройдено"
-msgstr[2] "%(counter)s олимпиад пройдено"
-msgstr[3] "%(counter)s олимпиады пройдено"
+msgstr[0] "%(counter)s соревнование пройдено"
+msgstr[1] "%(counter)s соревнования пройдено"
+msgstr[2] "%(counter)s соревнований пройдено"
+msgstr[3] "%(counter)s соревнования пройдено"
 
 #: templates/user/user-base.html:50
 msgid "Rank by rating:"
@@ -6359,7 +6359,7 @@ msgstr "Выбрать всё"
 # --- OshSU Olymp additions ---
 
 msgid "Online programming contest platform of Osh State University. Solve problems, participate in contests, compete with friends."
-msgstr "Онлайн-платформа олимпиад по программированию Ошского государственного университета. Решайте задачи, участвуйте в олимпиадах, соревнуйтесь с друзьями."
+msgstr "Онлайн-платформа соревнований по программированию Ошского государственного университета. Решайте задачи, участвуйте в соревнованиях, состязайтесь с друзьями."
 
 msgid "Русский"
 msgstr "Русский"
@@ -6368,7 +6368,7 @@ msgid "Кыргызча"
 msgstr "Кыргызча"
 
 msgid "Online programming olympiad platform"
-msgstr "Онлайн-платформа олимпиад по программированию"
+msgstr "Онлайн-платформа соревнований по программированию"
 
 msgid "Osh State University"
 msgstr "Ошский государственный университет"
@@ -6443,10 +6443,10 @@ msgid "Filter by topic"
 msgstr "Фильтр по теме"
 
 msgid "Publish problems after contest"
-msgstr "Публиковать задачи после олимпиады"
+msgstr "Публиковать задачи после соревнования"
 
 msgid "Automatically make contest problems available to everyone after the contest ends."
-msgstr "После окончания олимпиады задачи появятся в архиве."
+msgstr "После окончания соревнования задачи появятся в архиве."
 
 msgid "A file with this name already exists here."
 msgstr "Здесь уже есть файл с таким именем."
@@ -6464,7 +6464,7 @@ msgid "Drag to resize"
 msgstr "Потяните, чтобы изменить ширину"
 
 msgid "During the contest you can only run code for contest problems."
-msgstr "Во время олимпиады запускать код можно только в задачах олимпиады."
+msgstr "Во время соревнования запускать код можно только в задачах соревнования."
 
 msgid "Editor settings"
 msgstr "Настройки редактора"
@@ -6536,10 +6536,10 @@ msgid "The input is larger than 64 KB."
 msgstr "Входные данные больше 64 КБ."
 
 msgid "The sandbox is closed during the contest."
-msgstr "Во время олимпиады песочница закрыта."
+msgstr "Во время соревнования песочница закрыта."
 
 msgid "The sandbox is closed while you are taking part in a contest. Use the editor on the problem page."
-msgstr "Пока вы участвуете в олимпиаде, песочница закрыта. Пишите код в редакторе на странице задачи."
+msgstr "Пока вы участвуете в соревновании, песочница закрыта. Пишите код в редакторе на странице задачи."
 
 msgid "Write and run code in any language available on the site. Files are saved to your account, so you can continue from any computer."
 msgstr "Пишите и запускайте код на любом языке сайта. Файлы хранятся в вашем аккаунте, так что продолжить можно с любого компьютера."
@@ -6554,13 +6554,13 @@ msgid "%d tests were added from the archive."
 msgstr "Из архива добавлено тестов: %d."
 
 msgid "Add to contest"
-msgstr "Добавить в олимпиаду"
+msgstr "Добавить в соревнование"
 
 msgid "Additional settings"
 msgstr "Дополнительно"
 
 msgid "After the contest ends anyone can see the ranking, even if the contest is private."
-msgstr "После окончания рейтинг видят все, даже если олимпиада закрытая."
+msgstr "После окончания рейтинг видят все, даже если соревнование закрытое."
 
 msgid "Archive with tests (.zip)"
 msgstr "Архив с тестами (.zip)"
@@ -6578,7 +6578,7 @@ msgid "Disqualified"
 msgstr "Дисквалифицирован"
 
 msgid "During the contest, warn participants who switch to another tab or window or paste code from outside, and disqualify them after the allowed number of warnings."
-msgstr "Предупреждать за уход со страницы олимпиады и вставку кода со стороны; после лимита предупреждений — дисквалификация."
+msgstr "Предупреждать за уход со страницы соревнования и вставку кода со стороны; после лимита предупреждений — дисквалификация."
 
 msgid "Enter a number of minutes from -180 to 180."
 msgstr "Укажите число минут от −180 до 180."
@@ -6587,7 +6587,7 @@ msgid "Events less than a few seconds apart count as one warning."
 msgstr "События с разницей в несколько секунд считаются одним предупреждением."
 
 msgid "Extend the contest by"
-msgstr "Продлить олимпиаду на"
+msgstr "Продлить соревнование на"
 
 msgid "Extend"
 msgstr "Продлить"
@@ -6611,7 +6611,7 @@ msgid "Integrity"
 msgstr "Честность"
 
 msgid "Leave it off for olympiad problems: they open automatically after the contest if the contest says so."
-msgstr "Для задач олимпиады не включайте: они откроются сами после окончания, если так указано в олимпиаде."
+msgstr "Для задач соревнования не включайте: они откроются сами после окончания, если так указано в соревновании."
 
 msgid "Limits and points"
 msgstr "Ограничения и баллы"
@@ -6671,7 +6671,7 @@ msgid "Statement file (.md or .txt)"
 msgstr "Файл с условием (.md или .txt)"
 
 msgid "Tab tracking is off for this contest."
-msgstr "Защита от списывания в этой олимпиаде выключена."
+msgstr "Защита от списывания в этом соревновании выключена."
 
 msgid "Tab tracking is on. A participant is disqualified on the next violation after %(n)s warnings."
 msgstr "Слежение за вкладками включено. После %(n)s предупреждений следующее нарушение приводит к дисквалификации."
@@ -6683,13 +6683,13 @@ msgid "The archive is larger than 64 MB."
 msgstr "Архив больше 64 МБ."
 
 msgid "The contest cannot end before it starts."
-msgstr "Олимпиада не может закончиться раньше начала."
+msgstr "Соревнование не может закончиться раньше начала."
 
 msgid "The contest now ends at %s."
-msgstr "Теперь олимпиада заканчивается в %s."
+msgstr "Теперь соревнование заканчивается в %s."
 
 msgid "The new accounts become the only participants allowed into this contest."
-msgstr "Новые аккаунты станут единственными пользователями, допущенными в эту олимпиаду."
+msgstr "Новые аккаунты станут единственными пользователями, допущенными в это соревнование."
 
 msgid "The participant is disqualified on the next violation after this many warnings."
 msgstr "После стольких предупреждений следующее нарушение приводит к дисквалификации."
@@ -6701,7 +6701,7 @@ msgid "The uploaded files expired. Please upload them again."
 msgstr "Загруженные файлы устарели. Загрузите их ещё раз."
 
 msgid "They were added to the contest \"%(contest)s\"."
-msgstr "Они добавлены в олимпиаду «%(contest)s»."
+msgstr "Они добавлены в соревнование «%(contest)s»."
 
 msgid "Time limit, seconds"
 msgstr "Время, секунд"
@@ -6731,10 +6731,10 @@ msgid "allowed warnings"
 msgstr "допустимо предупреждений"
 
 msgid "contest violation"
-msgstr "нарушение на олимпиаде"
+msgstr "нарушение на соревновании"
 
 msgid "contest violations"
-msgstr "нарушения на олимпиаде"
+msgstr "нарушения на соревновании"
 
 msgid "counted as a warning"
 msgstr "засчитано как предупреждение"
@@ -6767,7 +6767,7 @@ msgid "switched to another window"
 msgstr "переключился на другое окно"
 
 msgid "watch for leaving the contest tab"
-msgstr "следить за уходом со вкладки олимпиады"
+msgstr "следить за уходом со вкладки соревнования"
 
 msgid "workspace file"
 msgstr "файл песочницы"
@@ -6809,13 +6809,13 @@ msgid "Prepared input"
 msgstr "Готовые данные"
 
 msgid "Shared code cannot be opened while you are taking part in a contest."
-msgstr "Пока вы участвуете в олимпиаде, чужой код по ссылке открыть нельзя."
+msgstr "Пока вы участвуете в соревновании, чужой код по ссылке открыть нельзя."
 
 msgid "Sharing is turned off during the contest"
-msgstr "Во время олимпиады ссылки отключены"
+msgstr "Во время соревнования ссылки отключены"
 
 msgid "Sharing is turned off during the contest."
-msgstr "Во время олимпиады ссылки отключены."
+msgstr "Во время соревнования ссылки отключены."
 
 msgid "Stop"
 msgstr "Стоп"
@@ -7028,7 +7028,7 @@ msgid "You are disqualified"
 msgstr "Вы дисквалифицированы"
 
 msgid "You left the contest page too many times. Your solutions no longer count."
-msgstr "Вы слишком часто покидали страницу олимпиады. Посылки больше не учитываются."
+msgstr "Вы слишком часто покидали страницу соревнования. Посылки больше не учитываются."
 
 msgid "OK"
 msgstr "Понятно"
@@ -7037,7 +7037,7 @@ msgid "Warning"
 msgstr "Предупреждение"
 
 msgid "Do not leave the contest page."
-msgstr "Не покидайте страницу олимпиады."
+msgstr "Не покидайте страницу соревнования."
 
 msgid "Warnings left:"
 msgstr "Осталось предупреждений:"
@@ -7046,7 +7046,7 @@ msgid "The next violation means disqualification."
 msgstr "Следующее нарушение — дисквалификация."
 
 msgid "Back to the contest"
-msgstr "Вернуться к олимпиаде"
+msgstr "Вернуться к соревнованию"
 
 msgid "Warnings:"
 msgstr "Предупреждений:"
@@ -7278,7 +7278,7 @@ msgid "Archive with automatic checking"
 msgstr "Архив с автоматической проверкой"
 
 msgid "Olympiads and rankings"
-msgstr "Олимпиады и рейтинги"
+msgstr "Соревнования и рейтинги"
 
 msgid "Write and run code online"
 msgstr "Пишите и запускайте код онлайн"
@@ -7560,7 +7560,7 @@ msgid "Skills"
 msgstr "Навыки"
 
 msgid "Search contests..."
-msgstr "Поиск олимпиад..."
+msgstr "Поиск соревнований..."
 
 msgid "No organizations yet"
 msgstr "Организаций нет"
@@ -8259,7 +8259,7 @@ msgid "Solve the problems yourself, without help or ready-made solutions."
 msgstr "Решайте задачи сами, без чужой помощи и готовых решений."
 
 msgid "Stay on the olympiad page: leaving it for 30 seconds or longer is recorded for the jury."
-msgstr "Не уходите со страницы олимпиады: уход на 30 секунд и дольше записывается для жюри."
+msgstr "Не уходите со страницы соревнования: уход на 30 секунд и дольше записывается для жюри."
 
 msgid "Other pages of this site, such as the Compiler, are allowed."
 msgstr "Другие страницы сайта, например Компилятор, открывать можно."
@@ -8280,7 +8280,7 @@ msgid "Not now"
 msgstr "Не сейчас"
 
 msgid "Join the olympiad"
-msgstr "Войти в олимпиаду"
+msgstr "Войти в соревнование"
 
 msgid "Tick the box to confirm that you have read the rules."
 msgstr "Поставьте галочку под правилами."
@@ -8310,16 +8310,16 @@ msgid "Show schools and universities"
 msgstr "Показать школы и вузы"
 
 msgid "You have not taken part in this olympiad."
-msgstr "Вы не участвовали в этой олимпиаде."
+msgstr "Вы не участвовали в этом соревновании."
 
 msgid "To see how a participant took part, find them by name in the box above."
 msgstr "Чтобы посмотреть участие другого человека, найдите его по имени в поле выше."
 
 msgid "This user has not taken part in this olympiad."
-msgstr "Этот пользователь не участвовал в олимпиаде."
+msgstr "Этот пользователь не участвовал в соревновании."
 
 msgid "In the olympiad"
-msgstr "На олимпиаде"
+msgstr "На соревновании"
 
 msgid "Virtual, attempt %d"
 msgstr "Виртуально, попытка %d"
@@ -8328,13 +8328,13 @@ msgid "Kind"
 msgstr "Вид"
 
 msgid "Recorded: you left the olympiad page"
-msgstr "Записано: вы уходили со страницы олимпиады"
+msgstr "Записано: вы уходили со страницы соревнования"
 
 msgid "Recorded: text pasted from outside"
 msgstr "Записано: вставка текста извне"
 
 msgid "The jury will see this record. Stay on the olympiad page until the end of the round."
-msgstr "Жюри увидит эту запись. Не уходите со страницы олимпиады до конца тура."
+msgstr "Жюри увидит эту запись. Не уходите со страницы соревнования до конца тура."
 
 msgid "Understood"
 msgstr "Понятно"
@@ -8373,7 +8373,7 @@ msgid "%(user)s is already an organizer."
 msgstr "%(user)s уже организатор."
 
 msgid "%(user)s is now an organizer of this olympiad."
-msgstr "%(user)s теперь организатор этой олимпиады."
+msgstr "%(user)s теперь организатор этого соревнования."
 
 msgid "%(user)s is no longer an organizer."
 msgstr "%(user)s больше не организатор."
@@ -8388,7 +8388,7 @@ msgid "All messages"
 msgstr "Все сообщения"
 
 msgid "Back to the olympiad"
-msgstr "Вернуться к олимпиаде"
+msgstr "Вернуться к соревнованию"
 
 msgid "Block"
 msgstr "Заблокировать"
@@ -8409,7 +8409,7 @@ msgid "Messages are closed for now"
 msgstr "Сообщения пока закрыты"
 
 msgid "Messages are closed while you take part in an olympiad."
-msgstr "Сообщения закрыты, пока вы участвуете в олимпиаде."
+msgstr "Сообщения закрыты, пока вы участвуете в соревновании."
 
 msgid "New message"
 msgstr "Новое сообщение"
@@ -8484,34 +8484,34 @@ msgid "You cannot write to yourself."
 msgstr "Нельзя написать самому себе."
 
 msgid "Messages open when your round in «%(contest)s» ends."
-msgstr "Сообщения откроются после вашего тура в олимпиаде «%(contest)s»."
+msgstr "Сообщения откроются после вашего тура в соревновании «%(contest)s»."
 
 msgid "You:"
 msgstr "Вы:"
 
 msgid "Here you will see answers to your requests and news about your olympiads."
-msgstr "Здесь появятся ответы на ваши заявки и новости о ваших олимпиадах."
+msgstr "Здесь появятся ответы на ваши заявки и новости о ваших соревнованиях."
 
 msgid "Open the profile of a user and press «Write» to start a dialog."
 msgstr "Откройте профиль пользователя и нажмите «Написать», чтобы начать переписку."
 
 msgid "This is a training: nothing is recorded. The rules are the same as at a real olympiad."
-msgstr "Это тренировка: ничего не записывается. Правила — как на настоящей олимпиаде."
+msgstr "Это тренировка: ничего не записывается. Правила — как на настоящем соревновании."
 
 msgid "Stay on the olympiad page: leaving it for 30 seconds or longer brings up a reminder."
-msgstr "Не уходите со страницы олимпиады: если уйти на 30 секунд и дольше, появится напоминание."
+msgstr "Не уходите со страницы соревнования: если уйти на 30 секунд и дольше, появится напоминание."
 
 msgid "Pasting 40 or more characters copied elsewhere into the editor brings up a reminder too."
 msgstr "Вставка в редактор 40 и более символов, скопированных в другом месте, тоже вызовет напоминание."
 
 msgid "At a real olympiad the jury sees all this, and private messages are closed until the end of the round."
-msgstr "На настоящей олимпиаде всё это видит жюри, а личные сообщения закрыты до конца тура."
+msgstr "На настоящем соревновании всё это видит жюри, а личные сообщения закрыты до конца тура."
 
 msgid "Private messages are closed until the end of your round."
 msgstr "Личные сообщения закрыты до конца вашего тура."
 
 msgid "You left the olympiad page"
-msgstr "Вы ушли со страницы олимпиады"
+msgstr "Вы ушли со страницы соревнования"
 
 msgid "Text copied elsewhere was pasted"
 msgstr "Вставлен текст, скопированный в другом месте"
@@ -8547,7 +8547,7 @@ msgid "This looks like source code. Comments are not for solutions. Post anyway?
 msgstr "Похоже на исходный код. Решения в комментариях не публикуют. Всё равно отправить?"
 
 msgid "There are no past contests."
-msgstr "Прошедших олимпиад нет."
+msgstr "Прошедших соревнований нет."
 
 msgid "Укажите email из профиля."
 msgstr "Укажите email из профиля."

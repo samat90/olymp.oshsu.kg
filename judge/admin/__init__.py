@@ -137,7 +137,7 @@ def get_app_list(request, app_label=None):
         rest = [m for m in app['models']
                 if m['object_name'] not in QUIZ_MODELS | COURSE_MODELS | STUDY_MODELS | EXAM_MODELS]
         if rest:
-            apps.append(dict(app, name='Олимпиады и задачи', models=rest))
+            apps.append(dict(app, name='Соревнования и задачи', models=rest))
         if quiz:
             apps.append(dict(app, name='Викторины', models=quiz, app_url=quiz[0].get('admin_url') or app['app_url']))
         if courses:

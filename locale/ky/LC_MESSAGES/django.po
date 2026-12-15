@@ -13,14 +13,14 @@ msgstr ""
 # --- OshSU Olymp brand & hero ---
 
 msgid "Online programming contest platform of Osh State University. Solve problems, participate in contests, compete with friends."
-msgstr "Ош мамлекеттик университетинин программалоо боюнча олимпиадаларынын онлайн-платформасы. Маселелерди чечкиле, олимпиадаларга катышкыла, досуңуздар менен мелдешкиле."
+msgstr "Ош мамлекеттик университетинин программалоо боюнча мелдештеринин онлайн-платформасы. Маселелерди чечкиле, мелдештерге катышкыла, досуңуздар менен мелдешкиле."
 
 # --- Navigation & primary actions ---
 msgid "Problems"
 msgstr "Маселелер"
 
 msgid "Contests"
-msgstr "Олимпиадалар"
+msgstr "Мелдештер"
 
 msgid "Users"
 msgstr "Колдонуучулар"
@@ -193,7 +193,7 @@ msgstr "Текшерилүүдө"
 
 # --- Contests ---
 msgid "Contest"
-msgstr "Олимпиада"
+msgstr "Мелдеш"
 
 msgid "Start time"
 msgstr "Башталыш убактысы"
@@ -205,13 +205,13 @@ msgid "Duration"
 msgstr "Узактыгы"
 
 msgid "Upcoming contests"
-msgstr "Болочоктогу олимпиадалар"
+msgstr "Болочоктогу мелдештер"
 
 msgid "Past contests"
-msgstr "Өткөн олимпиадалар"
+msgstr "Өткөн мелдештер"
 
 msgid "Active contests"
-msgstr "Жигердүү олимпиадалар"
+msgstr "Жигердүү мелдештер"
 
 msgid "Join"
 msgstr "Катышуу"
@@ -615,13 +615,13 @@ msgstr "Аракет жасалды"
 
 # --- Contests ---
 msgid "Contest list"
-msgstr "Олимпиадалардын тизмеси"
+msgstr "Мелдештердин тизмеси"
 
 msgid "Contest name"
-msgstr "Олимпиаданын аты"
+msgstr "Мелдештин аты"
 
 msgid "Contest format"
-msgstr "Олимпиаданын форматы"
+msgstr "Мелдештин форматы"
 
 msgid "Registration"
 msgstr "Каттоо"
@@ -636,16 +636,16 @@ msgid "Not registered"
 msgstr "Катталган жок"
 
 msgid "Contest is running"
-msgstr "Олимпиада жүрүп жатат"
+msgstr "Мелдеш жүрүп жатат"
 
 msgid "Contest has ended"
-msgstr "Олимпиада аяктады"
+msgstr "Мелдеш аяктады"
 
 msgid "Contest starts in"
-msgstr "Олимпиада башталат"
+msgstr "Мелдеш башталат"
 
 msgid "Contest ends in"
-msgstr "Олимпиада аяктайт"
+msgstr "Мелдеш аяктайт"
 
 msgid "Time remaining"
 msgstr "Калган убакыт"
@@ -657,7 +657,7 @@ msgid "Scoreboard"
 msgstr "Упай таблицасы"
 
 msgid "Problems in contest"
-msgstr "Олимпиададагы маселелер"
+msgstr "Мелдештеги маселелер"
 
 msgid "Organizer"
 msgstr "Уюштуруучу"
@@ -669,10 +669,10 @@ msgid "Virtual participation"
 msgstr "Виртуалдык катышуу"
 
 msgid "Private contest"
-msgstr "Жабык олимпиада"
+msgstr "Жабык мелдеш"
 
 msgid "Public contest"
-msgstr "Ачык олимпиада"
+msgstr "Ачык мелдеш"
 
 msgid "Visible"
 msgstr "Көрүнүктүү"
@@ -1127,7 +1127,7 @@ msgid "Auto save"
 msgstr "Автосактоо"
 
 msgid "Online programming olympiad platform"
-msgstr "Программалоо олимпиадаларынын онлайн платформасы"
+msgstr "Программалоо мелдештеринин онлайн платформасы"
 
 msgid "Osh State University"
 msgstr "Ош мамлекеттик университети"
@@ -1177,10 +1177,10 @@ msgid "Filter by topic"
 msgstr "Тема боюнча чыпкалоо"
 
 msgid "Publish problems after contest"
-msgstr "Олимпиададан кийин маселелерди жарыялоо"
+msgstr "Мелдештен кийин маселелерди жарыялоо"
 
 msgid "Automatically make contest problems available to everyone after the contest ends."
-msgstr "Олимпиада бүткөндөн кийин маселелер архивге чыгат."
+msgstr "Мелдеш бүткөндөн кийин маселелер архивге чыгат."
 
 msgid "A file with this name already exists here."
 msgstr "Бул жерде мындай аттуу файл бар."
@@ -1201,7 +1201,7 @@ msgid "Drag to resize"
 msgstr "Өлчөмүн өзгөртүү үчүн тартыңыз"
 
 msgid "During the contest you can only run code for contest problems."
-msgstr "Олимпиада учурунда кодду олимпиаданын маселелеринде гана иштетүүгө болот."
+msgstr "Мелдеш учурунда кодду мелдештин маселелеринде гана иштетүүгө болот."
 
 msgid "Editor settings"
 msgstr "Редактордун жөндөөлөрү"
@@ -1270,10 +1270,10 @@ msgid "The input is larger than 64 KB."
 msgstr "Кирүүчү маалымат 64 КБдан чоң."
 
 msgid "The sandbox is closed during the contest."
-msgstr "Олимпиада учурунда кумкана жабык."
+msgstr "Мелдеш учурунда кумкана жабык."
 
 msgid "The sandbox is closed while you are taking part in a contest. Use the editor on the problem page."
-msgstr "Олимпиадага катышып жатканда кумкана жабык. Кодду маселенин барагындагы редактордо жазыңыз."
+msgstr "Мелдешке катышып жатканда кумкана жабык. Кодду маселенин барагындагы редактордо жазыңыз."
 
 msgid "Write and run code in any language available on the site. Files are saved to your account, so you can continue from any computer."
 msgstr "Сайттагы каалаган тилде код жазып, иштетиңиз. Файлдар аккаунтуңузда сакталат, ошондуктан каалаган компьютерден уланта аласыз."
@@ -1288,13 +1288,13 @@ msgid "%d tests were added from the archive."
 msgstr "Архивден %d тест кошулду."
 
 msgid "Add to contest"
-msgstr "Олимпиадага кошуу"
+msgstr "Мелдешке кошуу"
 
 msgid "Additional settings"
 msgstr "Кошумча"
 
 msgid "After the contest ends anyone can see the ranking, even if the contest is private."
-msgstr "Олимпиада бүткөндөн кийин рейтингди баары көрөт, ал жабык болсо да."
+msgstr "Мелдеш бүткөндөн кийин рейтингди баары көрөт, ал жабык болсо да."
 
 msgid "Archive with tests (.zip)"
 msgstr "Тесттер менен архив (.zip)"
@@ -1312,7 +1312,7 @@ msgid "Disqualified"
 msgstr "Четтетилген"
 
 msgid "During the contest, warn participants who switch to another tab or window or paste code from outside, and disqualify them after the allowed number of warnings."
-msgstr "Олимпиада барагынан чыкканы жана сырттан код койгону үчүн эскертүү; чектен кийин — дисквалификация."
+msgstr "Мелдеш барагынан чыкканы жана сырттан код койгону үчүн эскертүү; чектен кийин — дисквалификация."
 
 msgid "Enter a number of minutes from -180 to 180."
 msgstr "−180дөн 180ге чейинки мүнөттү жазыңыз."
@@ -1321,7 +1321,7 @@ msgid "Events less than a few seconds apart count as one warning."
 msgstr "Бир нече секунд аралыгындагы окуялар бир эскертүү деп эсептелет."
 
 msgid "Extend the contest by"
-msgstr "Олимпиаданы узартуу:"
+msgstr "Мелдешти узартуу:"
 
 msgid "Extend"
 msgstr "Узартуу"
@@ -1342,7 +1342,7 @@ msgid "Integrity"
 msgstr "Адилеттүүлүк"
 
 msgid "Leave it off for olympiad problems: they open automatically after the contest if the contest says so."
-msgstr "Олимпиаданын маселелери үчүн күйгүзбөңүз: олимпиадада көрсөтүлсө, алар аягында өзү ачылат."
+msgstr "Мелдештин маселелери үчүн күйгүзбөңүз: мелдеште көрсөтүлсө, алар аягында өзү ачылат."
 
 msgid "Limits and points"
 msgstr "Чектөөлөр жана упайлар"
@@ -1399,7 +1399,7 @@ msgid "Statement file (.md or .txt)"
 msgstr "Шарт файлы (.md же .txt)"
 
 msgid "Tab tracking is off for this contest."
-msgstr "Бул олимпиадада көчүрүүдөн коргоо өчүк."
+msgstr "Бул мелдеште көчүрүүдөн коргоо өчүк."
 
 msgid "Tab tracking is on. A participant is disqualified on the next violation after %(n)s warnings."
 msgstr "Өтмөктөрдү байкоо күйүк. %(n)s эскертүүдөн кийинки бузуу четтетүүгө алып келет."
@@ -1411,13 +1411,13 @@ msgid "The archive is larger than 64 MB."
 msgstr "Архив 64 МБдан чоң."
 
 msgid "The contest cannot end before it starts."
-msgstr "Олимпиада башталганга чейин бүтө албайт."
+msgstr "Мелдеш башталганга чейин бүтө албайт."
 
 msgid "The contest now ends at %s."
-msgstr "Эми олимпиада %s бүтөт."
+msgstr "Эми мелдеш %s бүтөт."
 
 msgid "The new accounts become the only participants allowed into this contest."
-msgstr "Жаңы аккаунттар бул олимпиадага уруксат алган жалгыз колдонуучулар болот."
+msgstr "Жаңы аккаунттар бул мелдешке уруксат алган жалгыз колдонуучулар болот."
 
 msgid "The participant is disqualified on the next violation after this many warnings."
 msgstr "Ушунча эскертүүдөн кийинки бузуу четтетүүгө алып келет."
@@ -1429,7 +1429,7 @@ msgid "The uploaded files expired. Please upload them again."
 msgstr "Жүктөлгөн файлдардын мөөнөтү өттү. Кайра жүктөңүз."
 
 msgid "They were added to the contest \"%(contest)s\"."
-msgstr "Алар «%(contest)s» олимпиадасына кошулду."
+msgstr "Алар «%(contest)s» мелдешине кошулду."
 
 msgid "Time limit, seconds"
 msgstr "Убакыт, секунд"
@@ -1456,10 +1456,10 @@ msgid "allowed warnings"
 msgstr "уруксат эскертүүлөр"
 
 msgid "contest violation"
-msgstr "олимпиададагы бузуу"
+msgstr "мелдештеги бузуу"
 
 msgid "contest violations"
-msgstr "олимпиададагы бузуулар"
+msgstr "мелдештеги бузуулар"
 
 msgid "counted as a warning"
 msgstr "эскертүү катары эсептелди"
@@ -1492,7 +1492,7 @@ msgid "switched to another window"
 msgstr "башка терезеге өттү"
 
 msgid "watch for leaving the contest tab"
-msgstr "олимпиада өтмөгүнөн чыгууну байкоо"
+msgstr "мелдеш өтмөгүнөн чыгууну байкоо"
 
 msgid "workspace file"
 msgstr "кумкана файлы"
@@ -1540,13 +1540,13 @@ msgid "Prepared input"
 msgstr "Даяр маалымат"
 
 msgid "Shared code cannot be opened while you are taking part in a contest."
-msgstr "Олимпиадага катышып жатканда шилтеме боюнча башка коду ачууга болбойт."
+msgstr "Мелдешке катышып жатканда шилтеме боюнча башка коду ачууга болбойт."
 
 msgid "Sharing is turned off during the contest"
-msgstr "Олимпиада учурунда шилтемелер өчүрүлгөн"
+msgstr "Мелдеш учурунда шилтемелер өчүрүлгөн"
 
 msgid "Sharing is turned off during the contest."
-msgstr "Олимпиада учурунда шилтемелер өчүрүлгөн."
+msgstr "Мелдеш учурунда шилтемелер өчүрүлгөн."
 
 msgid "Stop"
 msgstr "Токтотуу"
@@ -1744,7 +1744,7 @@ msgid "You are disqualified"
 msgstr "Сиз дисквалификацияландыңыз"
 
 msgid "You left the contest page too many times. Your solutions no longer count."
-msgstr "Сиз олимпиаданын барагынан өтө көп чыктыңыз. Жөнөтүүлөр мындан ары эсептелбейт."
+msgstr "Сиз мелдештин барагынан өтө көп чыктыңыз. Жөнөтүүлөр мындан ары эсептелбейт."
 
 msgid "OK"
 msgstr "Түшүнүктүү"
@@ -1753,7 +1753,7 @@ msgid "Warning"
 msgstr "Эскертүү"
 
 msgid "Do not leave the contest page."
-msgstr "Олимпиаданын барагынан чыкпаңыз."
+msgstr "Мелдештин барагынан чыкпаңыз."
 
 msgid "Warnings left:"
 msgstr "Калган эскертүүлөр:"
@@ -1762,7 +1762,7 @@ msgid "The next violation means disqualification."
 msgstr "Кийинки бузуу — дисквалификация."
 
 msgid "Back to the contest"
-msgstr "Олимпиадага кайтуу"
+msgstr "Мелдешке кайтуу"
 
 msgid "Warnings:"
 msgstr "Эскертүүлөр:"
@@ -1816,7 +1816,7 @@ msgid "code"
 msgstr "код"
 
 msgid "Online Judge"
-msgstr "Олимпиадалар"
+msgstr "Мелдештер"
 
 msgid "Judge"
 msgstr "Текшерүү сервери"
@@ -2024,7 +2024,7 @@ msgid "Archive with automatic checking"
 msgstr "Автоматтык текшерүүсү бар архив"
 
 msgid "Olympiads and rankings"
-msgstr "Олимпиадалар жана рейтингдер"
+msgstr "Мелдештер жана рейтингдер"
 
 msgid "Write and run code online"
 msgstr "Кодду онлайн жазып, иштетиңиз"
@@ -3896,7 +3896,7 @@ msgid "Skills"
 msgstr "Көндүмдөр"
 
 msgid "Search contests..."
-msgstr "Олимпиадаларды издөө..."
+msgstr "Мелдештерди издөө..."
 
 msgid "No organizations yet"
 msgstr "Уюмдар жок"
@@ -5115,17 +5115,17 @@ msgstr "Үч курс"
 msgid "Пройти 3 курса"
 msgstr "3 курс өтүү"
 
-msgid "Первая олимпиада"
-msgstr "Биринчи олимпиада"
+msgid "Первое соревнование"
+msgstr "Биринчи мелдеш"
 
-msgid "Участвовать в олимпиаде"
-msgstr "Олимпиадага катышуу"
+msgid "Участвовать в соревновании"
+msgstr "Мелдешке катышуу"
 
-msgid "Пять олимпиад"
-msgstr "Беш олимпиада"
+msgid "Пять соревнований"
+msgstr "Беш мелдеш"
 
-msgid "Участвовать в 5 олимпиадах"
-msgstr "5 олимпиадага катышуу"
+msgid "Участвовать в 5 соревнованиях"
+msgstr "5 мелдешке катышуу"
 
 msgid "Победа в викторине"
 msgstr "Викторинада жеңиш"
@@ -6606,8 +6606,8 @@ msgstr "Жөнөтүүлөр:"
 msgid "Задач пока нет."
 msgstr "Азырынча маселелер жок."
 
-msgid "Задача в незаконченной олимпиаде, изменить её пока нельзя."
-msgstr "Маселе бүтө элек олимпиадада, аны азыр өзгөртүүгө болбойт."
+msgid "Задача в незаконченном соревновании, изменить её пока нельзя."
+msgstr "Маселе бүтө элек мелдеште, аны азыр өзгөртүүгө болбойт."
 
 msgid "Проверьте отмеченные поля. Архив нужно выбрать ещё раз."
 msgstr "Белгиленген талааларды текшериңиз. Архивди кайра тандаңыз."
@@ -6630,8 +6630,8 @@ msgstr "Маселени ачуу"
 msgid "Удаление задачи"
 msgstr "Маселени өчүрүү"
 
-msgid "Задача в незаконченной олимпиаде, удалить её пока нельзя."
-msgstr "Маселе бүтө элек олимпиадада, аны азыр өчүрүүгө болбойт."
+msgid "Задача в незаконченном соревновании, удалить её пока нельзя."
+msgstr "Маселе бүтө элек мелдеште, аны азыр өчүрүүгө болбойт."
 
 msgid "Задача уже используется. Она будет скрыта, посылки и баллы сохранятся."
 msgstr "Маселе колдонулуп жатат. Ал жашырылат, жөнөтүүлөр жана упайлар сакталат."
@@ -6705,8 +6705,8 @@ msgstr "Жаңы сырсөз"
 msgid "Тренировочные задачи"
 msgstr "Машыгуу маселелери"
 
-msgid "Олимпиадные задачи"
-msgstr "Олимпиадалык маселелер"
+msgid "Задачи соревнований"
+msgstr "Мелдештик маселелер"
 
 msgid "Обычное (пробелы в конце строк не важны)"
 msgstr "Кадимки (сап аягындагы боштуктар эсепке алынбайт)"
@@ -7053,8 +7053,8 @@ msgstr "Чыгарылган маселе"
 msgid "Баллы"
 msgstr "Упайлар"
 
-msgid "Олимпиад"
-msgstr "Олимпиадалар"
+msgid "Соревнований"
+msgstr "Мелдештер"
 
 msgid "Мин. / макс."
 msgstr "Мин. / макс."
@@ -7840,8 +7840,8 @@ msgstr "Оюндар"
 msgid "ПитонЛенд"
 msgstr "ПитонЛенд"
 
-msgid "Во время олимпиады проекты недоступны."
-msgstr "Олимпиада учурунда долбоорлор жабык."
+msgid "Во время соревнования проекты недоступны."
+msgstr "Мелдеш учурунда долбоорлор жабык."
 
 msgid "Мастерская"
 msgstr "Устакана"
@@ -8167,8 +8167,8 @@ msgstr "Мөөнөтү өттү"
 msgid "Написать комментарий"
 msgstr "Комментарий жазуу"
 
-msgid "Задачи, олимпиады и курсы программирования"
-msgstr "Программалоо боюнча маселелер, олимпиадалар жана курстар"
+msgid "Задачи, соревнования и курсы программирования"
+msgstr "Программалоо боюнча маселелер, мелдештер жана курстар"
 
 msgid "Войти и начать"
 msgstr "Кирип баштоо"
@@ -8194,11 +8194,11 @@ msgstr "жөнөтүү"
 msgid "Продолжить курс"
 msgstr "Курсту улантуу"
 
-msgid "Идёт олимпиада"
-msgstr "Олимпиада жүрүп жатат"
+msgid "Идёт соревнование"
+msgstr "Мелдеш жүрүп жатат"
 
-msgid "Ближайшая олимпиада"
-msgstr "Жакынкы олимпиада"
+msgid "Ближайшее соревнование"
+msgstr "Жакынкы мелдеш"
 
 msgid "решено"
 msgstr "чечилди"
@@ -8280,14 +8280,14 @@ msgstr "Дайыма ачык, чечүүгө %(time_limit)s."
 msgid "Открыта всегда."
 msgstr "Дайыма ачык."
 
-msgid "ежемесячная"
+msgid "ежемесячное"
 msgstr "ай сайын"
 
 msgid "Ваше время"
 msgstr "Сиздин убакыт"
 
-msgid "До конца олимпиады"
-msgstr "Олимпиаданын аягына чейин"
+msgid "До конца соревнования"
+msgstr "Мелдештин аягына чейин"
 
 msgid "... to Get"
 msgstr "… алуу үчүн"
@@ -8365,7 +8365,7 @@ msgid "Solve the problems yourself, without help or ready-made solutions."
 msgstr "Маселелерди өзүңүз чыгарыңыз, башкалардын жардамысыз жана даяр чечимдерсиз."
 
 msgid "Stay on the olympiad page: leaving it for 30 seconds or longer is recorded for the jury."
-msgstr "Олимпиаданын барагынан чыкпаңыз: 30 секунд же андан көпкө чыгуу калыстар үчүн жазылат."
+msgstr "Мелдештин барагынан чыкпаңыз: 30 секунд же андан көпкө чыгуу калыстар үчүн жазылат."
 
 msgid "Other pages of this site, such as the Compiler, are allowed."
 msgstr "Сайттын башка барактарын, мисалы Компиляторду, ачууга болот."
@@ -8386,7 +8386,7 @@ msgid "Not now"
 msgstr "Азыр эмес"
 
 msgid "Join the olympiad"
-msgstr "Олимпиадага кирүү"
+msgstr "Мелдешке кирүү"
 
 msgid "Tick the box to confirm that you have read the rules."
 msgstr "Эрежелердин астындагы белгини коюңуз."
@@ -8416,16 +8416,16 @@ msgid "Show schools and universities"
 msgstr "Мектептерди жана ЖОЖдорду көрсөтүү"
 
 msgid "You have not taken part in this olympiad."
-msgstr "Сиз бул олимпиадага катышкан жоксуз."
+msgstr "Сиз бул мелдешке катышкан жоксуз."
 
 msgid "To see how a participant took part, find them by name in the box above."
 msgstr "Башка адамдын катышуусун көрүү үчүн аны жогорудагы талаадан аты менен издеңиз."
 
 msgid "This user has not taken part in this olympiad."
-msgstr "Бул колдонуучу олимпиадага катышкан эмес."
+msgstr "Бул колдонуучу мелдешке катышкан эмес."
 
 msgid "In the olympiad"
-msgstr "Олимпиадада"
+msgstr "Мелдеште"
 
 msgid "Virtual, attempt %d"
 msgstr "Виртуалдык, %d-аракет"
@@ -8439,8 +8439,8 @@ msgstr "%(name)s (%(user)s) мугалим статусун сурайт."
 msgid "Жалоба от %(reporter)s на сообщение от %(user)s."
 msgstr "%(reporter)s %(user)s жиберген билдирүүгө арыз берди."
 
-msgid "Вас добавили в организаторы олимпиады «%(contest)s» (%(user)s)."
-msgstr "Сизди «%(contest)s» олимпиадасынын уюштуруучуларына кошушту (%(user)s)."
+msgid "Вас добавили в организаторы соревнования «%(contest)s» (%(user)s)."
+msgstr "Сизди «%(contest)s» мелдешинин уюштуруучуларына кошушту (%(user)s)."
 
 msgid "Вид"
 msgstr "Түрү"
@@ -8451,8 +8451,8 @@ msgstr "Убакыт"
 msgid "Вставка текста в редактор: %(detail)s."
 msgstr "Редакторго текст коюлду: %(detail)s."
 
-msgid "Вы организатор олимпиады"
-msgstr "Сиз олимпиаданын уюштуруучусусуз"
+msgid "Вы организатор соревнования"
+msgstr "Сиз мелдештин уюштуруучусусуз"
 
 msgid "Данные"
 msgstr "Маалымат"
@@ -8469,8 +8469,8 @@ msgstr "Арыз четке кагылды"
 msgid "Кому"
 msgstr "Кимге"
 
-msgid "Нарушение на олимпиаде"
-msgstr "Олимпиададагы бузуу"
+msgid "Нарушение на соревновании"
+msgstr "Мелдештеги бузуу"
 
 msgid "Нарушение: %(user)s"
 msgstr "Бузуу: %(user)s"
@@ -8481,8 +8481,8 @@ msgstr "Мугалимдин жаңы арызы"
 msgid "Новее"
 msgstr "Жаңыраак"
 
-msgid "Организатор олимпиады"
-msgstr "Олимпиаданын уюштуруучусу"
+msgid "Организатор соревнования"
+msgstr "Мелдештин уюштуруучусу"
 
 msgid "Повторов: %(count)d."
 msgstr "Кайталанды: %(count)d."
@@ -8511,17 +8511,17 @@ msgstr "Билдирмелер жок"
 msgid "Уведомления"
 msgstr "Билдирмелер"
 
-msgid "Уход со страницы олимпиады: %(detail)s."
-msgstr "Олимпиада барагынан чыгып кетти: %(detail)s."
+msgid "Уход со страницы соревнования: %(detail)s."
+msgstr "Мелдеш барагынан чыгып кетти: %(detail)s."
 
 msgid "Recorded: you left the olympiad page"
-msgstr "Жазылды: сиз олимпиаданын барагынан чыгып кеттиңиз"
+msgstr "Жазылды: сиз мелдештин барагынан чыгып кеттиңиз"
 
 msgid "Recorded: text pasted from outside"
 msgstr "Жазылды: сырттан текст коюлду"
 
 msgid "The jury will see this record. Stay on the olympiad page until the end of the round."
-msgstr "Калыстар бул жазууну көрөт. Тур бүткөнчө олимпиаданын барагынан чыкпаңыз."
+msgstr "Калыстар бул жазууну көрөт. Тур бүткөнчө мелдештин барагынан чыкпаңыз."
 
 msgid "Understood"
 msgstr "Түшүнүктүү"
@@ -8557,7 +8557,7 @@ msgid "%(user)s is already an organizer."
 msgstr "%(user)s буга чейин уюштуруучу."
 
 msgid "%(user)s is now an organizer of this olympiad."
-msgstr "%(user)s эми бул олимпиаданын уюштуруучусу."
+msgstr "%(user)s эми бул мелдештин уюштуруучусу."
 
 msgid "%(user)s is no longer an organizer."
 msgstr "%(user)s мындан ары уюштуруучу эмес."
@@ -8572,7 +8572,7 @@ msgid "All messages"
 msgstr "Бардык билдирүүлөр"
 
 msgid "Back to the olympiad"
-msgstr "Олимпиадага кайтуу"
+msgstr "Мелдешке кайтуу"
 
 msgid "Block"
 msgstr "Бөгөттөө"
@@ -8587,7 +8587,7 @@ msgid "Messages are closed for now"
 msgstr "Билдирүүлөр азырынча жабык"
 
 msgid "Messages are closed while you take part in an olympiad."
-msgstr "Олимпиадага катышып жатканда билдирүүлөр жабык."
+msgstr "Мелдешке катышып жатканда билдирүүлөр жабык."
 
 msgid "New message"
 msgstr "Жаңы билдирүү"
@@ -8659,7 +8659,7 @@ msgid "You cannot write to yourself."
 msgstr "Өзүңүзгө жаза албайсыз."
 
 msgid "Messages open when your round in «%(contest)s» ends."
-msgstr "Билдирүүлөр «%(contest)s» олимпиадасындагы туруңуз бүткөндө ачылат."
+msgstr "Билдирүүлөр «%(contest)s» мелдешиндеги туруңуз бүткөндө ачылат."
 
 msgid "You:"
 msgstr "Сиз:"
@@ -8689,7 +8689,7 @@ msgid "От кого"
 msgstr "Кимден"
 
 msgid "Here you will see answers to your requests and news about your olympiads."
-msgstr "Бул жерде арызыңызга жооптор жана олимпиадаларыңыз тууралуу жаңылыктар чыгат."
+msgstr "Бул жерде арызыңызга жооптор жана мелдештериңиз тууралуу жаңылыктар чыгат."
 
 
 
@@ -8697,22 +8697,22 @@ msgid "Open the profile of a user and press «Write» to start a dialog."
 msgstr "Колдонуучунун профилин ачып, кат алышууну баштоо үчүн «Жазуу» баскычын басыңыз."
 
 msgid "This is a training: nothing is recorded. The rules are the same as at a real olympiad."
-msgstr "Бул машыгуу: эч нерсе жазылбайт. Эрежелер чыныгы олимпиададагыдай."
+msgstr "Бул машыгуу: эч нерсе жазылбайт. Эрежелер чыныгы мелдештегидей."
 
 msgid "Stay on the olympiad page: leaving it for 30 seconds or longer brings up a reminder."
-msgstr "Олимпиаданын барагынан чыкпаңыз: 30 секунд же андан көпкө чыксаңыз, эскертме чыгат."
+msgstr "Мелдештин барагынан чыкпаңыз: 30 секунд же андан көпкө чыксаңыз, эскертме чыгат."
 
 msgid "Pasting 40 or more characters copied elsewhere into the editor brings up a reminder too."
 msgstr "Башка жерден көчүрүлгөн 40 же андан көп белгини редакторго чапташтырсаңыз, эскертме дагы чыгат."
 
 msgid "At a real olympiad the jury sees all this, and private messages are closed until the end of the round."
-msgstr "Чыныгы олимпиадада муну калыстар көрөт, ал эми жеке билдирүүлөр тур бүткөнгө чейин жабык."
+msgstr "Чыныгы мелдеште муну калыстар көрөт, ал эми жеке билдирүүлөр тур бүткөнгө чейин жабык."
 
 msgid "Private messages are closed until the end of your round."
 msgstr "Жеке билдирүүлөр туруңуз бүткөнгө чейин жабык."
 
 msgid "You left the olympiad page"
-msgstr "Сиз олимпиаданын барагынан чыгып кеттиңиз"
+msgstr "Сиз мелдештин барагынан чыгып кеттиңиз"
 
 msgid "Text copied elsewhere was pasted"
 msgstr "Башка жерден көчүрүлгөн текст чапташтырылды"
@@ -8754,13 +8754,13 @@ msgid "Все посылки"
 msgstr "Бардык жөнөтүүлөр"
 
 msgid "Are you sure you want to leave?"
-msgstr "Олимпиададан чыгасызбы?"
+msgstr "Мелдештен чыгасызбы?"
 
 msgid "You cannot come back to a virtual participation. You will have to start a new one."
 msgstr "Бул виртуалдык катышууга кайра кайтууга болбойт, жаңысын гана баштоого болот."
 
 msgid "Are you sure you want to join?"
-msgstr "Олимпиадага киресизби?"
+msgstr "Мелдешке киресизби?"
 
 msgid "Joining a contest starts your timer, after which it becomes unstoppable."
 msgstr "Убакыт киргенден баштап эсептелет, аны токтотууга болбойт."
@@ -8769,7 +8769,7 @@ msgid "Joining a contest for the first time starts your timer, after which it be
 msgstr "Убакыт киргенден баштап эсептелет, аны токтотууга болбойт."
 
 msgid "Joining this contest will leave %(contest)s."
-msgstr "«%(contest)s» олимпиадасынан чыгасыз."
+msgstr "«%(contest)s» мелдешинен чыгасыз."
 
 msgid "AC Rate"
 msgstr "AC пайызы"
@@ -8778,10 +8778,10 @@ msgid "Editorials"
 msgstr "Талдоолор"
 
 msgid "The scoreboard will be **hidden** for the entire duration of the contest."
-msgstr "Жыйынтык таблицасы олимпиада бүткөнгө чейин **жашырылат**."
+msgstr "Жыйынтык таблицасы мелдеш бүткөнгө чейин **жашырылат**."
 
 msgid "The scoreboard will be **hidden**, even after the contest is over."
-msgstr "Жыйынтык таблицасы олимпиада бүткөндөн кийин да **жашырылат**."
+msgstr "Жыйынтык таблицасы мелдеш бүткөндөн кийин да **жашырылат**."
 
 msgid "An **access code is required** to join the contest."
 msgstr "Катышуу үчүн **кирүү коду** керек."
@@ -8823,10 +8823,10 @@ msgid "This looks like source code. Comments are not for solutions. Post anyway?
 msgstr "Бул программанын кодуна окшош. Чечимдерди комментарийге жазышпайт. Баары бир жөнөтөсүзбү?"
 
 msgid "There are no scheduled contests at this time."
-msgstr "Пландалган олимпиадалар жок."
+msgstr "Пландалган мелдештер жок."
 
 msgid "There are no past contests."
-msgstr "Өткөн олимпиадалар жок."
+msgstr "Өткөн мелдештер жок."
 
 msgid "%(time_limit)s window"
 msgstr "чечүүгө %(time_limit)s"
@@ -8838,7 +8838,7 @@ msgid "%(time_limit)s window between %(start_time)s and %(end_time)s"
 msgstr "Чечүүгө %(time_limit)s, кирүүгө болот: %(start_time)s – %(end_time)s"
 
 msgid "You cannot join this contest."
-msgstr "Бул олимпиадага кирүүгө болбойт."
+msgstr "Бул мелдешке кирүүгө болбойт."
 
 msgid "Please enter your access code:"
 msgstr "Кирүү коду:"
@@ -8847,7 +8847,7 @@ msgid "Invalid access code."
 msgstr "Кирүү коду туура эмес."
 
 msgid "Enter a new key for the cloned contest:"
-msgstr "Жаңы олимпиаданын ачкычы:"
+msgstr "Жаңы мелдештин ачкычы:"
 
 msgid "Clone!"
 msgstr "Клондоо"
@@ -8918,8 +8918,8 @@ msgstr "Бул коопсуздук ачкычын өчүрөсүзбү?"
 msgid "Объявление для всех"
 msgstr "Баарына жарыя"
 
-msgid "Вся олимпиада"
-msgstr "Бүт олимпиада"
+msgid "Всё соревнование"
+msgstr "Бүт мелдеш"
 
 msgid "Опубликовать"
 msgstr "Жарыялоо"
@@ -9081,19 +9081,19 @@ msgid "MOSS contest"
 msgstr "MOSS аркылуу текшерүү"
 
 msgid "Are you sure you want to MOSS the contest?"
-msgstr "Олимпиаданы MOSS аркылуу текшересизби?"
+msgstr "Мелдешти MOSS аркылуу текшересизби?"
 
 msgid "Are you sure you want to delete the MOSS results?"
 msgstr "MOSS жыйынтыктарын өчүрөсүзбү?"
 
 msgid "Alternatively, the following classes may access this contest:"
-msgstr "Олимпиада ошондой эле бул класстарга жеткиликтүү:"
+msgstr "Мелдеш ошондой эле бул класстарга жеткиликтүү:"
 
 msgid "Only the following classes may access this contest:"
-msgstr "Олимпиада бул класстарга гана жеткиликтүү:"
+msgstr "Мелдеш бул класстарга гана жеткиликтүү:"
 
 msgid "Only the following organizations may access this contest:"
-msgstr "Олимпиада бул уюмдарга гана жеткиликтүү:"
+msgstr "Мелдеш бул уюмдарга гана жеткиликтүү:"
 
 msgid "Additionally, only the following organizations may access this contest:"
 msgstr "Мындан тышкары, бул уюмдарга гана:"
@@ -9122,14 +9122,14 @@ msgstr "Биринчи маселени чечкенден кийин тикет
 msgid "Your account is muted."
 msgstr "Сизге убактылуу жазууга тыюу салынган."
 
-msgid "Олимпиады"
-msgstr "Олимпиадалар"
+msgid "Соревнования"
+msgstr "Мелдештер"
 
 msgid "Идёт сейчас"
 msgstr "Азыр жүрүп жатат"
 
-msgid "Ближайшая открытая олимпиада"
-msgstr "Жакынкы ачык олимпиада"
+msgid "Ближайшее открытое соревнование"
+msgstr "Жакынкы ачык мелдеш"
 
 msgid "До конца"
 msgstr "Аягына чейин"
@@ -9140,11 +9140,11 @@ msgstr "Башталганга чейин"
 msgid "дн."
 msgstr "күн"
 
-msgid "Перейти к олимпиаде"
-msgstr "Олимпиадага өтүү"
+msgid "Перейти к соревнованию"
+msgstr "Мелдешке өтүү"
 
-msgid "Страница олимпиады"
-msgstr "Олимпиаданын барагы"
+msgid "Страница соревнования"
+msgstr "Мелдештин барагы"
 
 msgid "Зарегистрироваться"
 msgstr "Катталуу"
@@ -9167,14 +9167,14 @@ msgstr "Азырынча машыгуулар жок."
 msgid "Расписание"
 msgstr "Жүгүртмө"
 
-msgid "Прошедшие олимпиады"
-msgstr "Өткөн олимпиадалар"
+msgid "Прошедшие соревнования"
+msgstr "Өткөн мелдештер"
 
-msgid "Прошедших олимпиад пока нет."
-msgstr "Азырынча өткөн олимпиадалар жок."
+msgid "Прошедших соревнований пока нет."
+msgstr "Азырынча өткөн мелдештер жок."
 
-msgid "Все олимпиады"
-msgstr "Бардык олимпиадалар"
+msgid "Все соревнования"
+msgstr "Бардык мелдештер"
 
 msgid "Invalid request."
 msgstr "Туура эмес суроо-талап."
@@ -9318,7 +9318,7 @@ msgid "You are barred from submitting to this problem."
 msgstr "Сизге бул маселеге чечим жөнөтүүгө тыюу салынган."
 
 msgid "You are barred from joining this olympiad."
-msgstr "Сизге бул олимпиадага катышууга тыюу салынган."
+msgstr "Сизге бул мелдешке катышууга тыюу салынган."
 
 msgid "You cannot submit to this problem."
 msgstr "Бул маселеге чечим жөнөтүүгө болбойт."
@@ -9333,25 +9333,25 @@ msgid "You submitted too many submissions."
 msgstr "Жөнөтүүлөр өтө көп. Бир аз күтө туруңуз."
 
 msgid "Could not find a contest with the key \"%s\"."
-msgstr "«%s» олимпиадасы табылган жок."
+msgstr "«%s» мелдеши табылган жок."
 
 msgid "Access to contest \"%s\" denied"
-msgstr "«%s» олимпиадасына кирүү жок"
+msgstr "«%s» мелдешине кирүү жок"
 
 msgid "\"%s\" is not currently ongoing."
-msgstr "«%s» олимпиадасы азыр жүрүп жаткан жок."
+msgstr "«%s» мелдеши азыр жүрүп жаткан жок."
 
 msgid "Enter access code for \"%s\""
 msgstr "Кирүү коду: %s"
 
 msgid "You are not in contest \"%s\"."
-msgstr "Сиз «%s» олимпиадасына катышкан жоксуз."
+msgstr "Сиз «%s» мелдешине катышкан жоксуз."
 
 msgid "Cannot enter"
 msgstr "Кирүүгө болбойт"
 
 msgid "You are not able to join this contest."
-msgstr "Бул олимпиадага кирүүгө болбойт."
+msgstr "Бул мелдешке кирүүгө болбойт."
 
 msgid "Editorial for {0}"
 msgstr "{0} маселесинин талдоосу"
@@ -12075,3 +12075,12 @@ msgstr "Упай маселе толук чечилгенде гана бери�
 
 msgid "A problem loses points with time and with every wrong try before the solution, but keeps at least %d%% of them."
 msgstr "Маселенин упайы убакыт өткөн сайын жана чечилгенге чейинки ар бир туура эмес аракет үчүн азаят, бирок %d%% кем эмес калат."
+
+msgid "Создать соревнование"
+msgstr "Мелдеш түзүү"
+
+msgid "Соревнования на сайте"
+msgstr "Сайттагы мелдештер"
+
+msgid "Сообщать о новых соревнованиях"
+msgstr "Жаңы мелдештер тууралуу кабарлоо"
