@@ -14514,3 +14514,15 @@ msgstr "You left the contest page"
 
 msgid "Leaving the olympiad page for 30 seconds or longer and pasting code copied elsewhere only bring up a reminder here."
 msgstr "Leaving the contest page for 30 seconds or longer and pasting code copied elsewhere only bring up a reminder here."
+
+msgid "Пин-код"
+msgstr "PIN"
+
+msgid "Пин-код для записи"
+msgstr "Enrolment PIN"
+
+msgid "Неверный пин-код."
+msgstr "Wrong PIN."
+
+msgid "Слишком много попыток. Попробуйте позже."
+msgstr "Too many tries. Try again later."

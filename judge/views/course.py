@@ -167,7 +167,29 @@ def course_detail(request, key):
         'grades_hidden': gradebook.marks_hidden(course),
         'can_copy': can_edit, 'can_delete': course.can_delete(request.user),
         'enrollment_open': course_rules.enrollment_open(course),
+        'pin_needed': bool(course_rules.enroll_pin(course)) and not can_edit,
     })
+
+
+PIN_TRIES = 10            # wrong PINs a user may type ...
+PIN_WINDOW = 15 * 60      # ... in this many seconds
+
+
+def pin_refusal(request, course):
+    """Why a newcomer may not enrol with the PIN they typed; None when they may. The course team needs no PIN."""
+    if not course_rules.enroll_pin(course) or course.can_edit(request.user):
+        return None
+    key = 'course-pin:%d:%d' % (course.id, request.user.id)
+    if cache.get(key, 0) >= PIN_TRIES:
+        return _('Слишком много попыток. Попробуйте позже.')
+    if course_rules.pin_matches(course, request.POST.get('pin')):
+        return None
+    cache.add(key, 0, PIN_WINDOW)
+    try:
+        cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, PIN_WINDOW)
+    return _('Неверный пин-код.')
 
 
 @login_required
@@ -179,8 +201,12 @@ def enroll(request, key):
         return blocked
     if course.status != Course.PUBLISHED:
         return message(request, _('Курс ещё не опубликован.'), reverse('course_detail', args=[key]))
-    if get_enrollment(request, course) is None and not course_rules.enrollment_open(course):
-        return message(request, _('Запись на курс закрыта.'), reverse('course_detail', args=[key]))
+    if get_enrollment(request, course) is None:
+        if not course_rules.enrollment_open(course):
+            return message(request, _('Запись на курс закрыта.'), reverse('course_detail', args=[key]))
+        refusal = pin_refusal(request, course)
+        if refusal:
+            return message(request, refusal, reverse('course_detail', args=[key]), status=403)
     with transaction.atomic():
         _enrollment, created = CourseEnrollment.objects.get_or_create(course=course, profile=request.profile)
         if created:

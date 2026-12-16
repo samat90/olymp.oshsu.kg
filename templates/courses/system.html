@@ -97,6 +97,7 @@
                     <div class="co-field"><label for="s-from">{{ _('Начало записи') }}</label><input id="s-from" class="co-input" type="date" name="enroll_from" value="{{ options.get('enroll_from', '') }}"></div>
                     <div class="co-field"><label for="s-until">{{ _('Конец записи') }}</label><input id="s-until" class="co-input" type="date" name="enroll_until" value="{{ options.get('enroll_until', '') }}"></div>
                 </div>
+                <div class="co-field"><label for="s-pin">{{ _('Пин-код для записи') }}</label><input id="s-pin" class="co-input" name="enroll_pin" maxlength="20" autocomplete="off" value="{{ options.get('enroll_pin', '') }}"></div>
                 {{ save_button() }}
             </form>
             <section class="co-panel co-form">

@@ -8893,5 +8893,9 @@
   "A problem loses points with time and with every wrong try before the solution, but keeps at least %d%% of them.": {"ru": "Задача теряет баллы со временем и за каждую неверную попытку до решения, но сохраняет не меньше %d%%.", "ky": "Маселенин упайы убакыт өткөн сайын жана чечилгенге чейинки ар бир туура эмес аракет үчүн азаят, бирок %d%% кем эмес калат.", "en": "A problem loses points with time and with every wrong try before the solution, but keeps at least %d%% of them."},
   "Создать соревнование": {"en": "Create a contest", "ky": "Мелдеш түзүү"},
   "Соревнования на сайте": {"en": "Contests on the site", "ky": "Сайттагы мелдештер"},
-  "Сообщать о новых соревнованиях": {"en": "Tell me about new contests", "ky": "Жаңы мелдештер тууралуу кабарлоо"}
+  "Сообщать о новых соревнованиях": {"en": "Tell me about new contests", "ky": "Жаңы мелдештер тууралуу кабарлоо"},
+  "Пин-код": {"en": "PIN", "ky": "Пин-код"},
+  "Пин-код для записи": {"en": "Enrolment PIN", "ky": "Жазылуу үчүн пин-код"},
+  "Неверный пин-код.": {"en": "Wrong PIN.", "ky": "Пин-код туура эмес."},
+  "Слишком много попыток. Попробуйте позже.": {"en": "Too many tries. Try again later.", "ky": "Аракет өтө көп. Кийинчерээк кайталаңыз."}
 }

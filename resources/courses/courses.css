@@ -51,6 +51,7 @@
 .co-area-code { font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
 .co-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
 .co-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.co-pin { width: 150px; letter-spacing: 2px; }
 .co-panel { background: var(--ui-surface, #fff); border: 1px solid var(--ui-border); border-radius: 14px; padding: 16px 18px;
     box-shadow: var(--ui-shadow, none); margin-bottom: 14px; }
 .co-panel > .co-h2:first-child { margin-top: 0; }

@@ -53,7 +53,7 @@
                 <p class="co-muted"><i class="fa fa-lock"></i> {{ _('Запись на курс закрыта.') }}</p>
             {% elif course.status == 'published' and not course.is_hidden %}
                 {% if request.user.is_authenticated %}
-                    <form method="post" action="{{ url('course_enroll', course.key) }}">{% csrf_token %}<button class="co-btn co-btn-primary co-btn-lg" type="submit" {% if closed and not can_edit %}disabled{% endif %}>{{ _('Записаться') }}</button></form>
+                    <form method="post" action="{{ url('course_enroll', course.key) }}" class="co-row">{% csrf_token %}{% if pin_needed %}<input class="co-input co-pin" name="pin" maxlength="20" inputmode="numeric" autocomplete="off" required placeholder="{{ _('Пин-код') }}" aria-label="{{ _('Пин-код') }}">{% endif %}<button class="co-btn co-btn-primary co-btn-lg" type="submit" {% if closed and not can_edit %}disabled{% endif %}>{{ _('Записаться') }}</button></form>
                 {% else %}
                     <a class="co-btn co-btn-primary co-btn-lg" href="{{ url('auth_login') }}?next={{ request.get_full_path()|urlencode }}">{{ _('Войти и записаться') }}</a>
                 {% endif %}

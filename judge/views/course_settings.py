@@ -83,7 +83,7 @@ def save_access(request, course):
         course.access = post['access']
     course.organization = organization_for(request, course) if course.access == Course.ORG else None
     options = {key: value for key, value in course.options.items()
-               if key not in ('enroll_open', 'enroll_from', 'enroll_until')}
+               if key not in ('enroll_open', 'enroll_from', 'enroll_until', 'enroll_pin')}
     if not checked(request, 'enroll_open'):
         options['enroll_open'] = False
     for key in ('enroll_from', 'enroll_until'):
@@ -92,6 +92,9 @@ def save_access(request, course):
             if course_rules.read_date(raw) is None:
                 raise EditError(_('Неверная дата.'))
             options[key] = raw
+    pin = course_rules.clean_pin(post.get('enroll_pin'))
+    if pin:
+        options['enroll_pin'] = pin
     course.options = options
     course.save(update_fields=['access', 'organization', 'options', 'updated'])
 

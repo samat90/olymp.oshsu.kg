@@ -5,6 +5,7 @@ default attempts are not limited. Course values live in Course.options, module a
 `rules`, step values in CourseBlock.data.
 """
 import datetime
+import hmac
 
 from django.utils import timezone
 
@@ -87,6 +88,25 @@ def enrollment_open(course, today=None):
     today = today or timezone.localdate()
     start, end = read_date(options.get('enroll_from')), read_date(options.get('enroll_until'))
     return (start is None or start <= today) and (end is None or today <= end)
+
+
+PIN_MAX = 20
+
+
+def clean_pin(value):
+    """A PIN as typed, without spaces; at most PIN_MAX characters."""
+    return ''.join(str(value or '').split())[:PIN_MAX]
+
+
+def enroll_pin(course):
+    """The PIN a newcomer types to enrol; '' when the course has none."""
+    pin = (course.options if isinstance(course.options, dict) else {}).get('enroll_pin')
+    return pin if isinstance(pin, str) else ''
+
+
+def pin_matches(course, value):
+    pin = enroll_pin(course)
+    return not pin or hmac.compare_digest(clean_pin(value).encode(), pin.encode())
 
 
 def comments_on(course):

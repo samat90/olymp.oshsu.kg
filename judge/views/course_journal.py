@@ -17,7 +17,7 @@ from django.views.decorators.http import require_POST
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseMark, CourseWork
 from judge.utils import course_grader, course_logic as logic, course_rules, feedback, gradebook
 from judge.utils.excel import safe_cell
-from judge.views.course import get_course, get_enrollment, guard_write, message
+from judge.views.course import get_course, get_enrollment, guard_write, message, pin_refusal
 from judge.views.course_edit import number, student_rows
 
 JOURNAL_PAGE = 60
@@ -79,6 +79,9 @@ def join(request, code):
         group = ' '.join(request.POST.get('group', '').split())[:30]
         if enrollment is None and not course_rules.enrollment_open(course):
             return message(request, _('Запись на курс закрыта.'))
+        refusal = pin_refusal(request, course) if enrollment is None else None
+        if refusal:
+            return message(request, refusal, reverse('course_join', args=[code]), status=403)
         with transaction.atomic():
             enrollment, created = CourseEnrollment.objects.get_or_create(course=course, profile=request.profile)
             if created:
@@ -90,6 +93,7 @@ def join(request, code):
         'title': course.title, 'course': course, 'enrollment': enrollment,
         'group': ' '.join(request.GET.get('g', '').split())[:30],
         'name': logic.full_name(request.user),
+        'pin_needed': bool(course_rules.enroll_pin(course)) and not course.can_edit(request.user),
     })
 
 
