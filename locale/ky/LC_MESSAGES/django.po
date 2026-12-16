@@ -17916,3 +17916,39 @@ msgstr "маселенин тести"
 
 msgid "problem test cases"
 msgstr "маселелердин тесттери"
+
+msgid "January"
+msgstr "январь"
+
+msgid "February"
+msgstr "февраль"
+
+msgid "March"
+msgstr "март"
+
+msgid "April"
+msgstr "апрель"
+
+msgid "May"
+msgstr "май"
+
+msgid "June"
+msgstr "июнь"
+
+msgid "July"
+msgstr "июль"
+
+msgid "August"
+msgstr "август"
+
+msgid "September"
+msgstr "сентябрь"
+
+msgid "October"
+msgstr "октябрь"
+
+msgid "November"
+msgstr "ноябрь"
+
+msgid "December"
+msgstr "декабрь"

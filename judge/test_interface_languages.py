@@ -11,6 +11,7 @@ from django.conf import settings
 from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
+from django.utils.dateformat import format as date_format
 from django.utils.translation import trans_real
 
 from judge.models.tests.util import create_user
@@ -112,6 +113,11 @@ class CatalogTest(CatalogsAsOnServer, SimpleTestCase):
                 self.assertEqual(olympiads.page_date_label(moment), text)
         with translation.override('ky'):
             self.assertNotIn('января', olympiads.page_date_label(moment))
+
+    def test_kyrgyz_dates_have_lowercase_months(self):
+        with translation.override('ky'):
+            text = date_format(datetime(2026, 4, 28, 3, 0), translation.gettext('N j, Y, g:i a'))
+        self.assertEqual(text, '28-апрель 2026, 3:00')
 
 
 @AS_ON_SERVER

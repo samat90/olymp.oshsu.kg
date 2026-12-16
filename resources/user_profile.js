@@ -1,5 +1,6 @@
 // Submission activity on the profile page: a GitHub-like grid, one column per week, Monday on top.
 function init_submission_table($, submission_activity, metadata, language_code) {
+    language_code = date_locale(language_code);
     var activity_levels = 5;
     var current_year = new Date().getFullYear();
     var $div = $('#submission-activity');

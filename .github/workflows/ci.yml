@@ -78,6 +78,8 @@ jobs:
         run: node scripts/dev/test_compiler_language.js
       - name: Capital first letters in name fields
         run: node scripts/dev/test_name_case.js
+      - name: Times and dates in Kyrgyz
+        run: node scripts/dev/test_date_locale.js
       - name: New Year snow
         run: node scripts/dev/test_new_year.js
       - name: Django system check

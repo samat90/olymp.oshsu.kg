@@ -200,18 +200,39 @@ function count_down(label) {
     }, 1000);
 }
 
+// Some browsers have no Kyrgyz dates and would show them in English.
+// Kyrgyz month names are the Russian ones, so Russian is the closer fallback.
+function date_locale(language_code) {
+    try {
+        if (Intl.DateTimeFormat.supportedLocalesOf([language_code]).length) return language_code;
+    } catch (e) {
+    }
+    return language_code === 'ky' ? 'ru' : language_code;
+}
+
+var KY_TIME_UNITS = {
+    second: ['секунд', 'секунддан'], minute: ['мүнөт', 'мүнөттөн'],
+    hour: ['саат', 'сааттан'], day: ['күн', 'күндөн']
+};
+
 function set_date_locale(language_code) {
     if (typeof Intl !== 'undefined' && !!Intl.RelativeTimeFormat && !!Math.trunc) {
         var rtf = new Intl.RelativeTimeFormat(language_code);
+        var own_ky = language_code === 'ky' && !Intl.RelativeTimeFormat.supportedLocalesOf(['ky']).length;
+        var format = function (amount, unit) {
+            if (!own_ky) return rtf.format(amount, unit);
+            var words = KY_TIME_UNITS[unit];
+            return amount <= 0 ? -amount + ' ' + words[0] + ' мурун' : amount + ' ' + words[1] + ' кийин';
+        };
         window.format_ms = function (amount) {
             amount = Math.trunc(amount / 1000); // seconds
-            if (Math.abs(amount) < 120) return rtf.format(amount, 'second');
+            if (Math.abs(amount) < 120) return format(amount, 'second');
             amount = Math.trunc(amount / 60);   // minutes
-            if (Math.abs(amount) < 180) return rtf.format(amount, 'minute');
+            if (Math.abs(amount) < 180) return format(amount, 'minute');
             amount = Math.trunc(amount / 60);   // hours
-            if (Math.abs(amount) < 48) return rtf.format(amount, 'hour');
+            if (Math.abs(amount) < 48) return format(amount, 'hour');
             amount = Math.trunc(amount / 24);   // days
-            if (Math.abs(amount) < 100) return rtf.format(amount, 'day');
+            if (Math.abs(amount) < 100) return format(amount, 'day');
             return '';          // beyond 100 days, use absolute time
         };
     } else {
