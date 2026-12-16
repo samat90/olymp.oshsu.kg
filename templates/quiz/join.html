@@ -50,6 +50,7 @@
     <p class="qz-join-foot"><a href="{{ url('quiz_catalog') }}">{{ _('Каталог викторин') }}</a></p>
 </div>
 {% if step == 'nick' %}
+{% include "quiz/i18n.html" %}
 <script src="{{ static('quiz/avatars.js') }}?v={{ STATIC_VERSION }}"></script>
 <script>
 (function () {

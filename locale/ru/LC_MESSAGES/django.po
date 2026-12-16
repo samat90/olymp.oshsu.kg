@@ -3216,7 +3216,7 @@ msgstr "Нет такой организации"
 #: judge/views/organization.py:54
 #, python-format
 msgid "Could not find an organization with the key \"%s\"."
-msgstr ""
+msgstr "Организация с ключом «%s» не найдена."
 
 #: judge/views/organization.py:57
 msgid "Could not find such organization."
@@ -3712,7 +3712,7 @@ msgstr "Нет такого пользователя"
 #: judge/views/user.py:83
 #, python-format
 msgid "No user handle \"%s\"."
-msgstr ""
+msgstr "Пользователь «%s» не найден."
 
 #: judge/views/user.py:87
 msgid "My account"
@@ -8884,3 +8884,273 @@ msgstr "Баллы дают только за полностью решённу�
 
 msgid "A problem loses points with time and with every wrong try before the solution, but keeps at least %d%% of them."
 msgstr "Задача теряет баллы со временем и за каждую неверную попытку до решения, но сохраняет не меньше %d%%."
+
+msgid "Test data"
+msgstr "Тесты"
+
+#, python-format
+msgid "%d user was banned."
+msgid_plural "%d users were banned."
+msgstr[0] "Заблокировано пользователей: %d."
+msgstr[1] "Заблокировано пользователей: %d."
+msgstr[2] "Заблокировано пользователей: %d."
+msgstr[3] "Заблокировано пользователей: %d."
+
+#, python-format
+msgid "%d user was muted."
+msgid_plural "%d users were muted."
+msgstr[0] "Пользователей без права писать: %d."
+msgstr[1] "Пользователей без права писать: %d."
+msgstr[2] "Пользователей без права писать: %d."
+msgstr[3] "Пользователей без права писать: %d."
+
+msgid "Deactivate users"
+msgstr "Отключить пользователей"
+
+msgid "Mute users"
+msgstr "Запретить писать"
+
+msgid "You do not have permission to deactivate users."
+msgstr "У вас нет права отключать пользователей."
+
+msgid "Codeforces"
+msgstr "Codeforces"
+
+#, python-format
+msgid "%s B"
+msgstr "%s Б"
+
+#, python-format
+msgid "%s GB"
+msgstr "%s ГБ"
+
+#, python-format
+msgid "%s KB"
+msgstr "%s КБ"
+
+#, python-format
+msgid "%s MB"
+msgstr "%s МБ"
+
+#, python-format
+msgid "%s PB"
+msgstr "%s ПБ"
+
+#, python-format
+msgid "%s TB"
+msgstr "%s ТБ"
+
+#, python-format
+msgid "%sB"
+msgstr "%sБ"
+
+#, python-format
+msgid "%sG"
+msgstr "%sГ"
+
+#, python-format
+msgid "%sK"
+msgstr "%sК"
+
+#, python-format
+msgid "%sM"
+msgstr "%sМ"
+
+#, python-format
+msgid "%sP"
+msgstr "%sП"
+
+#, python-format
+msgid "%sT"
+msgstr "%sТ"
+
+msgid "Override performance ceiling of contest"
+msgstr "Переопределить потолок результативности соревнования"
+
+msgid "Overrides the performance_ceiling parameter used in computing ratings. Do not modify unless you know what you're doing!"
+msgstr "Заменяет параметр performance_ceiling при расчёте рейтинга. Не меняйте без необходимости!"
+
+msgid "Rate users even if they make no submissions."
+msgstr "Учитывать в рейтинге и тех, кто ничего не отправил."
+
+msgid "announcement of the jury"
+msgstr "объявление жюри"
+
+msgid "answered at"
+msgstr "время ответа"
+
+msgid "answered by"
+msgstr "кто ответил"
+
+msgid "asked at"
+msgstr "время вопроса"
+
+msgid "contest question"
+msgstr "вопрос по соревнованию"
+
+msgid "contest questions"
+msgstr "вопросы по соревнованию"
+
+msgid "performance ceiling override"
+msgstr "потолок результативности"
+
+msgid "visible to all participants"
+msgstr "видно всем участникам"
+
+msgid "AI checks written work"
+msgstr "ИИ проверяет письменные работы"
+
+msgid "automatic mode"
+msgstr "автоматический режим"
+
+msgid "block"
+msgstr "блок"
+
+msgid "checked by AI"
+msgstr "проверено ИИ"
+
+msgid "class or group"
+msgstr "класс или группа"
+
+msgid "course kind"
+msgstr "вид курса"
+
+msgid "course material"
+msgstr "материал курса"
+
+msgid "course materials"
+msgstr "материалы курса"
+
+msgid "enrollment"
+msgstr "запись на курс"
+
+msgid "grading system"
+msgstr "система оценивания"
+
+msgid "image"
+msgstr "изображение"
+
+msgid "invitation code"
+msgstr "код приглашения"
+
+msgid "journal mark"
+msgstr "оценка в журнале"
+
+msgid "journal marks"
+msgstr "оценки в журнале"
+
+msgid "kind of work"
+msgstr "вид работы"
+
+msgid "lessons"
+msgstr "уроки"
+
+msgid "mark"
+msgstr "оценка"
+
+msgid "marks on the certificate"
+msgstr "оценки в сертификате"
+
+msgid "quarter or semester"
+msgstr "четверть или семестр"
+
+msgid "review"
+msgstr "отзыв"
+
+msgid "submitted"
+msgstr "сдано"
+
+msgid "teachers"
+msgstr "преподаватели"
+
+msgid "AI usage"
+msgstr "использование ИИ"
+
+msgid "generations"
+msgstr "генерации"
+
+msgid "\"all handed in\" sent"
+msgstr "«все сдали» отправлено"
+
+msgid "question times"
+msgstr "время вопросов"
+
+msgid "Create private problems"
+msgstr "Создавать закрытые задачи"
+
+msgid "Optional. A PDF file of the statement, up to 10 MB."
+msgstr "Необязательно. PDF-файл условия, до 10 МБ."
+
+msgid "PDF statement"
+msgstr "Условие в PDF"
+
+msgid "Problem numbers cannot be changed."
+msgstr "Номер задачи изменить нельзя."
+
+msgid "Problem numbers must contain exactly six digits."
+msgstr "Номер задачи должен состоять ровно из шести цифр."
+
+msgid "The six-digit problem number range is exhausted."
+msgstr "Шестизначные номера задач закончились."
+
+msgid "This problem number is reserved by an old URL."
+msgstr "Этот номер занят старой ссылкой."
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "Instagram"
+msgstr "Instagram"
+
+msgid "Telegram"
+msgstr "Telegram"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "PIN"
+msgstr "PIN"
+
+msgid "game"
+msgstr "игра"
+
+msgid "place"
+msgstr "место"
+
+msgid "Archive any submission"
+msgstr "Архивировать любую посылку"
+
+msgid "is archived"
+msgstr "в архиве"
+
+msgid "teacher problem"
+msgstr "задача преподавателя"
+
+msgid "teacher problems"
+msgstr "задачи преподавателей"
+
+msgid "Learning"
+msgstr "Обучение"
+
+#, python-format
+msgid "This site is powered by Markdown. For full documentation, <a href=\"%(doc_url)s\" target=\"_blank\">click here</a>."
+msgstr "Сайт использует Markdown. Полная документация — <a href=\"%(doc_url)s\" target=\"_blank\">здесь</a>."
+
+#, python-format
+msgid "No users registered as `%(username)s` or user is unactived."
+msgstr "Пользователь `%(username)s` не найден или не активирован."
+
+msgid "Validation Failed for field `username`"
+msgstr "Ошибка проверки поля `username`"
+
+msgid "APIs & Services → Credentials → Create credentials → OAuth client ID → Web application."
+msgstr "APIs & Services → Credentials → Create credentials → OAuth client ID → Web application."
+
+msgid "Authorized redirect URI:"
+msgstr "Разрешённый URI перенаправления:"
+
+msgid "Archive locked submissions:"
+msgstr "Архивировать заблокированные посылки:"
+
+msgid "Archived"
+msgstr "В архиве"

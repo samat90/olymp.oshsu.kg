@@ -28,7 +28,7 @@
                     <label class="st-field">{{ _('Неудачных посылок') }}<input class="st-input" type="number" min="0" max="100" name="{{ row.prefix }}fails" placeholder="{{ row.fails }}"></label>
                     <label class="st-field">{{ _('или минут после первой') }}<input class="st-input" type="number" min="0" name="{{ row.prefix }}minutes"></label>
                 </div>
-                <textarea class="st-area" name="{{ row.prefix }}text" rows="3" maxlength="20000" aria-label="{{ _('Текст') }}" placeholder="Markdown, ~формулы~"></textarea>
+                <textarea class="st-area" name="{{ row.prefix }}text" rows="3" maxlength="20000" aria-label="{{ _('Текст') }}" placeholder="{{ _('Markdown, ~формулы~') }}"></textarea>
             </div>
         {% endfor %}
         <div class="st-actions"><button type="submit" class="st-btn st-btn-primary">{{ _('Сохранить') }}</button></div>

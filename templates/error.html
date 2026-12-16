@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ LANGUAGE_CODE or 'ru' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ошибка {{ code }} — OshSU Olymp</title>
+    <title>{{ _('Ошибка') }} {{ code }} — OshSU Olymp</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: #f5f5f5; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
@@ -18,9 +18,9 @@
 <body>
     <div class="container">
         <div class="code">{{ code }}</div>
-        <h1>Произошла ошибка</h1>
+        <h1>{{ _('Произошла ошибка') }}</h1>
         <p>{{ description }}</p>
-        <a href="/">На главную</a>
+        <a href="/">{{ _('На главную') }}</a>
     </div>
 </body>
 </html>

@@ -13,7 +13,7 @@ from django.db.models.functions import Coalesce, Now
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import get_language, gettext_lazy as _
 
 from judge.fulltext import SearchQuerySet
 from judge.models.profile import Organization, Profile
@@ -22,7 +22,7 @@ from judge.user_translations import gettext as user_gettext
 from judge.utils.statement_pdf import statement_pdf_name, statement_pdf_storage, validate_pdf
 
 __all__ = ['ProblemGroup', 'ProblemType', 'Problem', 'ProblemTranslation', 'ProblemClarification', 'License',
-           'Solution', 'SubmissionSourceAccess', 'TranslatedProblemQuerySet']
+           'Solution', 'SubmissionSourceAccess', 'TranslatedProblemQuerySet', 'taxon_label']
 
 
 def disallowed_characters_validator(text):
@@ -37,7 +37,25 @@ def numeric_problem_code_validator(value):
         raise ValidationError(_('Problem numbers must contain exactly six digits.'))
 
 
-class ProblemType(models.Model):
+def taxon_label(full_name, name='', full_name_ky='', full_name_en=''):
+    """A topic or category name in the language of the page; Russian when it has no translation."""
+    own = {'ky': full_name_ky, 'en': full_name_en}.get((get_language() or '').split('-')[0])
+    return own or user_gettext(full_name or name)
+
+
+class TaxonNames(models.Model):
+    full_name_ky = models.CharField(max_length=100, blank=True, verbose_name=_('Название на кыргызском'))
+    full_name_en = models.CharField(max_length=100, blank=True, verbose_name=_('Название на английском'))
+
+    @property
+    def label(self):
+        return taxon_label(self.full_name, self.name, self.full_name_ky, self.full_name_en)
+
+    class Meta:
+        abstract = True
+
+
+class ProblemType(TaxonNames):
     name = models.CharField(max_length=20, verbose_name=_('problem category ID'), unique=True)
     full_name = models.CharField(max_length=100, verbose_name=_('problem category name'))
 
@@ -50,7 +68,7 @@ class ProblemType(models.Model):
         verbose_name_plural = _('problem types')
 
 
-class ProblemGroup(models.Model):
+class ProblemGroup(TaxonNames):
     name = models.CharField(max_length=20, verbose_name=_('problem group ID'), unique=True)
     full_name = models.CharField(max_length=100, verbose_name=_('problem group name'))
 
@@ -204,7 +222,7 @@ class Problem(models.Model):
 
     @cached_property
     def types_list(self):
-        return [user_gettext(problem_type.full_name or problem_type.name) for problem_type in self.types.all()]
+        return [problem_type.label for problem_type in self.types.all()]
 
     def languages_list(self):
         return self.allowed_languages.values_list('common_name', flat=True).distinct().order_by('common_name')

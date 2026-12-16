@@ -22,3 +22,55 @@ msgstr "Ооба"
 
 msgid "No"
 msgstr "Жок"
+
+msgid "Vote on problem points"
+msgstr "Татаалдыгын баалоо"
+
+#, javascript-format
+msgid "Unable to delete vote: %s"
+msgstr "Добушту өчүрүүгө болбоду: %s"
+
+#, javascript-format
+msgid "Edit points vote (%s)"
+msgstr "Добушту өзгөртүү (%s)"
+
+#, javascript-format
+msgid "Unable to cast vote: %s"
+msgstr "Добуш берүүгө болбоду: %s"
+
+msgid "Number of votes for this point value"
+msgstr "Бул упайга берилген добуштар"
+
+#, javascript-format
+msgid "%(sel)s of %(cnt)s selected"
+msgid_plural "%(sel)s of %(cnt)s selected"
+msgstr[0] "%(cnt)s ичинен %(sel)s тандалды"
+
+msgctxt "time format with day"
+msgid "%d day %h:%m:%s"
+msgid_plural "%d days %h:%m:%s"
+msgstr[0] "%d күн %h:%m:%s"
+
+msgctxt "time format without day"
+msgid "%h:%m:%s"
+msgstr "%h:%m:%s"
+
+#, javascript-format
+msgid "%(cnt)d total submission"
+msgid_plural "%(cnt)d total submissions"
+msgstr[0] "Бардыгы %(cnt)d жөнөтүү"
+
+#, javascript-format
+msgid "%(cnt)d submission in the last year"
+msgid_plural "%(cnt)d submissions in the last year"
+msgstr[0] "Акыркы жылда %(cnt)d жөнөтүү"
+
+#, javascript-format
+msgid "%(cnt)d submission in %(year)d"
+msgid_plural "%(cnt)d submissions in %(year)d"
+msgstr[0] "%(year)d-жылы %(cnt)d жөнөтүү"
+
+#, javascript-format
+msgid "%(cnt)d submission on %(date)s"
+msgid_plural "%(cnt)d submissions on %(date)s"
+msgstr[0] "%(date)s: %(cnt)d жөнөтүү"

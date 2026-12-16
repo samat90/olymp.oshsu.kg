@@ -16,7 +16,8 @@ class ProblemGroupForm(ModelForm):
 
 
 class ProblemGroupAdmin(admin.ModelAdmin):
-    fields = ('name', 'full_name', 'problems')
+    list_display = ('full_name', 'full_name_ky', 'full_name_en', 'name')
+    fields = ('name', 'full_name', 'full_name_ky', 'full_name_en', 'problems')
     form = ProblemGroupForm
 
     def save_model(self, request, obj, form, change):
@@ -39,7 +40,8 @@ class ProblemTypeForm(ModelForm):
 
 
 class ProblemTypeAdmin(admin.ModelAdmin):
-    fields = ('name', 'full_name', 'problems')
+    list_display = ('full_name', 'full_name_ky', 'full_name_en', 'name')
+    fields = ('name', 'full_name', 'full_name_ky', 'full_name_en', 'problems')
     form = ProblemTypeForm
 
     def save_model(self, request, obj, form, change):

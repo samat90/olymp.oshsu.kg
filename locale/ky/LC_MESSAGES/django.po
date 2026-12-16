@@ -554,7 +554,8 @@ msgid "Problem name"
 msgstr "Маселенин аты"
 
 msgid "Problem type"
-msgstr "Маселенин түрү"
+msgid_plural "Problem types"
+msgstr[0] "Маселенин түрү"
 
 msgid "Problem types"
 msgstr "Маселелердин түрлөрү"
@@ -1189,7 +1190,8 @@ msgid "A folder cannot be moved into itself."
 msgstr "Папканы өзүнүн ичине жылдырууга болбойт."
 
 msgid "Author:"
-msgstr "Автор:"
+msgid_plural "Authors:"
+msgstr[0] "Автор:"
 
 msgid "Code runner is not configured."
 msgstr "Кодду иштетүү жөндөлгөн эмес."
@@ -12222,3 +12224,4254 @@ msgstr "Өтө ачык: менюнун тексти начар көрүнөт."
 
 msgid "Вернуть цвета и новогоднюю тему как было по умолчанию?"
 msgstr "Түстөрдү жана Жаңы жыл темасын баштапкыга кайтарасызбы?"
+
+msgid "Название на кыргызском"
+msgstr "Кыргызча аталышы"
+
+msgid "Название на английском"
+msgstr "Англисче аталышы"
+
+msgid "English"
+msgstr "English"
+
+msgid "Кыргызча"
+msgstr "Кыргызча"
+
+msgid "Русский"
+msgstr "Орусча"
+
+msgid "Brazilian Portuguese"
+msgstr "Бразилиялык португал тили"
+
+msgid "Catalan"
+msgstr "Каталан тили"
+
+msgid "Croatian"
+msgstr "Хорват тили"
+
+msgid "French"
+msgstr "Француз тили"
+
+msgid "German"
+msgstr "Немис тили"
+
+msgid "Greek"
+msgstr "Грек тили"
+
+msgid "Hungarian"
+msgstr "Венгр тили"
+
+msgid "Japanese"
+msgstr "Жапон тили"
+
+msgid "Kazakh"
+msgstr "Казак тили"
+
+msgid "Korean"
+msgstr "Корей тили"
+
+msgid "Romanian"
+msgstr "Румын тили"
+
+msgid "Russian"
+msgstr "Орус тили"
+
+msgid "Serbian (Latin)"
+msgstr "Серб тили (латын)"
+
+msgid "Simplified Chinese"
+msgstr "Жөнөкөйлөтүлгөн кытай тили"
+
+msgid "Spanish"
+msgstr "Испан тили"
+
+msgid "Traditional Chinese"
+msgstr "Салттуу кытай тили"
+
+msgid "Turkish"
+msgstr "Түрк тили"
+
+msgid "Vietnamese"
+msgstr "Вьетнам тили"
+
+#, python-format
+msgid "%d comment successfully hidden."
+msgid_plural "%d comments successfully hidden."
+msgstr[0] "%d комментарий жашырылды."
+
+#, python-format
+msgid "%d comment successfully unhidden."
+msgid_plural "%d comments successfully unhidden."
+msgstr[0] "%d комментарий кайра көрсөтүлдү."
+
+msgid "Hide comments"
+msgstr "Комментарийлерди жашыруу"
+
+msgid "Unhide comments"
+msgstr "Комментарийлерди көрсөтүү"
+
+msgid "associated page"
+msgstr "тиешелүү барак"
+
+#, python-format
+msgid "%d contest successfully locked."
+msgid_plural "%d contests successfully locked."
+msgstr[0] "%d мелдеш кулпуланды."
+
+#, python-format
+msgid "%d contest successfully marked as hidden."
+msgid_plural "%d contests successfully marked as hidden."
+msgstr[0] "%d мелдеш жашырылды."
+
+#, python-format
+msgid "%d contest successfully marked as visible."
+msgid_plural "%d contests successfully marked as visible."
+msgstr[0] "%d мелдеш көрүнүктүү болду."
+
+#, python-format
+msgid "%d contest successfully unlocked."
+msgid_plural "%d contests successfully unlocked."
+msgstr[0] "%d мелдештин кулпусу ачылды."
+
+#, python-format
+msgid "%d participation recalculated."
+msgid_plural "%d participations recalculated."
+msgstr[0] "%d катышуу кайра эсептелди."
+
+#, python-format
+msgid "%d submission was successfully scheduled for rejudging."
+msgid_plural "%d submissions were successfully scheduled for rejudging."
+msgstr[0] "%d жөнөтүү кайра текшерүүгө коюлду."
+
+msgid "Included contests"
+msgstr "Кирген мелдештер"
+
+msgid "Lock contest submissions"
+msgstr "Мелдештин жөнөтүүлөрүн кулпулоо"
+
+msgid "Mark contests as hidden"
+msgstr "Мелдештерди жашыруу"
+
+msgid "Mark contests as visible"
+msgstr "Мелдештерди көрсөтүү"
+
+msgid "Recalculate results"
+msgstr "Жыйынтыктарды кайра эсептөө"
+
+msgid "Rejudge"
+msgstr "Кайра текшерүү"
+
+msgid "Unlock contest submissions"
+msgstr "Мелдештин жөнөтүүлөрүнүн кулпусун ачуу"
+
+msgid "username"
+msgstr "колдонуучу аты"
+
+msgid "virtual"
+msgstr "виртуалдык"
+
+msgid "Summary"
+msgstr "Кыскача"
+
+msgid "link path"
+msgstr "шилтеме жолу"
+
+msgid "object"
+msgstr "объект"
+
+msgid "View on site"
+msgstr "Сайттан көрүү"
+
+msgid "Добавить в список как новую и отметить пользователя"
+msgstr "Тизмеге жаңы катары кошуп, колдонуучуга белгилөө"
+
+#, python-format
+msgid "Добавлено: %d."
+msgstr "Кошулду: %d."
+
+msgid "Куда отнести"
+msgstr "Кайсыга кошуу"
+
+#, python-format
+msgid "Объединено: %d."
+msgstr "Бириктирилди: %d."
+
+msgid "Объединить с выбранной организацией (поле «Организация»)"
+msgstr "Тандалган уюм менен бириктирүү («Уюм» талаасы)"
+
+#, python-format
+msgid "Отклонено: %d."
+msgstr "Четке кагылды: %d."
+
+#, python-format
+msgid "Пропущено без выбранной организации: %d."
+msgstr "Уюм тандалбагандыктан өткөрүлүп жиберилди: %d."
+
+#, python-format
+msgid "%d problem successfully marked as private."
+msgid_plural "%d problems successfully marked as private."
+msgstr[0] "%d маселе жабык болду."
+
+#, python-format
+msgid "%d problem successfully marked as public."
+msgid_plural "%d problems successfully marked as public."
+msgstr[0] "%d маселе ачык болду."
+
+#, python-format
+msgid "%d problem's publish date successfully updated."
+msgid_plural "%d problems' publish date successfully updated."
+msgstr[0] "%d маселенин жарыялоо күнү жаңыртылды."
+
+msgid "Describe the changes you made (optional)"
+msgstr "Эмне өзгөрткөнүңүздү жазыңыз (милдеттүү эмес)"
+
+msgid "Edit reason"
+msgstr "Түзөтүүнүн себеби"
+
+msgid "Mark problems as private"
+msgstr "Маселелерди жабык кылуу"
+
+msgid "Mark problems as public"
+msgstr "Маселелерди ачык кылуу"
+
+msgid "Set publish date to now"
+msgstr "Жарыялоо күнүн азыркы убакытка коюу"
+
+msgid "Taxonomy"
+msgstr "Классификация"
+
+msgid "Test data"
+msgstr "Тесттер"
+
+msgid "authors"
+msgstr "авторлор"
+
+msgid "Управление тестами задачи"
+msgstr "Маселенин тесттерин башкаруу"
+
+#, python-format
+msgid "%d user had scores recalculated."
+msgid_plural "%d users had scores recalculated."
+msgstr[0] "%d колдонуучунун упайлары кайра эсептелди."
+
+#, python-format
+msgid "%d user was banned."
+msgid_plural "%d users were banned."
+msgstr[0] "%d колдонуучу бөгөттөлдү."
+
+#, python-format
+msgid "%d user was muted."
+msgid_plural "%d users were muted."
+msgstr[0] "%d колдонуучунун үнү өчүрүлдү."
+
+msgid "Deactivate users"
+msgstr "Колдонуучуларды өчүрүү"
+
+msgid "Mute users"
+msgstr "Колдонуучулардын үнүн өчүрүү"
+
+msgid "Recalculate scores"
+msgstr "Упайларды кайра эсептөө"
+
+msgid "You do not have permission to deactivate users."
+msgstr "Колдонуучуларды өчүрүүгө укугуңуз жок."
+
+msgid "date joined"
+msgstr "катталган күнү"
+
+msgid "email"
+msgstr "электрондук почта"
+
+msgid "timezone"
+msgstr "убакыт алкагы"
+
+msgid "Capabilities"
+msgstr "Мүмкүнчүлүктөр"
+
+msgid "Information"
+msgstr "Маалымат"
+
+msgid "Regenerate"
+msgstr "Кайра түзүү"
+
+#, python-format
+msgctxt "contest problem"
+msgid "%(problem)s in %(contest)s"
+msgstr "%(problem)s, %(contest)s"
+
+#, python-format
+msgid "%.2f MB"
+msgstr "%.2f МБ"
+
+#, python-format
+msgid "%d KB"
+msgstr "%d КБ"
+
+#, python-format
+msgid "%d submission was successfully rescored."
+msgid_plural "%d submissions were successfully rescored."
+msgstr[0] "%d жөнөтүүнүн упайы кайра эсептелди."
+
+#, python-format
+msgid "%s (spectating)"
+msgstr "%s (байкоочу)"
+
+#, python-format
+msgid "%s (virtual %d)"
+msgstr "%s (виртуалдык %d)"
+
+msgid "Exceptional"
+msgstr "Өзгөчө"
+
+msgid "Locked"
+msgstr "Кулпуланган"
+
+msgid "None"
+msgstr "Жок"
+
+msgid "Not done"
+msgstr "Бүтө элек"
+
+msgid "Rejudge the selected submissions"
+msgstr "Тандалган жөнөтүүлөрдү кайра текшерүү"
+
+msgid "Rescore the selected submissions"
+msgstr "Тандалган жөнөтүүлөрдүн упайын кайра эсептөө"
+
+msgid "Unaccepted"
+msgstr "Кабыл алынбаган"
+
+msgid "You do not have the permission to rejudge THAT many submissions."
+msgstr "Мынча көп жөнөтүүнү кайра текшерүүгө укугуңуз жок."
+
+msgid "You do not have the permission to rejudge submissions."
+msgstr "Жөнөтүүлөрдү кайра текшерүүгө укугуңуз жок."
+
+msgid "problem code"
+msgstr "маселенин коду"
+
+msgid "problem name"
+msgstr "маселенин аталышы"
+
+msgid "Included problems"
+msgstr "Кирген маселелер"
+
+msgid "These problems are included in this group of problems."
+msgstr "Бул маселелер ушул категорияга кирет."
+
+msgid "These problems are included in this type of problems."
+msgstr "Бул маселелер ушул темага кирет."
+
+msgid "Please click on \"Preview\" before posting your comment."
+msgstr "Комментарийди жөнөтүүдөн мурун «Алдын ала көрүү» баскычын басыңыз."
+
+msgid "Posted comment"
+msgstr "Комментарий жарыяланды"
+
+msgid "AtCoder"
+msgstr "AtCoder"
+
+#, python-format
+msgid "Each submission before the first maximum score submission will incur a **penalty of %d minute**."
+msgid_plural "Each submission before the first maximum score submission will incur a **penalty of %d minutes**."
+msgstr[0] "Эң жогорку упай алган биринчи жөнөтүүгө чейинки ар бир жөнөтүү үчүн **%d мүнөт айып** кошулат."
+
+msgid "The maximum score submission for each problem will be used."
+msgstr "Ар бир маселе боюнча эң жогорку упайлуу жөнөтүү эсепке алынат."
+
+msgid "Ties will be broken by the last score altering submission time."
+msgstr "Упайлар бирдей болсо, упайды акыркы жолу өзгөрткөн жөнөтүүнүн убактысы чечет."
+
+msgid "Ties by score will **not** be broken."
+msgstr "Упайлар бирдей болсо, орундар бөлүнбөйт."
+
+msgid "Ties will be broken by the sum of the last submission time on problems with a non-zero score."
+msgstr "Упайлар бирдей болсо, нөлдөн жогору упай алынган маселелер боюнча акыркы жөнөтүүлөрдүн убактыларынын суммасы чечет."
+
+msgid "ECOO"
+msgstr "ECOO"
+
+#, python-format
+msgid "For every **%d minute** you submit before the end of your window, there will be a **1** point bonus."
+msgid_plural "For every **%d minutes** you submit before the end of your window, there will be a **1** point bonus."
+msgstr[0] "Убакыт аяктаганга чейин ар бир **%d мүнөт** эрте жөнөткөнүңүз үчүн **1** бонус упай берилет."
+
+msgid "The score on your **last** non-CE submission for each problem will be used."
+msgstr "Ар бир маселе боюнча компиляция катасы жок **акыркы** жөнөтүүнүн упайы эсепке алынат."
+
+#, python-format
+msgid "There is a **%d bonus** for fully solving on your first non-CE submission."
+msgstr "Компиляция катасы жок биринчи эле жөнөтүүдө толук чыгаргандыгы үчүн **%d бонус** берилет."
+
+msgid "Ties will be broken by the sum of the last submission time on **all** problems."
+msgstr "Упайлар бирдей болсо, **бардык** маселелер боюнча акыркы жөнөтүүлөрдүн убактыларынын суммасы чечет."
+
+msgid "ICPC"
+msgstr "ICPC"
+
+msgid "Ties will be broken by the sum of the last score altering submission time on problems with a non-zero score, followed by the time of the last score altering submission."
+msgstr "Упайлар бирдей болсо, нөлдөн жогору упай алынган маселелер боюнча упайды акыркы өзгөрткөн жөнөтүүлөрдүн убактыларынын суммасы, андан кийин упайды акыркы өзгөрткөн жөнөтүүнүн убактысы чечет."
+
+msgid "The maximum score for each problem batch will be used."
+msgstr "Ар бир маселенин тест тобу боюнча эң жогорку упай эсепке алынат."
+
+msgid "Ties will be broken by the sum of the last score altering submission time on problems with a non-zero score."
+msgstr "Упайлар бирдей болсо, нөлдөн жогору упай алынган маселелер боюнча упайды акыркы өзгөрткөн жөнөтүүлөрдүн убактыларынын суммасы чечет."
+
+msgid "Contest id must be ^[a-z0-9]+$"
+msgstr "Мелдештин коду ^[a-z0-9]+$ болушу керек"
+
+msgid "Contest with key already exists."
+msgstr "Мындай коду бар мелдеш мурунтан эле бар."
+
+msgid "Enable experimental features"
+msgstr "Сыноодогу функцияларды күйгүзүү"
+
+msgid "Filter by problem code glob:"
+msgstr "Маселенин коду боюнча чыпкалоо (glob):"
+
+msgid "Filter by result:"
+msgstr "Жыйынтык боюнча чыпкалоо:"
+
+msgid "Invalid WebAuthn credential ID."
+msgstr "WebAuthn ачкычынын ID туура эмес."
+
+msgid "Invalid code length."
+msgstr "Коддун узундугу туура эмес."
+
+msgid "Invalid password"
+msgstr "Сырсөз туура эмес"
+
+msgid "Must specify either totp_token or webauthn_response."
+msgstr "totp_token же webauthn_response көрсөтүлүшү керек."
+
+msgid "No WebAuthn challenge issued."
+msgstr "WebAuthn текшерүүсү берилген эмес."
+
+msgid "Problem code must be ^[a-z0-9]+$"
+msgstr "Маселенин коду ^[a-z0-9]+$ болушу керек"
+
+msgid "Problem with code already exists."
+msgstr "Мындай коду бар маселе мурунтан эле бар."
+
+msgid "Subscribe to contest updates"
+msgstr "Мелдештин жаңылыктарына жазылуу"
+
+msgid "This email address is already taken."
+msgstr "Бул электрондук почта мурунтан эле колдонулууда."
+
+#, python-brace-format
+msgid "Two-factor authentication tokens must be {count} decimal digit."
+msgid_plural "Two-factor authentication tokens must be {count} decimal digits."
+msgstr[0] "Эки баскычтуу аутентификациянын коду {count} сандан турушу керек."
+
+#, python-brace-format
+msgid "You may not be part of more than {count} public organization."
+msgid_plural "You may not be part of more than {count} public organizations."
+msgstr[0] "{count} ачык уюмдан көпкө мүчө боло албайсыз."
+
+msgid "Моей школы или вуза нет в списке"
+msgstr "Менин мектебим же ЖОЖум тизмеде жок"
+
+msgid "Напишите полное название школы, колледжа или вуза."
+msgstr "Мектептин, колледждин же ЖОЖдун толук аталышын жазыңыз."
+
+msgid "Начните вводить: ОшГУ, школа 5, колледж…"
+msgstr "Жаза баштаңыз: ОшМУ, 5-мектеп, колледж…"
+
+msgid "Школа, колледж или вуз"
+msgstr "Мектеп, колледж же ЖОЖ"
+
+msgid "N j, Y, g:i a"
+msgstr "j-F Y, G:i"
+
+#, python-format
+msgid "%s B"
+msgstr "%s Б"
+
+#, python-format
+msgid "%s GB"
+msgstr "%s ГБ"
+
+#, python-format
+msgid "%s KB"
+msgstr "%s КБ"
+
+#, python-format
+msgid "%s MB"
+msgstr "%s МБ"
+
+#, python-format
+msgid "%s PB"
+msgstr "%s ПБ"
+
+#, python-format
+msgid "%s TB"
+msgstr "%s ТБ"
+
+#, python-format
+msgid "%sB"
+msgstr "%sБ"
+
+#, python-format
+msgid "%sG"
+msgstr "%sГ"
+
+#, python-format
+msgid "%sK"
+msgstr "%sК"
+
+#, python-format
+msgid "%sM"
+msgstr "%sМ"
+
+#, python-format
+msgid "%sP"
+msgstr "%sП"
+
+#, python-format
+msgid "%sT"
+msgstr "%sТ"
+
+msgid "Unrated"
+msgstr "Рейтинги жок"
+
+msgid "Detect best quality"
+msgstr "Эң жакшы сапатты аныктоо"
+
+msgid "Follow site theme"
+msgstr "Сайттын темасы боюнча"
+
+msgid "Follow system default"
+msgstr "Системанын жөндөөсү боюнча"
+
+msgid "Leave as LaTeX"
+msgstr "LaTeX бойдон калтыруу"
+
+msgid "MathJax with SVG fallback"
+msgstr "MathJax, болбосо SVG"
+
+msgid "MathML only"
+msgstr "MathML гана"
+
+msgid "SVG only"
+msgstr "SVG гана"
+
+#, python-format
+msgid "%(page)s by %(user)s"
+msgstr "%(page)s, %(user)s"
+
+#, python-format
+msgid "Editorial for %s"
+msgstr "%s маселесинин талдоосу"
+
+msgid "Override comment lock"
+msgstr "Комментарий кулпусун айланып өтүү"
+
+msgid "Page code must be ^[pcs]:[a-z0-9]+$|^b:\\d+$"
+msgstr "Барактын коду ^[pcs]:[a-z0-9]+$|^b:\\d+$ болушу керек"
+
+msgid "body of comment"
+msgstr "комментарийдин тексти"
+
+msgid "comment lock"
+msgstr "комментарий кулпусу"
+
+msgid "comment locks"
+msgstr "комментарий кулпулары"
+
+msgid "comment vote"
+msgstr "комментарийге добуш"
+
+msgid "comment votes"
+msgstr "комментарийлерге добуштар"
+
+msgid "commenter"
+msgstr "комментарий жазган"
+
+msgid "comments"
+msgstr "комментарийлер"
+
+msgid "parent"
+msgstr "башкы"
+
+msgid "posted time"
+msgstr "жарыяланган убакыт"
+
+msgid "revisions"
+msgstr "версиялар"
+
+msgid "votes"
+msgstr "добуштар"
+
+#, python-format
+msgid "%(user)s in %(contest)s"
+msgstr "%(user)s, %(contest)s"
+
+#, python-format
+msgid "%(user)s in %(contest)s, v%(id)d"
+msgstr "%(user)s, %(contest)s, v%(id)d"
+
+#, python-format
+msgid "%(user)s spectating in %(contest)s"
+msgstr "%(user)s %(contest)s мелдешин байкап жатат"
+
+msgid "0 means non-virtual, otherwise the n-th virtual participation."
+msgstr "0 — кадимки катышуу, башка сан — виртуалдык катышуунун номери."
+
+msgid "A JSON object to serve as the configuration for the chosen contest format module. Leave empty to use None. Exact format depends on the contest format selected."
+msgstr "Тандалган форматтын JSON жөндөөлөрү. Бош болсо — демейки."
+
+msgid "A custom Lua function to generate problem labels. Requires a single function with an integer parameter, the zero-indexed contest problem index, and returns a string, the label."
+msgstr "Lua функциясы: маселенин номерин (0дөн баштап) алып, анын белгисин кайтарат."
+
+msgid "An optional code to prompt contestants before they are allowed to join the contest. Leave it blank to disable."
+msgstr "Мелдешке кирүү коду. Бош болсо — коду жок."
+
+msgid "Bans the selected users from joining this contest."
+msgstr "Бул колдонуучуларга мелдешке кирүүгө тыюу салынат."
+
+msgid "Change contest visibility"
+msgstr "Мелдештин көрүнүшүн өзгөртүү"
+
+msgid "Change lock status of contest"
+msgstr "Мелдештин кулпусун өзгөртүү"
+
+msgid "Clone contest"
+msgstr "Мелдешти көчүрүү"
+
+msgid "Contest access codes"
+msgstr "Мелдештерге кирүү коддору"
+
+msgid "Create private contests"
+msgstr "Жабык мелдештерди түзүү"
+
+msgid "Do not rate users who have a higher rating."
+msgstr "Рейтинги жогору колдонуучуларды рейтингге кошпоо."
+
+msgid "Do not rate users who have a lower rating."
+msgstr "Рейтинги төмөн колдонуучуларды рейтингге кошпоо."
+
+msgid "Edit all contests"
+msgstr "Бардык мелдештерди түзөтүү"
+
+msgid "Edit contest problem label script"
+msgstr "Мелдештин маселе белгилөө скриптин түзөтүү"
+
+msgid "Edit own contests"
+msgstr "Өз мелдештерин түзөтүү"
+
+msgid "Hidden for duration of contest"
+msgstr "Мелдеш бүткөнчө жашырылган"
+
+msgid "Hidden for duration of participation"
+msgstr "Катышуу бүткөнчө жашырылган"
+
+msgid "Hidden permanently"
+msgstr "Биротоло жашырылган"
+
+msgid "If non-empty, only these organizations may join the contest."
+msgstr "Толтурулса, ушул уюмдар гана катыша алат."
+
+msgid "If non-empty, only these organizations may see the contest."
+msgstr "Толтурулса, ушул уюмдар гана мелдешти көрө алат."
+
+msgid "If non-empty, only these users may see the contest."
+msgstr "Толтурулса, ушул колдонуучулар гана мелдешти көрө алат."
+
+msgid "If organization private, only these classes may see the contest."
+msgstr "Уюмдун жабык мелдеши: ушул класстар гана көрөт."
+
+msgid "If testers can see in-contest submissions."
+msgstr "Тестерлер мелдеш учурундагы жөнөтүүлөрдү көрөт."
+
+msgid "If testers can see the scoreboard."
+msgstr "Тестерлер жыйынтык таблицасын көрөт."
+
+msgid "Invalid colour."
+msgstr "Түс туура эмес."
+
+msgid "Lowercase letters and hyphens only."
+msgstr "Кичине тамгалар жана дефис гана."
+
+msgid "Maximum number of submissions for this problem, or leave blank for no limit."
+msgstr "Маселе боюнча жөнөтүүлөрдүн эң көп саны. Бош болсо — чексиз."
+
+msgid "Number of digits to round points to."
+msgstr "Упайларды тегеректөөдөгү цифралардын саны."
+
+msgid "OpenGraph image"
+msgstr "OpenGraph сүрөтү"
+
+msgid "Override performance ceiling of contest"
+msgstr "Мелдештин натыйжа чегин алмаштыруу"
+
+msgid "Overrides the performance_ceiling parameter used in computing ratings. Do not modify unless you know what you're doing!"
+msgstr "Рейтингди эсептөөдөгү performance_ceiling параметрин алмаштырат. Эмне кылып жатканыңызды билбесеңиз, өзгөртпөңүз!"
+
+msgid "Plain-text, shown in meta description tag, e.g. for social media."
+msgstr "meta description үчүн жөнөкөй текст (социалдык тармактар, издөө)."
+
+msgid "Prevent submissions from this contest from being rejudged after this date."
+msgstr "Ушул күндөн кийин мелдештин жөнөтүүлөрү кайра текшерилбейт."
+
+msgid "Rate contests"
+msgstr "Мелдештерди рейтингге кошуу"
+
+msgid "Rate users even if they make no submissions."
+msgstr "Жөнөтүүсү жок колдонуучуларды да рейтингге кошуу."
+
+msgid "Scoreboard visibility through the duration of the contest."
+msgstr "Мелдеш учурунда жыйынтык таблицасынын көрүнүшү."
+
+msgid "See private contests"
+msgstr "Жабык мелдештерди көрүү"
+
+msgid "Should be set even for organization-private contests, where it determines whether the contest is visible to members of the specified organizations."
+msgstr "Уюмдардын мелдештери үчүн да керек: мунсуз уюмдун мүчөлөрү мелдешти көрбөйт."
+
+msgid "The contest format module to use."
+msgstr "Колдонулуучу мелдеш форматы."
+
+msgid "These users will be able to edit the contest, but will not be listed as authors."
+msgstr "Мелдешти түзөтө алышат, бирок автор катары көрсөтүлбөйт."
+
+msgid "These users will be able to edit the contest."
+msgstr "Бул колдонуучулар мелдешти түзөтө алышат."
+
+msgid "These users will be able to see in-contest submissions."
+msgstr "Мелдеш учурундагы жөнөтүүлөрдү көрө алышат."
+
+msgid "These users will be able to spectate the contest, but not see the problems ahead of time."
+msgstr "Мелдешти байкай алышат, бирок маселелерди алдын ала көрө алышпайт."
+
+msgid "These users will be able to view the contest, but not edit it."
+msgstr "Мелдешти көрө алышат, бирок түзөтө алышпайт."
+
+msgid "These users will be able to view the scoreboard."
+msgstr "Бул колдонуучулар жыйынтык таблицасын көрө алышат."
+
+msgid "This image will replace the default site logo for users inside the contest."
+msgstr "Мелдеш учурунда сайттын логотибин алмаштырат."
+
+msgid "Use clarification system instead of comments."
+msgstr "Комментарийлердин ордуна суроо-жооп колдонулат."
+
+msgid "Whether judges should grade pretests only, versus all testcases. Commonly set during a contest, then unset prior to rejudging user submissions when the contest ends."
+msgstr "Алдын ала тесттерде гана текшерүү. Адатта мелдеш учурунда күйгүзүлөт, мелдеш бүткөндөн кийин кайра текшерүүдөн мурун өчүрүлөт."
+
+msgid "Whether problem authors should be hidden by default."
+msgstr "Маселелердин авторлорун демейки боюнча жашыруу."
+
+msgid "Whether problem tags should be hidden by default."
+msgstr "Маселелердин темаларын демейки боюнча жашыруу."
+
+msgid "Whether this contest can be rated."
+msgstr "Мелдеш рейтингдик болобу."
+
+msgid "Whether this participation is disqualified."
+msgstr "Катышуу дисквалификацияланган."
+
+msgid "Whether this submission was ran only on pretests."
+msgstr "Жөнөтүү алдын ала тесттерде гана текшерилген."
+
+msgid "Whether to show a section containing contest settings on the contest page or not."
+msgstr "Мелдештин барагында анын жөндөөлөрүн көрсөтүү."
+
+msgid "Why include a problem you can't submit to?"
+msgstr "Жөнөтө албаган маселени эмнеге кошосуз?"
+
+msgid "access code"
+msgstr "кирүү коду"
+
+msgid "announcement of the jury"
+msgstr "жюринин билдирүүсү"
+
+msgid "answered at"
+msgstr "жооп берилген убакыт"
+
+msgid "answered by"
+msgstr "жооп берген"
+
+msgid "asked at"
+msgstr "суралган убакыт"
+
+msgid "associated contest"
+msgstr "тиешелүү мелдеш"
+
+msgid "can see contest submissions"
+msgstr "мелдештин жөнөтүүлөрүн көрө алат"
+
+msgid "classes"
+msgstr "класстар"
+
+msgid "contest"
+msgstr "мелдеш"
+
+msgid "contest format"
+msgstr "мелдештин форматы"
+
+msgid "contest format configuration"
+msgstr "мелдеш форматынын жөндөөлөрү"
+
+msgid "contest format specific data"
+msgstr "мелдеш форматынын маалыматтары"
+
+msgid "contest id"
+msgstr "мелдештин коду"
+
+msgid "contest lock"
+msgstr "мелдештин кулпусу"
+
+msgid "contest moss result"
+msgstr "мелдештин MOSS жыйынтыгы"
+
+msgid "contest moss results"
+msgstr "мелдештин MOSS жыйынтыктары"
+
+msgid "contest name"
+msgstr "мелдештин аталышы"
+
+msgid "contest participation"
+msgstr "мелдешке катышуу"
+
+msgid "contest participations"
+msgstr "мелдешке катышуулар"
+
+msgid "contest performance"
+msgstr "мелдештеги натыйжа"
+
+msgid "contest problem"
+msgstr "мелдештин маселеси"
+
+msgid "contest problem label script"
+msgstr "мелдештин маселе белгилөө скрипти"
+
+msgid "contest problems"
+msgstr "мелдештин маселелери"
+
+msgid "contest question"
+msgstr "мелдеш боюнча суроо"
+
+msgid "contest questions"
+msgstr "мелдеш боюнча суроолор"
+
+msgid "contest rated"
+msgstr "мелдеш рейтингдик"
+
+msgid "contest rating"
+msgstr "мелдештин рейтинги"
+
+msgid "contest ratings"
+msgstr "мелдештердин рейтингдери"
+
+msgid "contest submission"
+msgstr "мелдештеги жөнөтүү"
+
+msgid "contest submissions"
+msgstr "мелдештеги жөнөтүүлөр"
+
+msgid "contest summary"
+msgstr "мелдештин кыскача мазмуну"
+
+msgid "contest tag"
+msgstr "мелдештин тэги"
+
+msgid "contest tags"
+msgstr "мелдештин тэгдери"
+
+msgid "contests"
+msgstr "мелдештер"
+
+msgid "cumulative time"
+msgstr "жалпы убакыт"
+
+msgid "curators"
+msgstr "кураторлор"
+
+msgid "end time"
+msgstr "аяктоо убактысы"
+
+msgid "exclude from ratings"
+msgstr "рейтингден чыгаруу"
+
+msgid "hide problem authors"
+msgstr "маселелердин авторлорун жашыруу"
+
+msgid "hide problem tags"
+msgstr "маселелердин темаларын жашыруу"
+
+msgid "is disqualified"
+msgstr "дисквалификацияланган"
+
+msgid "is pretested"
+msgstr "алдын ала тесттер менен"
+
+msgid "join organizations"
+msgstr "кошула турган уюмдар"
+
+msgid "last rated"
+msgstr "акыркы рейтинг"
+
+msgid "limit organizations that can join"
+msgstr "катыша турган уюмдарды чектөө"
+
+msgid "logo override image"
+msgstr "логотиптин ордундагы сүрөт"
+
+msgid "max submissions"
+msgstr "жөнөтүүлөрдүн эң көп саны"
+
+msgid "no comments"
+msgstr "комментарийлерсиз"
+
+msgid "organizations"
+msgstr "уюмдар"
+
+msgid "output prefix length override"
+msgstr "чыгаруу префиксинин узундугун алмаштыруу"
+
+msgid "partial"
+msgstr "жарым-жартылай"
+
+msgid "participation"
+msgstr "катышуу"
+
+msgid "performance ceiling override"
+msgstr "натыйжа чегин алмаштыруу"
+
+msgid "personae non gratae"
+msgstr "тыюу салынган колдонуучулар"
+
+msgid "precision points"
+msgstr "упайлардын тактыгы"
+
+msgid "private contestants"
+msgstr "жабык мелдештин катышуучулары"
+
+msgid "private to organizations"
+msgstr "уюмдар үчүн гана"
+
+msgid "private to specific users"
+msgstr "айрым колдонуучулар үчүн гана"
+
+msgid "problems"
+msgstr "маселелер"
+
+msgid "publicly visible"
+msgstr "баарына көрүнөт"
+
+msgid "rank"
+msgstr "орун"
+
+msgid "rate all"
+msgstr "баарын рейтингге кошуу"
+
+msgid "rating"
+msgstr "рейтинг"
+
+msgid "rating ceiling"
+msgstr "рейтингдин жогорку чеги"
+
+msgid "rating floor"
+msgstr "рейтингдин төмөнкү чеги"
+
+msgid "raw rating"
+msgstr "баштапкы рейтинг"
+
+msgid "run pretests only"
+msgstr "алдын ала тесттерде гана"
+
+msgid "scoreboard visibility"
+msgstr "жыйынтыктардын көрүнүшү"
+
+msgid "show short form settings display"
+msgstr "жөндөөлөрдү кыска түрдө көрсөтүү"
+
+msgid "spectators"
+msgstr "байкоочулар"
+
+msgid "start time"
+msgstr "башталыш убактысы"
+
+msgid "submission"
+msgstr "жөнөтүү"
+
+msgid "tag colour"
+msgstr "тэгдин түсү"
+
+msgid "tag description"
+msgstr "тэгдин сүрөттөмөсү"
+
+msgid "tag name"
+msgstr "тэгдин аталышы"
+
+msgid "testers"
+msgstr "тестерлер"
+
+msgid "testers see scoreboard"
+msgstr "тестерлер жыйынтыктарды көрөт"
+
+msgid "testers see submissions"
+msgstr "тестерлер жөнөтүүлөрдү көрөт"
+
+msgid "the amount of live participants"
+msgstr "катышуучулардын саны"
+
+msgid "tie-breaking field"
+msgstr "бирдей упайда орунду чечүүчү талаа"
+
+msgid "time limit"
+msgstr "убакыт чеги"
+
+msgid "view contest scoreboard"
+msgstr "мелдештин жыйынтык таблицасын көрүү"
+
+msgid "virtual participation id"
+msgstr "виртуалдык катышуунун ID"
+
+msgid "visible to all participants"
+msgstr "бардык катышуучуларга көрүнөт"
+
+msgid "AI checks written work"
+msgstr "Жазуу жумуштарын ЖИ текшерет"
+
+msgid "automatic mode"
+msgstr "автоматтык режим"
+
+msgid "block"
+msgstr "блок"
+
+msgid "checked by AI"
+msgstr "ЖИ текшерди"
+
+msgid "class or group"
+msgstr "класс же топ"
+
+msgid "course kind"
+msgstr "курстун түрү"
+
+msgid "course material"
+msgstr "курстун материалы"
+
+msgid "course materials"
+msgstr "курстун материалдары"
+
+msgid "enrollment"
+msgstr "курска жазылуу"
+
+msgid "grading system"
+msgstr "баалоо системасы"
+
+msgid "image"
+msgstr "сүрөт"
+
+msgid "invitation code"
+msgstr "чакыруу коду"
+
+msgid "journal mark"
+msgstr "журналдагы баа"
+
+msgid "journal marks"
+msgstr "журналдагы баалар"
+
+msgid "kind of work"
+msgstr "жумуштун түрү"
+
+msgid "lessons"
+msgstr "сабактар"
+
+msgid "link"
+msgstr "шилтеме"
+
+msgid "mark"
+msgstr "баа"
+
+msgid "marks on the certificate"
+msgstr "сертификаттагы баалар"
+
+msgid "organization"
+msgstr "уюм"
+
+msgid "quarter or semester"
+msgstr "чейрек же семестр"
+
+msgid "review"
+msgstr "пикир"
+
+msgid "submitted"
+msgstr "тапшырылган"
+
+msgid "AI usage"
+msgstr "ЖИни колдонуу"
+
+msgid "generations"
+msgstr "генерациялар"
+
+msgid "\"all handed in\" sent"
+msgstr "«баары тапшырды» жөнөтүлдү"
+
+msgid "question times"
+msgstr "суроолордун убактысы"
+
+msgid "Edit all posts"
+msgstr "Бардык жазууларды түзөтүү"
+
+msgid "Edit post visibility"
+msgstr "Жазуунун көрүнүшүн өзгөртүү"
+
+msgid "blog post"
+msgstr "блогдогу жазуу"
+
+msgid "blog posts"
+msgstr "блогдогу жазуулар"
+
+msgid "configuration item"
+msgstr "жөндөө элементи"
+
+msgid "highlight regex"
+msgstr "белгилөө regex"
+
+msgid "identifier"
+msgstr "идентификатор"
+
+msgid "label"
+msgstr "белги"
+
+msgid "miscellaneous configuration"
+msgstr "башка жөндөөлөр"
+
+msgid "navigation bar"
+msgstr "навигация панели"
+
+msgid "navigation item"
+msgstr "навигация элементи"
+
+msgid "parent item"
+msgstr "башкы элемент"
+
+msgid "post content"
+msgstr "жазуунун мазмуну"
+
+msgid "post summary"
+msgstr "жазуунун кыскача мазмуну"
+
+msgid "post title"
+msgstr "жазуунун аталышы"
+
+msgid "public visibility"
+msgstr "баарына көрүнүү"
+
+msgid "publish after"
+msgstr "жарыялоо убактысы"
+
+msgid "slug"
+msgstr "slug"
+
+msgid "sticky"
+msgstr "бекитилген"
+
+msgid "value"
+msgstr "маани"
+
+msgid "A short, unique code for the problem, used in the URL after /problem/"
+msgstr "Маселенин кыска уникалдуу коду, /problem/ дарегинде колдонулат"
+
+msgid "Always visible"
+msgstr "Ар дайым көрсөтүү"
+
+msgid "Bans the selected users from submitting to this problem."
+msgstr "Бул колдонуучуларга маселе боюнча жөнөтүүгө тыюу салынат."
+
+msgid "Change is_manually_managed field"
+msgstr "is_manually_managed талаасын өзгөртүү"
+
+msgid "Change is_public field"
+msgstr "is_public талаасын өзгөртүү"
+
+msgid "Clone problem"
+msgstr "Маселени көчүрүү"
+
+msgid "Create private problems"
+msgstr "Жабык маселелерди түзүү"
+
+#, python-format
+msgid "Disallowed characters: %(value)s"
+msgstr "Уруксат берилбеген белгилер: %(value)s"
+
+msgid "Displayed on pages under this license."
+msgstr "Ушул лицензиядагы барактарда көрсөтүлөт."
+
+msgid "Doesn't have the magic ability to auto-publish due to backward compatibility."
+msgstr "Маселе өзү жарыяланбайт."
+
+msgid "Edit all problems"
+msgstr "Бардык маселелерди түзөтүү"
+
+msgid "Edit all public problems"
+msgstr "Бардык ачык маселелерди түзөтүү"
+
+msgid "Edit own problems"
+msgstr "Өз маселелерин түзөтүү"
+
+msgid "Edit problems with full markup"
+msgstr "Маселелерди толук белгилөө менен түзөтүү"
+
+msgid "Follow global setting"
+msgstr "Жалпы жөндөө боюнча"
+
+msgid "If private, only these organizations may see the problem."
+msgstr "Жабык маселе: ушул уюмдар гана көрөт."
+
+msgid "Justification for problem point value."
+msgstr "Маселенин упайынын негиздемеси."
+
+msgid "List of allowed submission languages."
+msgstr "Жөнөтүүгө уруксат берилген тилдер."
+
+msgid "Only own submissions"
+msgstr "Өз жөнөтүүлөрү гана"
+
+msgid "Optional. A PDF file of the statement, up to 10 MB."
+msgstr "Милдеттүү эмес. Шарттын PDF файлы, 10 МБге чейин."
+
+msgid "PDF statement"
+msgstr "PDF шарты"
+
+msgid "Points awarded for problem completion. Points are displayed with a 'p' suffix if partial."
+msgstr "Маселени чыгаргандыгы үчүн упай. Жарым-жартылай упайда «p» менен көрсөтүлөт."
+
+#, python-format
+msgid "Points vote by %(voter)s for %(problem)s"
+msgstr "%(voter)s колдонуучусунун %(problem)s маселеси үчүн упай добушу"
+
+msgid "Problem numbers cannot be changed."
+msgstr "Маселенин номерин өзгөртүүгө болбойт."
+
+msgid "Problem numbers must contain exactly six digits."
+msgstr "Маселенин номери так алты цифрадан турушу керек."
+
+msgid "See hidden problems"
+msgstr "Жашырылган маселелерди көрүү"
+
+msgid "See hidden solutions"
+msgstr "Жашырылган талдоолорду көрүү"
+
+msgid "See organization-private problems"
+msgstr "Уюмдардын жабык маселелерин көрүү"
+
+msgid "The amount of points the voter thinks this problem deserves."
+msgstr "Добуш бергендин оюнча маселе канча упайга татыктуу."
+
+msgid "The full name of the problem, as shown in the problem list."
+msgstr "Маселелер тизмесиндеги аталышы."
+
+msgid "The group of problem, shown under Category in the problem list."
+msgstr "Маселелер тизмесиндеги категория."
+
+msgid "The license under which this problem is published."
+msgstr "Бул маселе жарыяланган лицензия."
+
+msgid "The memory limit for this problem, in kilobytes (e.g. 256mb = 262144 kilobytes)."
+msgstr "Килобайт менен (256 МБ = 262144)."
+
+msgid "The number of users who solved the problem."
+msgstr "Маселени чыгарган колдонуучулардын саны."
+
+msgid "The six-digit problem number range is exhausted."
+msgstr "Алты цифралуу маселе номерлери бүттү."
+
+msgid "The time limit for this problem, in seconds. Fractional seconds (e.g. 1.5) are supported."
+msgstr "Секунд менен, бөлчөк болушу мүмкүн (1.5)."
+
+msgid "The time this vote was cast."
+msgstr "Добуш берилген убакыт."
+
+msgid "The type of problem, as shown on the problem's page."
+msgstr "Маселенин барагындагы темасы."
+
+msgid "These users will be able to edit the problem, and be listed as authors."
+msgstr "Маселени түзөтө алышат жана автор катары көрсөтүлөт."
+
+msgid "These users will be able to edit the problem, but not be listed as authors."
+msgstr "Маселени түзөтө алышат, бирок автор катары көрсөтүлбөйт."
+
+msgid "These users will be able to view the private problem, but not edit it."
+msgstr "Жабык маселени көрө алышат, бирок түзөтө алышпайт."
+
+msgid "This problem number is reserved by an old URL."
+msgstr "Бул номер эски шилтеме үчүн сакталган."
+
+msgid "URL to the icon."
+msgstr "Сүрөтчөнүн URL дареги."
+
+msgid "Visible if problem solved"
+msgstr "Маселе чыгарылса көрсөтүү"
+
+msgid "Whether judges should be allowed to manage data or not."
+msgstr "Текшерүү серверлерине маалыматтарды башкарууга уруксат берүү."
+
+msgid "allow full markdown access"
+msgstr "толук markdown уруксаты"
+
+msgid "allowed languages"
+msgstr "уруксат берилген тилдер"
+
+msgid "allows partial points"
+msgstr "жарым-жартылай упайга уруксат"
+
+msgid "associated problem"
+msgstr "тиешелүү маселе"
+
+msgid "clarification body"
+msgstr "түшүндүрмөнүн тексти"
+
+msgid "clarification timestamp"
+msgstr "түшүндүрмөнүн убактысы"
+
+msgid "clarified problem"
+msgstr "түшүндүрүлгөн маселе"
+
+msgid "creators"
+msgstr "түзүүчүлөр"
+
+msgid "date of publishing"
+msgstr "жарыяланган күнү"
+
+msgid "editorial content"
+msgstr "талдоонун мазмуну"
+
+msgid "full name"
+msgstr "толук аталышы"
+
+msgid "icon"
+msgstr "сүрөтчө"
+
+msgid "language-specific resource limit"
+msgstr "тилге жараша ресурс чеги"
+
+msgid "language-specific resource limits"
+msgstr "тилге жараша ресурс чектери"
+
+msgid "license"
+msgstr "лицензия"
+
+msgid "license text"
+msgstr "лицензиянын тексти"
+
+msgid "licenses"
+msgstr "лицензиялар"
+
+msgid "manually managed"
+msgstr "кол менен башкарылат"
+
+msgid "memory limit"
+msgstr "эс тутум чеги"
+
+msgid "number of users"
+msgstr "колдонуучулардын саны"
+
+msgid "problem body"
+msgstr "маселенин тексти"
+
+msgid "problem category ID"
+msgstr "маселе категориясынын ID"
+
+msgid "problem category name"
+msgstr "маселе категориясынын аталышы"
+
+msgid "problem clarification"
+msgstr "маселе боюнча түшүндүрмө"
+
+msgid "problem clarifications"
+msgstr "маселе боюнча түшүндүрмөлөр"
+
+msgid "problem group"
+msgstr "маселелердин тобу"
+
+msgid "problem group ID"
+msgstr "маселелер тобунун ID"
+
+msgid "problem group name"
+msgstr "маселелер тобунун аталышы"
+
+msgid "problem groups"
+msgstr "маселелердин топтору"
+
+msgid "problem summary"
+msgstr "маселенин кыскача мазмуну"
+
+msgid "problem translation"
+msgstr "маселенин котормосу"
+
+msgid "problem translations"
+msgstr "маселенин котормолору"
+
+msgid "problem type"
+msgstr "маселенин темасы"
+
+msgid "problem types"
+msgstr "маселелердин темалары"
+
+msgid "problem vote"
+msgstr "маселеге добуш"
+
+msgid "problem votes"
+msgstr "маселеге добуштар"
+
+msgid "proposed points"
+msgstr "сунушталган упайлар"
+
+msgid "publish date"
+msgstr "жарыялоо күнү"
+
+msgid "short circuit"
+msgstr "эрте токтотуу"
+
+msgid "short name"
+msgstr "кыска аталышы"
+
+msgid "solution"
+msgstr "талдоо"
+
+msgid "solutions"
+msgstr "талдоолор"
+
+msgid "solve rate"
+msgstr "чыгаруу пайызы"
+
+msgid "submission source visibility"
+msgstr "жөнөтүүлөрдүн кодунун көрүнүшү"
+
+msgid "translated description"
+msgstr "которулган сүрөттөмө"
+
+msgid "translated name"
+msgstr "которулган аталыш"
+
+msgid "vote time"
+msgstr "добуш берилген убакыт"
+
+msgid "voter"
+msgstr "добуш берген"
+
+msgid "Batch end"
+msgstr "Тест тобунун аягы"
+
+msgid "Batch start"
+msgstr "Тест тобунун башы"
+
+msgid "Byte identical"
+msgstr "Байт боюнча дал келүү"
+
+msgid "Checker arguments as a JSON object."
+msgstr "Чекердин аргументтери (JSON)."
+
+msgid "Floats"
+msgstr "Бөлчөк сандар"
+
+msgid "Floats (absolute)"
+msgstr "Бөлчөк сандар (абсолюттук)"
+
+msgid "Floats (relative)"
+msgstr "Бөлчөк сандар (салыштырмалуу)"
+
+msgid "Line-by-line"
+msgstr "Сап боюнча"
+
+msgid "Non-trailing spaces"
+msgstr "Ичиндеги боштуктар эсепке алынат"
+
+msgid "Normal case"
+msgstr "Кадимки тест"
+
+msgid "Sorted"
+msgstr "Иреттелген"
+
+msgid "Standard"
+msgstr "Стандарттуу"
+
+msgid "batch dependencies"
+msgstr "тест тобунун көз карандылыктары"
+
+msgid "batch dependencies as a comma-separated list of integers"
+msgstr "тест тобунун көз карандылыктары, бүтүн сандар үтүр менен"
+
+msgid "case is pretest?"
+msgstr "алдын ала тестпи?"
+
+msgid "case position"
+msgstr "тесттин орду"
+
+msgid "case type"
+msgstr "тесттин түрү"
+
+msgid "checker"
+msgstr "чекер"
+
+msgid "checker arguments"
+msgstr "чекердин аргументтери"
+
+msgid "checker arguments as a JSON object"
+msgstr "чекердин аргументтери (JSON)"
+
+msgid "data zip file"
+msgstr "маалыматтар архиви"
+
+msgid "disable bigInteger / bigDecimal"
+msgstr "bigInteger / bigDecimal өчүрүү"
+
+msgid "enable unicode"
+msgstr "юникодду күйгүзүү"
+
+msgid "generator arguments"
+msgstr "генератордун аргументтери"
+
+msgid "generator file"
+msgstr "генератордун файлы"
+
+msgid "init.yml generation feedback"
+msgstr "init.yml түзүүнүн жыйынтыгы"
+
+msgid "input file name"
+msgstr "киргизүү файлынын аты"
+
+msgid "output file name"
+msgstr "чыгаруу файлынын аты"
+
+msgid "output limit length"
+msgstr "чыгаруунун чеги"
+
+msgid "output prefix length"
+msgstr "чыгаруу префиксинин узундугу"
+
+msgid "point value"
+msgstr "упай"
+
+msgid "problem data set"
+msgstr "маселенин маалыматтары"
+
+#, python-format
+msgid "%(class)s in %(organization)s"
+msgstr "%(class)s, %(organization)s"
+
+msgid "32-character Base32-encoded key for TOTP."
+msgstr "TOTP үчүн 32 белгиден турган Base32 ачкычы."
+
+msgid "64-character hex-encoded API access token."
+msgstr "64 белгиден турган он алтылык API токени."
+
+msgid "API token"
+msgstr "API токени"
+
+msgid "API token must be None or hexadecimal"
+msgstr "API токени бош же он алтылык болушу керек"
+
+msgid "Ace theme"
+msgstr "Ace темасы"
+
+msgid "Administer organizations"
+msgstr "Уюмдарды башкаруу"
+
+msgid "Allow joining organization."
+msgstr "Уюмга кошулууга уруксат берүү."
+
+msgid "Check to enable TOTP-based two-factor authentication."
+msgstr "TOTP аркылуу эки баскычтуу аутентификация."
+
+msgid "Check to enable WebAuthn-based two-factor authentication."
+msgstr "WebAuthn аркылуу эки баскычтуу аутентификация."
+
+msgid "Class membership cannot be enforced when organization has open enrollment."
+msgstr "Ачык уюмда классты тандоону талап кылууга болбойт."
+
+msgid "Class name shown in URLs."
+msgstr "URL дарегиндеги класстын аталышы."
+
+msgid "Displayed beside user name during contests."
+msgstr "Мелдеш учурунда колдонуучунун атынын жанында көрсөтүлөт."
+
+msgid "Edit TOTP settings"
+msgstr "TOTP жөндөөлөрүн өзгөртүү"
+
+msgid "Edit all organizations"
+msgstr "Бардык уюмдарды түзөтүү"
+
+msgid "JSON array of 16-character Base32-encoded codes for scratch codes."
+msgstr "16 белгиден турган Base32 камдык коддорунун JSON тизмеси."
+
+msgid "Maximum amount of users in this organization, only applicable to private organizations."
+msgstr "Уюмдагы колдонуучулардын эң көп саны (жабык уюмдар үчүн гана)."
+
+msgid "Name displayed in place of username."
+msgstr "Колдонуучу атынын ордуна көрсөтүлөт."
+
+msgid "Normal User"
+msgstr "Кадимки колдонуучу"
+
+msgid "Notes for administrators regarding this user."
+msgstr "Бул колдонуучу тууралуу администраторлор үчүн эскертмелер."
+
+msgid "Organization name shown in URLs."
+msgstr "URL дарегиндеги уюмдун аталышы."
+
+msgid "Problem Setter"
+msgstr "Маселелердин автору"
+
+msgid "Scratch codes must be empty or a JSON array of 16-character Base32 codes."
+msgstr "Камдык коддор бош же 16 белгилүү Base32 коддорунун JSON тизмеси болушу керек."
+
+msgid "Shows in-progress development stuff"
+msgstr "Иштелип жаткан функцияларды көрсөтөт"
+
+msgid "Some users are at their best when silent."
+msgstr "Комментарий, тикет жана билдирүү жазууга тыюу салуу."
+
+msgid "Student access code."
+msgstr "Студенттин кирүү коду."
+
+msgid "TOTP 2FA enabled"
+msgstr "TOTP эки баскычтуу аутентификациясы күйгүзүлгөн"
+
+msgid "TOTP key"
+msgstr "TOTP ачкычы"
+
+msgid "TOTP key must be empty or Base32."
+msgstr "TOTP ачкычы бош же Base32 болушу керек."
+
+msgid "The organization that this class belongs to."
+msgstr "Бул класс таандык уюм."
+
+msgid "The rendering engine used to render math."
+msgstr "Формулаларды кантип көрсөтүү."
+
+msgid "This image will replace the default site logo for users viewing the organization."
+msgstr "Уюмдун барактарында сайттын логотибин алмаштырат."
+
+msgid "Those who can approve membership to this class."
+msgstr "Бул класска кошулууну ырастай алгандар."
+
+msgid "Those who can edit this organization."
+msgstr "Бул уюмду түзөтө алгандар."
+
+msgid "Uploaded picture, relative to MEDIA_ROOT."
+msgstr "Жүктөлгөн сүрөт (MEDIA_ROOT ичиндеги жол)."
+
+msgid "User will not be able to vote on problems' point values."
+msgstr "Колдонуучу маселелердин упайына добуш бере албайт."
+
+msgid "User will not be ranked."
+msgstr "Колдонуучу рейтингге кирбейт."
+
+msgid "User-defined JavaScript for site customization."
+msgstr "Сайтты ыңгайлаштыруу үчүн колдонуучунун JavaScript коду."
+
+msgid "WebAuthn 2FA enabled"
+msgstr "WebAuthn эки баскычтуу аутентификациясы күйгүзүлгөн"
+
+msgid "WebAuthn credential"
+msgstr "WebAuthn ачкычы"
+
+#, python-format
+msgid "WebAuthn credential: %(name)s"
+msgstr "WebAuthn ачкычы: %(name)s"
+
+msgid "WebAuthn credentials"
+msgstr "WebAuthn ачкычтары"
+
+msgid "Whether members are compelled to select a class when joining."
+msgstr "Кошулууда классты тандоо милдеттүү."
+
+msgid "administrators"
+msgstr "администраторлор"
+
+msgid "avatar"
+msgstr "аватар"
+
+msgid "banned from voting on problem point values"
+msgstr "маселелердин упайына добуш берүүгө тыюу салынган"
+
+msgid "class"
+msgstr "класс"
+
+msgid "class description"
+msgstr "класстын сүрөттөмөсү"
+
+msgid "class membership required"
+msgstr "класска мүчөлүк милдеттүү"
+
+msgid "class name"
+msgstr "класстын аталышы"
+
+msgid "class slug"
+msgstr "класстын slug"
+
+msgid "comment mute"
+msgstr "комментарий жазууга тыюу"
+
+msgid "creation date"
+msgstr "түзүлгөн күнү"
+
+msgid "credential ID"
+msgstr "ачкычтын ID"
+
+msgid "current contest"
+msgstr "учурдагы мелдеш"
+
+msgid "device name"
+msgstr "түзмөктүн аталышы"
+
+msgid "display name override"
+msgstr "көрсөтүлүүчү ат"
+
+msgid "display rank"
+msgstr "көрсөтүлүүчү даража"
+
+msgid "internal notes"
+msgstr "ички эскертмелер"
+
+msgid "is class active"
+msgstr "класс активдүү"
+
+msgid "is open organization?"
+msgstr "ачык уюмбу?"
+
+msgid "last IP"
+msgstr "акыркы IP"
+
+msgid "last TOTP timecode"
+msgstr "акыркы TOTP убакыт коду"
+
+msgid "last access time"
+msgstr "акыркы кирген убакыт"
+
+msgid "last data download time"
+msgstr "маалыматтар акыркы жүктөлгөн убакыт"
+
+msgid "math engine"
+msgstr "формулаларды көрсөтүү"
+
+msgid "maximum size"
+msgstr "эң чоң өлчөмү"
+
+msgid "members"
+msgstr "мүчөлөр"
+
+msgid "organization description"
+msgstr "уюмдун сүрөттөмөсү"
+
+msgid "organization join request"
+msgstr "уюмга кошулуу өтүнүчү"
+
+msgid "organization join requests"
+msgstr "уюмга кошулуу өтүнүчтөрү"
+
+msgid "organization slug"
+msgstr "уюмдун slug"
+
+msgid "organization title"
+msgstr "уюмдун аталышы"
+
+msgid "preferred language"
+msgstr "тандалган тил"
+
+msgid "public key"
+msgstr "ачык ачкыч"
+
+msgid "request time"
+msgstr "өтүнүч убактысы"
+
+msgid "scratch codes"
+msgstr "камдык коддор"
+
+msgid "self-description"
+msgstr "өзү жөнүндө"
+
+msgid "sign counter"
+msgstr "колдонуу эсептегичи"
+
+msgid "site theme"
+msgstr "сайттын темасы"
+
+msgid "state"
+msgstr "абалы"
+
+msgid "time zone"
+msgstr "убакыт алкагы"
+
+msgid "unlisted user"
+msgstr "жашырылган колдонуучу"
+
+msgid "user associated"
+msgstr "тиешелүү колдонуучу"
+
+msgid "user profile"
+msgstr "колдонуучунун профили"
+
+msgid "user profiles"
+msgstr "колдонуучулардын профилдери"
+
+msgid "user script"
+msgstr "колдонуучунун скрипти"
+
+msgid "Вуз"
+msgstr "ЖОЖ"
+
+msgid "Добавлено"
+msgstr "Кошулду"
+
+msgid "Другие названия"
+msgstr "Башка аталыштары"
+
+msgid "Заявка: нет школы или вуза в списке"
+msgstr "Өтүнүч: мектеп же ЖОЖ тизмеде жок"
+
+msgid "Заявки: нет школы или вуза в списке"
+msgstr "Өтүнүчтөр: мектеп же ЖОЖ тизмеде жок"
+
+msgid "Из старой анкеты"
+msgstr "Эски анкетадан"
+
+msgid "Колледж"
+msgstr "Колледж"
+
+msgid "Куда отнести: выберите существующую и нажмите «Объединить»."
+msgstr "Кайсыга кошуу: барын тандап, «Бириктирүү» баскычын басыңыз."
+
+msgid "Название было вписано в профиль до появления списка."
+msgstr "Аталыш тизме пайда болгонго чейин профилге жазылган."
+
+msgid "Объединено с существующим"
+msgstr "Бар уюм менен бириктирилди"
+
+msgid "Отклонено"
+msgstr "Четке кагылды"
+
+msgid "Создано"
+msgstr "Түзүлдү"
+
+msgid "Сокращения и другие написания через запятую, например: ОшГУ, OshSU."
+msgstr "Кыскартуулар жана башка жазылыштары үтүр менен, мисалы: ОшМУ, OshSU."
+
+msgid "Школа"
+msgstr "Мектеп"
+
+msgid "PIN"
+msgstr "PIN"
+
+msgid "game"
+msgstr "оюн"
+
+msgid "place"
+msgstr "орун"
+
+msgid "Таблица"
+msgstr "Таблица"
+
+msgid "A key to authenticate this judge."
+msgstr "Бул текшерүү серверин аныктоочу ачкыч."
+
+msgid "Code template to display in submission editor."
+msgstr "Редактордогу коддун үлгүсү."
+
+msgid "Common name for the language. For example, the common name for C++03, C++11, and C++14 would be \"C++\"."
+msgstr "Тилдин жалпы аталышы. Мисалы, C++03, C++11 жана C++14 үчүн — «C++»."
+
+msgid "Do not set this unless you know what you're doing! It will override the usually more specific, judge-provided runtime info!"
+msgstr "Эмне кылып жатканыңызды билбесеңиз, толтурбаңыз! Бул текшерүү сервери жиберген маалыматты алмаштырат!"
+
+msgid "Language ID for Ace.js editor highlighting, appended to \"mode-\" to determine the Ace JavaScript file to use, e.g., \"python\"."
+msgstr "Ace.js редакторундагы белгилөө режими, мисалы «python»."
+
+msgid "Language ID for Pygments highlighting in source windows."
+msgstr "Булак код терезелериндеги Pygments белгилөө тили."
+
+msgid "Load for the last minute, divided by processors to be fair."
+msgstr "Акыркы мүнөттөгү жүктөм, бир процессорго."
+
+msgid "Longer name for the language, e.g. \"Python 2\" or \"C++11\"."
+msgstr "Тилдин толук аталышы, мисалы «Python 2» же «C++11»."
+
+msgid "More readable, but short, name to display publicly; e.g. \"PY2\" or \"C++11\". If left blank, it will default to the short identifier."
+msgstr "Көрсөтүлүүчү кыска аталыш, мисалы «PY2» же «C++11». Бош болсо — кыска идентификатор."
+
+msgid "Server name, hostname-style."
+msgstr "Сервердин аты (hostname сыяктуу)."
+
+msgid "The extension of source files, e.g., \"py\" or \"cpp\"."
+msgstr "Булак файлдардын кеңейтүүсү, мисалы «py» же «cpp»."
+
+msgid "The identifier for this language; the same as its executor id for judges."
+msgstr "Тилдин идентификатору, текшерүү серверинеги аткаруучу менен бирдей."
+
+msgid "The tier of this judge. Only online judges of the minimum tier will be used. This is used for high-availability."
+msgstr "Текшерүү серверинин деңгээли: эң төмөнкү деңгээлдеги онлайн серверлер колдонулат."
+
+msgid "Use this field to inform users of quirks with your environment, additional restrictions, etc."
+msgstr "Колдонуучулар үчүн чөйрөнүн өзгөчөлүктөрү жана чектөөлөрү."
+
+msgid "Whether this judge should be blocked from connecting, even if its key is correct."
+msgstr "Ачкычы туура болсо да туташууга тыюу салуу."
+
+msgid "Whether this judge should be removed from judging queue."
+msgstr "Текшерүү серверин кезектен алып салуу."
+
+msgid "ace mode name"
+msgstr "Ace режиминин аталышы"
+
+msgid "authentication key"
+msgstr "аутентификация ачкычы"
+
+msgid "block judge"
+msgstr "текшерүү серверин бөгөттөө"
+
+msgid "code template"
+msgstr "коддун үлгүсү"
+
+msgid "common name"
+msgstr "жалпы аталышы"
+
+msgid "disable judge"
+msgstr "текшерүү серверин өчүрүү"
+
+msgid "extension"
+msgstr "кеңейтүү"
+
+msgid "judge"
+msgstr "текшерүү сервери"
+
+msgid "judge name"
+msgstr "текшерүү серверинин аты"
+
+msgid "judge on which this runtime exists"
+msgstr "бул чөйрө орнотулган текшерүү сервери"
+
+msgid "judge online status"
+msgstr "текшерүү сервери онлайн"
+
+msgid "judge start time"
+msgstr "текшерүү сервери иштей баштаган убакыт"
+
+msgid "judge tier"
+msgstr "текшерүү серверинин деңгээли"
+
+msgid "judges"
+msgstr "текшерүү серверлери"
+
+msgid "language description"
+msgstr "тилдин сүрөттөмөсү"
+
+msgid "language to which this runtime belongs"
+msgstr "бул чөйрө тиешелүү тил"
+
+msgid "languages"
+msgstr "тилдер"
+
+msgid "last connected IP"
+msgstr "акыркы туташкан IP"
+
+msgid "long name"
+msgstr "толук аталышы"
+
+msgid "order in which to display this runtime"
+msgstr "бул чөйрөнү көрсөтүү ирети"
+
+msgid "pygments name"
+msgstr "Pygments аталышы"
+
+msgid "response time"
+msgstr "жооп берүү убактысы"
+
+msgid "runtime info override"
+msgstr "чөйрө тууралуу маалыматты алмаштыруу"
+
+msgid "runtime name"
+msgstr "чөйрөнүн аталышы"
+
+msgid "runtime version"
+msgstr "чөйрөнүн версиясы"
+
+msgid "short identifier"
+msgstr "кыска идентификатор"
+
+msgid "system load"
+msgstr "системанын жүктөмү"
+
+msgid "time of creation"
+msgstr "түзүлгөн убакыт"
+
+msgid "Abort any submission"
+msgstr "Каалаган жөнөтүүнү токтотуу"
+
+msgid "Archive any submission"
+msgstr "Каалаган жөнөтүүнү архивдөө"
+
+msgid "Change lock status of submission"
+msgstr "Жөнөтүүнүн кулпусун өзгөртүү"
+
+msgid "Completed"
+msgstr "Аякталды"
+
+msgid "Internal Error (judging server error)"
+msgstr "Ички ката (текшерүү серверинин катасы)"
+
+msgid "Invalid Return"
+msgstr "Туура эмес кайтаруу коду"
+
+msgid "Rejudge a lot of submissions"
+msgstr "Көп жөнөтүүлөрдү кайра текшерүү"
+
+msgid "Rejudge the submission"
+msgstr "Жөнөтүүнү кайра текшерүү"
+
+msgid "Resubmit others' submission"
+msgstr "Башкалардын жөнөтүүлөрүн кайра жөнөтүү"
+
+msgid "Short Circuited"
+msgstr "Эрте токтотулду"
+
+#, python-format
+msgid "Source of %(submission)s"
+msgstr "%(submission)s коду"
+
+#, python-format
+msgid "Submission %(id)d of %(problem)s by %(user)s"
+msgstr "%(problem)s маселеси боюнча %(user)s колдонуучусунун %(id)d-жөнөтүүсү"
+
+msgid "Submit without limit"
+msgstr "Чексиз жөнөтүү"
+
+msgid "View all submission"
+msgstr "Бардык жөнөтүүлөрдү көрүү"
+
+msgid "associated submission"
+msgstr "тиешелүү жөнөтүү"
+
+msgid "batch number"
+msgstr "тест тобунун номери"
+
+msgid "batched cases"
+msgstr "топтоштурулган тесттер"
+
+msgid "compile errors"
+msgstr "компиляция каталары"
+
+msgid "execution time"
+msgstr "аткаруу убактысы"
+
+msgid "extended judging feedback"
+msgstr "текшерүүнүн кеңири жыйынтыгы"
+
+msgid "is archived"
+msgstr "архивделген"
+
+msgid "judged on"
+msgstr "текшерилген сервер"
+
+msgid "judging feedback"
+msgstr "текшерүүнүн жыйынтыгы"
+
+msgid "last rejudge date by admin"
+msgstr "администратор акыркы жолу кайра текшерген күн"
+
+msgid "memory usage"
+msgstr "эс тутумду колдонуу"
+
+msgid "points granted"
+msgstr "берилген упайлар"
+
+msgid "points possible"
+msgstr "мүмкүн болгон упайлар"
+
+msgid "program output"
+msgstr "программанын чыгаруусу"
+
+msgid "result"
+msgstr "жыйынтык"
+
+msgid "source code"
+msgstr "булак код"
+
+msgid "status flag"
+msgstr "абалынын белгиси"
+
+msgid "submission judge time"
+msgstr "жөнөтүү текшерилген убакыт"
+
+msgid "submission language"
+msgstr "жөнөтүүнүн тили"
+
+msgid "submission lock"
+msgstr "жөнөтүүнүн кулпусу"
+
+msgid "submission source"
+msgstr "жөнөтүүнүн коду"
+
+msgid "submission sources"
+msgstr "жөнөтүүлөрдүн коддору"
+
+msgid "submission test case"
+msgstr "жөнөтүүнүн тести"
+
+msgid "submission test cases"
+msgstr "жөнөтүүлөрдүн тесттери"
+
+msgid "submission time"
+msgstr "жөнөтүү убактысы"
+
+msgid "submissions"
+msgstr "жөнөтүүлөр"
+
+msgid "test case ID"
+msgstr "тесттин ID"
+
+msgid "test case points"
+msgstr "тесттин упайлары"
+
+msgid "test case total points"
+msgstr "тесттин жалпы упайлары"
+
+msgid "was ran on pretests only"
+msgstr "алдын ала тесттерде гана текшерилген"
+
+msgid "teacher problem"
+msgstr "мугалимдин маселеси"
+
+msgid "teacher problems"
+msgstr "мугалимдин маселелери"
+
+msgid "Staff notes for this issue to aid in processing."
+msgstr "Иштетүүгө жардам берүүчү кызматтык эскертмелер."
+
+msgid "assignees"
+msgstr "аткаруучулар"
+
+msgid "creation time"
+msgstr "түзүлгөн убакыт"
+
+msgid "is ticket open?"
+msgstr "тикет ачыкпы?"
+
+msgid "linked item ID"
+msgstr "байланышкан объекттин ID"
+
+msgid "linked item type"
+msgstr "байланышкан объекттин түрү"
+
+msgid "message body"
+msgstr "билдирүүнүн тексти"
+
+msgid "message time"
+msgstr "билдирүүнүн убактысы"
+
+msgid "quick notes"
+msgstr "тез эскертмелер"
+
+msgid "ticket"
+msgstr "тикет"
+
+msgid "ticket creator"
+msgstr "тикеттин автору"
+
+msgid "ticket message"
+msgstr "тикеттеги билдирүү"
+
+msgid "ticket messages"
+msgstr "тикеттеги билдирүүлөр"
+
+msgid "ticket title"
+msgstr "тикеттин аталышы"
+
+msgid "tickets"
+msgstr "тикеттер"
+
+msgid "Amateur"
+msgstr "Үйрөнчүк"
+
+msgid "Candidate Master"
+msgstr "Мастерликке талапкер"
+
+msgid "Expert"
+msgstr "Эксперт"
+
+msgid "Grandmaster"
+msgstr "Гроссмейстер"
+
+msgid "Master"
+msgstr "Мастер"
+
+msgid "Newbie"
+msgstr "Жаңы баштаган"
+
+msgid "Target"
+msgstr "Максат"
+
+msgid "Recalculating contest scores"
+msgstr "Мелдештин упайлары кайра эсептелүүдө"
+
+msgid "Running MOSS"
+msgstr "MOSS иштеп жатат"
+
+msgid "Modifying submissions"
+msgstr "Жөнөтүүлөр өзгөртүлүүдө"
+
+msgid "Recalculating user points"
+msgstr "Колдонуучулардын упайлары кайра эсептелүүдө"
+
+msgid "Applying filters"
+msgstr "Чыпкалар колдонулууда"
+
+msgid "Preparing your comment data"
+msgstr "Комментарийлериңиздин маалыматтары даярдалууда"
+
+msgid "Preparing your submission data"
+msgstr "Жөнөтүүлөрүңүздүн маалыматтары даярдалууда"
+
+msgid "Learning"
+msgstr "Окутуу"
+
+#, python-format
+msgid "%(count)s submission"
+msgid_plural "%(count)s submissions"
+msgstr[0] "%(count)s жөнөтүү"
+
+msgid "My submissions"
+msgstr "Менин жөнөтүүлөрүм"
+
+msgid "The picture is larger than 5 MB."
+msgstr "Сүрөт 5 МБдан чоң."
+
+msgid "Upload a JPG, PNG, GIF or WebP picture."
+msgstr "JPG, PNG, GIF же WebP сүрөтүн жүктөңүз."
+
+msgid "Your email provider is not allowed due to history of abuse. Please use a reputable email provider."
+msgstr "Бул почта кызматы мурун кыянаттык менен колдонулгандыктан, уруксат жок. Ишенимдүү почта кызматын колдонуңуз."
+
+#, python-brace-format
+msgid "Page {page_number} of {total_pages}"
+msgstr "{page_number}/{total_pages} барак"
+
+#, python-format
+msgid "Dependencies must be a comma-separated list of integers for batch start case #%d."
+msgstr "#%d тест тобунун көз карандылыктары үтүр менен жазылган бүтүн сандар болушу керек."
+
+#, python-format
+msgid "Dependencies must be positive for batch start case #%d."
+msgstr "#%d тест тобунун көз карандылыктары оң сандар болушу керек."
+
+#, python-format
+msgid "Dependencies must depend on previous batches for batch start case #%d."
+msgstr "#%d тест тобу мурунку топторго гана көз каранды болушу керек."
+
+#, python-format
+msgid "Input file for case %d does not exist: %s"
+msgstr "%d-тесттин киргизүү файлы жок: %s"
+
+#, python-format
+msgid "Output file for case %d does not exist: %s"
+msgstr "%d-тесттин чыгаруу файлы жок: %s"
+
+msgid "This password is too common."
+msgstr "Бул сырсөз өтө жөнөкөй."
+
+msgid "PDF-файл больше 10 МБ."
+msgstr "PDF файл 10 МБдан чоң."
+
+msgid "Загрузите файл в формате PDF."
+msgstr "PDF форматындагы файлды жүктөңүз."
+
+msgid "Это не PDF-файл."
+msgstr "Бул PDF файл эмес."
+
+#, python-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d күн"
+
+#, python-format
+msgctxt "time format no seconds with day"
+msgid "%d day %h:%m"
+msgid_plural "%d days %h:%m"
+msgstr[0] "%d күн %h:%m"
+
+#, python-format
+msgctxt "time format with day"
+msgid "%d day %h:%m:%s"
+msgid_plural "%d days %h:%m:%s"
+msgstr[0] "%d күн %h:%m:%s"
+
+msgctxt "hours and minutes"
+msgid "%h:%m"
+msgstr "%h:%m"
+
+#, python-format
+msgctxt "time format without day"
+msgid "%h:%m:%s"
+msgstr "%h:%m:%s"
+
+msgid "Comment not found."
+msgstr "Комментарий табылган жок."
+
+msgid "Edited from site"
+msgstr "Сайттан түзөтүлдү"
+
+msgid "Editing comment"
+msgstr "Комментарийди түзөтүү"
+
+msgid "You already voted."
+msgstr "Сиз добуш бергенсиз."
+
+msgid "You cannot vote on your own comments."
+msgstr "Өз комментарийиңизге добуш бере албайсыз."
+
+msgid "You must solve at least one problem before you can vote."
+msgstr "Добуш берүү үчүн жок дегенде бир маселе чыгарыңыз."
+
+#, python-format
+msgid "%(user)s's participation in %(contest)s"
+msgstr "%(user)s колдонуучусунун %(contest)s мелдешине катышуусу"
+
+#, python-format
+msgid "%s MOSS Results"
+msgstr "%s: MOSS жыйынтыктары"
+
+#, python-format
+msgid "%s Rankings"
+msgstr "%s: жыйынтыктар"
+
+#, python-format
+msgid "%s Statistics"
+msgstr "%s: статистика"
+
+msgid "???"
+msgstr "???"
+
+msgid "Clone Contest"
+msgstr "Мелдешти көчүрүү"
+
+#, python-format
+msgid "Cloned contest from %s"
+msgstr "%s мелдешинин көчүрмөсү"
+
+msgid "Contest not ongoing"
+msgstr "Мелдеш жүрүп жаткан жок"
+
+#, python-format
+msgid "Contest tag: %s"
+msgstr "Мелдештин тэги: %s"
+
+#, python-format
+msgid "Contests in %(month)s"
+msgstr "Мелдештер: %(month)s"
+
+msgid "Could not find such contest."
+msgstr "Мындай мелдеш табылган жок."
+
+msgid "F Y"
+msgstr "F Y"
+
+msgid "No such contest"
+msgstr "Мындай мелдеш жок"
+
+#, python-format
+msgid "Running MOSS for %s..."
+msgstr "%s үчүн MOSS иштеп жатат..."
+
+#, python-format
+msgid "Your participation in %(contest)s"
+msgstr "%(contest)s мелдешине катышууңуз"
+
+msgid "404 error"
+msgstr "404 катасы"
+
+#, python-format
+msgid "Could not find page \"%s\""
+msgstr "\"%s\" барагы табылган жок"
+
+#, python-format
+msgid "corrupt page %s"
+msgstr "%s барагы бузулган"
+
+#, python-format
+msgid "no permission for %s"
+msgstr "%s үчүн укук жок"
+
+msgid "Генерация пользователей"
+msgstr "Колдонуучуларды түзүү"
+
+msgid "Длина пароля"
+msgstr "Сырсөздүн узундугу"
+
+msgid "Количество пользователей"
+msgstr "Колдонуучулардын саны"
+
+msgid "Логины будут prefix001, prefix002, ..."
+msgstr "Логиндер prefix001, prefix002, ... болот"
+
+msgid "Начальный номер"
+msgstr "Баштапкы номер"
+
+msgid "Префикс логина"
+msgstr "Логиндин префикси"
+
+#, python-format
+msgid "Создано пользователей: %(count)d"
+msgstr "Түзүлгөн колдонуучулар: %(count)d"
+
+msgid "Runtimes"
+msgstr "Аткаруу чөйрөлөрү"
+
+#, python-format
+msgid "%s Members"
+msgstr "%s: мүчөлөр"
+
+#, python-format
+msgid "Approved %d user."
+msgid_plural "Approved %d users."
+msgstr[0] "%d колдонуучу ырасталды."
+
+msgid "Can't edit organization"
+msgstr "Уюмду түзөтүүгө болбойт"
+
+#, python-format
+msgid "Can't request to join %s"
+msgstr "%s уюмуна кошулууну суроого болбойт"
+
+#, python-brace-format
+msgid "Class {name} - {organization}"
+msgstr "{name} классы - {organization}"
+
+#, python-brace-format
+msgid "Class {name} in {organization}"
+msgstr "{organization} уюмундагы {name} классы"
+
+#, python-format
+msgid "Could not find an organization with the key \"%s\"."
+msgstr "\"%s\" ачкычы бар уюм табылган жок."
+
+msgid "Could not find such organization."
+msgstr "Мындай уюм табылган жок."
+
+#, python-format
+msgid "Editing %s"
+msgstr "%s түзөтүлүүдө"
+
+msgid "Joining organization"
+msgstr "Уюмга кошулуу"
+
+msgid "Leaving organization"
+msgstr "Уюмдан чыгуу"
+
+msgid "No such organization"
+msgstr "Мындай уюм жок"
+
+#, python-format
+msgid "Rejected %d user."
+msgid_plural "Rejected %d users."
+msgstr[0] "%d колдонуучу четке кагылды."
+
+msgid "The user you are trying to kick does not exist!"
+msgstr "Чыгарылып жаткан колдонуучу жок!"
+
+#, python-format
+msgid "The user you are trying to kick is not in organization: %s"
+msgstr "Чыгарылып жаткан колдонуучу уюмда жок: %s"
+
+msgid "This organization is not open."
+msgstr "Бул уюм жабык."
+
+#, python-format
+msgid "You already have a pending request to join %s."
+msgstr "%s уюмуна кошулуу өтүнүчүңүз каралууда."
+
+msgid "You are already in the organization."
+msgstr "Сиз уюмдун мүчөсүсүз."
+
+msgid "You are not allowed to edit this organization."
+msgstr "Бул уюмду түзөтүүгө уруксатыңыз жок."
+
+#, python-format
+msgid "You cannot approve %d user."
+msgid_plural "You cannot approve %d users."
+msgstr[0] "%d колдонуучуну ырастай албайсыз."
+
+#, python-format
+msgid "Your organization can only receive %d more member."
+msgid_plural "Your organization can only receive %d more members."
+msgstr[0] "Уюмуңузга дагы %d гана мүчө кабыл алынат."
+
+msgid "Clone Problem"
+msgstr "Маселени көчүрүү"
+
+#, python-format
+msgid "Cloned problem from %s"
+msgstr "%s маселесинин көчүрмөсү"
+
+#, python-format
+msgid "Could not find a problem with the code \"%s\"."
+msgstr "\"%s\" коду бар маселе табылган жок."
+
+msgid "No such problem"
+msgstr "Мындай маселе жок"
+
+#, python-format
+msgid "Submit to %s"
+msgstr "Чечим жөнөтүү: %s"
+
+msgid "Too many submissions"
+msgstr "Жөнөтүүлөр өтө көп"
+
+msgid "You have exceeded the submission limit for this problem."
+msgstr "Бул маселе боюнча жөнөтүүлөрдүн чеги бүттү."
+
+msgid "success"
+msgstr "ийгиликтүү"
+
+#, python-format
+msgid "Generated init.yml for %s"
+msgstr "%s үчүн init.yml түзүлдү"
+
+msgid "Generators must not be named init.yml."
+msgstr "Генератор init.yml деп аталбашы керек."
+
+msgid "Zip files must end in '.zip'"
+msgstr "Zip архивдин кеңейтүүсү «.zip» болушу керек"
+
+#, python-format
+msgid "Managing submissions for %s"
+msgstr "Жөнөтүүлөрдү башкаруу: %s"
+
+#, python-format
+msgid "Rejudging selected submissions for %s..."
+msgstr "Тандалган жөнөтүүлөр кайра текшерилүүдө: %s..."
+
+#, python-format
+msgid "Rescoring all submissions for %s..."
+msgstr "Бардык жөнөтүүлөрдүн упайы кайра эсептелүүдө: %s..."
+
+#, python-format
+msgid "Successfully scheduled %d submission for rejudging."
+msgid_plural "Successfully scheduled %d submissions for rejudging."
+msgstr[0] "%d жөнөтүү кайра текшерүүгө коюлду."
+
+#, python-format
+msgid "Best solutions for %(problem)s in %(contest)s"
+msgstr "%(contest)s мелдешиндеги %(problem)s маселесинин эң мыкты чечимдери"
+
+#, python-format
+msgid "Best solutions for %s"
+msgstr "Эң мыкты чечимдер: %s"
+
+#, python-format
+msgid "Best solutions for problem %(number)s in %(contest)s"
+msgstr "%(contest)s мелдешиндеги %(number)s маселесинин эң мыкты чечимдери"
+
+msgid "Activation Key Invalid"
+msgstr "Активдештирүү ачкычы жараксыз"
+
+msgid "Authentication failure"
+msgstr "Аутентификация катасы"
+
+msgid "Subscribe to newsletter?"
+msgstr "Жаңылыктарга жазыласызбы?"
+
+#, python-format
+msgid "The email address \"%s\" is already taken. Only one registration is allowed per address."
+msgstr "\"%s\" электрондук почтасы колдонулууда. Бир дарекке бир гана жолу катталууга болот."
+
+msgid "Language statistics"
+msgstr "Тилдер боюнча статистика"
+
+msgid "Version"
+msgstr "Версия"
+
+#, python-format
+msgid "%(user)s's submissions for %(problem)s"
+msgstr "%(user)s колдонуучусунун %(problem)s маселеси боюнча жөнөтүүлөрү"
+
+#, python-format
+msgid "%(user)s's submissions in %(contest)s"
+msgstr "%(user)s колдонуучусунун %(contest)s мелдешиндеги жөнөтүүлөрү"
+
+msgid "All my submissions"
+msgstr "Менин бардык жөнөтүүлөрүм"
+
+#, python-format
+msgid "All submissions by %s"
+msgstr "%s колдонуучусунун бардык жөнөтүүлөрү"
+
+#, python-format
+msgid "All submissions for %s"
+msgstr "%s маселесинин бардык жөнөтүүлөрү"
+
+msgid "Can't access submission"
+msgstr "Жөнөтүүгө кирүү мүмкүн эмес"
+
+#, python-format
+msgid "My submissions for %(problem)s"
+msgstr "%(problem)s маселеси боюнча менин жөнөтүүлөрүм"
+
+#, python-format
+msgid "My submissions in %(contest)s"
+msgstr "%(contest)s мелдешиндеги менин жөнөтүүлөрүм"
+
+#, python-format
+msgid "Submission of %(problem)s by %(user)s"
+msgstr "%(user)s колдонуучусунун %(problem)s маселеси боюнча жөнөтүүсү"
+
+#, python-brace-format
+msgid "{user}'s submissions for problem {number} in {contest}"
+msgstr "{contest} мелдешиндеги {number} маселеси боюнча {user} колдонуучусунун жөнөтүүлөрү"
+
+#, python-brace-format
+msgid "{user}'s submissions for {problem} in {contest}"
+msgstr "{contest} мелдешиндеги {problem} маселеси боюнча {user} колдонуучусунун жөнөтүүлөрү"
+
+msgid "Убрать PDF-условие"
+msgstr "PDF шартты алып салуу"
+
+msgid "Условие в PDF"
+msgstr "PDF шарт"
+
+#, python-format
+msgid "#%(id)d, assigned to: %(users)s"
+msgstr "#%(id)d, аткаруучу: %(users)s"
+
+#, python-format
+msgid "%(title)s - Ticket %(id)d"
+msgstr "%(title)s - %(id)d-тикет"
+
+msgid ", "
+msgstr ", "
+
+#, python-format
+msgid "New Ticket Message For: %s"
+msgstr "Тикеттеги жаңы билдирүү: %s"
+
+#, python-format
+msgid "New Ticket: %s"
+msgstr "Жаңы тикет: %s"
+
+#, python-format
+msgid "New ticket for %s"
+msgstr "%s үчүн жаңы тикет"
+
+msgid "Ticket title"
+msgstr "Тикеттин аталышы"
+
+msgid "no one"
+msgstr "эч кимге"
+
+msgid "Disable Two-factor Authentication"
+msgstr "Эки баскычтуу аутентификацияны өчүрүү"
+
+msgid "Edit Two-factor Authentication"
+msgstr "Эки баскычтуу аутентификацияны жөндөө"
+
+msgid "Enable Two-factor Authentication"
+msgstr "Эки баскычтуу аутентификацияны күйгүзүү"
+
+msgid "Invalid WebAuthn response"
+msgstr "WebAuthn жообу туура эмес"
+
+msgid "Invalid name"
+msgstr "Аталыш туура эмес"
+
+msgid "Perform Two-factor Authentication"
+msgstr "Эки баскычтуу аутентификациядан өтүү"
+
+msgid "Staff may not disable 2FA"
+msgstr "Кызматкерлер эки баскычтуу аутентификацияны өчүрө алышпайт"
+
+msgid "Can't edit profile"
+msgstr "Профилди түзөтүүгө болбойт"
+
+msgid "Change your email"
+msgstr "Электрондук почтаны өзгөртүү"
+
+#, python-format
+msgid "Changed email address from %s to %s"
+msgstr "Электрондук почта %s дарегинен %s дарегине өзгөртүлдү"
+
+msgid "Email change failed"
+msgstr "Электрондук почтаны өзгөртүү ишке ашкан жок"
+
+msgid "Email change requested"
+msgstr "Электрондук почтаны өзгөртүү суралды"
+
+msgid "Email successfully changed"
+msgstr "Электрондук почта өзгөртүлдү"
+
+msgid "Generated API token for user"
+msgstr "Колдонуучуга API токени түзүлдү"
+
+msgid "Generated scratch codes for user"
+msgstr "Колдонуучуга камдык коддор түзүлдү"
+
+msgid "Invalid activation key. Please try again."
+msgstr "Активдештирүү ачкычы туура эмес. Кайра аракет кылыңыз."
+
+msgid "Login"
+msgstr "Кирүү"
+
+msgid "M j, Y, G:i"
+msgstr "j-F Y, G:i"
+
+msgid "My account"
+msgstr "Менин аккаунтум"
+
+msgid "No such user"
+msgstr "Мындай колдонуучу жок"
+
+#, python-format
+msgid "No user handle \"%s\"."
+msgstr "\"%s\" колдонуучусу жок."
+
+msgid "Please try again while logged in to the account this email change was originally requested from."
+msgstr "Почтаны өзгөртүү суралган аккаунтка кирип, кайра аракет кылыңыз."
+
+msgid "Removed API token for user"
+msgstr "Колдонуучунун API токени өчүрүлдү"
+
+#, python-format
+msgid "The email attached to your account has been changed to %s."
+msgstr "Аккаунтуңуздун электрондук почтасы %s болуп өзгөртүлдү."
+
+msgid "The email you originally requested has since been registered by another user. Please try again with a new email."
+msgstr "Сиз сураган почта башка колдонуучу тарабынан катталып калган. Башка почта менен кайра аракет кылыңыз."
+
+msgid "This request has expired. Please try again."
+msgstr "Өтүнүчтүн мөөнөтү бүттү. Кайра аракет кылыңыз."
+
+msgid "Updated on site"
+msgstr "Сайтта жаңыртылды"
+
+#, python-format
+msgid "User %s"
+msgstr "%s колдонуучусу"
+
+#, python-format
+msgid "This site is powered by Markdown. For full documentation, <a href=\"%(doc_url)s\" target=\"_blank\">click here</a>."
+msgstr "Бул сайт Markdown колдонот. Толук документация <a href=\"%(doc_url)s\" target=\"_blank\">бул жерде</a>."
+
+#, python-format
+msgid "No users registered as `%(username)s` or user is unactived."
+msgstr "`%(username)s` деген колдонуучу жок же ал активдештирилген эмес."
+
+msgid "Validation Failed for field `username`"
+msgstr "`username` талаасын текшерүү ишке ашкан жок"
+
+msgid "Скопировано!"
+msgstr "Көчүрүлдү!"
+
+msgid "Скопировать в буфер"
+msgstr "Буферге көчүрүү"
+
+msgid "Созданные учётные записи"
+msgstr "Түзүлгөн аккаунттар"
+
+msgid "Создать и скачать CSV"
+msgstr "Түзүү жана CSV жүктөп алуу"
+
+msgid "Загрузить другие файлы"
+msgstr "Башка файлдарды жүктөө"
+
+msgid "Задачи"
+msgstr "Маселелер"
+
+msgid "Примеров в условии"
+msgstr "Шарттагы мисалдар"
+
+msgid "Скачать шаблон условия"
+msgstr "Шарттын үлгүсүн жүктөп алуу"
+
+msgid "Создать задачу"
+msgstr "Маселе түзүү"
+
+msgid "Тестов найдено"
+msgstr "Табылган тесттер"
+
+msgid "из архива"
+msgstr "архивден"
+
+msgid "из примеров условия"
+msgstr "шарттагы мисалдардан"
+
+msgid "из раздела «Тесты» в файле"
+msgstr "файлдагы «Тесттер» бөлүмүнөн"
+
+msgid "Викторины на сайте"
+msgstr "Сайттагы викториналар"
+
+msgid "Все пользователи"
+msgstr "Бардык колдонуучулар"
+
+msgid "Все разделы админки"
+msgstr "Админканын бардык бөлүмдөрү"
+
+msgid "Жалобы"
+msgstr "Даттануулар"
+
+msgid "Импорт задачи из файла"
+msgstr "Маселени файлдан импорттоо"
+
+msgid "Инструкция для организатора"
+msgstr "Уюштуруучу үчүн нускама"
+
+msgid "Курсы на сайте"
+msgstr "Сайттагы курстар"
+
+msgid "Организации"
+msgstr "Уюмдар"
+
+msgid "Пользователи"
+msgstr "Колдонуучулар"
+
+msgid "Посещаемость"
+msgstr "Катышуу"
+
+msgid "Проекты и файлы компилятора"
+msgstr "Компилятордун долбоорлору жана файлдары"
+
+msgid "Сданные задания"
+msgstr "Тапшырылган тапшырмалар"
+
+msgid "Создать задачу вручную"
+msgstr "Маселени кол менен түзүү"
+
+msgid "Создать пользователей"
+msgstr "Колдонуучуларды түзүү"
+
+msgid "Статистика посещений"
+msgstr "Кирүүлөрдүн статистикасы"
+
+msgid "Судьи (серверы проверки)"
+msgstr "Текшерүү серверлери"
+
+msgid "Языки программирования"
+msgstr "Программалоо тилдери"
+
+msgid "APIs & Services → Credentials → Create credentials → OAuth client ID → Web application."
+msgstr "APIs & Services → Credentials → Create credentials → OAuth client ID → Web application."
+
+msgid "Authorized redirect URI:"
+msgstr "Уруксат берилген кайтуу URI:"
+
+msgid "Are you sure you want to rejudge ALL the submissions?"
+msgstr "БАРДЫК жөнөтүүлөрдү кайра текшересизби?"
+
+msgid "Rate"
+msgstr "Рейтингге кошуу"
+
+msgid "Rate all ratable contests"
+msgstr "Рейтингге кирүүчү бардык мелдештерди эсептөө"
+
+msgid "Disconnect"
+msgstr "Ажыратуу"
+
+msgid "Terminate"
+msgstr "Токтотуу"
+
+msgid "View problem votes"
+msgstr "Маселеге берилген добуштар"
+
+msgid "View submissions"
+msgstr "Жөнөтүүлөр"
+
+msgid "Импорт из файла"
+msgstr "Файлдан импорттоо"
+
+msgid "Edit user"
+msgstr "Колдонуучуну түзөтүү"
+
+msgid "Аккаунт"
+msgstr "Аккаунт"
+
+msgid "Одобрить"
+msgstr "Ырастоо"
+
+msgid "Пользователь уже преподаватель."
+msgstr "Колдонуучу буга чейин эле мугалим."
+
+msgid "Причина (необязательно)"
+msgstr "Себеби (милдеттүү эмес)"
+
+msgid "Прошлые заявки:"
+msgstr "Мурунку өтүнмөлөр:"
+
+msgid "This site works best with JavaScript enabled."
+msgstr "Бул сайт JavaScript күйгүзүлгөндө жакшы иштейт."
+
+msgid "spectating"
+msgstr "байкоо"
+
+#, python-format
+msgid "posted on %(time)s"
+msgstr "%(time)s жарыяланды"
+
+msgid "Blog"
+msgstr "Блог"
+
+#, python-format
+msgid "Ends in %(countdown)s."
+msgstr "%(countdown)s кийин бүтөт."
+
+msgid "Events"
+msgstr "Окуялар"
+
+msgid "My open tickets"
+msgstr "Менин ачык тикеттерим"
+
+msgid "New tickets"
+msgstr "Жаңы тикеттер"
+
+msgid "Ongoing contests"
+msgstr "Учурдагы мелдештер"
+
+#, python-format
+msgid "Starting in %(countdown)s."
+msgstr "%(countdown)s кийин башталат."
+
+#, python-brace-format
+msgid "posted on {time}"
+msgstr "{time} жарыяланды"
+
+#, python-brace-format
+msgid "posted {time}"
+msgstr "{time} жарыяланды"
+
+msgid "Invalid comment body."
+msgstr "Комментарийдин тексти жараксыз."
+
+msgid "Link"
+msgstr "Шилтеме"
+
+msgid "New comment"
+msgstr "Комментарий кошуу"
+
+msgid "Votes"
+msgstr "Добуштар"
+
+#, python-brace-format
+msgid "commented on {time}"
+msgstr "{time} комментарий жазды"
+
+#, python-brace-format
+msgid "commented {time}"
+msgstr "{time} комментарий жазды"
+
+#, python-format
+msgid "edit %(edits)s"
+msgstr "түзөтүү %(edits)s"
+
+msgid "edited"
+msgstr "түзөтүлгөн"
+
+msgid "Are you sure you want to hide this comment?"
+msgstr "Бул комментарийди жашырасызбы?"
+
+#, python-brace-format
+msgid "Could not edit comment: {error}"
+msgstr "Комментарийди өзгөртүүгө болбоду: {error}"
+
+msgid "Could not hide comment."
+msgstr "Комментарийди жашырууга болбоду."
+
+msgid "Failed to update comment body."
+msgstr "Комментарийди жаңыртууга болбоду."
+
+msgid "Replying to comment"
+msgstr "Комментарийге жооп"
+
+#, python-brace-format
+msgid "edit {edits}"
+msgstr "түзөтүү {edits}"
+
+msgid "original"
+msgstr "түп нуска"
+
+msgid "No votes"
+msgstr "Добуш жок"
+
+msgid "Voter"
+msgstr "Добуш берген"
+
+msgid "Click to copy"
+msgstr "Көчүрүү үчүн басыңыз"
+
+msgid "Join Contest"
+msgstr "Мелдешке кирүү"
+
+msgid "Friday"
+msgstr "Жума"
+
+msgid "Monday"
+msgstr "Дүйшөмбү"
+
+msgid "Saturday"
+msgstr "Ишемби"
+
+msgid "Sunday"
+msgstr "Жекшемби"
+
+msgid "Thursday"
+msgstr "Бейшемби"
+
+msgid "Tuesday"
+msgstr "Шейшемби"
+
+msgid "Wednesday"
+msgstr "Шаршемби"
+
+msgid "Export"
+msgstr "Экспорт"
+
+msgid "Prev"
+msgstr "Мурунку"
+
+msgid "Clone"
+msgstr "Клондоо"
+
+msgid "Hidden Rankings"
+msgstr "Жашырылган жыйынтыктар"
+
+msgid "Info"
+msgstr "Маалымат"
+
+msgid "Join contest"
+msgstr "Мелдешке кошулуу"
+
+msgid "Leave contest"
+msgstr "Мелдештен чыгуу"
+
+msgid "Log in to participate"
+msgstr "Катышуу үчүн кириңиз"
+
+msgid "MOSS"
+msgstr "MOSS"
+
+msgid "Rankings"
+msgstr "Рейтинг"
+
+msgid "Spectate contest"
+msgstr "Мелдешти байкоо"
+
+msgid "Stop spectating"
+msgstr "Байкоону токтотуу"
+
+msgid "Virtual join"
+msgstr "Виртуалдык катышуу"
+
+#, python-format
+msgid "%(length)s long starting on %(start_time)s"
+msgstr "узактыгы %(length)s, башталышы %(start_time)s"
+
+msgid "**Partial scoring is enabled** for some or all of these problems."
+msgstr "Айрым же бардык маселелерде **жарым-жартылай упай берилет**."
+
+#, python-format
+msgid "Contest ends in %(countdown)s."
+msgstr "Мелдеш %(countdown)s кийин бүтөт."
+
+msgid "Contest is over."
+msgstr "Мелдеш бүттү."
+
+msgid "F j, Y, G:i T"
+msgstr "j-F Y, G:i T"
+
+#, python-format
+msgid "Participating virtually, %(countdown)s remaining."
+msgstr "Виртуалдык катышуу, %(countdown)s калды."
+
+msgid "Participating virtually."
+msgstr "Виртуалдык катышуу."
+
+#, python-format
+msgid "Special thanks to %(link_testers)s for testing and feedback on the problems."
+msgid_plural "Special thanks to %(link_testers)s for testing and feedback on the problems."
+msgstr[0] "Маселелерди сынап, пикир айткан %(link_testers)s өзгөчө ыракмат."
+
+#, python-format
+msgid "Spectating, contest ends in %(countdown)s."
+msgstr "Сиз байкап жатасыз, мелдеш %(countdown)s кийин бүтөт."
+
+#, python-format
+msgid "The author of this contest is %(link_authors)s."
+msgid_plural "The authors of this contest are %(link_authors)s."
+msgstr[0] "Бул мелдештин автору — %(link_authors)s."
+
+#, python-format
+msgid "The contest format is **%(format)s**."
+msgstr "Мелдештин форматы — **%(format)s**."
+
+msgid "The pretest system **will be used** for some or all of these problems."
+msgstr "Айрым же бардык маселелерде алдын ала тесттер **колдонулат**."
+
+msgid "The pretest system **will not be used** for this contest."
+msgstr "Бул мелдеште алдын ала тесттер **колдонулбайт**."
+
+msgid "The scoreboard will be **hidden** until your window is over."
+msgstr "Жыйынтык таблицасы катышуу убактыңыз бүткөнгө чейин **жашырылат**."
+
+msgid "The scoreboard will be **visible** for the duration of the contest."
+msgstr "Жыйынтык таблицасы мелдеш бою **көрүнөт**."
+
+#, python-format
+msgid "There is **%(count)s** problem in this contest."
+msgid_plural "There are **%(count)s** problems in this contest."
+msgstr[0] "Бул мелдеште **%(count)s** маселе бар."
+
+msgid "This contest **will not use partial scoring**."
+msgstr "Бул мелдеште **жарым-жартылай упай берилбейт**."
+
+msgid "This contest will **not** be rated."
+msgstr "Бул мелдеш рейтингге **кирбейт**."
+
+#, python-format
+msgid "This contest will be **rated** for **all** participants who have a rating between **%(rating_floor)d** and **%(rating_ceiling)d**, inclusive."
+msgstr "Бул мелдеш рейтинги **%(rating_floor)d** менен **%(rating_ceiling)d** ортосундагы **бардык** катышуучулар үчүн **рейтингге кирет**."
+
+#, python-format
+msgid "This contest will be **rated** for **all** participants who have a rating of at least **%(rating_floor)d**."
+msgstr "Бул мелдеш рейтинги кеминде **%(rating_floor)d** болгон **бардык** катышуучулар үчүн **рейтингге кирет**."
+
+#, python-format
+msgid "This contest will be **rated** for **all** participants who have a rating of at most **%(rating_ceiling)d**."
+msgstr "Бул мелдеш рейтинги эң көп **%(rating_ceiling)d** болгон **бардык** катышуучулар үчүн **рейтингге кирет**."
+
+msgid "This contest will be **rated** for **all** participants."
+msgstr "Бул мелдеш **бардык** катышуучулар үчүн **рейтингге кирет**."
+
+#, python-format
+msgid "This contest will be **rated** for participants who submit at least once and have a rating between **%(rating_floor)d** and **%(rating_ceiling)d**, inclusive."
+msgstr "Бул мелдеш жок дегенде бир чечим жөнөткөн жана рейтинги **%(rating_floor)d** менен **%(rating_ceiling)d** ортосундагы катышуучулар үчүн **рейтингге кирет**."
+
+#, python-format
+msgid "This contest will be **rated** for participants who submit at least once and have a rating of at least **%(rating_floor)d**."
+msgstr "Бул мелдеш жок дегенде бир чечим жөнөткөн жана рейтинги кеминде **%(rating_floor)d** болгон катышуучулар үчүн **рейтингге кирет**."
+
+#, python-format
+msgid "This contest will be **rated** for participants who submit at least once and have a rating of at most **%(rating_ceiling)d**."
+msgstr "Бул мелдеш жок дегенде бир чечим жөнөткөн жана рейтинги эң көп **%(rating_ceiling)d** болгон катышуучулар үчүн **рейтингге кирет**."
+
+msgid "This contest will be **rated** for participants who submit at least once."
+msgstr "Бул мелдеш жок дегенде бир чечим жөнөткөн катышуучулар үчүн **рейтингге кирет**."
+
+#, python-format
+msgid "Your time is up! Contest ends in %(countdown)s."
+msgstr "Убактыңыз бүттү! Мелдеш %(countdown)s кийин бүтөт."
+
+#, python-format
+msgid "%(duration)s long"
+msgstr "узактыгы %(duration)s"
+
+#, python-format
+msgid "Ends in %(countdown)s"
+msgstr "%(countdown)s кийин бүтөт"
+
+msgid "Spectate"
+msgstr "Байкоо"
+
+#, python-format
+msgid "Starting in %(countdown)s"
+msgstr "%(countdown)s кийин башталат"
+
+msgid "private"
+msgstr "жабык"
+
+msgid "rated"
+msgstr "рейтингдик"
+
+msgid "Delete MOSS results"
+msgstr "MOSS жыйынтыктарын өчүрүү"
+
+msgid "This contest is private to specific users."
+msgstr "Бул мелдешке тандалган колдонуучулар гана кире алат."
+
+msgid "Disqualify"
+msgstr "Четтетүү"
+
+msgid "Participation ended."
+msgstr "Катышуу бүттү."
+
+msgid "Un-Disqualify"
+msgstr "Четтетүүнү жокко чыгаруу"
+
+msgid "Visit source"
+msgstr "Булакты ачуу"
+
+msgid "Newsletter"
+msgstr "Жаңылыктар"
+
+msgid "You have successfully been unsubscribed."
+msgstr "Жазылуудан чыктыңыз."
+
+msgid "activate"
+msgstr "активдештирүү"
+
+msgid "Newsletter unsubscribe"
+msgstr "Жаңылыктардан баш тартуу"
+
+msgid "Your unsubscription request has successfully been received. An email has been sent to you with a link you need to follow in order to confirm your unsubscription."
+msgstr "Баш тартуу өтүнүчүңүз кабыл алынды. Почтаңызга ырастоо шилтемеси бар кат жөнөтүлдү."
+
+msgid "Do you want to unsubscribe from this newsletter?"
+msgstr "Бул жаңылыктардан баш тартасызбы?"
+
+msgid "Unsubscribe"
+msgstr "Баш тартуу"
+
+msgid "Due to a technical error we were not able to submit your confirmation email. This could be because your email address is invalid."
+msgstr "Техникалык катадан улам ырастоо катын жөнөтө алган жокпуз. Почта дарегиңиз туура эмес болушу мүмкүн."
+
+msgid "Newsletter update"
+msgstr "Жазылууну жаңыртуу"
+
+msgid "Update subscription"
+msgstr "Жазылууну жаңыртуу"
+
+msgid "Your subscription has successfully been updated."
+msgstr "Жазылууңуз жаңыртылды."
+
+msgid "Your update request was successfully received and an activation email has been sent to you. In that email you will find a link which you need to follow in order to update your subscription."
+msgstr "Жаңыртуу өтүнүчүңүз кабыл алынды. Почтаңызга активдештирүү шилтемеси бар кат жөнөтүлдү, жазылууну жаңыртуу үчүн ага өтүңүз."
+
+msgid "Class"
+msgstr "Класс"
+
+msgid "Edit organization"
+msgstr "Уюмду түзөтүү"
+
+msgid "Joined"
+msgstr "Кошулган күнү"
+
+msgid "Request membership"
+msgstr "Кошулууга өтүнмө берүү"
+
+msgid "Request to join"
+msgstr "Кошулууга өтүнмө берүү"
+
+msgid "View members"
+msgstr "Мүчөлөрдүн тизмеси"
+
+msgid "Organization:"
+msgstr "Уюм:"
+
+msgid "Reason:"
+msgstr "Себеби:"
+
+msgid "Time:"
+msgstr "Убакыт:"
+
+msgid "User:"
+msgstr "Колдонуучу:"
+
+msgid "Reason"
+msgstr "Себеби"
+
+msgid "State"
+msgstr "Абалы"
+
+msgid "There are no requests to approve."
+msgstr "Ырастай турган өтүнмөлөр жок."
+
+msgid "Delete?"
+msgstr "Өчүрүлсүнбү?"
+
+msgid "Kick"
+msgstr "Чыгаруу"
+
+msgid "Add new case"
+msgstr "Жаңы мисал кошуу"
+
+msgid "Batch Dependencies"
+msgstr "Топтун көз карандылыктары"
+
+msgid "Batch dependencies"
+msgstr "Топтун көз карандылыктары"
+
+msgid "Checker"
+msgstr "Чекер"
+
+msgid "Generator args"
+msgstr "Генератордун аргументтери"
+
+msgid "Input file"
+msgstr "Кирүү файлы"
+
+msgid "Output file"
+msgstr "Чыгуу файлы"
+
+msgid "Output limit"
+msgstr "Чыгаруунун чеги"
+
+msgid "Output prefix"
+msgstr "Чыгаруунун префикси"
+
+msgid "Pretest?"
+msgstr "Алдын ала тестпи?"
+
+msgid "Show columns:"
+msgstr "Мамычаларды көрсөтүү:"
+
+msgid "Submit!"
+msgstr "Жөнөтүү!"
+
+msgid "Type"
+msgstr "Түрү"
+
+msgid "View YAML"
+msgstr "YAML көрсөтүү"
+
+msgid "precision (decimal digits)"
+msgstr "тактык (үтүрдөн кийинки цифралар)"
+
+msgid "Hot problems"
+msgstr "Популярдуу маселелер"
+
+msgid "Types"
+msgstr "Түрлөр"
+
+msgid "Выберите темы..."
+msgstr "Темаларды тандаңыз..."
+
+msgid "Archive locked submissions:"
+msgstr "Бөгөттөлгөн жөнөтүүлөрдү архивдөө:"
+
+#, python-format
+msgid "Are you sure you want to rescore %(count)s submission?"
+msgid_plural "Are you sure you want to rescore %(count)s submissions?"
+msgstr[0] "%(count)s жөнөтүүнүн упайын кайра эсептейсизби?"
+
+msgid "End ID must be after start ID."
+msgstr "Акыркы ID баштапкы ID'ден чоң болушу керек."
+
+msgid "Ending ID:"
+msgstr "Акыркы ID:"
+
+msgid "Filter by ID:"
+msgstr "ID боюнча чыпка:"
+
+msgid "Filter by language:"
+msgstr "Тил боюнча чыпка:"
+
+msgid "Leave empty to not filter by language"
+msgstr "Тил боюнча чыпкалабоо үчүн бош калтырыңыз"
+
+msgid "Leave empty to not filter by result"
+msgstr "Жыйынтык боюнча чыпкалабоо үчүн бош калтырыңыз"
+
+msgid "Need valid values for both start and end IDs."
+msgstr "Баштапкы жана акыркы ID туура көрсөтүлүшү керек."
+
+msgid "Rejudge Submissions"
+msgstr "Жөнөтүүлөрдү кайра текшерүү"
+
+msgid "Rejudge selected submissions"
+msgstr "Тандалган жөнөтүүлөрдү кайра текшерүү"
+
+msgid "Rescore Everything"
+msgstr "Баарын кайра эсептөө"
+
+msgid "Rescore all submissions"
+msgstr "Бардык жөнөтүүлөрдүн упайын кайра эсептөө"
+
+msgid "Starting ID:"
+msgstr "Баштапкы ID:"
+
+msgid "This range includes both endpoints."
+msgstr "Аралык эки четин тең камтыйт."
+
+#, python-format
+msgid "This will rescore %(count)s submission."
+msgid_plural "This will rescore %(count)s submissions."
+msgstr[0] "%(count)s жөнөтүүнүн упайы кайра эсептелет."
+
+msgid "You are about to rejudge a few submissions. Are you sure you want to do this?"
+msgstr "Бир нече жөнөтүүнү кайра текшересизби?"
+
+#, python-brace-format
+msgid "You are about to rejudge {count} submissions. Are you sure you want to do this?"
+msgstr "Жөнөтүүлөрдү ({count}) кайра текшересизби?"
+
+#, python-format
+msgid "%(counter)s submission left"
+msgid_plural "%(counter)s submissions left"
+msgstr[0] "%(counter)s жөнөтүү калды"
+
+msgid "(partial)"
+msgstr "(жарым-жартылай)"
+
+msgid "Best submissions"
+msgstr "Эң мыкты жөнөтүүлөр"
+
+msgid "Edit problem"
+msgstr "Маселени түзөтүү"
+
+msgid "Manage submissions"
+msgstr "Жөнөтүүлөрдү башкаруу"
+
+msgid "My tickets"
+msgstr "Менин тикеттерим"
+
+msgid "Points:"
+msgstr "Упай:"
+
+msgid "Read editorial"
+msgstr "Талдоону окуу"
+
+msgid "Report an issue"
+msgstr "Ката тууралуу билдирүү"
+
+msgid "Request clarification"
+msgstr "Түшүндүрмө суроо"
+
+msgid "Vote on problem points"
+msgstr "Татаалдыгын баалоо"
+
+msgid "Voting statistics"
+msgstr "Добуштардын статистикасы"
+
+msgid "All"
+msgstr "Баары"
+
+msgid "Full text search"
+msgstr "Толук текст боюнча издөө"
+
+msgid "Go"
+msgstr "Колдонуу"
+
+msgid "Has editorial"
+msgstr "Талдоосу бар"
+
+msgid "Hide solved problems"
+msgstr "Чыгарылган маселелерди жашыруу"
+
+msgid "Фильтры"
+msgstr "Чыпкалар"
+
+msgid "все выбранные"
+msgstr "бардык тандалгандар"
+
+msgid "любая из выбранных"
+msgstr "тандалгандардын бири"
+
+msgid "ID"
+msgstr "ID"
+
+#, python-format
+msgid "You have %(left)s submission left"
+msgid_plural "You have %(left)s submissions left"
+msgstr[0] "Сизде %(left)s жөнөтүү калды"
+
+msgid "Cast vote"
+msgstr "Добуш берүү"
+
+msgid "Change vote"
+msgstr "Добушту өзгөртүү"
+
+msgid "Justification:"
+msgstr "Негиздеме:"
+
+#, python-format
+msgid "Last voted on %(date)s"
+msgstr "Акыркы добуш %(date)s берилген"
+
+#, python-format
+msgid "Mean vote: %(val)s"
+msgstr "Орточо добуш: %(val)s"
+
+#, python-format
+msgid "Median vote: %(val)s"
+msgstr "Медианалык добуш: %(val)s"
+
+#, python-format
+msgid "Number of votes: %(val)d"
+msgstr "Добуштардын саны: %(val)d"
+
+#, python-format
+msgid "%(key)s is an invalid activation key."
+msgstr "%(key)s — жараксыз активдештирүү ачкычы."
+
+msgid "Alternatively, you can reply to this message to activate your account. Your reply must keep the following text intact for this to work:"
+msgstr "Аккаунтту активдештирүү үчүн бул катка жооп берсеңиз да болот. Жоопто төмөнкү текст өзгөрүүсүз калышы керек:"
+
+msgid "Please click on the following link to activate your account:"
+msgstr "Аккаунтуңузду активдештирүү үчүн төмөнкү шилтемеге өтүңүз:"
+
+msgid "See you soon!"
+msgstr "Жакында көрүшөлү!"
+
+#, python-format
+msgid "See you soon! If you have problems activating your account, feel free to send us an email at %(email)s."
+msgstr "Жакында көрүшөлү! Активдештирүүдө көйгөй чыкса, %(email)s дарегине жазыңыз."
+
+#, python-format
+msgid "Thanks for registering on the %(site_name)s! We're glad to have you."
+msgstr "%(site_name)s сайтына катталганыңыз үчүн ыракмат! Сиз биз менен болгонуңузга кубанычтабыз."
+
+#, python-format
+msgid "The last step is activating your account. Please activate your %(site_name)s account in the next %(count)s day."
+msgid_plural "The last step is activating your account. Please activate your %(site_name)s account in the next %(count)s days."
+msgstr[0] "Акыркы кадам — аккаунтту активдештирүү. %(site_name)s аккаунтуңузду %(count)s күндүн ичинде активдештириңиз."
+
+#, python-format
+msgid "Please activate your %(site_name)s account in the next %(count)s day."
+msgid_plural "Please activate your %(site_name)s account in the next %(count)s days."
+msgstr[0] "%(site_name)s аккаунтуңузду %(count)s күндүн ичинде активдештириңиз."
+
+#, python-format
+msgid "Activate your %(site_name)s account"
+msgstr "%(site_name)s аккаунтуңузду активдештириңиз"
+
+msgid "Request email change"
+msgstr "Почтаны өзгөртүүнү суроо"
+
+#, python-format
+msgid "If you have encountered any problems, feel free to shoot us an email at %(email)s."
+msgstr "Көйгөй чыкса, %(email)s дарегине жазыңыз."
+
+#, python-format
+msgid "Please click the link to confirm this email change. The link will expire in %(count)s minute."
+msgid_plural "Please click the link to confirm this email change. The link will expire in %(count)s minutes."
+msgstr[0] "Почтаны өзгөртүүнү ырастоо үчүн шилтемеге өтүңүз. Шилтеме %(count)s мүнөттөн кийин жараксыз болот."
+
+#, python-format
+msgid "You have requested to change your email address to this email for your user account at %(site_name)s."
+msgstr "Сиз %(site_name)s аккаунтуңуздун почтасын ушул дарекке өзгөртүүнү сурадыңыз."
+
+#, python-format
+msgid "Please go to this page to confirm this email change. The link will expire in %(count)s minute."
+msgid_plural "Please go to this page to confirm this email change. The link will expire in %(count)s minutes."
+msgstr[0] "Почтаны өзгөртүүнү ырастоо үчүн бул баракка өтүңүз. Шилтеме %(count)s мүнөттөн кийин жараксыз болот."
+
+#, python-format
+msgid "Email change request on %(site_name)s"
+msgstr "%(site_name)s: почтаны өзгөртүү өтүнүчү"
+
+#, python-format
+msgid "If this was not you, please change your password and email us immediately at %(email)s."
+msgstr "Эгер бул сиз болбосоңуз, сырсөзүңүздү өзгөртүп, дароо %(email)s дарегине жазыңыз."
+
+msgid "If this was not you, please change your password and reply to this email immediately."
+msgstr "Эгер бул сиз болбосоңуз, сырсөзүңүздү өзгөртүп, дароо бул катка жооп бериңиз."
+
+msgid "If this was you, no further action is required."
+msgstr "Эгер бул сиз болсоңуз, башка эч нерсе кылуунун кереги жок."
+
+#, python-format
+msgid "Someone (hopefully you!) has requested to change the email address associated with your user account at %(site_name)s to %(new_email)s."
+msgstr "Кимдир бирөө (балким, сиз) %(site_name)s аккаунтуңуздун почтасын %(new_email)s дарегине өзгөртүүнү сурады."
+
+#, python-format
+msgid "Alert: Email change request on %(site_name)s"
+msgstr "Көңүл буруңуз: %(site_name)s сайтында почтаны өзгөртүү өтүнүчү"
+
+msgid "See you later!"
+msgstr "Көрүшкөнчө!"
+
+msgid "Change Password"
+msgstr "Сырсөздү өзгөртүү"
+
+msgid "To protect your account, we are requiring you to change your password to a more secure password."
+msgstr "Аккаунтуңузду коргоо үчүн сырсөздү бекемирээк сырсөзгө өзгөртүңүз."
+
+msgid "We found your password in [a database of compromised passwords][0]."
+msgstr "Сырсөзүңүз [ачыкка чыгып кеткен сырсөздөрдүн базасынан][0] табылды."
+
+msgid "(again, for confirmation)"
+msgstr "(дагы бир жолу, ырастоо үчүн)"
+
+msgid "(select your closest major city)"
+msgstr "(жакынкы ири шаарды тандаңыз)"
+
+msgid "Affiliated organizations"
+msgstr "Уюмдар"
+
+msgid "By registering, you agree to our [Terms & Conditions][0]."
+msgstr "Катталуу менен сиз [Колдонуу шарттарына][0] макул болосуз."
+
+msgid "Default language"
+msgstr "Демейки тил"
+
+msgid "Notify me about upcoming contests"
+msgstr "Алдыдагы мелдештер тууралуу кабарлоо"
+
+msgid "or"
+msgstr "же"
+
+msgid "pick from map"
+msgstr "картадан тандоо"
+
+msgid "Disable Two Factor Authentication"
+msgstr "Эки баскычтуу аутентификацияны өчүрүү"
+
+msgid "Enter the 6-digit code generated by your app or one of your 16-character scratch codes:"
+msgstr "Тиркемеңиз түзгөн 6 сандуу кодду же 16 белгилүү камдык коддордун бирин киргизиңиз:"
+
+msgid "Edit Two Factor Authentication"
+msgstr "Эки баскычтуу аутентификацияны жөндөө"
+
+msgid "Enable Two Factor Authentication"
+msgstr "Эки баскычтуу аутентификацияны күйгүзүү"
+
+msgid "Enter the 6-digit code generated by your app:"
+msgstr "Тиркемеңиз түзгөн 6 сандуу кодду киргизиңиз:"
+
+#, python-format
+msgid "If you lose your authentication device and are unable to use your scratch codes, %(site_name)s admins will NOT be able to recover your account. Please keep your scratch codes safe!"
+msgstr "Аутентификация түзмөгүңүздү жоготуп, камдык коддорду колдоно албай калсаңыз, %(site_name)s администраторлору аккаунтуңузду калыбына келтире АЛБАЙТ. Камдык коддорду сактап коюңуз!"
+
+msgid "Important:"
+msgstr "Маанилүү:"
+
+msgid "Or enter this code manually:"
+msgstr "Же бул кодду кол менен киргизиңиз:"
+
+msgid "QR code"
+msgstr "QR-код"
+
+msgid "Scan this code with your authenticator app:"
+msgstr "Бул кодду аутентификация тиркемеси менен сканерлеңиз:"
+
+msgid "Enter one of your 16-character scratch codes:"
+msgstr "16 белгилүү камдык коддордун бирин киргизиңиз:"
+
+msgid "Failed to contact server."
+msgstr "Сервер менен байланышууга болбоду."
+
+#, python-format
+msgid "If you lost your authentication device and are unable to use your scratch codes, please contact us at %(email)s."
+msgstr "Аутентификация түзмөгүңүздү жоготуп, камдык коддорду колдоно албай калсаңыз, %(email)s дарегине жазыңыз."
+
+msgid "Use scratch code"
+msgstr "Камдык кодду колдонуу"
+
+msgid "Use security key"
+msgstr "Коопсуздук ачкычын колдонуу"
+
+msgid "WebAuthn is not supported by your browser."
+msgstr "Браузериңиз WebAuthn колдобойт."
+
+msgid "AC Submissions by Language"
+msgstr "Тилдер боюнча кабыл алынган жөнөтүүлөр"
+
+msgid "Submission Statistics"
+msgstr "Жөнөтүүлөрдүн статистикасы"
+
+msgid "Load"
+msgstr "Жүктөм"
+
+msgid "N/A"
+msgstr "Ж/Ж"
+
+msgid "Ping"
+msgstr "Пинг"
+
+msgid "Uptime"
+msgstr "Үзгүлтүксүз иштөө убактысы"
+
+msgid "Runtime Info"
+msgstr "Аткаруу чөйрөсү тууралуу"
+
+#, python-format
+msgid "An internal error occurred while grading, and the %(site_name)s administrators have been notified."
+msgstr "Текшерүүдө ички ката кетти, %(site_name)s администраторлоруна билдирилди."
+
+msgid "An internal error occurred while grading."
+msgstr "Текшерүүдө ички ката кетти."
+
+msgid "Error information"
+msgstr "Ката тууралуу маалымат"
+
+msgid "Are you sure you want to rejudge?"
+msgstr "Кайра текшересизби?"
+
+msgid "Filter by language..."
+msgstr "Тил боюнча чыпка..."
+
+msgid "Filter by status..."
+msgstr "Статус боюнча чыпка..."
+
+msgid "Resubmit"
+msgstr "Кайра жөнөтүү"
+
+msgid "View raw source"
+msgstr "Баштапкы код"
+
+msgid "View status"
+msgstr "Статусту көрүү"
+
+#, python-format
+msgid "%(points)s/%(total)s points"
+msgstr "%(points)s/%(total)s упай"
+
+#, python-format
+msgid "Batch #%(id)d"
+msgstr "%(id)d-топ"
+
+#, python-format
+msgid "Case #%(id)d:"
+msgstr "%(id)d-тест:"
+
+msgid "Compilation Error"
+msgstr "Компиляция катасы"
+
+msgid "Compilation Warnings"
+msgstr "Компиляция эскертүүлөрү"
+
+msgid "Execution Results"
+msgstr "Аткаруунун жыйынтыктары"
+
+msgid "Passing pretests does not guarantee a full score on system tests."
+msgstr "Алдын ала тесттерден өтүү системалык тесттерде толук упай алууга кепилдик бербейт."
+
+#, python-format
+msgid "Pretest #%(id)d:"
+msgstr "%(id)d-алдын ала тест:"
+
+msgid "Pretest Execution Results"
+msgstr "Алдын ала тесттердин жыйынтыктары"
+
+msgid "Resources:"
+msgstr "Ресурстар:"
+
+#, python-format
+msgid "Test case #%(id)d:"
+msgstr "%(id)d-тест:"
+
+msgid "Your output (clipped)"
+msgstr "Сиздин чыгарылыш (кыскартылган)"
+
+msgid "Abort"
+msgstr "Токтотуу"
+
+msgid "Press Ctrl-Enter or Command-Enter to abort."
+msgstr "Токтотуу үчүн Ctrl-Enter же Command-Enter басыңыз."
+
+msgid "View source"
+msgstr "Баштапкы кодду көрсөтүү"
+
+#, python-format
+msgid "%(user)s's"
+msgstr "%(user)s"
+
+msgid "Best"
+msgstr "Эң мыктылар"
+
+msgid "Mine"
+msgstr "Меники"
+
+msgid "Completed!"
+msgstr "Аяктады!"
+
+msgid "Failed!"
+msgstr "Болбоду!"
+
+msgid "Assignee"
+msgid_plural "Assignees"
+msgstr[0] "Аткаруучу"
+
+msgid "Assignees"
+msgstr "Аткаруучулар"
+
+msgid "Closed: "
+msgstr "Жабылды: "
+
+msgid "Filing user"
+msgstr "Тикеттин автору"
+
+msgid "Hide closed tickets"
+msgstr "Жабык тикеттерди жашыруу"
+
+msgid "Reopened: "
+msgstr "Кайра ачылды: "
+
+msgid "Show my tickets only"
+msgstr "Менин тикеттеримди гана көрсөтүү"
+
+msgid "Use desktop notification"
+msgstr "Иш тактасындагы билдирмелерди колдонуу"
+
+#, python-brace-format
+msgid "messaged on {time}"
+msgstr "{time} билдирүү жазды"
+
+#, python-brace-format
+msgid "messaged {time}"
+msgstr "{time} билдирүү жазды"
+
+msgid "Assignee notes"
+msgstr "Аткаруучунун эскертмелери"
+
+msgid "Associated object"
+msgstr "Байланыштуу объект"
+
+msgid "Close ticket"
+msgstr "Тикетти жабуу"
+
+#, python-brace-format
+msgid "Could not change ticket: {error}"
+msgstr "Тикетти өзгөртүүгө болбоду: {error}"
+
+msgid "No one is assigned."
+msgstr "Эч ким дайындалган эмес."
+
+msgid "Nothing here."
+msgstr "Бул жерде эч нерсе жок."
+
+msgid "Reopen ticket"
+msgstr "Тикетти кайра ачуу"
+
+msgid "Search by handle..."
+msgstr "Ник боюнча издөө..."
+
+msgid "API-токен"
+msgstr "API-токен"
+
+msgid "Generate"
+msgstr "Түзүү"
+
+msgid "Generating..."
+msgstr "Түзүлүүдө..."
+
+msgid "Аккаунт и вход"
+msgstr "Аккаунт жана кирүү"
+
+msgid "Включить экспериментальные функции"
+msgstr "Сыноо функцияларын күйгүзүү"
+
+msgid "Дополнительно"
+msgstr "Кошумча"
+
+msgid "Написать о себе можно после первой решённой задачи."
+msgstr "Өзүңүз тууралуу биринчи маселени чыгаргандан кийин жаза аласыз."
+
+msgid "Отображение формул"
+msgstr "Формулаларды көрсөтүү"
+
+msgid "Свой скрипт для страниц"
+msgstr "Барактар үчүн өз скриптиңиз"
+
+msgid "Скачать мои данные"
+msgstr "Маалыматтарымды жүктөп алуу"
+
+msgid "Сменить пароль"
+msgstr "Сырсөздү өзгөртүү"
+
+msgid "Сменить почту"
+msgstr "Почтаны өзгөртүү"
+
+msgid "Сменить фото"
+msgstr "Сүрөттү өзгөртүү"
+
+msgid "Тема редактора кода"
+msgstr "Код редакторунун темасы"
+
+msgid "Удалить фото"
+msgstr "Сүрөттү өчүрүү"
+
+msgid "Язык и редактор"
+msgstr "Тил жана редактор"
+
+msgid "Язык программирования по умолчанию"
+msgstr "Демейки программалоо тили"
+
+msgid "Download data"
+msgstr "Маалыматтарды жүктөп алуу"
+
+msgid "Download prepared data"
+msgstr "Даярдалган маалыматтарды жүктөп алуу"
+
+msgid "Prepare download"
+msgstr "Жүктөөнү даярдоо"
+
+msgid "Prepare new download"
+msgstr "Жаңы жүктөөнү даярдоо"
+
+msgid "Track progress"
+msgstr "Жүрүшүн көзөмөлдөө"
+
+msgid "Your data is ready!"
+msgstr "Маалыматтарыңыз даяр!"
+
+msgid "Admin notes:"
+msgstr "Администраторлордун эскертмелери:"
+
+msgid "Less"
+msgstr "Азыраак"
+
+msgid "Rating history"
+msgstr "Рейтингдин тарыхы"
+
+msgid "Authored problems"
+msgstr "Автордун маселелери"
+
+msgid "Hide problems I've solved"
+msgstr "Мен чыгарган маселелерди жашыруу"
+
+msgid "Check all"
+msgstr "Баарын тандоо"
+
+msgid "Э. Григ (1843–1907)"
+msgstr "Э. Григ (1843–1907)"
+
+msgid "В. А. Моцарт (1756–1791)"
+msgstr "В. А. Моцарт (1756–1791)"
+
+msgid "Коробейники"
+msgstr "Коробейниктер"
+
+msgid "Канкан"
+msgstr "Канкан"
+
+msgid "Ж. Оффенбах (1819–1880)"
+msgstr "Ж. Оффенбах (1819–1880)"
+
+msgid "Л. ван Бетховен (1770–1827)"
+msgstr "Л. ван Бетховен (1770–1827)"
+
+msgid "А. Вивальди (1678–1741)"
+msgstr "А. Вивальди (1678–1741)"
+
+msgid "Хава нагила"
+msgstr "Хава нагила"
+
+msgid "П. И. Чайковский (1840–1893)"
+msgstr "П. И. Чайковский (1840–1893)"
+
+msgid "С. Джоплин (1868–1917)"
+msgstr "С. Джоплин (1868–1917)"
+
+msgid "Г. Холст (1874–1934)"
+msgstr "Г. Холст (1874–1934)"
+
+msgid "Ля кукарача"
+msgstr "Ла кукарача"
+
+msgid "Вильгельм Телль, финал"
+msgstr "Вильгельм Телль, финал"
+
+msgid "Дж. Россини (1792–1868)"
+msgstr "Дж. Россини (1792–1868)"
+
+msgid "Н. А. Римский-Корсаков (1844–1908)"
+msgstr "Н. А. Римский-Корсаков (1844–1908)"
+
+msgid "И. Пахельбель (1653–1706)"
+msgstr "И. Пахельбель (1653–1706)"
+
+msgid "Х. Петцольд (1677–1733)"
+msgstr "Х. Петцольд (1677–1733)"
+
+msgid "И. С. Бах (1685–1750)"
+msgstr "И. С. Бах (1685–1750)"
+
+msgid "О, Сюзанна"
+msgstr "О, Сюзанна"
+
+msgid "С. Фостер (1826–1864)"
+msgstr "С. Фостер (1826–1864)"
+
+msgid "Й. Гайдн (1732–1809)"
+msgstr "Й. Гайдн (1732–1809)"
+
+msgid "Аллилуйя"
+msgstr "Аллилуйя"
+
+msgid "Г. Ф. Гендель (1685–1759)"
+msgstr "Г. Ф. Гендель (1685–1759)"
+
+msgid "Дж. Пирпонт (1822–1893)"
+msgstr "Дж. Пирпонт (1822–1893)"
+
+msgid "А. Дворжак (1841–1904)"
+msgstr "А. Дворжак (1841–1904)"
+
+msgid "Э. Сати (1866–1925)"
+msgstr "Э. Сати (1866–1925)"
+
+msgid "(код)"
+msgstr "(код)"
+
+msgid " Пункт"
+msgstr " Пункт"
+
+msgid " Вариант"
+msgstr " Вариант"
+
+msgid "Пункт "
+msgstr "Пункт "
+
+msgid "Вариант "
+msgstr "Вариант "
+
+msgid "км, °C, %…"
+msgstr "км, °C, %…"
+
+msgid "АБВГДЕ"
+msgstr "АБВГДЕ"
+
+msgid " Отчёт"
+msgstr " Отчёт"
+
+msgid "Хабанера («Кармен»)"
+msgstr "Хабанера («Кармен»)"
+
+msgid "Ж. Бизе (1838–1875)"
+msgstr "Ж. Бизе (1838–1875)"
+
+msgid "Свадебный хор («Лоэнгрин»)"
+msgstr "Үйлөнүү хору («Лоэнгрин»)"
+
+msgid "Р. Вагнер (1813–1883)"
+msgstr "Р. Вагнер (1813–1883)"
+
+msgid "Шутка (Бадинери)"
+msgstr "Тамаша (Бадинери)"
+
+msgid "Лунная соната, 3-я часть"
+msgstr "Ай сонатасы, 3-бөлүк"
+
+msgid "Соната № 16 до мажор"
+msgstr "До мажордогу № 16 соната"
+
+msgid "Ярмарка в Скарборо"
+msgstr "Скарборо жарманкеси"
+
+msgid "Старое доброе время"
+msgstr "Эски жакшы күндөр"
+
+msgid "шотландская народная песня"
+msgstr "шотланд элдик ыры"
+
+msgid "Янки-дудл"
+msgstr "Янки-дудл"
+
+msgid "Сакура"
+msgstr "Сакура"
+
+msgid "японская народная песня"
+msgstr "жапон элдик ыры"
+
+msgid "Ариран"
+msgstr "Ариран"
+
+msgid "корейская народная песня"
+msgstr "корей элдик ыры"
+
+msgid "Ирландская прачка"
+msgstr "Ирланд кир жуугучу"
+
+msgid "ирландская народная мелодия"
+msgstr "ирланд элдик обону"
+
+msgid "Тарантелла"
+msgstr "Тарантелла"
+
+msgid "итальянская народная мелодия"
+msgstr "италиян элдик обону"
+
+msgid "Сердце красавицы («Риголетто»)"
+msgstr "Сулуунун жүрөгү («Риголетто»)"
+
+msgid "Дж. Верди (1813–1901)"
+msgstr "Дж. Верди (1813–1901)"
+
+msgid "Скачки в Кэмптауне"
+msgstr "Кэмптаундагы жарыш"
+
+msgid "Огни Оша"
+msgstr "Ош оттору"
+
+msgid "собственная мелодия"
+msgstr "өз обону"
+
+msgid "Ала-Тоо"
+msgstr "Ала-Тоо"
+
+msgid "Нарын"
+msgstr "Нарын"
+
+msgid "Сулайман-Тоо"
+msgstr "Сулайман-Тоо"
+
+msgid "Ветер Тянь-Шаня"
+msgstr "Теңир-Тоонун шамалы"
+
+msgid "Колыбельная"
+msgstr "Бешик ыры"
+
+msgid "И. Брамс (1833–1897)"
+msgstr "И. Брамс (1833–1897)"
+
+msgid "Прелюдия до мажор"
+msgstr "До мажордогу прелюдия"
+
+msgid "О, благодать"
+msgstr "Кереметтүү ырайым"
+
+msgid "американская народная мелодия"
+msgstr "америка элдик обону"
+
+msgid "Куплеты Тореадора («Кармен»)"
+msgstr "Тореадордун ыры («Кармен»)"
+
+msgid "О платформе"
+msgstr "Платформа тууралуу"
+
+msgid "Платформа Ошского государственного университета для соревнований и занятий по программированию: задачи с автоматической проверкой, онлайн-компилятор, соревнования, тренажёр печати и живые викторины."
+msgstr "Ош мамлекеттик университетинин программалоо боюнча мелдештер жана сабактар үчүн платформасы: автоматтык текшерүүсү бар маселелер, онлайн-компилятор, мелдештер, терүү тренажёру жана жандуу викториналар."
+
+msgid "К задачам"
+msgstr "Маселелерге"
+
+msgid "Возможности"
+msgstr "Мүмкүнчүлүктөр"
+
+msgid "Архив задач"
+msgstr "Маселелер архиви"
+
+msgid "Тренировочные задачи и задачи соревнований по 14 темам. Каждая задача — 100 баллов, решение проверяется на тестах за секунды."
+msgstr "14 тема боюнча машыгуу жана мелдеш маселелери. Ар бир маселе 100 упай, чечим тесттерде бир нече секундда текшерилет."
+
+msgid "Редактор решений"
+msgstr "Чечим редактору"
+
+msgid "Пишите код прямо в браузере, запускайте на примерах и отправляйте на проверку одной кнопкой."
+msgstr "Кодду түз эле браузерде жазыңыз, мисалдарда иштетип, бир баскыч менен текшерүүгө жөнөтүңүз."
+
+msgid "Проекты и файлы, запуск с вводом с клавиатуры, ссылки на код. Работает и без регистрации."
+msgstr "Долбоорлор жана файлдар, клавиатурадан киргизүү менен иштетүү, кодго шилтеме. Катталбай деле иштейт."
+
+msgid "Форматы IOI, ICPC, AtCoder, Codeforces и ECOO, таблица результатов в реальном времени, защита от списывания."
+msgstr "IOI, ICPC, AtCoder, Codeforces жана ECOO форматтары, жыйынтыктардын жандуу таблицасы, көчүрүүдөн коргоо."
+
+msgid "Рейтинг"
+msgstr "Рейтинг"
+
+msgid "Баллы за решённые задачи и рейтинг по итогам соревнований."
+msgstr "Чыгарылган маселелер үчүн упай жана мелдештердин жыйынтыгы боюнча рейтинг."
+
+msgid "Живые игры на занятиях: вопросы на экране, ответы с телефонов по QR-коду, музыка и таблица лидеров. До 1000 игроков."
+msgstr "Сабактагы жандуу оюндар: суроолор экранда, жооптор QR-код аркылуу телефондон, музыка жана лидерлер таблицасы. 1000 оюнчуга чейин."
+
+msgid "Онлайн-курсы по любым дисциплинам: уроки с видео, текстом и формулами, тесты, задания с проверкой преподавателем, прогресс и сертификат."
+msgstr "Каалаган сабак боюнча онлайн-курстар: видео, текст жана формулалары бар сабактар, тесттер, мугалим текшерүүчү тапшырмалар, прогресс жана сертификат."
+
+msgid "Тренажёр печати"
+msgstr "Терүү тренажёру"
+
+msgid "Уроки слепой печати, тесты скорости и таблица рекордов."
+msgstr "Сокур терүү сабактары, ылдамдык тесттери жана рекорддор таблицасы."
+
+msgid "История посылок, достижения и настройки: аватар, язык, тёмная тема."
+msgstr "Жөнөтүүлөрдүн тарыхы, жетишкендиктер жана жөндөөлөр: аватар, тил, караңгы тема."
+
+msgid "Автор и разработчик платформы — Карабаев С. Э., кафедра информационных систем и программирования Института математики, физики, техники и информационных технологий (МФТИТ) Ошского государственного университета."
+msgstr "Платформанын автору жана иштеп чыгуучусу — Карабаев С. Э., Ош мамлекеттик университетинин Математика, физика, техника жана маалыматтык технологиялар институтунун (МФТИТ) маалыматтык системалар жана программалоо кафедрасы."
+
+msgid "В основе — открытый движок %(dmoj)s (лицензия %(license)s). Компилятор, редактор решений, викторина, тренажёр печати, защита от списывания, интерфейс и задачи добавлены автором платформы."
+msgstr "Негизи — ачык %(dmoj)s кыймылдаткычы (%(license)s лицензиясы). Компилятор, чечим редактору, викторина, терүү тренажёру, көчүрүүдөн коргоо, интерфейс жана маселелер платформанын автору тарабынан кошулган."
+
+msgid "Связь:"
+msgstr "Байланыш:"
+
+msgid "Исходный код:"
+msgstr "Баштапкы код:"
+
+msgid "Конфиденциальность"
+msgstr "Купуялык"
+
+msgid "ОшГУ · МФТИТ · Кафедра ИСП"
+msgstr "ОшМУ · МФТИТ · МСП кафедрасы"
+
+msgid "Произошла ошибка"
+msgstr "Ката кетти"
+
+msgid "Markdown, $формулы$, ```код```"
+msgstr "Markdown, $формулалар$, ```код```"
+
+msgid "до 5 МБ"
+msgstr "5 МБ чейин"
+
+msgid "до 25 МБ"
+msgstr "25 МБ чейин"
+
+msgid "Markdown, ~формулы~"
+msgstr "Markdown, ~формулалар~"
+
+msgid "apple - яблоко"
+msgstr "apple - алма"
+
+msgid "book - книга"
+msgstr "book - китеп"
+
+msgid "j E, H:i"
+msgstr "j-F, H:i"
+
+msgid "Пёс"
+msgstr "Ит"
+
+msgid "Лис"
+msgstr "Түлкү"
+
+msgid "Мишка"
+msgstr "Аюу"
+
+msgid "Панда"
+msgstr "Панда"
+
+msgid "Лягушка"
+msgstr "Бака"
+
+msgid "Поросёнок"
+msgstr "Чочко"
+
+msgid "Мышонок"
+msgstr "Чычкан"
+
+msgid "Заяц"
+msgstr "Коён"
+
+msgid "Сова"
+msgstr "Үкү"
+
+msgid "Пингвин"
+msgstr "Пингвин"
+
+msgid "Обезьянка"
+msgstr "Маймыл"
+
+msgid "Лев"
+msgstr "Арстан"
+
+msgid "Пришелец"
+msgstr "Келгин"
+
+msgid "Привидение"
+msgstr "Арбак"
+
+msgid "Кактус"
+msgstr "Кактус"
+
+msgid "Тыква"
+msgstr "Ашкабак"
+
+msgid "Картошка"
+msgstr "Картошка"
+
+msgid "Сырок"
+msgstr "Сыр"
+
+msgid "Единорог"
+msgstr "Жалгыз мүйүз"
+
+msgid "Динозаврик"
+msgstr "Динозавр"
+
+msgid "Солнышко"
+msgstr "Күн"
+
+msgid "Осьминог"
+msgstr "Осьминог"

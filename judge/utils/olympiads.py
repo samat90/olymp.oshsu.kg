@@ -7,6 +7,9 @@ commands the real ones.
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from django.utils.formats import date_format
+from django.utils.translation import get_language, gettext
+
 MONTHLY_TAG = 'monthly'
 TRAINING_TAG = 'training'
 TAG_COLORS = {MONTHLY_TAG: '#d9822b', TRAINING_TAG: '#1d8a5c'}
@@ -93,6 +96,15 @@ def date_label(value):
     """'14 января, 18:00' in the time of Osh."""
     local = value.astimezone(OSH)
     return '%d %s, %s' % (local.day, MONTHS_GENITIVE[local.month - 1], local.strftime('%H:%M'))
+
+
+def page_date_label(value):
+    """date_label in the language of the page: '14 января, 18:00', '14-январь, 18:00', 'January 14, 18:00'."""
+    if get_language() == 'ru':
+        return date_label(value)
+    text = date_format(value.astimezone(OSH), gettext('j E, H:i'))
+    # Kyrgyz month names are lowercase inside a date: «14-январь».
+    return text.lower() if get_language() == 'ky' else text
 
 
 def ensure_tag(ContestTag, name):

@@ -33,7 +33,7 @@ from reversion import revisions
 from judge.comments import CommentedDetailView
 from judge.forms import ProblemCloneForm, ProblemPointsVoteForm, ProblemSubmitForm
 from judge.models import ContestSubmission, Judge, Language, Problem, ProblemGroup, ProblemPointsVote, \
-    Profile, ProblemTranslation, ProblemType, RuntimeVersion, Solution, Submission, SubmissionSource
+    Profile, ProblemTranslation, ProblemType, RuntimeVersion, Solution, Submission, SubmissionSource, taxon_label
 from judge.utils.statement_math import clean_math
 from judge.utils.diggpaginator import DiggPaginator
 from judge.utils.opengraph import generate_opengraph
@@ -460,13 +460,16 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, ListView
             'code': p['problem__code'],
             'name': p['problem__name'],
             'i18n_name': p['i18n_name'],
-            'group': {'full_name': p['problem__group__full_name']},
+            'group': {'full_name': p['problem__group__full_name'],
+                      'label': taxon_label(p['problem__group__full_name'], p['problem__group__name'],
+                                           p['problem__group__full_name_ky'], p['problem__group__full_name_en'])},
             'points': p['points'],
             'partial': p['partial'],
             'user_count': p['user_count'],
             'statement_pdf': p['problem__statement_pdf'],
         } for p in queryset.values('problem_id', 'problem__code', 'problem__name', 'i18n_name',
-                                   'problem__group__full_name', 'points', 'partial', 'user_count',
+                                   'problem__group__full_name', 'problem__group__name', 'problem__group__full_name_ky',
+                                   'problem__group__full_name_en', 'points', 'partial', 'user_count',
                                    'problem__statement_pdf')]
 
     @staticmethod
@@ -546,11 +549,11 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, ListView
         context['show_editorials'] = not self.in_contest and any_public_editorial()
         context['full_text'] = 0 if self.in_contest else int(self.full_text)
         context['category'] = self.category
-        context['categories'] = ProblemGroup.objects.all()
+        context['categories'] = sorted(ProblemGroup.objects.all(), key=lambda group: group.label.lower())
         if not self.in_contest:
             context['selected_types'] = self.selected_types
             context['types_all'] = self.types_all
-            context['problem_types'] = ProblemType.objects.all()
+            context['problem_types'] = sorted(ProblemType.objects.all(), key=lambda kind: kind.label.lower())
         context['has_fts'] = settings.ENABLE_FTS
         context['search_query'] = self.search_query
         context['difficulty_start'] = self.difficulty_start or 1

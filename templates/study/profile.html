@@ -55,7 +55,7 @@
         <h4 class="st-h3">{{ _('Решённые задачи по темам') }}</h4>
         <ul class="st-topics">
             {% for topic, count, share in study.topics %}
-                <li><span>{{ user_trans(topic.full_name) }}</span><span class="st-bar"><span style="width: {{ share }}%"></span></span><b>{{ count }}</b></li>
+                <li><span>{{ topic.label }}</span><span class="st-bar"><span style="width: {{ share }}%"></span></span><b>{{ count }}</b></li>
             {% endfor %}
         </ul>
         </section>

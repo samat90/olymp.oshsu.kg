@@ -41,7 +41,7 @@
                         <option value=""{% if not category %} selected{% endif %}>{{ _('All') }}</option>
                         {% for group in categories %}
                             <option value="{{ group.id }}"{% if group.id == category %} selected{% endif %}>
-                                {{ group.full_name or group.name }}
+                                {{ group.label }}
                             </option>
                         {% endfor %}
                     </select>
@@ -52,7 +52,7 @@
                         <select id="types" name="type" multiple>
                             {% for type in problem_types %}
                                 <option value="{{ type.id }}"{% if type.id in selected_types %} selected{% endif %}>
-                                    {{ user_trans(type.full_name or type.name) }}
+                                    {{ type.label }}
                                 </option>
                             {% endfor %}
                         </select>

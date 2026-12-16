@@ -276,7 +276,7 @@
                             <a href="{{ url('problem_detail', problem.code) }}">{{ problem.i18n_name or problem.name }}</a>
                             {%- if problem.statement_pdf %} <a class="statement-pdf-link" href="{{ url('problem_statement_pdf', problem.code) }}" title="{{ _('Условие в PDF') }}" aria-label="{{ _('Условие в PDF') }}"><i class="fa fa-file-pdf-o"></i></a>{% endif %}
                         </td>
-                        <td class="category">{% if request.in_contest %}{{ problem.group.full_name }}{% else %}{% for type in problem.types.all() %}<a class="topic-link" href="{{ url('problem_list') }}?type={{ type.id }}">{{ user_trans(type.full_name or type.name) }}</a>{% if not loop.last %}, {% endif %}{% else %}{{ problem.group.full_name or problem.group.name }}{% endfor %}{% endif %}</td>
+                        <td class="category">{% if request.in_contest %}{{ problem.group.label }}{% else %}{% for type in problem.types.all() %}<a class="topic-link" href="{{ url('problem_list') }}?type={{ type.id }}">{{ type.label }}</a>{% if not loop.last %}, {% endif %}{% else %}{{ problem.group.label }}{% endfor %}{% endif %}</td>
                         {% if request.in_contest %}
                             <td class="p">{{ problem.points|floatformat }}{% if problem.partial %}p{% endif %}</td>
                         {% else %}

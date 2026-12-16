@@ -26,7 +26,7 @@
         <div class="co-field"><label for="m-title">{{ _('Название') }}</label><input id="m-title" class="co-input" name="title" maxlength="200"></div>
         <div class="co-field"><label for="m-desc">{{ _('Описание') }}</label><textarea id="m-desc" class="co-area" name="description" rows="2" maxlength="2000"></textarea></div>
         <div class="co-grid2">
-            <div class="co-field"><label for="m-file">{{ _('Файл') }} (до 25 МБ)</label><input id="m-file" class="co-input" type="file" name="file" accept="{{ accept }}"></div>
+            <div class="co-field"><label for="m-file">{{ _('Файл') }} ({{ _('до 25 МБ') }})</label><input id="m-file" class="co-input" type="file" name="file" accept="{{ accept }}"></div>
             <div class="co-field"><label for="m-url">{{ _('Ссылка') }}</label><input id="m-url" class="co-input" type="url" name="url" maxlength="500" placeholder="https://"></div>
         </div>
         <div class="co-actions"><button class="co-btn co-btn-primary" type="submit">{{ _('Добавить') }}</button></div>

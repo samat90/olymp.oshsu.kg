@@ -90,3 +90,11 @@ msgstr[1] "%(cnt)d посылки %(date)s"
 msgstr[2] "%(cnt)d посылок %(date)s"
 msgstr[3] "%(cnt)d посылки %(date)s"
 
+
+#, javascript-format
+msgid "%(sel)s of %(cnt)s selected"
+msgid_plural "%(sel)s of %(cnt)s selected"
+msgstr[0] "Выбрано %(sel)s из %(cnt)s"
+msgstr[1] "Выбрано %(sel)s из %(cnt)s"
+msgstr[2] "Выбрано %(sel)s из %(cnt)s"
+msgstr[3] "Выбрано %(sel)s из %(cnt)s"

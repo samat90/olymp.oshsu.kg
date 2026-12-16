@@ -13,7 +13,7 @@ from judge.models.hints import HintView, ProblemHint
 from judge.models.interface import BlogPost, MiscConfig, NavigationBar, SiteTheme, validate_regex
 from judge.models.problem import LanguageLimit, License, Problem, ProblemCodeAlias, ProblemClarification, \
     ProblemGroup, ProblemPointsVote, ProblemTranslation, ProblemType, Solution, SubmissionSourceAccess, \
-    TranslatedProblemQuerySet
+    TranslatedProblemQuerySet, taxon_label
 from judge.models.problem_data import CHECKERS, ProblemData, ProblemTestCase, problem_data_storage, \
     problem_directory_file
 from judge.models.profile import Class, EXPLICIT_RIGHTS, IMPLICIT_RIGHTS, InstitutionRequest, Organization, \

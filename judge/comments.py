@@ -11,7 +11,7 @@ from django.http import HttpResponseBadRequest, HttpResponseForbidden, HttpRespo
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, gettext_lazy
 from django.views.generic import View
 from django.views.generic.base import TemplateResponseMixin
 from django.views.generic.detail import SingleObjectMixin
@@ -32,8 +32,8 @@ class CommentForm(ModelForm):
         }
 
         widgets['body'] = MartorWidget(
-            editor_msg=_('Please click on "Preview" before posting your comment.'),
-            button_text=_('Post!'),
+            editor_msg=gettext_lazy('Please click on "Preview" before posting your comment.'),
+            button_text=gettext_lazy('Post!'),
             attrs={'data-markdownfy-url': reverse_lazy('comment_preview')},
         )
 

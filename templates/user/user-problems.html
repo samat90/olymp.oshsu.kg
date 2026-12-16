@@ -19,7 +19,7 @@
     {% for group in best_submissions %}
         <section class="up-group">
             <h4 class="up-group-head">
-                <span>{{ user_trans(group.name) }}</span>
+                <span>{{ group.name }}</span>
                 <small>{{ group.problems|length }} · {{ _('%(val)s баллов', val=group.points|floatformat(0)) }}</small>
             </h4>
             <ul class="up-plist">

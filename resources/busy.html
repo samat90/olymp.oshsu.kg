@@ -25,19 +25,35 @@
     <h1 id="title">Сайт сейчас обновляется или занят</h1>
     <p id="time"></p>
     <p id="note">Извините за неудобства. Отправленные посылки не потеряются.</p>
-    <p>Страница обновится сама через 15 секунд.</p>
+    <p id="reload">Страница обновится сама через 15 секунд.</p>
 </div>
 <script>
+    var TEXT = {
+        ru: ['Подождите немного', 'Сайт сейчас обновляется или занят', 'Извините за неудобства. Отправленные посылки не потеряются.',
+            'Страница обновится сама через 15 секунд.', 'Идёт обновление сайта', 'Осталось примерно {t}', 'Почти готово'],
+        ky: ['Бир аз күтө туруңуз', 'Сайт азыр жаңыртылып жатат же бош эмес', 'Ыңгайсыздык үчүн кечирим сурайбыз. Жөнөтүлгөн чечимдер жоголбойт.',
+            'Барак 15 секунддан кийин өзү жаңырат.', 'Сайт жаңыртылып жатат', 'Болжол менен {t} калды', 'Дээрлик даяр'],
+        en: ['Please wait', 'The site is being updated or is busy', 'Sorry for the inconvenience. Sent submissions will not be lost.',
+            'The page will reload by itself in 15 seconds.', 'The site is being updated', 'About {t} left', 'Almost done']
+    };
+    var lang = (document.cookie.match(/(?:^|; )django_language=([a-z]+)/) || [])[1] ||
+        (navigator.language || 'ru').slice(0, 2);
+    var text = TEXT[lang] || TEXT.ru;
+    document.documentElement.lang = TEXT[lang] ? lang : 'ru';
+    document.title = text[0] + ' — OshSU Olymp';
+    document.getElementById('title').textContent = text[1];
+    document.getElementById('note').textContent = text[2];
+    document.getElementById('reload').textContent = text[3];
     fetch('/static/deploy.json?t=' + Date.now(), {cache: 'no-store'}).then(function (reply) {
         var server = Date.parse(reply.headers.get('Date')) || Date.now();
         return reply.json().then(function (data) {
             if (!data.until) return;
             var end = Date.now() + 1000 * data.until - server;
-            document.getElementById('title').textContent = 'Идёт обновление сайта';
+            document.getElementById('title').textContent = text[4];
             (function tick() {
                 var left = Math.max(0, Math.round((end - Date.now()) / 1000));
                 document.getElementById('time').textContent = left ?
-                    'Осталось примерно ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : 'Почти готово';
+                    text[5].replace('{t}', Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2)) : text[6];
                 setTimeout(tick, 1000);
             })();
         });

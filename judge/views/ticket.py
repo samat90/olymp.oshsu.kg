@@ -25,8 +25,8 @@ from judge.views.problem import ProblemMixin
 from judge.widgets import MartorWidget
 
 ticket_widget = MartorWidget(
-    editor_msg=_('Please click on "Preview" before creating your ticket.'),
-    button_text=_('Create'),
+    editor_msg=gettext_lazy('Please click on "Preview" before creating your ticket.'),
+    button_text=gettext_lazy('Create'),
     attrs={'data-markdownfy-url': reverse_lazy('ticket_preview')})
 ticket_comment_widget = MartorWidget(attrs={'data-markdownfy-url': reverse_lazy('ticket_preview')})
 

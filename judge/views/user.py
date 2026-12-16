@@ -34,7 +34,7 @@ from django.views.generic import DetailView, FormView, ListView, TemplateView, V
 from reversion import revisions
 
 from judge.forms import CustomAuthenticationForm, DownloadDataForm, EmailChangeForm, ProfileForm, newsletter_id
-from judge.models import Profile, Quiz, Submission
+from judge.models import Profile, Quiz, Submission, taxon_label
 from judge.ratings import rating_class, rating_progress
 from judge.tasks import prepare_user_data
 from judge.utils import feedback
@@ -215,20 +215,21 @@ class UserProblemsPage(UserPage):
         result = Submission.objects.filter(user=self.object, is_archived=False, points__gt=0, problem__is_public=True,
                                            problem__is_organization_private=False) \
             .exclude(problem__in=self.get_completed_problems() if self.hide_solved else []) \
-            .values('problem__id', 'problem__code', 'problem__name', 'problem__points', 'problem__group__full_name') \
+            .values('problem__id', 'problem__code', 'problem__name', 'problem__points', 'problem__group__full_name',
+                    'problem__group__name', 'problem__group__full_name_ky', 'problem__group__full_name_en') \
             .distinct().annotate(points=Max('points')).order_by('problem__group__full_name', 'problem__code')
 
         def process_group(group, problems_iter):
             problems = list(problems_iter)
             points = sum(map(itemgetter('points'), problems))
-            return {'name': group, 'problems': problems, 'points': points}
+            return {'name': taxon_label(*group), 'problems': problems, 'points': points}
 
         context['best_submissions'] = [
             process_group(group, problems) for group, problems in itertools.groupby(
                 remap_keys(result, {
                     'problem__code': 'code', 'problem__name': 'name', 'problem__points': 'total',
-                    'problem__group__full_name': 'group',
-                }), itemgetter('group'))
+                }), itemgetter('problem__group__full_name', 'problem__group__name', 'problem__group__full_name_ky',
+                               'problem__group__full_name_en'))
         ]
         return context
 
@@ -568,7 +569,7 @@ class CustomPasswordResetView(PasswordResetView):
 
 
 class EmailChangeRequestView(LoginRequiredMixin, TitleMixin, FormView):
-    title = _('Change your email')
+    title = gettext_lazy('Change your email')
     template_name = 'registration/email_change.html'
     form_class = EmailChangeForm
 

@@ -16,7 +16,7 @@ def schedule(user, now, count=6):
     for year, month in olympiads.monthly_dates(now, count):
         start = olympiads.monthly_start(year, month)
         result.append({'start': start, 'end': start + olympiads.MONTHLY_LENGTH,
-                       'label': olympiads.date_label(start), 'name': olympiads.monthly_name(year, month),
+                       'label': olympiads.page_date_label(start), 'name': olympiads.monthly_name(year, month),
                        'contest': visible.get(olympiads.monthly_key(year, month)),
                        'running': start <= now})
     return result
@@ -55,7 +55,7 @@ def olympiads_page(request):
         'upcoming': upcoming,
         'trainings': [{'contest': contest, 'minutes': int(contest.time_limit.total_seconds() // 60)
                        if contest.time_limit else None, 'mine': mine.get(contest.id)} for contest in trainings],
-        'past': [{'contest': contest, 'label': olympiads.date_label(contest.start_time),
+        'past': [{'contest': contest, 'label': olympiads.page_date_label(contest.start_time),
                   'winners': winners.get(contest.id, [])} for contest in past],
         'now': now,
     })

@@ -14649,3 +14649,560 @@ msgstr "Too light: the menu text will be hard to read."
 
 msgid "Вернуть цвета и новогоднюю тему как было по умолчанию?"
 msgstr "Return colours and the New Year theme to defaults?"
+
+msgid "Название на кыргызском"
+msgstr "Name in Kyrgyz"
+
+msgid "Название на английском"
+msgstr "Name in English"
+
+msgid "Кыргызча"
+msgstr "Kyrgyz"
+
+msgid "Русский"
+msgstr "Russian"
+
+msgid "Добавить в список как новую и отметить пользователя"
+msgstr "Add to the list as new and assign to the user"
+
+#, python-format
+msgid "Добавлено: %d."
+msgstr "Added: %d."
+
+msgid "Куда отнести"
+msgstr "Merge into"
+
+#, python-format
+msgid "Объединено: %d."
+msgstr "Merged: %d."
+
+msgid "Объединить с выбранной организацией (поле «Организация»)"
+msgstr "Merge with the selected organization (the «Organization» field)"
+
+#, python-format
+msgid "Отклонено: %d."
+msgstr "Rejected: %d."
+
+#, python-format
+msgid "Пропущено без выбранной организации: %d."
+msgstr "Skipped, no organization selected: %d."
+
+msgid "Управление тестами задачи"
+msgstr "Problem tests"
+
+msgid "Моей школы или вуза нет в списке"
+msgstr "My school or university is not in the list"
+
+msgid "Напишите полное название школы, колледжа или вуза."
+msgstr "Write the full name of the school, college or university."
+
+msgid "Начните вводить: ОшГУ, школа 5, колледж…"
+msgstr "Start typing: OshSU, school 5, college…"
+
+msgid "Школа, колледж или вуз"
+msgstr "School, college or university"
+
+msgid "Вуз"
+msgstr "University"
+
+msgid "Добавлено"
+msgstr "Added"
+
+msgid "Другие названия"
+msgstr "Other names"
+
+msgid "Заявка: нет школы или вуза в списке"
+msgstr "Request: school or university not in the list"
+
+msgid "Заявки: нет школы или вуза в списке"
+msgstr "Requests: school or university not in the list"
+
+msgid "Из старой анкеты"
+msgstr "From the old form"
+
+msgid "Колледж"
+msgstr "College"
+
+msgid "Куда отнести: выберите существующую и нажмите «Объединить»."
+msgstr "Merge into: choose an existing one and click «Merge»."
+
+msgid "Название было вписано в профиль до появления списка."
+msgstr "The name was entered in the profile before the list existed."
+
+msgid "Объединено с существующим"
+msgstr "Merged with an existing one"
+
+msgid "Отклонено"
+msgstr "Rejected"
+
+msgid "Создано"
+msgstr "Created"
+
+msgid "Сокращения и другие написания через запятую, например: ОшГУ, OshSU."
+msgstr "Abbreviations and other spellings, separated by commas, e.g. OshSU, ОшГУ."
+
+msgid "Школа"
+msgstr "School"
+
+msgid "PDF-файл больше 10 МБ."
+msgstr "The PDF file is larger than 10 MB."
+
+msgid "Загрузите файл в формате PDF."
+msgstr "Upload a PDF file."
+
+msgid "Это не PDF-файл."
+msgstr "This is not a PDF file."
+
+msgid "Генерация пользователей"
+msgstr "Generate users"
+
+msgid "Длина пароля"
+msgstr "Password length"
+
+msgid "Количество пользователей"
+msgstr "Number of users"
+
+msgid "Логины будут prefix001, prefix002, ..."
+msgstr "Logins will be prefix001, prefix002, ..."
+
+msgid "Начальный номер"
+msgstr "Start number"
+
+msgid "Префикс логина"
+msgstr "Login prefix"
+
+#, python-format
+msgid "Создано пользователей: %(count)d"
+msgstr "Users created: %(count)d"
+
+msgid "Убрать PDF-условие"
+msgstr "Remove the PDF statement"
+
+msgid "Условие в PDF"
+msgstr "PDF statement"
+
+msgid "Скопировано!"
+msgstr "Copied!"
+
+msgid "Скопировать в буфер"
+msgstr "Copy to clipboard"
+
+msgid "Созданные учётные записи"
+msgstr "Created accounts"
+
+msgid "Создать и скачать CSV"
+msgstr "Create and download CSV"
+
+msgid "Загрузить другие файлы"
+msgstr "Upload other files"
+
+msgid "Задачи"
+msgstr "Problems"
+
+msgid "Примеров в условии"
+msgstr "Samples in the statement"
+
+msgid "Скачать шаблон условия"
+msgstr "Download the statement template"
+
+msgid "Создать задачу"
+msgstr "Create problem"
+
+msgid "Тестов найдено"
+msgstr "Tests found"
+
+msgid "из архива"
+msgstr "from the archive"
+
+msgid "из примеров условия"
+msgstr "from the statement samples"
+
+msgid "из раздела «Тесты» в файле"
+msgstr "from the «Tests» section of the file"
+
+msgid "Викторины на сайте"
+msgstr "Quizzes on the site"
+
+msgid "Все пользователи"
+msgstr "All users"
+
+msgid "Все разделы админки"
+msgstr "All admin sections"
+
+msgid "Жалобы"
+msgstr "Complaints"
+
+msgid "Импорт задачи из файла"
+msgstr "Import a problem from a file"
+
+msgid "Инструкция для организатора"
+msgstr "Organizer guide"
+
+msgid "Курсы на сайте"
+msgstr "Courses on the site"
+
+msgid "Организации"
+msgstr "Organizations"
+
+msgid "Пользователи"
+msgstr "Users"
+
+msgid "Посещаемость"
+msgstr "Attendance"
+
+msgid "Проекты и файлы компилятора"
+msgstr "Compiler projects and files"
+
+msgid "Сданные задания"
+msgstr "Handed-in assignments"
+
+msgid "Создать задачу вручную"
+msgstr "Create a problem manually"
+
+msgid "Создать пользователей"
+msgstr "Create users"
+
+msgid "Статистика посещений"
+msgstr "Visit statistics"
+
+msgid "Судьи (серверы проверки)"
+msgstr "Judges (checking servers)"
+
+msgid "Языки программирования"
+msgstr "Programming languages"
+
+msgid "Импорт из файла"
+msgstr "Import from file"
+
+msgid "Аккаунт"
+msgstr "Account"
+
+msgid "Одобрить"
+msgstr "Approve"
+
+msgid "Пользователь уже преподаватель."
+msgstr "The user is already a teacher."
+
+msgid "Причина (необязательно)"
+msgstr "Reason (optional)"
+
+msgid "Прошлые заявки:"
+msgstr "Previous requests:"
+
+msgid "Выберите темы..."
+msgstr "Choose topics..."
+
+msgid "Фильтры"
+msgstr "Filters"
+
+msgid "все выбранные"
+msgstr "all selected"
+
+msgid "любая из выбранных"
+msgstr "any of the selected"
+
+msgid "API-токен"
+msgstr "API token"
+
+msgid "Аккаунт и вход"
+msgstr "Account and sign-in"
+
+msgid "Включить экспериментальные функции"
+msgstr "Enable experimental features"
+
+msgid "Дополнительно"
+msgstr "Advanced"
+
+msgid "Написать о себе можно после первой решённой задачи."
+msgstr "You can write about yourself after solving your first problem."
+
+msgid "Отображение формул"
+msgstr "Formula rendering"
+
+msgid "Свой скрипт для страниц"
+msgstr "Custom page script"
+
+msgid "Скачать мои данные"
+msgstr "Download my data"
+
+msgid "Сменить пароль"
+msgstr "Change password"
+
+msgid "Сменить почту"
+msgstr "Change email"
+
+msgid "Сменить фото"
+msgstr "Change photo"
+
+msgid "Тема редактора кода"
+msgstr "Code editor theme"
+
+msgid "Удалить фото"
+msgstr "Remove photo"
+
+msgid "Язык и редактор"
+msgstr "Language and editor"
+
+msgid "Язык программирования по умолчанию"
+msgstr "Default programming language"
+
+msgid "Хабанера («Кармен»)"
+msgstr "Habanera (Carmen)"
+
+msgid "Ж. Бизе (1838–1875)"
+msgstr "G. Bizet (1838–1875)"
+
+msgid "Свадебный хор («Лоэнгрин»)"
+msgstr "Bridal Chorus (Lohengrin)"
+
+msgid "Р. Вагнер (1813–1883)"
+msgstr "R. Wagner (1813–1883)"
+
+msgid "Шутка (Бадинери)"
+msgstr "Badinerie"
+
+msgid "Лунная соната, 3-я часть"
+msgstr "Moonlight Sonata, 3rd movement"
+
+msgid "Соната № 16 до мажор"
+msgstr "Sonata No. 16 in C major"
+
+msgid "Ярмарка в Скарборо"
+msgstr "Scarborough Fair"
+
+msgid "Старое доброе время"
+msgstr "Auld Lang Syne"
+
+msgid "шотландская народная песня"
+msgstr "Scottish folk song"
+
+msgid "Янки-дудл"
+msgstr "Yankee Doodle"
+
+msgid "Сакура"
+msgstr "Sakura"
+
+msgid "японская народная песня"
+msgstr "Japanese folk song"
+
+msgid "Ариран"
+msgstr "Arirang"
+
+msgid "корейская народная песня"
+msgstr "Korean folk song"
+
+msgid "Ирландская прачка"
+msgstr "The Irish Washerwoman"
+
+msgid "ирландская народная мелодия"
+msgstr "Irish folk tune"
+
+msgid "Тарантелла"
+msgstr "Tarantella"
+
+msgid "итальянская народная мелодия"
+msgstr "Italian folk tune"
+
+msgid "Сердце красавицы («Риголетто»)"
+msgstr "La donna è mobile (Rigoletto)"
+
+msgid "Дж. Верди (1813–1901)"
+msgstr "G. Verdi (1813–1901)"
+
+msgid "Скачки в Кэмптауне"
+msgstr "Camptown Races"
+
+msgid "Огни Оша"
+msgstr "Lights of Osh"
+
+msgid "собственная мелодия"
+msgstr "original tune"
+
+msgid "Ала-Тоо"
+msgstr "Ala-Too"
+
+msgid "Нарын"
+msgstr "Naryn"
+
+msgid "Сулайман-Тоо"
+msgstr "Sulaiman-Too"
+
+msgid "Ветер Тянь-Шаня"
+msgstr "Wind of Tian Shan"
+
+msgid "Колыбельная"
+msgstr "Lullaby"
+
+msgid "И. Брамс (1833–1897)"
+msgstr "J. Brahms (1833–1897)"
+
+msgid "Прелюдия до мажор"
+msgstr "Prelude in C major"
+
+msgid "О, благодать"
+msgstr "Amazing Grace"
+
+msgid "американская народная мелодия"
+msgstr "American folk tune"
+
+msgid "Куплеты Тореадора («Кармен»)"
+msgstr "Toreador Song (Carmen)"
+
+msgid "О платформе"
+msgstr "About the platform"
+
+msgid "Платформа Ошского государственного университета для соревнований и занятий по программированию: задачи с автоматической проверкой, онлайн-компилятор, соревнования, тренажёр печати и живые викторины."
+msgstr "An Osh State University platform for programming contests and classes: problems with automatic checking, an online compiler, contests, a typing trainer and live quizzes."
+
+msgid "К задачам"
+msgstr "To problems"
+
+msgid "Возможности"
+msgstr "Features"
+
+msgid "Архив задач"
+msgstr "Problem archive"
+
+msgid "Тренировочные задачи и задачи соревнований по 14 темам. Каждая задача — 100 баллов, решение проверяется на тестах за секунды."
+msgstr "Practice and contest problems on 14 topics. Each problem is worth 100 points, and a solution is checked on tests in seconds."
+
+msgid "Редактор решений"
+msgstr "Solution editor"
+
+msgid "Пишите код прямо в браузере, запускайте на примерах и отправляйте на проверку одной кнопкой."
+msgstr "Write code right in the browser, run it on the samples and submit it with one button."
+
+msgid "Проекты и файлы, запуск с вводом с клавиатуры, ссылки на код. Работает и без регистрации."
+msgstr "Projects and files, runs with keyboard input, links to code. Works without signing up too."
+
+msgid "Форматы IOI, ICPC, AtCoder, Codeforces и ECOO, таблица результатов в реальном времени, защита от списывания."
+msgstr "IOI, ICPC, AtCoder, Codeforces and ECOO formats, a live scoreboard, protection against cheating."
+
+msgid "Рейтинг"
+msgstr "Rating"
+
+msgid "Баллы за решённые задачи и рейтинг по итогам соревнований."
+msgstr "Points for solved problems and a rating from contest results."
+
+msgid "Живые игры на занятиях: вопросы на экране, ответы с телефонов по QR-коду, музыка и таблица лидеров. До 1000 игроков."
+msgstr "Live games in class: questions on the screen, answers from phones via a QR code, music and a leaderboard. Up to 1000 players."
+
+msgid "Онлайн-курсы по любым дисциплинам: уроки с видео, текстом и формулами, тесты, задания с проверкой преподавателем, прогресс и сертификат."
+msgstr "Online courses in any subject: lessons with video, text and formulas, tests, assignments checked by the teacher, progress and a certificate."
+
+msgid "Тренажёр печати"
+msgstr "Typing trainer"
+
+msgid "Уроки слепой печати, тесты скорости и таблица рекордов."
+msgstr "Touch typing lessons, speed tests and a records table."
+
+msgid "История посылок, достижения и настройки: аватар, язык, тёмная тема."
+msgstr "Submission history, achievements and settings: avatar, language, dark theme."
+
+msgid "Автор и разработчик платформы — Карабаев С. Э., кафедра информационных систем и программирования Института математики, физики, техники и информационных технологий (МФТИТ) Ошского государственного университета."
+msgstr "Platform author and developer: S. E. Karabaev, Department of Information Systems and Programming, Institute of Mathematics, Physics, Engineering and Information Technologies, Osh State University."
+
+msgid "В основе — открытый движок %(dmoj)s (лицензия %(license)s). Компилятор, редактор решений, викторина, тренажёр печати, защита от списывания, интерфейс и задачи добавлены автором платформы."
+msgstr "Built on the open %(dmoj)s engine (%(license)s license). The compiler, solution editor, quiz, typing trainer, anti-cheating protection, interface and problems were added by the platform author."
+
+msgid "Связь:"
+msgstr "Contact:"
+
+msgid "Исходный код:"
+msgstr "Source code:"
+
+msgid "Конфиденциальность"
+msgstr "Privacy"
+
+msgid "ОшГУ · МФТИТ · Кафедра ИСП"
+msgstr "OshSU · IMPEIT · ISP Department"
+
+msgid "Произошла ошибка"
+msgstr "Something went wrong"
+
+msgid "Markdown, $формулы$, ```код```"
+msgstr "Markdown, $formulas$, ```code```"
+
+msgid "до 5 МБ"
+msgstr "up to 5 MB"
+
+msgid "до 25 МБ"
+msgstr "up to 25 MB"
+
+msgid "Markdown, ~формулы~"
+msgstr "Markdown, ~formulas~"
+
+msgid "apple - яблоко"
+msgstr "apple - яблоко"
+
+msgid "book - книга"
+msgstr "book - книга"
+
+msgid "j E, H:i"
+msgstr "F j, H:i"
+
+msgid "Пёс"
+msgstr "Dog"
+
+msgid "Лис"
+msgstr "Fox"
+
+msgid "Мишка"
+msgstr "Bear"
+
+msgid "Панда"
+msgstr "Panda"
+
+msgid "Лягушка"
+msgstr "Frog"
+
+msgid "Поросёнок"
+msgstr "Piglet"
+
+msgid "Мышонок"
+msgstr "Mouse"
+
+msgid "Заяц"
+msgstr "Hare"
+
+msgid "Сова"
+msgstr "Owl"
+
+msgid "Пингвин"
+msgstr "Penguin"
+
+msgid "Обезьянка"
+msgstr "Monkey"
+
+msgid "Лев"
+msgstr "Lion"
+
+msgid "Пришелец"
+msgstr "Alien"
+
+msgid "Привидение"
+msgstr "Ghost"
+
+msgid "Кактус"
+msgstr "Cactus"
+
+msgid "Тыква"
+msgstr "Pumpkin"
+
+msgid "Картошка"
+msgstr "Potato"
+
+msgid "Сырок"
+msgstr "Cheese"
+
+msgid "Единорог"
+msgstr "Unicorn"
+
+msgid "Динозаврик"
+msgstr "Dino"
+
+msgid "Солнышко"
+msgstr "Sunny"
+
+msgid "Осьминог"
+msgstr "Octopus"

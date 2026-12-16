@@ -68,18 +68,18 @@
                 {% if periods and block.type in ('test', 'assignment', 'problem') %}<div class="co-field"><label>{{ _('Вид работы') }}</label>
                     <select class="co-select" name="work">{% for value, label in works %}<option value="{{ value }}" {% if block.work_kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>{% endif %}
                 {% if block.type == 'text' %}
-                    <div class="co-field"><label>{{ _('Текст') }} (Markdown, $формулы$, ```код```)</label><textarea class="co-area" name="text" rows="9" maxlength="30000">{{ block.text }}</textarea></div>
+                    <div class="co-field"><label>{{ _('Текст') }} ({{ _('Markdown, $формулы$, ```код```') }})</label><textarea class="co-area" name="text" rows="9" maxlength="30000">{{ block.text }}</textarea></div>
                 {% elif block.type == 'video' %}
                     <div class="co-field"><label>{{ _('Ссылка на YouTube') }}</label><input class="co-input" name="video" value="{% if block.youtube_id %}https://youtu.be/{{ block.youtube_id }}{% endif %}" placeholder="https://www.youtube.com/watch?v=…"></div>
                     <div class="co-field"><label>{{ _('Текст под видео') }} (Markdown)</label><textarea class="co-area" name="text" rows="4" maxlength="30000">{{ block.text }}</textarea></div>
                 {% elif block.type == 'image' %}
                     {% if block.image %}<img src="{{ block.image.url }}" alt="" style="max-width:260px;border-radius:8px">{% endif %}
-                    <div class="co-field"><label>{{ _('Картинка') }} (JPEG, PNG, GIF, WebP, до 5 МБ)</label><input class="co-input" type="file" name="image" accept="image/*"></div>
+                    <div class="co-field"><label>{{ _('Картинка') }} (JPEG, PNG, GIF, WebP, {{ _('до 5 МБ') }})</label><input class="co-input" type="file" name="image" accept="image/*"></div>
                     {% if block.image %}<label class="co-check"><input type="checkbox" name="remove_image" value="1" data-confirm-check="{{ _('Убрать картинку?') }}"> {{ _('Убрать картинку') }}</label>{% endif %}
                     <div class="co-field"><label>{{ _('Подпись') }}</label><textarea class="co-area" name="text" rows="2" maxlength="30000">{{ block.text }}</textarea></div>
                 {% elif block.type == 'file' %}
                     {% if block.file %}<div class="co-small"><i class="fa fa-file-o"></i> {{ block.file.name.split('/')[-1] }}</div>{% endif %}
-                    <div class="co-field"><label>{{ _('Файл') }} (до 25 МБ)</label><input class="co-input" type="file" name="file"></div>
+                    <div class="co-field"><label>{{ _('Файл') }} ({{ _('до 25 МБ') }})</label><input class="co-input" type="file" name="file"></div>
                     <div class="co-field"><label>{{ _('Описание') }}</label><textarea class="co-area" name="text" rows="2" maxlength="30000">{{ block.text }}</textarea></div>
                 {% elif block.type == 'test' %}
                     <div class="co-field"><label>{{ _('Вступление к тесту') }} (Markdown)</label><textarea class="co-area" name="text" rows="2" maxlength="30000">{{ block.text }}</textarea></div>

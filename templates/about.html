@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}О платформе - {{ SITE_LONG_NAME }}{% endblock %}
+{% block title %}{{ _('О платформе') }} - {{ SITE_LONG_NAME }}{% endblock %}
 {% block title_row %}{% endblock %}
 {% block title_ruler %}{% endblock %}
 {% block media %}<link rel="stylesheet" href="{{ static('about/about.css') }}?v={{ STATIC_VERSION }}">{% endblock %}
@@ -8,37 +8,37 @@
 <div class="hp">
     <section class="hp-hero">
         <h2>OshSU Olymp</h2>
-        <p>Платформа Ошского государственного университета для соревнований и занятий по программированию: задачи с автоматической проверкой, онлайн-компилятор, соревнования, тренажёр печати и живые викторины.</p>
+        <p>{{ _('Платформа Ошского государственного университета для соревнований и занятий по программированию: задачи с автоматической проверкой, онлайн-компилятор, соревнования, тренажёр печати и живые викторины.') }}</p>
         <div class="hp-actions">
-            <a class="hp-btn" href="{{ url('problem_list') }}"><i class="fa fa-puzzle-piece"></i> К задачам</a>
-            <a class="hp-btn ghost" href="{{ url('quiz_catalog') }}"><i class="fa fa-gamepad"></i> Викторины</a>
-            <a class="hp-btn ghost" href="{{ url('course_catalog') }}"><i class="fa fa-graduation-cap"></i> Курсы</a>
+            <a class="hp-btn" href="{{ url('problem_list') }}"><i class="fa fa-puzzle-piece"></i> {{ _('К задачам') }}</a>
+            <a class="hp-btn ghost" href="{{ url('quiz_catalog') }}"><i class="fa fa-gamepad"></i> {{ _('Викторины') }}</a>
+            <a class="hp-btn ghost" href="{{ url('course_catalog') }}"><i class="fa fa-graduation-cap"></i> {{ _('Курсы') }}</a>
         </div>
     </section>
 
-    <h3 class="hp-h">Возможности</h3>
+    <h3 class="hp-h">{{ _('Возможности') }}</h3>
     <div class="hp-grid">
         <a class="hp-card" href="{{ url('problem_list') }}"><i class="fa fa-puzzle-piece"></i>
-            <h3>Архив задач</h3><p>Тренировочные задачи и задачи соревнований по 14 темам. Каждая задача — 100 баллов, решение проверяется на тестах за секунды.</p></a>
+            <h3>{{ _('Архив задач') }}</h3><p>{{ _('Тренировочные задачи и задачи соревнований по 14 темам. Каждая задача — 100 баллов, решение проверяется на тестах за секунды.') }}</p></a>
         <a class="hp-card" href="{{ url('problem_list') }}"><i class="fa fa-code"></i>
-            <h3>Редактор решений</h3><p>Пишите код прямо в браузере, запускайте на примерах и отправляйте на проверку одной кнопкой.</p></a>
+            <h3>{{ _('Редактор решений') }}</h3><p>{{ _('Пишите код прямо в браузере, запускайте на примерах и отправляйте на проверку одной кнопкой.') }}</p></a>
         <a class="hp-card" href="{{ url('workspace') }}" target="_blank" rel="noopener"><i class="fa fa-terminal"></i>
-            <h3>Компилятор</h3><p>Проекты и файлы, запуск с вводом с клавиатуры, ссылки на код. Работает и без регистрации.</p></a>
+            <h3>{{ _('Компилятор') }}</h3><p>{{ _('Проекты и файлы, запуск с вводом с клавиатуры, ссылки на код. Работает и без регистрации.') }}</p></a>
         <a class="hp-card" href="{{ url('contest_list') }}"><i class="fa fa-trophy"></i>
-            <h3>Соревнования</h3><p>Форматы IOI, ICPC, AtCoder, Codeforces и ECOO, таблица результатов в реальном времени, защита от списывания.</p></a>
+            <h3>{{ _('Соревнования') }}</h3><p>{{ _('Форматы IOI, ICPC, AtCoder, Codeforces и ECOO, таблица результатов в реальном времени, защита от списывания.') }}</p></a>
         <a class="hp-card" href="{{ url('user_list') }}"><i class="fa fa-line-chart"></i>
-            <h3>Рейтинг</h3><p>Баллы за решённые задачи и рейтинг по итогам соревнований.</p></a>
+            <h3>{{ _('Рейтинг') }}</h3><p>{{ _('Баллы за решённые задачи и рейтинг по итогам соревнований.') }}</p></a>
         <a class="hp-card" href="{{ url('quiz_catalog') }}"><i class="fa fa-gamepad"></i>
-            <h3>Викторины</h3><p>Живые игры на занятиях: вопросы на экране, ответы с телефонов по QR-коду, музыка и таблица лидеров. До 1000 игроков.</p></a>
+            <h3>{{ _('Викторины') }}</h3><p>{{ _('Живые игры на занятиях: вопросы на экране, ответы с телефонов по QR-коду, музыка и таблица лидеров. До 1000 игроков.') }}</p></a>
         <a class="hp-card" href="{{ url('course_catalog') }}"><i class="fa fa-graduation-cap"></i>
-            <h3>Курсы</h3><p>Онлайн-курсы по любым дисциплинам: уроки с видео, текстом и формулами, тесты, задания с проверкой преподавателем, прогресс и сертификат.</p></a>
+            <h3>{{ _('Курсы') }}</h3><p>{{ _('Онлайн-курсы по любым дисциплинам: уроки с видео, текстом и формулами, тесты, задания с проверкой преподавателем, прогресс и сертификат.') }}</p></a>
         <a class="hp-card" href="{{ url('typing') }}"><i class="fa fa-keyboard-o"></i>
-            <h3>Тренажёр печати</h3><p>Уроки слепой печати, тесты скорости и таблица рекордов.</p></a>
+            <h3>{{ _('Тренажёр печати') }}</h3><p>{{ _('Уроки слепой печати, тесты скорости и таблица рекордов.') }}</p></a>
         <a class="hp-card" href="{{ url('user_edit_profile') }}"><i class="fa fa-user"></i>
-            <h3>Профиль</h3><p>История посылок, достижения и настройки: аватар, язык, тёмная тема.</p></a>
+            <h3>{{ _('Профиль') }}</h3><p>{{ _('История посылок, достижения и настройки: аватар, язык, тёмная тема.') }}</p></a>
     </div>
 
-    <h3 class="hp-h">Языки программирования</h3>
+    <h3 class="hp-h">{{ _('Языки программирования') }}</h3>
     <ul class="hp-langs">
         {% for l in ('C', 'C++', 'C#', 'F#', 'Java', 'Python', 'JavaScript', 'Go', 'Kotlin', 'Pascal', 'Scratch') %}<li>{{ l }}</li>{% endfor %}
     </ul>
@@ -50,11 +50,11 @@
     </div>
 
     <div class="hp-credits">
-        Автор и разработчик платформы — Карабаев С. Э., кафедра информационных систем и программирования Института математики, физики, техники и информационных технологий (МФТИТ) Ошского государственного университета.<br>
-        В основе — открытый движок <a href="https://github.com/DMOJ/site" target="_blank" rel="noopener">DMOJ</a> (лицензия <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>). Компилятор, редактор решений, викторина, тренажёр печати, защита от списывания, интерфейс и задачи добавлены автором платформы.<br>
-        Связь: <a href="mailto:skarabaev@oshsu.kg">skarabaev@oshsu.kg</a> · <a href="https://wa.me/996771234708" target="_blank" rel="noopener"><i class="fa fa-whatsapp"></i> WhatsApp +996 771 234 708</a><br>
-        Исходный код: <a href="https://github.com/samat90/olymp.oshsu.kg" target="_blank" rel="noopener">github.com/samat90/olymp.oshsu.kg</a><br>
-        <a href="{{ url('tos') }}">Правила</a> · <a href="{{ url('privacy') }}">Конфиденциальность</a>
+        {{ _('Автор и разработчик платформы — Карабаев С. Э., кафедра информационных систем и программирования Института математики, физики, техники и информационных технологий (МФТИТ) Ошского государственного университета.') }}<br>
+        {% trans dmoj='<a href="https://github.com/DMOJ/site" target="_blank" rel="noopener">DMOJ</a>'|safe, license='<a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>'|safe %}В основе — открытый движок {{ dmoj }} (лицензия {{ license }}). Компилятор, редактор решений, викторина, тренажёр печати, защита от списывания, интерфейс и задачи добавлены автором платформы.{% endtrans %}<br>
+        {{ _('Связь:') }} <a href="mailto:skarabaev@oshsu.kg">skarabaev@oshsu.kg</a> · <a href="https://wa.me/996771234708" target="_blank" rel="noopener"><i class="fa fa-whatsapp"></i> WhatsApp +996 771 234 708</a><br>
+        {{ _('Исходный код:') }} <a href="https://github.com/samat90/olymp.oshsu.kg" target="_blank" rel="noopener">github.com/samat90/olymp.oshsu.kg</a><br>
+        <a href="{{ url('tos') }}">{{ _('Правила') }}</a> · <a href="{{ url('privacy') }}">{{ _('Конфиденциальность') }}</a>
     </div>
 </div>
 {% endblock %}

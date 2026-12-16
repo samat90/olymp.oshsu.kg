@@ -14,7 +14,6 @@ from django.views.decorators.http import require_GET
 
 from judge.models import Problem, ProblemData, ProblemType, Solution, Submission
 from judge.models.problem import disallowed_characters_validator
-from judge.user_translations import gettext as user_gettext
 from judge.utils import teacher_problems as logic
 from judge.utils.statement_pdf import set_statement_pdf, validate_pdf
 
@@ -31,8 +30,8 @@ RAW_TAGS = re.compile(r'<[\s/]*(?:style|noscript)(?![a-z])|\bstyle\s*=', re.I)
 
 
 def topic_choices():
-    names = dict(ProblemType.objects.filter(name__in=logic.TOPICS).values_list('name', 'full_name'))
-    return [(key, user_gettext(names[key])) for key in logic.TOPICS if key in names]
+    names = {kind.name: kind.label for kind in ProblemType.objects.filter(name__in=logic.TOPICS)}
+    return [(key, names[key]) for key in logic.TOPICS if key in names]
 
 
 class TeacherProblemForm(forms.Form):
