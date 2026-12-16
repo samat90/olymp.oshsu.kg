@@ -12,6 +12,7 @@ from judge.models import Solution
 from judge.models.tests.util import create_problem, create_user
 
 migration = import_module('judge.migrations.0237_archive_editorial_drafts')
+publishing = import_module('judge.migrations.0240_publish_archive_editorials')
 SCHEMA = SimpleNamespace(connection=connection)
 
 
@@ -71,3 +72,33 @@ class EditorialDraftsTests(TestCase):
         page = client.get(url)
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, '99')
+
+
+class PublishEditorialsTests(TestCase):
+    def test_untouched_drafts_become_public_and_students_see_them(self):
+        create_problem(code='001045', name='Игра', is_public=True)
+        edited = create_problem(code='001049', name='Торт', is_public=True)
+        migration.add(apps, SCHEMA)
+        Solution.objects.filter(problem=edited).update(content='свой вариант')
+        publishing.publish(apps, SCHEMA)
+        self.assertTrue(Solution.objects.get(problem__code='001045').is_public)
+        self.assertFalse(Solution.objects.get(problem=edited).is_public)
+        student = create_user(username='student_pub')
+        client = Client()
+        client.force_login(student)
+        page = client.get(reverse('problem_editorial', args=['001045']))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, '495')
+
+    def test_hand_written_editorial_keeps_its_visibility(self):
+        own = create_problem(code='001036', name='Неглухой телефон', is_public=True)
+        Solution.objects.create(problem=own, is_public=False, publish_on='2026-01-01T00:00:00Z', content='черновик')
+        publishing.publish(apps, SCHEMA)
+        self.assertFalse(Solution.objects.get(problem=own).is_public)
+
+    def test_hide_reverts_only_drafts(self):
+        create_problem(code='001041', name='Эния', is_public=True)
+        migration.add(apps, SCHEMA)
+        publishing.publish(apps, SCHEMA)
+        publishing.hide(apps, SCHEMA)
+        self.assertFalse(Solution.objects.get(problem__code='001041').is_public)
