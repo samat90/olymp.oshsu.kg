@@ -213,9 +213,8 @@ class ExamAttempt(models.Model):
         if (self.exam.settings or {}).get('anonymous'):
             return _('Участник %(n)s') % {'n': self.id}
         if self.profile_id:
-            user = self.profile.user
-            full = ' '.join(part for part in (user.last_name, user.first_name) if part)
-            return full or user.username
+            from judge.utils.course_logic import student_name
+            return student_name(self.profile.user)
         return self.guest_name or _('Гость')
 
     @property

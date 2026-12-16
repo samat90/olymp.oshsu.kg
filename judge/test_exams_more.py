@@ -238,3 +238,19 @@ class DigitCodesTest(ExamPartsBase):
         exam.save()
         with patch('random.SystemRandom.randint', side_effect=[123456, 654321]):
             self.assertEqual(quiz_game.new_pin(), '654321')
+
+
+class AttemptNameTest(ExamPartsBase):
+    """In «Тесты» a student is shown by surname and name, the login only when the profile has no name."""
+
+    def test_name_else_login(self):
+        self.student.first_name = 'Айбек Талантович'
+        self.student.save()
+        exam = self.exam()
+        self.go(exam, self.student)
+        self.go(exam, self.student2)
+        names = {a.profile.user.username: a.name for a in ExamAttempt.objects.filter(exam=exam)}
+        self.assertEqual(names, {'morestudent': 'Осмонов Айбек', 'morestudent2': 'morestudent2'})
+        page = logged(self.teacher).get(reverse('exam_answers', args=[exam.key]))
+        self.assertContains(page, 'Осмонов Айбек')
+        self.assertNotContains(page, 'Талантович')

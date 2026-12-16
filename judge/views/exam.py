@@ -29,7 +29,7 @@ from judge.models import (AICheckAllowance, AICheckUsage, AIKey, Exam, ExamAnswe
                           Quiz, QuizQuestion)
 from judge.models.exam import CODE_LENGTH, is_exam_code, new_exam_code, new_exam_key
 from judge.models.interface import MiscConfig
-from judge.utils import exam_ai, exams, feedback
+from judge.utils import course_logic, exam_ai, exams, feedback
 from judge.utils.excel import safe_cell
 from judge.utils.exams import ExamError
 from judge.utils.notifications import notify
@@ -1188,7 +1188,7 @@ def take(request, code):
 
 
 def watermark_text(request, attempt):
-    who = request.user.username if request.user.is_authenticated else attempt.guest_name
+    who = course_logic.student_name(request.user) if request.user.is_authenticated else attempt.guest_name
     return '%s · %s' % (who, timezone.localtime().strftime('%d.%m %H:%M'))
 
 

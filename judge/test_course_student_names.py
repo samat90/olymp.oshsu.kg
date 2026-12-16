@@ -60,3 +60,12 @@ class StudentNameTests(CourseBase):
         self.assertCountEqual(people, [('Асанов Бакыт', 'stud'), ('stud2', 'stud2')])
         works = [row[:2] for row in book.worksheets[1].iter_rows(min_row=2, values_only=True)]
         self.assertCountEqual(works, [('Асанов Бакыт', 'stud'), ('stud2', 'stud2')])
+
+    def test_lesson_comments_show_name_else_login(self):
+        url = reverse('course_comment', args=[self.course.key, self.lesson.id])
+        self.login(self.student).post(url, {'text': 'Вопрос'})
+        self.login(self.student2).post(url, {'text': 'Ещё вопрос'})
+        page = self.client.get(reverse('course_lesson', args=[self.course.key, self.lesson.id]))
+        self.assertContains(page, '>Асанов Бакыт</a>')
+        self.assertContains(page, '>stud2</a>')
+        self.assertNotContains(page, '>stud</a>')

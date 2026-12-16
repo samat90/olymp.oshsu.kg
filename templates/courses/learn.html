@@ -34,7 +34,7 @@
 
 {% macro comment_box(c) %}
 <div class="co-comment" id="comment-{{ c.id }}">
-    <div class="co-comment-head"><b>{{ link_user(c.author) }}</b><span>{{ c.created|date('d.m.Y H:i') }}</span>
+    <div class="co-comment-head"><b>{{ link_student(c.author) }}</b><span>{{ c.created|date('d.m.Y H:i') }}</span>
         {% if c.author_id == request.profile.id or team %}
             <form class="co-inline" method="post" action="{{ url('course_comment_delete', course.key, c.id) }}" data-confirm="{{ _('Удалить комментарий?') }}">{% csrf_token %}<button class="co-btn co-btn-sm" type="submit" title="{{ _('Удалить') }}"><i class="fa fa-trash"></i></button></form>
         {% endif %}
