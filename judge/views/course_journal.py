@@ -1,6 +1,7 @@
 """Courses with marks: the grading system and invitation link, the teacher's journal, the learner's marks."""
 import secrets
 from io import BytesIO
+from urllib.parse import quote
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -15,9 +16,9 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseMark, CourseWork
-from judge.utils import course_grader, course_logic as logic, course_rules, feedback, gradebook
+from judge.utils import course_classes, course_grader, course_logic as logic, course_rules, feedback, gradebook
 from judge.utils.excel import safe_cell
-from judge.views.course import get_course, get_enrollment, guard_write, message, pin_refusal
+from judge.views.course import get_course, get_enrollment, get_led_course, guard_write, message, pin_refusal
 from judge.views.course_edit import number, student_rows
 
 JOURNAL_PAGE = 60
@@ -99,8 +100,8 @@ def join(request, code):
 
 # ---------------------------------------------------------------- the journal
 
-def journal_enrollments(course, group):
-    enrollments = CourseEnrollment.objects.filter(course=course).select_related('profile__user')
+def journal_enrollments(enrollments, group=''):
+    enrollments = enrollments.select_related('profile__user')
     if group:
         enrollments = enrollments.filter(group=group)
     # By the name the journal prints (surname and name, else login), ignoring case.
@@ -140,6 +141,9 @@ def journal_rows(course, enrollments, lessons, period, cfg):
         else:
             total = cell(book.periods.get(period), cfg, e=enrollment.id, p=period)
         result.append({'enrollment': enrollment, 'name': student_name(enrollment), 'cells': cells, 'total': total})
+    names = course_classes.class_names(course, [row['enrollment'].profile_id for row in result])
+    for row in result:
+        row['classes'] = names.get(row['enrollment'].profile_id) or row['enrollment'].group
     return result
 
 
@@ -162,34 +166,75 @@ def columns(course, lessons, period, cfg):
     return [(numbers[x.id], x.title) for x in lessons]
 
 
+def journal_scope(request, course):
+    """(enrollments, class choice, legacy group, the user's classes) of the journal page and its Excel file."""
+    groups = list(course_classes.classes_of(course, request.user))
+    enrollments, choice = course_classes.chosen(course, request.user, request.GET.get('cls', '').strip(), groups)
+    group = request.GET.get('group', '').strip()[:30] if course.sees_all_classes(request.user) else ''
+    return enrollments, choice, group, groups
+
+
+def scope_query(choice, group):
+    if choice:
+        return 'cls=%s' % choice
+    return 'group=%s' % quote(group) if group else ''
+
+
 @login_required
 def journal(request, key):
-    course = get_course(request, key, edit=True)
+    course = get_led_course(request, key)
     cfg = gradebook.config(course)
     period = read_period(request.GET.get('p'), cfg)
-    group = request.GET.get('group', '').strip()[:30]
-    page = Paginator(journal_enrollments(course, group), JOURNAL_PAGE).get_page(request.GET.get('page'))
+    enrollments, choice, group, groups = journal_scope(request, course)
+    page = Paginator(journal_enrollments(enrollments, group), JOURNAL_PAGE).get_page(request.GET.get('page'))
     lessons = period_lessons(course, period, cfg)
-    groups = CourseEnrollment.objects.filter(course=course).exclude(group='') \
-        .order_by('group').values_list('group', flat=True).distinct()
+    sees_all = course.sees_all_classes(request.user)
+    # Typed «class or group» of the old invitation form, for the author while classes are not set up.
+    typed = CourseEnrollment.objects.filter(course=course).exclude(group='').order_by('group') \
+        .values_list('group', flat=True).distinct() if sees_all else []
+    pending = logic.pending_works().filter(block__lesson__course=course)
+    if not sees_all:
+        pending = pending.filter(enrollment__in=course_classes.visible_enrollments(course, request.user))
     return render(request, 'courses/journal.html', {
         'title': _('Журнал: %s') % course.title, 'course': course, 'page': page, 'period': period, 'group': group,
-        'groups': groups, 'periods': [(p, period_title(course, p)) for p in range(1, cfg['periods'] + 1)],
+        'groups': typed, 'classes': groups, 'choice': choice, 'sees_all': sees_all,
+        'no_class': course_classes.NO_CLASS, 'scope': scope_query(choice, group),
+        'can_edit': course.can_edit(request.user),
+        'periods': [(p, period_title(course, p)) for p in range(1, cfg['periods'] + 1)],
         'columns': columns(course, lessons, period, cfg),
         'rows': journal_rows(course, page.object_list, lessons, period, cfg),
         'year_name': year_name(cfg), 'total_name': year_name(cfg) if period == 'year' else period_title(course, period),
-        'pending': logic.pending_works().filter(block__lesson__course=course).count(),
+        'pending': pending.count(),
     })
+
+
+@login_required
+@require_POST
+def journal_remove(request, key):
+    """The author takes a learner who is in none of the classes off the course."""
+    course = get_led_course(request, key)
+    if not course.sees_all_classes(request.user):
+        raise Http404()
+    blocked = guard_write(request)
+    if blocked:
+        return blocked
+    deleted = course_classes.without_class(course).filter(id=number(request.POST.get('e'), 0, 10 ** 9, 0)) \
+        .delete()[1].get(CourseEnrollment._meta.label, 0)
+    if deleted:
+        Course.objects.filter(id=course.id, enrollments_count__gt=0) \
+            .update(enrollments_count=F('enrollments_count') - 1)
+    feedback.saved(request)
+    return redirect(reverse('course_journal', args=[key]) + '?cls=' + course_classes.NO_CLASS)
 
 
 @login_required
 def journal_xlsx(request, key):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font
-    course = get_course(request, key, edit=True)
+    course = get_led_course(request, key)
     cfg = gradebook.config(course)
-    group = request.GET.get('group', '').strip()[:30]
-    enrollments = list(journal_enrollments(course, group))
+    enrollments, _choice, group, _groups = journal_scope(request, course)
+    enrollments = list(journal_enrollments(enrollments, group))
     book = Workbook()
     book.remove(book.active)
     for period in list(range(1, cfg['periods'] + 1)) + ['year']:
@@ -200,7 +245,7 @@ def journal_xlsx(request, key):
                  for head, title in columns(course, lessons, period, cfg)]
         sheet.append([_('Слушатель'), _('Класс')] + [safe_cell(h) for h in heads] + [name])
         for row in journal_rows(course, enrollments, lessons, period, cfg):
-            sheet.append([safe_cell(row['name']), safe_cell(row['enrollment'].group)] +
+            sheet.append([safe_cell(row['name']), safe_cell(row['classes'])] +
                          [c['value'] for c in row['cells']] + [row['total']['value']])
         for item in sheet[1]:
             item.font = Font(bold=True)
@@ -215,10 +260,10 @@ def journal_xlsx(request, key):
     return response
 
 
-def mark_target(course, data, cfg):
-    """(enrollment, lesson or None, period) named by a journal cell."""
-    enrollment = get_object_or_404(CourseEnrollment.objects.select_related('profile__user'),
-                                   id=number(data.get('e'), 0, 10 ** 9, 0), course=course)
+def mark_target(course, data, cfg, user):
+    """(enrollment, lesson or None, period) named by a journal cell of a learner the user may mark."""
+    enrollment = get_object_or_404(course_classes.visible_enrollments(course, user).select_related('profile__user'),
+                                   id=number(data.get('e'), 0, 10 ** 9, 0))
     lesson, period = None, 0
     if data.get('l'):
         lesson = get_object_or_404(CourseLesson, id=number(data.get('l'), 0, 10 ** 9, 0), course=course)
@@ -253,10 +298,10 @@ def save_mark(request, enrollment, lesson, period, cfg):
 
 @login_required
 def journal_mark(request, key):
-    course = get_course(request, key, edit=True)
+    course = get_led_course(request, key)
     cfg = gradebook.config(course)
     data = request.POST if request.method == 'POST' else request.GET
-    enrollment, lesson, period = mark_target(course, data, cfg)
+    enrollment, lesson, period = mark_target(course, data, cfg, request.user)
     back = reverse('course_journal', args=[key]) + '?p=%s' % (
         gradebook.period_of(lesson, cfg) if lesson else 'year' if period == gradebook.YEAR else period)
     if request.method == 'POST':
@@ -298,11 +343,12 @@ def journal_mark(request, key):
 @require_POST
 def ai_check(request, key, work_id):
     """The teacher asks the model to look at a waiting work."""
-    course = get_course(request, key, edit=True)
+    course = get_led_course(request, key)
     blocked = guard_write(request)
     if blocked:
         return blocked
-    work = get_object_or_404(CourseWork, id=work_id, block__lesson__course=course, status=CourseWork.PENDING)
+    work = get_object_or_404(CourseWork, id=work_id, block__lesson__course=course, status=CourseWork.PENDING,
+                             enrollment__in=course_classes.visible_enrollments(course, request.user))
     back = reverse('course_grading', args=[key])
     if not course_grader.is_available():
         return message(request, _('ИИ не подключён.'), back)
@@ -356,7 +402,7 @@ def grades(request, key):
     course = get_course(request, key)
     enrollment = get_enrollment(request, course)
     if enrollment is None:
-        return redirect('course_journal' if course.can_edit(request.user) else 'course_detail', key=key)
+        return redirect('course_journal' if course.can_lead(request.user) else 'course_detail', key=key)
     cfg = gradebook.config(course)
     if cfg['show'] == 'none' or cfg['hide']:
         return redirect('course_detail', key=key)

@@ -73,6 +73,8 @@ class Course(models.Model):
     author = models.ForeignKey(Profile, verbose_name=_('author'), related_name='courses', on_delete=CASCADE)
     coauthors = models.ManyToManyField(Profile, verbose_name=_('coauthors'), related_name='coauthored_courses',
                                        blank=True)
+    # Lead their own classes of the course: see and mark only them, never edit the course.
+    teachers = models.ManyToManyField(Profile, verbose_name=_('teachers'), related_name='taught_courses', blank=True)
     title = models.CharField(verbose_name=_('title'), max_length=120)
     instructor_name = models.CharField(verbose_name=_('instructor (printed on the certificate)'), max_length=200,
                                        blank=True)
@@ -132,6 +134,19 @@ class Course(models.Model):
             return False
         return self.is_admin(user) or self.is_team(user)
 
+    def is_teacher(self, user):
+        return user.is_authenticated and self.teachers.filter(id=user.profile.id).exists()
+
+    def can_lead(self, user):
+        """The team and the course's teachers: the journal and the review of works of their classes."""
+        if not user.is_authenticated or self.is_deleted:
+            return False
+        return self.can_edit(user) or self.is_teacher(user)
+
+    def sees_all_classes(self, user):
+        """The author and site admins see every learner; coauthors and teachers only their own classes."""
+        return user.is_authenticated and (self.is_admin(user) or self.is_owner(user))
+
     def can_delete(self, user):
         return user.is_authenticated and not self.is_deleted and (self.is_admin(user) or self.is_owner(user))
 
@@ -142,6 +157,8 @@ class Course(models.Model):
             return True
         if self.is_hidden or self.status != self.PUBLISHED:
             return False
+        if self.is_teacher(user):
+            return True
         # Whoever has joined (by invitation, for example) keeps seeing the course.
         joined = self.access in (self.ORG, self.INVITE) and user.is_authenticated
         if joined and self.enrollments.filter(profile_id=user.profile.id).exists():

@@ -16,13 +16,14 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseMaterial, CourseModule, \
+from judge.models import Course, CourseBlock, CourseLesson, CourseMaterial, CourseModule, \
     CourseOption, CourseQuestion, CourseWork, Problem
 from judge.models.course import new_key, youtube_id
-from judge.utils import ai_suspicion, course_grader, course_logic as logic, course_rules, feedback, gradebook
+from judge.utils import ai_suspicion, course_classes, course_grader, course_logic as logic, course_rules, feedback, \
+    gradebook
 from judge.utils import quiz_images as images
 from judge.utils.excel import safe_cell
-from judge.views.course import can_teach, get_course, guard_write, message, section_closed
+from judge.views.course import can_teach, get_course, get_led_course, guard_write, message, section_closed
 
 FILE_MAX = 25 * 1024 * 1024
 FILE_EXT = {'.pdf', '.doc', '.docx', '.odt', '.xls', '.xlsx', '.ods', '.ppt', '.pptx', '.zip', '.7z', '.rar', '.txt',
@@ -511,7 +512,8 @@ def by_student_name(path='profile__user__'):
 def students(request, key):
     course = get_course(request, key, edit=True)
     query = request.GET.get('q', '').strip()[:60]
-    enrollments = CourseEnrollment.objects.filter(course=course).select_related('profile__user')
+    visible = course_classes.visible_enrollments(course, request.user)
+    enrollments = visible.select_related('profile__user')
     if query:
         enrollments = enrollments.filter(student_search(query))
     sort = request.GET.get('sort')
@@ -521,9 +523,10 @@ def students(request, key):
     rows = student_rows(course, page.object_list, lessons)
     return render(request, 'courses/students.html', {
         'title': _('Слушатели: %s') % course.title, 'course': course, 'page': page, 'rows': rows, 'query': query,
-        'lessons': lessons, 'sort': sort or 'new', 'total': course.enrollments_count,
-        'finished': CourseEnrollment.objects.filter(course=course, completed_at__isnull=False).count(),
-        'pending': logic.pending_works().filter(block__lesson__course=course).count(),
+        'lessons': lessons, 'sort': sort or 'new',
+        'total': course.enrollments_count if course.sees_all_classes(request.user) else visible.count(),
+        'finished': visible.filter(completed_at__isnull=False).count(),
+        'pending': logic.pending_works().filter(block__lesson__course=course, enrollment__in=visible).count(),
     })
 
 
@@ -541,7 +544,7 @@ def students_xlsx(request, key):
                   _('Сертификат')] +
                  [safe_cell(x.title[:30]) for x in lessons])
     green = PatternFill('solid', fgColor='C8EED9')
-    enrollments = CourseEnrollment.objects.filter(course=course).select_related('profile__user') \
+    enrollments = course_classes.visible_enrollments(course, request.user).select_related('profile__user') \
         .order_by(*by_student_name())
     for r, row in enumerate(student_rows(course, enrollments, lessons, blocks), 2):
         enrollment, progress = row['enrollment'], row['progress']
@@ -582,9 +585,11 @@ def students_xlsx(request, key):
 
 @login_required
 def grading(request, key):
-    course = get_course(request, key, edit=True)
+    course = get_led_course(request, key)
     works = logic.latest_works().filter(block__lesson__course=course) \
         .select_related('enrollment__profile__user', 'block__lesson')
+    if not course.sees_all_classes(request.user):
+        works = works.filter(enrollment__in=course_classes.visible_enrollments(course, request.user))
     show = request.GET.get('show')
     works = works.filter(status=CourseWork.PENDING) if show != 'all' else works
     works = works.order_by('submitted' if show != 'all' else '-submitted', 'id')
@@ -592,19 +597,20 @@ def grading(request, key):
     return render(request, 'courses/grading.html', {
         'title': _('Проверка работ: %s') % course.title, 'course': course, 'page': page, 'show': show or 'new',
         'disabled': section_closed(), 'ai_available': course_grader.is_available(),
-        'ai_levels': ai_suspicion.LABELS,
+        'ai_levels': ai_suspicion.LABELS, 'can_edit': course.can_edit(request.user),
     })
 
 
 @login_required
 @require_POST
 def grade(request, key, work_id):
-    course = get_course(request, key, edit=True)
+    course = get_led_course(request, key)
     blocked = guard_write(request)
     if blocked:
         return blocked
     work = get_object_or_404(CourseWork.objects.select_related('enrollment__course', 'block'), id=work_id,
-                             block__lesson__course=course)
+                             block__lesson__course=course,
+                             enrollment__in=course_classes.visible_enrollments(course, request.user))
     later = CourseWork.objects.filter(enrollment=work.enrollment, block=work.block, id__gt=work.id).exists()
     if later:
         return message(request, _('Слушатель уже прислал новую версию.'), reverse('course_grading', args=[key]))

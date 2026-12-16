@@ -85,6 +85,7 @@
 .co-seg { display: inline-flex; padding: 3px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--co-soft); }
 .co-seg a { padding: 6px 12px; border-radius: 8px; color: var(--ui-muted) !important; font-weight: 600; }
 .co-seg a.co-on { background: var(--ui-surface); color: var(--ui-text) !important; box-shadow: var(--ui-shadow, none); }
+.co-seg.co-classes { flex-wrap: wrap; max-width: 100%; }
 .co-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
 .co-chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--ui-border); color: var(--ui-text) !important; font-size: 13px; font-weight: 600; background: var(--ui-surface); }
 .co-chip.co-on { background: var(--ui-primary); border-color: var(--ui-primary); color: #fff !important; }

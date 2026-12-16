@@ -9,7 +9,7 @@
 
 {% block body %}
 <div class="co">
-    <a class="co-back" href="{{ url('course_edit', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
+    <a class="co-back" href="{{ url('course_edit' if can_edit else 'course_detail', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
     {% if disabled %}<div class="co-banner"><i class="fa fa-pause"></i> {{ disabled }}</div>{% endif %}
     <div class="co-row" style="margin-bottom:12px">
         <h1 class="co-h1">{{ _('Проверка работ') }}</h1>

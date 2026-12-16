@@ -233,6 +233,7 @@ urlpatterns = [
         path('<str:key>/journal/', course_journal.journal, name='course_journal'),
         path('<str:key>/journal.xlsx', course_journal.journal_xlsx, name='course_journal_xlsx'),
         path('<str:key>/journal/mark/', course_journal.journal_mark, name='course_journal_mark'),
+        path('<str:key>/journal/remove/', course_journal.journal_remove, name='course_journal_remove'),
         path('<str:key>/grades/', course_journal.grades, name='course_grades'),
         path('<str:key>/grading/<int:work_id>/ai/', course_journal.ai_check, name='course_ai_check'),
         path('<str:key>/enroll/', course_views.enroll, name='course_enroll'),

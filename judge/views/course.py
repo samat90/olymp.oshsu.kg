@@ -17,7 +17,8 @@ from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
     CourseReview, CourseWork, MiscConfig
-from judge.utils import ai_suspicion, course_grader, course_logic as logic, course_rules, feedback, gradebook
+from judge.utils import ai_suspicion, course_classes, course_grader, course_logic as logic, course_rules, feedback, \
+    gradebook
 
 CATALOG_PAGE = 24
 WORK_MAX = 10 * 1024 * 1024
@@ -53,6 +54,14 @@ def get_course(request, key, edit=False):
     course = get_object_or_404(Course.objects.select_related('author__user', 'organization'), key=key)
     allowed = course.can_edit(request.user) if edit else course.can_view(request.user)
     if not allowed:
+        raise Http404()
+    return course
+
+
+def get_led_course(request, key):
+    """The course for whoever keeps its journal: the team and its teachers."""
+    course = get_object_or_404(Course.objects.select_related('author__user', 'organization'), key=key)
+    if not course.can_lead(request.user):
         raise Http404()
     return course
 
@@ -112,13 +121,19 @@ def my_courses(request):
         progress = logic.build_progress(enrollment)
         learning.append({'enrollment': enrollment, 'course': course, 'progress': progress,
                          'visible': course.can_view(request.user)})
-    teaching = course_stats(Course.objects.filter(Q(author=profile) | Q(coauthors=profile), is_deleted=False)
-                            .distinct()).order_by('-updated')
+    teaching = course_stats(Course.objects.filter(Q(author=profile) | Q(coauthors=profile) | Q(teachers=profile),
+                                                  is_deleted=False).distinct()).order_by('-updated')
+    team = set(Course.objects.filter(Q(author=profile) | Q(coauthors=profile)).values_list('id', flat=True))
     waiting = logic.pending_works().filter(block__lesson__course__in=[c.id for c in teaching]).values(
         'block__lesson__course').annotate(c=Count('id')).order_by()
     waiting = {row['block__lesson__course']: row['c'] for row in waiting}
     for course in teaching:
         course.waiting = waiting.get(course.id, 0)
+        course.in_team = course.id in team
+        if course.waiting and not course.sees_all_classes(request.user):
+            course.waiting = logic.pending_works().filter(
+                block__lesson__course=course,
+                enrollment__in=course_classes.visible_enrollments(course, request.user)).count()
     return render(request, 'courses/my.html', {
         'title': _('Мои курсы'), 'learning': learning, 'teaching': teaching, 'can_teach': can_teach(request.user),
     })
@@ -168,6 +183,8 @@ def course_detail(request, key):
         'can_copy': can_edit, 'can_delete': course.can_delete(request.user),
         'enrollment_open': course_rules.enrollment_open(course),
         'pin_needed': bool(course_rules.enroll_pin(course)) and not can_edit,
+        'is_teacher': not can_edit and course.is_teacher(request.user),
+        'class_join': course.study_groups.filter(is_archived=False, joining_open=True).exists(),
     })
 
 
@@ -264,7 +281,7 @@ def learn(request, key):
     if not lessons:
         return message(request, _('В курсе пока нет уроков.'), reverse('course_detail', args=[key]))
     if enrollment is None:
-        if not course.can_edit(request.user):
+        if not (course.can_edit(request.user) or course.is_teacher(request.user)):
             return redirect('course_detail', key=key)
         return redirect('course_lesson', key=key, lesson_id=lessons[0].id)
     progress = logic.build_progress(enrollment, lessons)
@@ -328,7 +345,9 @@ def lesson(request, key, lesson_id):
     current = get_object_or_404(CourseLesson, id=lesson_id, course=course)
     if current.is_draft and not team:
         raise Http404()
-    if enrollment is None and not team:
+    # A teacher of the course looks through the lessons as the team does, without drafts and editing.
+    looks = team or course.is_teacher(request.user)
+    if enrollment is None and not looks:
         return redirect('course_detail', key=key)
     lessons = logic.ordered_lessons(course, drafts=team and enrollment is None)
     visible = [x for x in lessons if not x.is_draft]
@@ -344,7 +363,7 @@ def lesson(request, key, lesson_id):
             progress_view.complete[x.id] = False
     else:
         progress_view = progress
-    if not progress_view.available.get(current.id, False) and not team:
+    if not progress_view.available.get(current.id, False) and not looks:
         text = _('Урок откроется %s.') % timezone.localtime(current.open_at).strftime('%d.%m.%Y %H:%M') \
             if current.open_at and current.open_at > timezone.now() else _('Сначала пройдите предыдущие уроки.')
         return message(request, text, reverse('course_detail', args=[key]))

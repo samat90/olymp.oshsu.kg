@@ -3,16 +3,16 @@ import secrets
 
 from django.core.validators import MaxValueValidator
 from django.db import models
-from django.db.models import CASCADE, SET_NULL
+from django.db.models import CASCADE, Q, SET_NULL
 from django.utils.translation import gettext_lazy as _
 
 from judge.models.cards import Deck
-from judge.models.course import CourseLesson
+from judge.models.course import Course, CourseLesson
 from judge.models.problem import Problem
 from judge.models.profile import Profile
 
 # No look-alike characters: the code is read from a board and typed on a phone.
-CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+CODE_ALPHABET = '0123456789'  # digits are what children type easily; older letter codes still work
 CODE_LENGTH = 6
 
 
@@ -30,6 +30,9 @@ class StudyGroup(models.Model):
     code = models.CharField(verbose_name=_('join code'), max_length=CODE_LENGTH, unique=True)
     joining_open = models.BooleanField(verbose_name=_('new members may join'), default=True)
     is_archived = models.BooleanField(verbose_name=_('archived'), default=False)
+    # Joining the class enrols on this course; the course journal shows its classes apart.
+    course = models.ForeignKey(Course, verbose_name=_('course'), null=True, blank=True, related_name='study_groups',
+                               on_delete=SET_NULL)
     created = models.DateTimeField(verbose_name=_('created'), auto_now_add=True)
 
     class Meta:
@@ -51,7 +54,18 @@ class StudyGroup(models.Model):
             return False
         if self.is_admin(user):
             return True
-        return self.teacher_id == user.profile.id and user.profile.has_teacher_right('classes')
+        return self.teacher_id == user.profile.id and may_lead_classes(user.profile)
+
+
+def led_courses(profile):
+    """Courses whose journal the user keeps: as author, coauthor or teacher."""
+    return Course.objects.filter(Q(author=profile) | Q(coauthors=profile) | Q(teachers=profile),
+                                 is_deleted=False).distinct()
+
+
+def may_lead_classes(profile):
+    """Teachers with the "classes" right, and everyone who keeps the journal of a course."""
+    return profile.has_teacher_right('classes') or led_courses(profile).exists()
 
 
 class GroupMember(models.Model):

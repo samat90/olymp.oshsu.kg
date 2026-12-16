@@ -14526,3 +14526,54 @@ msgstr "Wrong PIN."
 
 msgid "Слишком много попыток. Попробуйте позже."
 msgstr "Too many tries. Try again later."
+
+msgid "Команда"
+msgstr "Team"
+
+msgid "Без курса"
+msgstr "No course"
+
+msgid "Вступить по коду класса"
+msgstr "Join with a class code"
+
+msgid "Добавить преподавателя"
+msgstr "Add teacher"
+
+msgid "Журнал курса"
+msgstr "Course journal"
+
+msgid "Классов нет."
+msgstr "No classes."
+
+msgid "Курс"
+msgstr "Course"
+
+msgid "Курс:"
+msgstr "Course:"
+
+msgid "Преподавателей нет."
+msgstr "No teachers."
+
+msgid "Преподаватели"
+msgstr "Teachers"
+
+msgid "Слишком много преподавателей."
+msgstr "Too many teachers."
+
+msgid "Убрать преподавателя?"
+msgstr "Remove teacher?"
+
+msgid "Убрать с курса"
+msgstr "Remove from course"
+
+msgid "Убрать с курса? Его оценки и работы на курсе удалятся."
+msgstr "Remove from the course? Their marks and work on the course will be deleted."
+
+msgid "Учеников нет."
+msgstr "No students."
+
+msgid "Это соавтор курса."
+msgstr "This is a co-author of the course."
+
+msgid "8 А или ПИ-1-24"
+msgstr "8 A or CS-1-24"

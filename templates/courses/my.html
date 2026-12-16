@@ -51,11 +51,11 @@
             <div class="co-cards">
                 {% for course in teaching %}
                     <div class="co-card">
-                        <a class="co-cover{% if not course.cover %} co-cover-blank{% endif %}" {% if not course.cover %}style="--co-hue: {{ (course.id * 47) % 360 }}"{% endif %} href="{{ url('course_edit', course.key) }}">
+                        <a class="co-cover{% if not course.cover %} co-cover-blank{% endif %}" {% if not course.cover %}style="--co-hue: {{ (course.id * 47) % 360 }}"{% endif %} href="{{ url('course_edit' if course.in_team else 'course_detail', course.key) }}">
                             {% if course.cover %}<img src="{{ course.cover.url }}" alt="" loading="lazy">{% else %}{{ (course.subject or course.title)[:1]|upper }}{% endif %}
                         </a>
                         <span class="co-card-body">
-                            <a class="co-card-title" href="{{ url('course_edit', course.key) }}">{{ course.title }}</a>
+                            <a class="co-card-title" href="{{ url('course_edit' if course.in_team else 'course_detail', course.key) }}">{{ course.title }}</a>
                             <span>
                                 <span class="co-tag {% if course.status == 'published' %}co-tag-ok{% else %}co-tag-warn{% endif %}">{{ course.get_status_display() }}</span>
                                 {% if course.is_hidden %}<span class="co-tag co-tag-bad">{{ _('Скрыт администратором') }}</span>{% endif %}
@@ -63,8 +63,9 @@
                             </span>
                             <span class="co-card-meta"><span><i class="fa fa-list"></i> {{ course.lesson_total }}</span><span><i class="fa fa-users"></i> {{ course.enrollments_count }}</span></span>
                             <span class="co-row">
-                                <a class="co-btn co-btn-sm" href="{{ url('course_edit', course.key) }}"><i class="fa fa-pencil"></i> {{ _('Править') }}</a>
+                                {% if course.in_team %}<a class="co-btn co-btn-sm" href="{{ url('course_edit', course.key) }}"><i class="fa fa-pencil"></i> {{ _('Править') }}</a>
                                 <a class="co-btn co-btn-sm" href="{{ url('course_students', course.key) }}"><i class="fa fa-users"></i> {{ _('Слушатели') }}</a>
+                                {% else %}<a class="co-btn co-btn-sm" href="{{ url('course_journal', course.key) }}"><i class="fa fa-table"></i> {{ _('Журнал') }}</a>{% endif %}
                             </span>
                         </span>
                     </div>

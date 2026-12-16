@@ -250,6 +250,24 @@
                     </form>
                 {% endif %}
             </section>
+            <section class="co-panel">
+                <h2 class="co-h2">{{ _('Преподаватели') }}</h2>
+                <ul class="co-team">
+                    {% for profile, name in leaders %}
+                        <li><span>{{ link_user(profile) }}{% if name %} <span class="co-muted">{{ name }}</span>{% endif %}</span>
+                            {% if can_manage %}<form class="co-inline" method="post" data-confirm="{{ _('Убрать преподавателя?') }}">{{ opening('teacher_remove') }}<input type="hidden" name="profile" value="{{ profile.id }}"><button class="co-btn co-btn-sm co-btn-danger" type="submit"><i class="fa fa-times"></i> {{ _('Убрать') }}</button></form>
+                            {% else %}<span class="co-tag">{{ _('Преподаватель') }}</span>{% endif %}</li>
+                    {% else %}
+                        <li class="co-muted">{{ _('Преподавателей нет.') }}</li>
+                    {% endfor %}
+                </ul>
+                {% if can_manage %}
+                    <form class="co-row" method="post" style="margin-top:12px">{{ opening('teacher_add') }}
+                        <input class="co-input" name="login" list="co-teachers" maxlength="150" autocomplete="off" required placeholder="{{ _('Логин преподавателя') }}" aria-label="{{ _('Логин преподавателя') }}" style="flex:1 1 220px">
+                        <button class="co-btn co-btn-primary" type="submit"><i class="fa fa-user-plus"></i> {{ _('Добавить преподавателя') }}</button>
+                    </form>
+                {% endif %}
+            </section>
         {% endif %}
         </div>
     </div>

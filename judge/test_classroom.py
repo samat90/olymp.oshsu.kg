@@ -63,7 +63,7 @@ class ClassroomTests(TestCase):
         response = self.client_of(self.teacher).post(reverse('class_new_study'), {'title': '10 А'})
         group = StudyGroup.objects.get(title='10 А')
         self.assertEqual(response.url, reverse('class_detail_study', args=(group.id,)))
-        self.assertRegex(group.code, r'^[A-HJ-NP-Z2-9]{6}$')
+        self.assertRegex(group.code, r'^[0-9]{6}$')
 
     def test_join_by_code(self):
         self.assertEqual(self.join(code='abc-234').status_code, 302)

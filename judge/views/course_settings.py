@@ -21,9 +21,10 @@ SECTIONS = (
     ('grading', gettext_lazy('Оценки'), 'fa-star-o'),
     ('attempts', gettext_lazy('Тесты и сроки'), 'fa-repeat'),
     ('certificate', gettext_lazy('Сертификат'), 'fa-certificate'),
-    ('team', gettext_lazy('Соавторы'), 'fa-users'),
+    ('team', gettext_lazy('Команда'), 'fa-users'),
 )
 MAX_COAUTHORS = 10
+MAX_TEACHERS = 50
 FROM_KIND = ('cert', 'min_mark', 'by_period')   # left to the kind of course unless the teacher chose
 GRADING_KEYS = ('show', 'method', 'periods', 'round_from', 'hide')
 CERTIFICATE_KEYS = ('cert', 'min_mark', 'by_period', 'need_lessons')
@@ -148,9 +149,9 @@ def save_attempts(request, course):
     course.save(update_fields=['options', 'updated'])
 
 
-# ---------------------------------------------------------------- co-authors (only the author or a site admin)
+# ---------------------------------------------------------------- co-authors and teachers (the author or an admin)
 
-def add_coauthor(request, course):
+def team_profile(request, course):
     if not may_manage_team(request, course):
         raise Http404()
     name = request.POST.get('login', '').strip()
@@ -159,8 +160,14 @@ def add_coauthor(request, course):
         raise EditError(_('Нет пользователя: %s') % name[:60])
     if profile.id == course.author_id:
         raise EditError(_('Это автор курса.'))
+    return profile
+
+
+def add_coauthor(request, course):
+    profile = team_profile(request, course)
     if course.coauthors.count() >= MAX_COAUTHORS:
         raise EditError(_('Слишком много соавторов.'))
+    course.teachers.remove(profile)
     course.coauthors.add(profile)
 
 
@@ -168,6 +175,22 @@ def remove_coauthor(request, course):
     if not may_manage_team(request, course):
         raise Http404()
     course.coauthors.remove(*course.coauthors.filter(id=number(request.POST.get('profile'), 0, 10 ** 9, 0)))
+
+
+def add_teacher(request, course):
+    """A teacher leads own classes of the course: their journal and works, not the lessons."""
+    profile = team_profile(request, course)
+    if course.coauthors.filter(id=profile.id).exists():
+        raise EditError(_('Это соавтор курса.'))
+    if course.teachers.count() >= MAX_TEACHERS:
+        raise EditError(_('Слишком много преподавателей.'))
+    course.teachers.add(profile)
+
+
+def remove_teacher(request, course):
+    if not may_manage_team(request, course):
+        raise Http404()
+    course.teachers.remove(*course.teachers.filter(id=number(request.POST.get('profile'), 0, 10 ** 9, 0)))
 
 
 SAVERS = {
@@ -260,10 +283,12 @@ def context_for(request, course, section):
     elif section == 'team':
         manage = may_manage_team(request, course)
         coauthors = list(course.coauthors.select_related('user').order_by('user__username'))
-        taken = [course.author_id] + [profile.id for profile in coauthors]
+        leaders = list(course.teachers.select_related('user').order_by('user__username'))
+        taken = [course.author_id] + [profile.id for profile in coauthors + leaders]
         teachers = Profile.objects.filter(is_teacher=True).exclude(id__in=taken).select_related('user') \
             .order_by('user__username')[:500] if manage else []
         data.update(author=course.author, coauthors=[(p, logic.full_name(p.user)) for p in coauthors],
+                    leaders=[(p, logic.full_name(p.user)) for p in leaders],
                     author_name=logic.full_name(course.author.user), can_manage=manage,
                     teachers=[(p.user.username, logic.full_name(p.user)) for p in teachers])
     if section == 'general':
@@ -279,6 +304,10 @@ def handle_post(request, course, section):
         add_coauthor(request, course)
     elif action == 'coauthor_remove':
         remove_coauthor(request, course)
+    elif action == 'teacher_add':
+        add_teacher(request, course)
+    elif action == 'teacher_remove':
+        remove_teacher(request, course)
     elif action == 'overrides':
         save_overrides(request, course)
     elif action == 'reset':

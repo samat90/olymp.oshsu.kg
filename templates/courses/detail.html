@@ -58,6 +58,7 @@
                     <a class="co-btn co-btn-primary co-btn-lg" href="{{ url('auth_login') }}?next={{ request.get_full_path()|urlencode }}">{{ _('Войти и записаться') }}</a>
                 {% endif %}
             {% endif %}
+            {% if not enrollment and class_join %}<a class="co-btn" href="{{ url('class_join_study') }}"><i class="fa fa-key"></i> {{ _('Вступить по коду класса') }}</a>{% endif %}
             {% if can_edit %}
                 <hr style="margin:14px 0">
                 {% if first %}<a class="co-btn" href="{{ url('course_lesson', course.key, first.id) }}"><i class="fa fa-eye"></i> {{ _('Посмотреть как слушатель') }}</a>{% endif %}
@@ -68,6 +69,12 @@
                 {% if can_delete %}
                     <form method="post" action="{{ url('course_delete', course.key) }}" data-confirm="{{ _('Удалить курс?') }}">{% csrf_token %}<button class="co-btn co-btn-danger" type="submit"><i class="fa fa-trash"></i> {{ _('Удалить курс') }}</button></form>
                 {% endif %}
+            {% elif is_teacher %}
+                <hr style="margin:14px 0">
+                {% if first %}<a class="co-btn" href="{{ url('course_lesson', course.key, first.id) }}"><i class="fa fa-eye"></i> {{ _('Посмотреть как слушатель') }}</a>{% endif %}
+                <a class="co-btn" href="{{ url('course_journal', course.key) }}"><i class="fa fa-table"></i> {{ _('Журнал') }}</a>
+                <a class="co-btn" href="{{ url('course_grading', course.key) }}"><i class="fa fa-check-square-o"></i> {{ _('Проверка работ') }}</a>
+                <a class="co-btn" href="{{ url('class_list_study') }}"><i class="fa fa-users"></i> {{ _('Мои классы') }}</a>
             {% endif %}
         </aside>
     </div>
@@ -83,7 +90,7 @@
                         {% set done = progress and progress.complete.get(lesson.id) %}
                         {% set locked = progress and not progress.available.get(lesson.id) %}
                         <li>
-                            <a class="co-lesson-row{% if done %} co-done{% endif %}{% if locked %} co-locked{% endif %}" {% if enrollment or can_edit %}href="{{ url('course_lesson', course.key, lesson.id) }}"{% endif %}>
+                            <a class="co-lesson-row{% if done %} co-done{% endif %}{% if locked %} co-locked{% endif %}" {% if enrollment or can_edit or is_teacher %}href="{{ url('course_lesson', course.key, lesson.id) }}"{% endif %}>
                                 <span class="co-tick"><i class="fa {% if done %}fa-check-circle{% elif locked %}fa-lock{% else %}fa-circle-o{% endif %}"></i></span>
                                 <span style="flex:1">{{ lesson.title }}</span>
                                 {% if lesson.is_draft %}<span class="co-tag co-tag-warn">{{ _('Черновик') }}</span>{% endif %}

@@ -15,8 +15,8 @@ from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseLesson, Deck, Exam, GroupMember, Homework, HomeworkItem, HomeworkMark, Problem, \
     StudyGroup
-from judge.models.classroom import new_join_code
-from judge.utils import classroom as logic, feedback, study
+from judge.models.classroom import led_courses, may_lead_classes, new_join_code
+from judge.utils import classroom as logic, course_classes, course_logic, feedback, study
 from judge.utils.cards import TEST_SIZE
 
 MAX_GROUPS = 50
@@ -27,9 +27,21 @@ JOIN_TRIES_PER_HOUR = 20
 
 
 def can_teach(user):
-    """Teachers with the "classes" right and administrators create classes."""
-    return user.is_authenticated and (user.profile.has_teacher_right('classes') or StudyGroup.is_admin(user) or
+    """Teachers with the "classes" right, whoever keeps a course journal, and administrators create classes."""
+    return user.is_authenticated and (may_lead_classes(user.profile) or StudyGroup.is_admin(user) or
                                       Course.is_admin(user))
+
+
+def course_choices(user):
+    return led_courses(user.profile).filter(status=Course.PUBLISHED).order_by('title')
+
+
+def read_course(request, user):
+    """The course picked for a class, if the user keeps its journal; None for no course."""
+    value = request.POST.get('course', '')
+    if not value.isdecimal() or len(value) > 9:
+        return None
+    return course_choices(user).filter(id=int(value)).first()
 
 
 def closed(request):
@@ -51,7 +63,7 @@ def membership(request, group):
 
 def get_group(request, group_id, manage=False):
     """The class for its teacher, an administrator or (without `manage`) a member."""
-    group = get_object_or_404(StudyGroup.objects.select_related('teacher__user'), id=group_id)
+    group = get_object_or_404(StudyGroup.objects.select_related('teacher__user', 'course'), id=group_id)
     if group.can_manage(request.user):
         return group, True
     if manage or membership(request, group) is None:
@@ -67,8 +79,8 @@ def get_homework(group, homework_id):
 def my_classes(request):
     profile = request.profile
     members = Count('members', filter=Q(members__is_removed=False))
-    teaching = StudyGroup.objects.filter(teacher=profile).annotate(size=members) \
-        if profile.has_teacher_right('classes') else []
+    teaching = StudyGroup.objects.filter(teacher=profile).select_related('course').annotate(size=members) \
+        if may_lead_classes(profile) else []
     joined = StudyGroup.objects.filter(members__profile=profile, members__is_removed=False, is_archived=False) \
         .select_related('teacher__user')
     everything = []
@@ -87,19 +99,24 @@ def new_class(request):
         raise Http404()
     error = None
     title, subject = '', ''
+    course = None
     if request.method == 'POST':
         title = request.POST.get('title', '').strip()[:120]
         subject = request.POST.get('subject', '').strip()[:60]
+        course = read_course(request, request.user)
         if not title:
             error = _('Введите название.')
         elif StudyGroup.objects.filter(teacher=request.profile, is_archived=False).count() >= MAX_GROUPS:
             error = _('Слишком много классов. Перенесите ненужные в архив.')
         else:
             group = StudyGroup.objects.create(teacher=request.profile, title=title, subject=subject,
-                                              code=new_join_code())
+                                              code=new_join_code(), course=course)
             return redirect('class_detail_study', group.id)
+    courses = list(course_choices(request.user))
+    if course is None and request.GET.get('course'):
+        course = next((c for c in courses if c.key == request.GET['course']), None)
     return render(request, 'classes/new.html', {'title': _('Новый класс'), 'name': title, 'subject': subject,
-                                                'error': error})
+                                                'error': error, 'courses': courses, 'course': course})
 
 
 @class_page
@@ -128,8 +145,10 @@ def join(request):
             if member.is_removed:
                 error = _('Преподаватель исключил вас из этого класса.')
             else:
+                course_classes.enrol(group, request.profile)
                 return redirect('class_detail_study', group.id)
-    return render(request, 'classes/join.html', {'title': _('Вступить в класс'), 'code': code, 'error': error})
+    return render(request, 'classes/join.html', {'title': _('Вступить в класс'), 'code': code, 'error': error,
+                                                 'no_name': not course_logic.full_name(request.user)})
 
 
 @class_page
@@ -145,7 +164,7 @@ def detail(request, group_id):
             homework.done_by = sum(cell.complete for cell in cells.values())
         removed = list(group.members.filter(is_removed=True).select_related('profile__user'))
         context.update(members=members, removed=removed, join_url=request.build_absolute_uri(
-            '/classes/join/?code=%s' % group.code))
+            '/classes/join/?code=%s' % group.code), courses=list(course_choices(group.teacher.user)))
     else:
         for homework in homeworks:
             homework.cell = logic.homework_cells(homework, [request.profile.id])[request.profile.id]
@@ -165,6 +184,13 @@ def manage_class(request, group_id):
     elif action in ('open', 'close'):
         group.joining_open = action == 'open'
         group.save(update_fields=['joining_open'])
+    elif action == 'course':
+        course = read_course(request, group.teacher.user)
+        if course is not None or request.POST.get('course') == '':
+            group.course = course
+            group.save(update_fields=['course'])
+            if course is not None:
+                course_classes.enrol_members(group)
     elif action == 'newcode':
         group.code = new_join_code()
         group.save(update_fields=['code'])

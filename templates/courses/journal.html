@@ -9,22 +9,24 @@
 
 {% block body %}
 <div class="co co-wide">
-    <a class="co-back" href="{{ url('course_edit', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
+    <a class="co-back" href="{{ url('course_edit' if can_edit else 'course_detail', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
     <div class="co-row" style="margin-bottom:12px">
         <h1 class="co-h1">{{ _('Журнал') }}</h1>
         <span class="co-spacer"></span>
         <a class="co-btn" href="{{ url('course_grading', course.key) }}"><i class="fa fa-check-square-o"></i> {{ _('Проверка работ') }}{% if pending %} ({{ pending }}){% endif %}</a>
-        <a class="co-btn" href="{{ url('course_journal_xlsx', course.key) }}{% if group %}?group={{ group|urlencode }}{% endif %}"><i class="fa fa-file-excel-o"></i> Excel</a>
-        <a class="co-btn" href="{{ url('course_system', course.key) }}?s=grading"><i class="fa fa-sliders"></i> {{ _('Настройки оценок') }}</a>
+        <a class="co-btn" href="{{ url('course_journal_xlsx', course.key) }}{% if scope %}?{{ scope }}{% endif %}"><i class="fa fa-file-excel-o"></i> Excel</a>
+        {% if can_edit %}<a class="co-btn" href="{{ url('course_system', course.key) }}?s=grading"><i class="fa fa-sliders"></i> {{ _('Настройки оценок') }}</a>{% endif %}
     </div>
     <div class="co-row" style="margin-bottom:12px">
         {% if periods %}<div class="co-seg">
-            {% for p, name in periods %}<a class="{% if period == p %}co-on{% endif %}" href="?p={{ p }}{% if group %}&group={{ group|urlencode }}{% endif %}">{{ name }}</a>{% endfor %}
-            <a class="{% if period == 'year' %}co-on{% endif %}" href="?p=year{% if group %}&group={{ group|urlencode }}{% endif %}">{{ year_name }}</a>
+            {% for p, name in periods %}<a class="{% if period == p %}co-on{% endif %}" href="?p={{ p }}{% if scope %}&{{ scope }}{% endif %}">{{ name }}</a>{% endfor %}
+            <a class="{% if period == 'year' %}co-on{% endif %}" href="?p=year{% if scope %}&{{ scope }}{% endif %}">{{ year_name }}</a>
         </div>{% endif %}
-        {% if groups %}
-            <div class="co-seg">
-                <a class="{% if not group %}co-on{% endif %}" href="?p={{ period }}">{{ _('Все') }}</a>
+        {% if classes or groups %}
+            <div class="co-seg co-classes">
+                <a class="{% if not choice and not group %}co-on{% endif %}" href="?p={{ period }}">{{ _('Все') }}</a>
+                {% for c in classes %}<a class="{% if choice == c.id|string %}co-on{% endif %}" href="?p={{ period }}&cls={{ c.id }}"{% if sees_all and c.teacher_id != request.profile.id %} title="{{ c.teacher.user.username }}"{% endif %}>{{ c.title }}</a>{% endfor %}
+                {% if sees_all %}<a class="{% if choice == no_class %}co-on{% endif %}" href="?p={{ period }}&cls={{ no_class }}">{{ _('Без класса') }}</a>{% endif %}
                 {% for g in groups %}<a class="{% if group == g %}co-on{% endif %}" href="?p={{ period }}&group={{ g|urlencode }}">{{ g }}</a>{% endfor %}
             </div>
         {% endif %}
@@ -40,7 +42,8 @@
                 <tbody id="co-rows">
                     {% for row in rows %}
                         <tr>
-                            <th scope="row" title="{{ row.name }}">{{ row.name }}{% if row.enrollment.group and not group %} <span class="co-muted co-small">{{ row.enrollment.group }}</span>{% endif %}</th>
+                            <th scope="row" title="{{ row.name }}">{{ row.name }}{% if row.classes and not choice and not group %} <span class="co-muted co-small">{{ row.classes }}</span>{% endif %}{% if choice == no_class %}
+                                <form class="co-inline" method="post" action="{{ url('course_journal_remove', course.key) }}" data-confirm="{{ _('Убрать с курса? Его оценки и работы на курсе удалятся.') }}">{% csrf_token %}<input type="hidden" name="e" value="{{ row.enrollment.id }}"><button class="co-btn co-btn-sm co-btn-danger" type="submit" aria-label="{{ _('Убрать с курса') }}: {{ row.name }}"><i class="fa fa-times"></i></button></form>{% endif %}</th>
                             {% for c in row.cells %}<td><a href="{{ url('course_journal_mark', course.key) }}?{{ c.query }}" {% if c.result %}data-mark="{{ c.result.mark }}"{% endif %} aria-label="{{ _('Поставить оценку') }}">{{ c.value }}{% if c.result and c.result.by_hand %}*{% endif %}</a></td>{% endfor %}
                             <td class="co-total"><a href="{{ url('course_journal_mark', course.key) }}?{{ row.total.query }}" {% if row.total.result %}data-mark="{{ row.total.result.mark }}"{% endif %}>{{ row.total.value or '—' }}</a></td>
                         </tr>
@@ -50,11 +53,13 @@
         </div>
         {% if page.has_next() %}
             <div class="co-more" data-infinite="#co-rows">
-                <a class="co-btn" rel="next" href="?p={{ period }}{% if group %}&group={{ group|urlencode }}{% endif %}&page={{ page.next_page_number() }}">{{ _('Показать ещё') }}</a>
+                <a class="co-btn" rel="next" href="?p={{ period }}{% if scope %}&{{ scope }}{% endif %}&page={{ page.next_page_number() }}">{{ _('Показать ещё') }}</a>
             </div>
         {% endif %}
     {% else %}
-        <div class="co-empty">{{ _('Слушателей пока нет.') }} <a href="{{ url('course_system', course.key) }}?s=access">{{ _('Ссылка-приглашение') }}</a></div>
+        {% if can_edit and sees_all and not choice %}<div class="co-empty">{{ _('Слушателей пока нет.') }} <a href="{{ url('course_system', course.key) }}?s=access">{{ _('Ссылка-приглашение') }}</a></div>
+        {% elif classes or choice %}<div class="co-empty">{{ _('Учеников нет.') }}</div>
+        {% else %}<div class="co-empty">{{ _('Классов нет.') }} <a href="{{ url('class_new_study') }}?course={{ course.key }}">{{ _('Создать класс') }}</a></div>{% endif %}
     {% endif %}
 </div>
 <script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
