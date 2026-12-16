@@ -19,7 +19,7 @@
         <a class="co-btn" href="{{ url('course_students_xlsx', course.key) }}"><i class="fa fa-file-excel-o"></i> Excel</a>
     </div>
     <form class="co-search" method="get" style="margin-bottom:12px">
-        <input class="co-input" type="search" name="q" value="{{ query }}" placeholder="{{ _('Логин') }}">
+        <input class="co-input" type="search" name="q" value="{{ query }}" placeholder="{{ _('Поиск') }}">
         <button class="co-btn" type="submit" aria-label="{{ _('Найти') }}"><i class="fa fa-search"></i></button>
     </form>
     {% if rows %}
@@ -33,7 +33,7 @@
                 <tbody id="co-rows">
                     {% for row in rows %}
                         <tr>
-                            <td>{{ link_user(row.enrollment.profile) }}</td>
+                            <td>{{ link_student(row.enrollment.profile) }}</td>
                             <td class="co-nowrap">{{ row.enrollment.joined|date('d.m.Y') }}</td>
                             <td class="co-num">{{ row.progress.percent }}%</td>
                             <td class="co-num">{% if row.progress.score_percent is not none %}{{ row.progress.score_percent }}%{% else %}—{% endif %}</td>

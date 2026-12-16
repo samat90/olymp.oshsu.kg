@@ -246,6 +246,12 @@ def full_name(user):
     return ' '.join(part for part in (user.last_name.strip(), user.first_name.strip()) if part)
 
 
+def student_name(user):
+    """How a learner is shown to the teacher: surname and name, else the login."""
+    surname, name, _patronymic = split_name(user)
+    return ' '.join(part for part in (surname, name) if part) or user.username
+
+
 def split_name(user):
     """(surname, name, patronymic) for the form; the patronymic is kept after the name in first_name."""
     name, _sep, patronymic = user.first_name.strip().partition(' ')

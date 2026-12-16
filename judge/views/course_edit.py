@@ -6,7 +6,8 @@ from django.contrib.auth.decorators import login_required
 from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Q, Value
+from django.db.models.functions import Coalesce, Concat, Lower, NullIf, Trim
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -490,15 +491,31 @@ def student_rows(course, enrollments, lessons=None, blocks=None):
     return rows
 
 
+def student_search(query):
+    """Login, surname or name; "Иванов Иван" finds the student whose surname and name both match."""
+    found = Q(profile__user__username__icontains=query)
+    words = query.split()
+    if words:
+        found |= Q(*[Q(profile__user__last_name__icontains=w) | Q(profile__user__first_name__icontains=w)
+                     for w in words])
+    return found
+
+
+def by_student_name(path='profile__user__'):
+    """Order as the teacher sees the names: surname and name, else the login, ignoring case."""
+    full = Trim(Concat(path + 'last_name', Value(' '), path + 'first_name'))
+    return Lower(Coalesce(NullIf(full, Value('')), path + 'username')), path + 'username'
+
+
 @login_required
 def students(request, key):
     course = get_course(request, key, edit=True)
     query = request.GET.get('q', '').strip()[:60]
     enrollments = CourseEnrollment.objects.filter(course=course).select_related('profile__user')
     if query:
-        enrollments = enrollments.filter(profile__user__username__icontains=query)
+        enrollments = enrollments.filter(student_search(query))
     sort = request.GET.get('sort')
-    enrollments = enrollments.order_by('profile__user__username' if sort == 'name' else '-joined', '-id')
+    enrollments = enrollments.order_by(*(by_student_name() + ('id',) if sort == 'name' else ('-joined', '-id')))
     page = Paginator(enrollments, STUDENT_PAGE).get_page(request.GET.get('page'))
     lessons = logic.ordered_lessons(course)
     rows = student_rows(course, page.object_list, lessons)
@@ -520,30 +537,35 @@ def students_xlsx(request, key):
     book = Workbook()
     sheet = book.active
     sheet.title = _('Слушатели')[:30]
-    sheet.append([_('Пользователь'), _('Записан'), _('Прогресс, %'), _('Балл, %'), _('Завершён'), _('Сертификат')] +
+    sheet.append([_('Пользователь'), _('Логин'), _('Записан'), _('Прогресс, %'), _('Балл, %'), _('Завершён'),
+                  _('Сертификат')] +
                  [safe_cell(x.title[:30]) for x in lessons])
     green = PatternFill('solid', fgColor='C8EED9')
     enrollments = CourseEnrollment.objects.filter(course=course).select_related('profile__user') \
-        .order_by('profile__user__username')
+        .order_by(*by_student_name())
     for r, row in enumerate(student_rows(course, enrollments, lessons, blocks), 2):
         enrollment, progress = row['enrollment'], row['progress']
-        sheet.append([safe_cell(enrollment.profile.user.username),
+        sheet.append([safe_cell(logic.student_name(enrollment.profile.user)),
+                      safe_cell(enrollment.profile.user.username),
                       timezone.localtime(enrollment.joined).strftime('%d.%m.%Y'),
                       progress.percent, progress.score_percent if progress.score_percent is not None else '',
                       timezone.localtime(enrollment.completed_at).strftime('%d.%m.%Y')
                       if enrollment.completed_at else '',
                       enrollment.certificate_code or ''] +
                      ['✓' if progress.complete.get(x.id) else '' for x in lessons])
-        for c, lesson in enumerate(lessons, 7):
+        for c, lesson in enumerate(lessons, 8):
             if progress.complete.get(lesson.id):
                 sheet.cell(row=r, column=c).fill = green
     for cell in sheet[1]:
         cell.font = Font(bold=True)
     works = book.create_sheet(_('Задания')[:30])
-    works.append([_('Пользователь'), _('Урок'), _('Задание'), _('Сдано'), _('Статус'), _('Оценка'), _('Комментарий')])
+    works.append([_('Пользователь'), _('Логин'), _('Урок'), _('Задание'), _('Сдано'), _('Статус'), _('Оценка'),
+                  _('Комментарий')])
     for work in CourseWork.objects.filter(block__lesson__course=course).select_related(
-            'enrollment__profile__user', 'block__lesson').order_by('enrollment__profile__user__username', 'submitted'):
-        works.append([safe_cell(work.enrollment.profile.user.username), safe_cell(work.block.lesson.title),
+            'enrollment__profile__user', 'block__lesson').order_by(
+                *by_student_name('enrollment__profile__user__'), 'submitted'):
+        works.append([safe_cell(logic.student_name(work.enrollment.profile.user)),
+                      safe_cell(work.enrollment.profile.user.username), safe_cell(work.block.lesson.title),
                       safe_cell(work.block.title or ''),
                       timezone.localtime(work.submitted).strftime('%d.%m.%Y %H:%M'), work.get_status_display(),
                       work.grade if work.grade is not None else '',

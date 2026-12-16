@@ -170,6 +170,19 @@ def link_user(user):
 
 
 @registry.function
+def link_student(user):
+    """A learner as the course team sees them: surname and name, the login when the profile is empty."""
+    from judge.utils.course_logic import student_name
+    if isinstance(user, Profile):
+        user, profile = user.user, user
+    else:
+        profile = user.profile
+    return mark_safe(f'<span class="{profile.css_class}">'
+                     f'<a href="{escape(reverse("user_page", args=[user.username]))}" title="{escape(user.username)}">'
+                     f'{escape(student_name(user))}</a></span>')
+
+
+@registry.function
 @registry.render_with('user/link-list.html')
 def link_users(users):
     return {'users': users}
