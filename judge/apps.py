@@ -14,6 +14,8 @@ class JudgeAppConfig(AppConfig):
         # noinspection PyUnresolvedReferences
         from . import signals, jinja2  # noqa: F401, imported for side effects
         from judge.utils import quiz_images  # noqa: F401, deletes quiz pictures with their questions
+        from judge.i18n_thirdparty import translate_names
+        translate_names()
 
         from judge.models import Language, Profile
         from django.contrib.auth.models import User

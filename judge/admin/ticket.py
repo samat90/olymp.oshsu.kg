@@ -1,7 +1,9 @@
+from django.contrib import admin
 from django.contrib.admin import ModelAdmin
 from django.contrib.admin.options import StackedInline
 from django.forms import ModelForm
 from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 
 from judge.models import TicketMessage
 from judge.widgets import AdminHeavySelect2MultipleWidget, AdminHeavySelect2Widget, AdminMartorWidget
@@ -32,7 +34,11 @@ class TicketForm(ModelForm):
 class TicketAdmin(ModelAdmin):
     fields = ('title', 'time', 'user', 'assignees', 'content_type', 'object_id', 'notes')
     readonly_fields = ('time',)
-    list_display = ('title', 'user', 'time', 'linked_item')
+    list_display = ('title', 'user', 'time', 'linked')
     inlines = [TicketMessageInline]
     form = TicketForm
     date_hierarchy = 'time'
+
+    @admin.display(description=_('linked item'))
+    def linked(self, obj):
+        return obj.linked_item

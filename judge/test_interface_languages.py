@@ -165,3 +165,61 @@ class InterfacePagesTest(CatalogsAsOnServer, TestCase):
             url = reverse('admin:%s_%s_changelist' % (model._meta.app_label, model._meta.model_name))
             response = client.get(url, follow=True)   # a single-row model goes straight to its page
             self.assertEqual(response.status_code, 200, url)
+
+    def test_admin_menu_and_page_title(self):
+        admin = create_user(username='head', is_superuser=True, is_staff=True)
+        words = {'en': ('Dashboard', 'Site administration'), 'ky': ('Башкаруу панели', 'Сайтты башкаруу'),
+                 'ru': ('Панель управления', 'Администрирование сайта')}
+        for language, expected in words.items():
+            client = client_in(language)
+            client.force_login(admin)
+            html = client.get(reverse('admin:judge_problem_changelist')).content.decode()
+            for text in expected:
+                self.assertIn(text, html, language)
+            self.assertNotIn('DMOJ Admin', html, language)
+            if language != 'en':
+                self.assertNotIn('>Dashboard<', html, language)
+
+    def test_permissions_follow_the_language(self):
+        from django.contrib.auth.models import Permission
+        perm = Permission.objects.get(codename='add_notification')
+        names = {'en': 'Can add', 'ky': 'Кошуу:', 'ru': 'Добавление:'}
+        for language, text in names.items():
+            with translation.override(language):
+                self.assertIn(text, str(perm), language)
+        hidden = Permission.objects.get(codename='see_private_problem')
+        with translation.override('ky'):
+            self.assertNotIn('See hidden', str(hidden))
+
+    def test_third_party_admin_sections(self):
+        from django.apps import apps
+        admin = create_user(username='lead', is_superuser=True, is_staff=True)
+        client = client_in('ru')
+        client.force_login(admin)
+        html = client.get(reverse('admin:index')).content.decode()
+        if apps.is_installed('social_django'):
+            self.assertIn('Вход через соцсети', html)
+            self.assertNotIn('Python Social Auth', html)
+        if apps.is_installed('impersonate'):
+            self.assertNotIn('Impersonation logs', html)
+
+
+@AS_ON_SERVER
+class KyrgyzCatalogTest(CatalogsAsOnServer, SimpleTestCase):
+    def test_everything_russian_has_kyrgyz(self):
+        """A string with no Kyrgyz version falls back to Russian on Kyrgyz pages."""
+        for domain in ('django', 'djangojs'):
+            files = {}
+            for language in ('ru', 'ky'):
+                path = os.path.join(settings.BASE_DIR, 'locale', language, 'LC_MESSAGES', domain + '.po')
+                with open(path, 'rb') as f:
+                    files[language] = read_po(f)
+            missing = []
+            for message in files['ru']:
+                text = message.string if isinstance(message.string, str) else message.string[0]
+                if not message.id or not text:
+                    continue
+                kyrgyz = files['ky'].get(message.id, context=message.context)
+                if kyrgyz is None or not (kyrgyz.string if isinstance(kyrgyz.string, str) else kyrgyz.string[0]):
+                    missing.append(message.id)
+            self.assertEqual(missing, [], domain)

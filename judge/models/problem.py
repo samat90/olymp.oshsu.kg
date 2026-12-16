@@ -60,7 +60,7 @@ class ProblemType(TaxonNames):
     full_name = models.CharField(max_length=100, verbose_name=_('problem category name'))
 
     def __str__(self):
-        return self.full_name
+        return self.label
 
     class Meta:
         ordering = ['full_name']
@@ -73,7 +73,7 @@ class ProblemGroup(TaxonNames):
     full_name = models.CharField(max_length=100, verbose_name=_('problem group name'))
 
     def __str__(self):
-        return self.full_name
+        return self.label
 
     class Meta:
         ordering = ['full_name']
@@ -589,8 +589,16 @@ class Problem(models.Model):
 
 
 class ProblemCodeAlias(models.Model):
-    code = models.CharField(max_length=20, unique=True)
-    problem = models.ForeignKey(Problem, on_delete=models.PROTECT, related_name='code_aliases')
+    code = models.CharField(max_length=20, unique=True, verbose_name=_('problem code'))
+    problem = models.ForeignKey(Problem, on_delete=models.PROTECT, related_name='code_aliases',
+                                verbose_name=_('problem'))
+
+    class Meta:
+        verbose_name = _('problem code alias')
+        verbose_name_plural = _('problem code aliases')
+
+    def __str__(self):
+        return self.code
 
 
 class ProblemTranslation(models.Model):

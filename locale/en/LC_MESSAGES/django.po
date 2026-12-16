@@ -15461,3 +15461,72 @@ msgstr "To stop new games for a while (for example, during a contest), add the k
 
 msgid "Чтобы временно закрыть запись, сдачу работ и правки (например, на время соревнования), добавьте в «Misc configs» ключ courses_disabled со значением — текстом для пользователей. Удалите ключ, чтобы снова разрешить."
 msgstr "To close enrollment, work submission and edits for a while (for example, during a contest), add the key courses_disabled to «Misc configs» with a value: the text for users. Delete the key to allow them again."
+
+msgid "Проверки пройдены"
+msgstr "CI passed"
+
+msgid "Проверки не пройдены, коммит не выкладывается"
+msgstr "CI failed: the commit is not deployed"
+
+msgid "Проверки идут"
+msgstr "CI is running"
+
+msgid "Проверки не дали ответа (ещё не запускались или отменены)"
+msgstr "CI gave no verdict (no run yet or cancelled)"
+
+msgid "GitHub недоступен (сеть или лимит запросов); подписанный коммит выйдет через 15 минут"
+msgstr "GitHub API cannot be asked (network or rate limit); a signed commit goes out after 15 minutes"
+
+msgid "выложено"
+msgstr "deployed"
+
+msgid "откат"
+msgstr "rolled back"
+
+msgid "отклонено"
+msgstr "refused"
+
+msgid "пропущено: проверки не пройдены"
+msgstr "skipped: CI failed"
+
+msgid "%(time)s, коммит %(commit)s: %(state)s"
+msgstr "%(time)s, commit %(commit)s: %(state)s"
+
+msgid "Запросов к GitHub в этот час осталось: %(left)s (%(token)s)"
+msgstr "GitHub requests left this hour: %(left)s (%(token)s)"
+
+msgid "с токеном только для чтения"
+msgstr "with the read-only token"
+
+msgid "без токена: 60 в час на всю сеть университета"
+msgstr "no token: 60 an hour shared by the university network"
+
+msgid "Последняя проверка"
+msgstr "Last CI check"
+
+msgid "Коммит"
+msgstr "Commit"
+
+msgid "Выкладки"
+msgstr "Deploys"
+
+msgid "Последние выкладки: %d"
+msgstr "Last deploys: %d"
+
+msgid "Записей пока нет"
+msgstr "No records yet"
+
+msgid "Добавление: %s"
+msgstr "Can add %s"
+
+msgid "Изменение: %s"
+msgstr "Can change %s"
+
+msgid "Удаление: %s"
+msgstr "Can delete %s"
+
+msgid "Просмотр: %s"
+msgstr "Can view %s"
+
+msgid "Панель управления"
+msgstr "Dashboard"

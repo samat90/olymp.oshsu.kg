@@ -36,13 +36,13 @@ class CodeforcesContestFormat(DefaultContestFormat):
             return
 
         if not isinstance(config, dict):
-            raise ValidationError('Codeforces-styled contest expects no config or dict as config')
+            raise ValidationError(_('Codeforces-styled contest expects no config or dict as config'))
 
         for key, value in config.items():
             if key not in cls.config_defaults:
-                raise ValidationError('unknown config key "%s"' % key)
+                raise ValidationError(_('unknown config key "%s"') % key)
             if not isinstance(value, (int, float)) or isinstance(value, bool):
-                raise ValidationError('invalid type for config key "%s"' % key)
+                raise ValidationError(_('invalid type for config key "%s"') % key)
             if not cls.config_validators[key](value):
                 raise ValidationError('invalid value "%s" for config key "%s"' % (value, key))
 

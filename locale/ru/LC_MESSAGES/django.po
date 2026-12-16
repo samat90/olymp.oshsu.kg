@@ -9160,3 +9160,345 @@ msgstr "{time}"
 
 msgid "on {time}"
 msgstr "{time}"
+
+msgid "What is this? A contest that ended before it starts?"
+msgstr "Соревнование не может закончиться раньше, чем начнётся."
+
+msgid "Contest problem label script: %s"
+msgstr "Скрипт меток задач: %s"
+
+msgid "Contest problem label script: script should return a string."
+msgstr "Скрипт меток задач должен возвращать строку."
+
+msgid "Invalid regex: %s"
+msgstr "Неверное регулярное выражение: %s"
+
+msgid "Organization requires a class to be specified"
+msgstr "Для этой организации нужно указать класс"
+
+msgid "Class must be part of the organization"
+msgstr "Класс должен относиться к этой организации"
+
+msgid "AtCoder-styled contest expects no config or dict as config"
+msgstr "Для формата AtCoder настройки должны быть пустыми или словарём"
+
+msgid "ECOO-styled contest expects no config or dict as config"
+msgstr "Для формата ECOO настройки должны быть пустыми или словарём"
+
+msgid "ICPC-styled contest expects no config or dict as config"
+msgstr "Для формата ICPC настройки должны быть пустыми или словарём"
+
+msgid "IOI-styled contest expects no config or dict as config"
+msgstr "Для формата IOI настройки должны быть пустыми или словарём"
+
+msgid "Codeforces-styled contest expects no config or dict as config"
+msgstr "Для формата Codeforces настройки должны быть пустыми или словарём"
+
+msgid "default contest expects no config or empty dict as config"
+msgstr "Для обычного формата настройки должны быть пустыми"
+
+msgid "unknown config key \"%s\""
+msgstr "Неизвестный ключ настроек «%s»"
+
+msgid "invalid type for config key \"%s\""
+msgstr "Неверный тип значения для ключа «%s»"
+
+msgid "invalid value \"%s\" for config key \"%s\""
+msgstr "Неверное значение «%s» для ключа «%s»"
+
+msgid "No preview data specified."
+msgstr "Нет текста для просмотра."
+
+msgid "Invalid contest"
+msgstr "Соревнование не найдено"
+
+msgid "Invalid request"
+msgstr "Неверный запрос"
+
+msgid "Please correct the errors below."
+msgstr "Исправьте ошибки ниже."
+
+msgid "Password:"
+msgstr "Пароль:"
+
+msgid "Forgotten your password or username?"
+msgstr "Забыли пароль или имя пользователя?"
+
+msgid "You don't have permission to edit anything."
+msgstr "У вас нет прав что-либо изменять."
+
+msgid "Recent Actions"
+msgstr "Последние действия"
+
+msgid "My Actions"
+msgstr "Мои действия"
+
+msgid "Yes, I'm sure"
+msgstr "Да, я уверен"
+
+msgid "Forgotten your password? Enter your email address below, and we'll email instructions for setting a new one."
+msgstr "Забыли пароль? Введите адрес электронной почты, и мы пришлём инструкцию, как задать новый."
+
+msgid "Please enter your old password, for security's sake, and then enter your new password twice so we can verify you typed it in correctly."
+msgstr "Введите старый пароль, затем дважды новый, чтобы проверить, что он набран верно."
+
+msgid "Password (again)"
+msgstr "Пароль (ещё раз)"
+
+msgid "Type into this box to filter down the list."
+msgstr "Начните вводить, чтобы отфильтровать список."
+
+msgid "Choose items and order by drag & drop."
+msgstr "Выберите элементы и расставьте их перетаскиванием."
+
+msgid "Initial version."
+msgstr "Первая версия."
+
+msgid "Could not load %(object_repr)s version - not found"
+msgstr "Не удалось загрузить версию %(object_repr)s: не найдена"
+
+msgid "Could not save %(object_repr)s version - missing dependency."
+msgstr "Не удалось сохранить версию %(object_repr)s: нет зависимого объекта."
+
+msgid "date created"
+msgstr "дата создания"
+
+msgid "revision"
+msgstr "ревизия"
+
+msgid "Could not load %(object_repr)s version - incompatible version data."
+msgstr "Не удалось загрузить версию %(object_repr)s: несовместимые данные."
+
+msgid "Could not load %(object_repr)s version - unknown serializer %(format)s."
+msgstr "Не удалось загрузить версию %(object_repr)s: неизвестный формат %(format)s."
+
+msgid "version"
+msgstr "версия"
+
+msgid "versions"
+msgstr "версии"
+
+msgid "Reversion"
+msgstr "История изменений"
+
+msgid "Move to first position"
+msgstr "Переместить в начало"
+
+msgid "Move to last position"
+msgstr "Переместить в конец"
+
+msgid "Move selected to specific page"
+msgstr "Переместить выбранные на указанную страницу"
+
+msgid "Move selected ... pages back"
+msgstr "Переместить выбранные на ... страниц назад"
+
+msgid "Move selected ... pages forward"
+msgstr "Переместить выбранные на ... страниц вперёд"
+
+msgid "URL"
+msgstr "Адрес"
+
+msgid "E-mail"
+msgstr "Эл. почта"
+
+msgid "A paragraph after 1 blank line."
+msgstr "Абзац после пустой строки."
+
+msgid "A paragraph."
+msgstr "Абзац."
+
+msgid "Horizontal Rule"
+msgstr "Горизонтальная линия"
+
+msgid "Inline code"
+msgstr "Код в строке"
+
+msgid "with backticks"
+msgstr "в обратных кавычках"
+
+msgid "with tab / 4 spaces"
+msgstr "с табуляцией или 4 пробелами"
+
+msgid "Strikethrough"
+msgstr "Зачёркнутый"
+
+msgid "Heading 3"
+msgstr "Заголовок 3"
+
+msgid "Heading 4"
+msgstr "Заголовок 4"
+
+msgid "Blockquote"
+msgstr "Цитата"
+
+msgid "One"
+msgstr "Один"
+
+msgid "Two"
+msgstr "Два"
+
+msgid "Three"
+msgstr "Три"
+
+msgid "Python Social Auth"
+msgstr "Вход через соцсети"
+
+msgid "Registration"
+msgstr "Регистрация"
+
+msgid "user social auth"
+msgstr "вход через соцсеть"
+
+msgid "user social auths"
+msgstr "входы через соцсети"
+
+msgid "nonce"
+msgstr "одноразовый код"
+
+msgid "nonces"
+msgstr "одноразовые коды"
+
+msgid "association"
+msgstr "связь"
+
+msgid "associations"
+msgstr "связи"
+
+msgid "codes"
+msgstr "коды"
+
+msgid "partials"
+msgstr "незавершённые входы"
+
+msgid "impersonation log"
+msgstr "вход от имени"
+
+msgid "impersonation logs"
+msgstr "входы от имени"
+
+msgid "supervised registration profile"
+msgstr "регистрация с проверкой"
+
+msgid "supervised registration profiles"
+msgstr "регистрации с проверкой"
+
+msgid "uid"
+msgstr "идентификатор"
+
+msgid "extra data"
+msgstr "доп. данные"
+
+msgid "server url"
+msgstr "адрес сервера"
+
+msgid "timestamp"
+msgstr "время"
+
+msgid "salt"
+msgstr "соль"
+
+msgid "handle"
+msgstr "дескриптор"
+
+msgid "secret"
+msgstr "секрет"
+
+msgid "issued"
+msgstr "выдано"
+
+msgid "lifetime"
+msgstr "срок действия"
+
+msgid "assoc type"
+msgstr "тип связи"
+
+msgid "verified"
+msgstr "подтверждено"
+
+msgid "token"
+msgstr "токен"
+
+msgid "next step"
+msgstr "следующий шаг"
+
+msgid "backend"
+msgstr "способ входа"
+
+msgid "data"
+msgstr "данные"
+
+msgid "impersonator"
+msgstr "кто вошёл"
+
+msgid "impersonating"
+msgstr "от чьего имени"
+
+msgid "session key"
+msgstr "ключ сессии"
+
+msgid "session started at"
+msgstr "начало сессии"
+
+msgid "session ended at"
+msgstr "конец сессии"
+
+msgid "session state"
+msgstr "состояние сессии"
+
+msgid "Incomplete"
+msgstr "Не завершена"
+
+msgid "Complete"
+msgstr "Завершена"
+
+msgid "activated"
+msgstr "активирован"
+
+msgid "registrationprofile ptr"
+msgstr "карточка регистрации"
+
+msgid "object id"
+msgstr "ID объекта"
+
+msgid "content type"
+msgstr "тип содержимого"
+
+msgid "db"
+msgstr "база данных"
+
+msgid "format"
+msgstr "формат"
+
+msgid "serialized data"
+msgstr "сохранённые данные"
+
+msgid "object repr"
+msgstr "объект (текст)"
+
+msgid "problem code alias"
+msgstr "другой код задачи"
+
+msgid "problem code aliases"
+msgstr "другие коды задач"
+
+msgid "runtime versions"
+msgstr "версии сред"
+
+msgid "Client ID"
+msgstr "Идентификатор клиента"
+
+msgid "Client secret"
+msgstr "Секрет клиента"
+
+msgid "Google Gemini API key"
+msgstr "Ключ API Google Gemini"
+
+msgid "Groq API key"
+msgstr "Ключ API Groq"
+
+msgid "Impersonation"
+msgstr "Вход от имени пользователя"
+
+msgid "linked item"
+msgstr "связанный объект"

@@ -45,13 +45,13 @@ class MailForm(forms.Form):
 
 
 class GoogleForm(forms.Form):
-    google_client_id = text_field('Client ID')
-    google_client_secret = secret_field('Client secret')
+    google_client_id = text_field(gettext_lazy('Client ID'))
+    google_client_secret = secret_field(gettext_lazy('Client secret'))
 
 
 class AIForm(forms.Form):
-    ai_gemini_key = secret_field('Google Gemini API key')
-    ai_groq_key = secret_field('Groq API key')
+    ai_gemini_key = secret_field(gettext_lazy('Google Gemini API key'))
+    ai_groq_key = secret_field(gettext_lazy('Groq API key'))
     ai_proxy = secret_field(gettext_lazy('Прокси для запросов к ИИ'))
 
 

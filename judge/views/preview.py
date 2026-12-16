@@ -1,5 +1,6 @@
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseBadRequest
+from django.utils.translation import gettext
 from django.views.generic.base import ContextMixin, TemplateResponseMixin, View
 
 
@@ -8,7 +9,7 @@ class MarkdownPreviewView(TemplateResponseMixin, ContextMixin, View):
         try:
             self.preview_data = data = request.POST['content']
         except KeyError:
-            return HttpResponseBadRequest('No preview data specified.')
+            return HttpResponseBadRequest(gettext('No preview data specified.'))
 
         return self.render_to_response(self.get_context_data(
             preview_data=data,

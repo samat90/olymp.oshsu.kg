@@ -74,7 +74,7 @@ class AIKeysTests(SecretsMixin, TestCase):
         self.assertFalse(MiscConfig.objects.filter(key='ai_gemini_key').exists())
         page = self.client.get(self.url)
         self.assertNotContains(page, 'gemini-hidden-55')
-        self.assertContains(page, 'Google Gemini API key')
+        self.assertContains(page, 'Google Gemini')   # the label is in the selected language
         with override_settings(QUIZ_AI_GEMINI_KEY=None), patch.dict(os.environ, {}, clear=False):
             os.environ.pop('QUIZ_AI_GEMINI_KEY', None)
             self.assertEqual(quiz_ai.config('QUIZ_AI_GEMINI_KEY', 'ai_gemini_key'), 'gemini-hidden-55')

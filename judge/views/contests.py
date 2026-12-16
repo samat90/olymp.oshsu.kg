@@ -793,7 +793,7 @@ def contest_ranking_ajax(request, contest, participation=None):
     else:
         contest, exists = _find_contest(request, contest)
     if not exists:
-        return HttpResponseBadRequest('Invalid contest', content_type='text/plain')
+        return HttpResponseBadRequest(_('Invalid contest'), content_type='text/plain')
 
     if not contest.can_see_full_scoreboard(request.user):
         raise Http404()

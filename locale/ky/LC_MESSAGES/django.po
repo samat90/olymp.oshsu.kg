@@ -16736,3 +16736,1174 @@ msgstr "Жаңы оюндарды убактылуу токтотуу үчүн (
 
 msgid "Чтобы временно закрыть запись, сдачу работ и правки (например, на время соревнования), добавьте в «Misc configs» ключ courses_disabled со значением — текстом для пользователей. Удалите ключ, чтобы снова разрешить."
 msgstr "Жазылууну, иш тапшырууну жана оңдоолорду убактылуу жабуу үчүн (мисалы, мелдеш учурунда) «Misc configs» бөлүмүнө courses_disabled ачкычын кошуңуз, мааниси колдонуучулар үчүн текст болот. Кайра уруксат берүү үчүн ачкычты өчүрүңүз."
+
+msgid "Проверки пройдены"
+msgstr "Текшерүүлөр өттү"
+
+msgid "Проверки не пройдены, коммит не выкладывается"
+msgstr "Текшерүүлөр өткөн жок, коммит жайгаштырылбайт"
+
+msgid "Проверки идут"
+msgstr "Текшерүүлөр жүрүп жатат"
+
+msgid "Проверки не дали ответа (ещё не запускались или отменены)"
+msgstr "Текшерүүлөр жооп берген жок (али башталган эмес же жокко чыгарылган)"
+
+msgid "GitHub недоступен (сеть или лимит запросов); подписанный коммит выйдет через 15 минут"
+msgstr "GitHub жеткиликсиз (тармак же суроо-талап лимити); кол коюлган коммит 15 мүнөттөн кийин чыгат"
+
+msgid "выложено"
+msgstr "жайгаштырылды"
+
+msgid "откат"
+msgstr "артка кайтарылды"
+
+msgid "отклонено"
+msgstr "четке кагылды"
+
+msgid "пропущено: проверки не пройдены"
+msgstr "өткөрүлдү: текшерүүлөр өткөн жок"
+
+msgid "%(time)s, коммит %(commit)s: %(state)s"
+msgstr "%(time)s, коммит %(commit)s: %(state)s"
+
+msgid "Запросов к GitHub в этот час осталось: %(left)s (%(token)s)"
+msgstr "Бул саатта GitHubка калган суроолор: %(left)s (%(token)s)"
+
+msgid "с токеном только для чтения"
+msgstr "окуу үчүн гана токен менен"
+
+msgid "без токена: 60 в час на всю сеть университета"
+msgstr "токенсиз: университеттин бүт тармагына саатына 60"
+
+msgid "Последняя проверка"
+msgstr "Акыркы текшерүү"
+
+msgid "Коммит"
+msgstr "Коммит"
+
+msgid "Выкладки"
+msgstr "Жайгаштыруулар"
+
+msgid "Последние выкладки: %d"
+msgstr "Акыркы жайгаштыруулар: %d"
+
+msgid "Записей пока нет"
+msgstr "Азырынча жазуу жок"
+
+msgid "What is this? A contest that ended before it starts?"
+msgstr "Мелдеш башталганга чейин бүтө албайт."
+
+msgid "Contest problem label script: %s"
+msgstr "Маселе белгилеринин скрипти: %s"
+
+msgid "Contest problem label script: script should return a string."
+msgstr "Маселе белгилеринин скрипти сап кайтарышы керек."
+
+msgid "Invalid regex: %s"
+msgstr "Туура эмес регулярдык туюнтма: %s"
+
+msgid "Organization requires a class to be specified"
+msgstr "Бул уюм үчүн класс көрсөтүлүшү керек"
+
+msgid "Class must be part of the organization"
+msgstr "Класс ушул уюмга тиешелүү болушу керек"
+
+msgid "AtCoder-styled contest expects no config or dict as config"
+msgstr "AtCoder форматы үчүн жөндөөлөр бош же сөздүк болушу керек"
+
+msgid "ECOO-styled contest expects no config or dict as config"
+msgstr "ECOO форматы үчүн жөндөөлөр бош же сөздүк болушу керек"
+
+msgid "ICPC-styled contest expects no config or dict as config"
+msgstr "ICPC форматы үчүн жөндөөлөр бош же сөздүк болушу керек"
+
+msgid "IOI-styled contest expects no config or dict as config"
+msgstr "IOI форматы үчүн жөндөөлөр бош же сөздүк болушу керек"
+
+msgid "Codeforces-styled contest expects no config or dict as config"
+msgstr "Codeforces форматы үчүн жөндөөлөр бош же сөздүк болушу керек"
+
+msgid "default contest expects no config or empty dict as config"
+msgstr "Кадимки формат үчүн жөндөөлөр бош болушу керек"
+
+msgid "unknown config key \"%s\""
+msgstr "Белгисиз жөндөө ачкычы «%s»"
+
+msgid "invalid type for config key \"%s\""
+msgstr "«%s» ачкычы үчүн маанинин түрү туура эмес"
+
+msgid "invalid value \"%s\" for config key \"%s\""
+msgstr "«%s» мааниси «%s» ачкычы үчүн туура эмес"
+
+msgid "No preview data specified."
+msgstr "Көрүү үчүн текст жок."
+
+msgid "Invalid contest"
+msgstr "Мелдеш табылган жок"
+
+msgid "Invalid request"
+msgstr "Туура эмес суроо"
+
+msgid "Move selected to specific page"
+msgstr "Тандалгандарды белгилүү бетке жылдыруу"
+
+msgid "Move selected ... pages back"
+msgstr "Тандалгандарды бир нече бет артка жылдыруу"
+
+msgid "Move selected ... pages forward"
+msgstr "Тандалгандарды бир нече бет алдыга жылдыруу"
+
+msgid "Move selected to first page"
+msgstr "Тандалгандарды биринчи бетке жылдыруу"
+
+msgid "Move selected to last page"
+msgstr "Тандалгандарды акыркы бетке жылдыруу"
+
+msgid "Add another %(verbose_name)s"
+msgstr "Дагы %(verbose_name)s кошуу"
+
+msgid "Move selected to previous page"
+msgstr "Тандалгандарды мурунку бетке жылдыруу"
+
+msgid "Central Kurdish (Sorani)"
+msgstr "Борбордук курд тили (сорани)"
+
+msgid "Uyghur"
+msgstr "Уйгур тили"
+
+msgid "Enter a valid domain name."
+msgstr "Туура домен атын киргизиңиз."
+
+msgid "Enter a valid %(protocol)s address."
+msgstr "Туура %(protocol)s дарегин киргизиңиз."
+
+msgid "IPv4"
+msgstr "IPv4"
+
+msgid "IPv6"
+msgstr "IPv6"
+
+msgid "IPv4 or IPv6"
+msgstr "IPv4 же IPv6"
+
+msgid "Ensure this value is a multiple of step size %(limit_value)s."
+msgstr "Бул маани %(limit_value)s кадамына эселүү болушу керек."
+
+msgid "Ensure this value is a multiple of step size %(limit_value)s, starting from %(offset)s, e.g. %(offset)s, %(valid_value1)s, %(valid_value2)s, and so on."
+msgstr "Бул маани %(offset)s баштап %(limit_value)s кадамына эселүү болушу керек, мисалы %(offset)s, %(valid_value1)s, %(valid_value2)s ж.б."
+
+msgid "Constraint “%(name)s” is violated."
+msgstr "«%(name)s» чектөөсү бузулду."
+
+msgid "String (unlimited)"
+msgstr "Сап (узундугу чексиз)"
+
+msgid "%(model)s instance with %(field)s %(value)r is not a valid choice."
+msgstr "%(field)s %(value)r мааниси бар %(model)s тандоого жарабайт."
+
+msgid "Please submit at most %(num)d form."
+msgid_plural "Please submit at most %(num)d forms."
+msgstr[0] "Эң көп %(num)d форма жөнөтүңүз."
+
+msgid "Please submit at least %(num)d form."
+msgid_plural "Please submit at least %(num)d forms."
+msgstr[0] "Эң аз %(num)d форма жөнөтүңүз."
+
+msgid "Select this object for an action - {}"
+msgstr "Аракет үчүн бул объектти тандоо - {}"
+
+msgid "Breadcrumbs"
+msgstr "Навигация жолу"
+
+msgid "Model name"
+msgstr "Модель аты"
+
+msgid "Add link"
+msgstr "Кошуу"
+
+msgid "Change or view list link"
+msgstr "Тизмени көрүү же өзгөртүү"
+
+msgid "After you’ve created a user, you’ll be able to edit more user options."
+msgstr "Колдонуучуну түзгөндөн кийин анын башка жөндөөлөрүн өзгөртө аласыз."
+
+msgid "Error:"
+msgstr "Ката:"
+
+msgid "Set password"
+msgstr "Сырсөз коюу"
+
+msgid "This action will <strong>enable</strong> password-based authentication for this user."
+msgstr "Бул аракет колдонуучуга сырсөз менен кирүүнү <strong>уруксат кылат</strong>."
+
+msgid "Disable password-based authentication"
+msgstr "Сырсөз менен кирүүнү өчүрүү"
+
+msgid "Enable password-based authentication"
+msgstr "Сырсөз менен кирүүнү иштетүү"
+
+msgid "Skip to main content"
+msgstr "Негизги мазмунга өтүү"
+
+msgid "Hide counts"
+msgstr "Сандарды жашыруу"
+
+msgid "Show counts"
+msgstr "Сандарды көрсөтүү"
+
+msgid "Toggle theme (current theme: auto)"
+msgstr "Теманы которуу (азыркы тема: автоматтык)"
+
+msgid "Toggle theme (current theme: light)"
+msgstr "Теманы которуу (азыркы тема: жарык)"
+
+msgid "Toggle theme (current theme: dark)"
+msgstr "Теманы которуу (азыркы тема: караңгы)"
+
+msgid "Added:"
+msgstr "Кошулду:"
+
+msgid "Changed:"
+msgstr "Өзгөртүлдү:"
+
+msgid "Deleted:"
+msgstr "Өчүрүлдү:"
+
+msgid "Forgotten your login credentials?"
+msgstr "Логин же сырсөздү унуттуңузбу?"
+
+msgid "Sidebar"
+msgstr "Каптал панель"
+
+msgid "entry"
+msgid_plural "entries"
+msgstr[0] "жазуу"
+
+msgid "View selected %(model)s"
+msgstr "Тандалган %(model)s көрүү"
+
+msgid "In case you’ve forgotten, you are:"
+msgstr "Унутуп калсаңыз, сиз:"
+
+msgid "Select all objects on this page for an action"
+msgstr "Аракет үчүн бул беттеги бардык объекттерди тандоо"
+
+msgid "Conflicting form data submitted. Please try again."
+msgstr "Бири-бирине карама-каршы маалымат жөнөтүлдү. Кайра аракет кылыңыз."
+
+msgid "Password-based authentication was disabled."
+msgstr "Сырсөз менен кирүү өчүрүлдү."
+
+msgid "Set password: %s"
+msgstr "Сырсөз коюу: %s"
+
+msgid "Whether the user will be able to authenticate using a password or not. If disabled, they may still be able to authenticate using other backends, such as Single Sign-On or LDAP."
+msgstr "Колдонуучу сырсөз менен кире алабы. Өчүрүлсө, башка жолдор менен (мисалы, бирдиктүү кирүү же LDAP) кире алат."
+
+msgid "Password-based authentication"
+msgstr "Сырсөз менен кирүү"
+
+msgid "Raw passwords are not stored, so there is no way to see the user’s password."
+msgstr "Сырсөздөр ачык сакталбайт, ошондуктан колдонуучунун сырсөзүн көрүүгө мүмкүн эмес."
+
+msgid "Enable password-based authentication for this user by setting a password."
+msgstr "Сырсөз коюу менен бул колдонуучуга сырсөз аркылуу кирүүнү иштетүү."
+
+msgid "Enter a valid username. This value may contain only unaccented lowercase a-z and uppercase A-Z letters, numbers, and @/./+/-/_ characters."
+msgstr "Туура колдонуучу атын киргизиңиз. Ал кичине a-z жана чоң A-Z латын тамгаларынан, сандардан жана @/./+/-/_ белгилеринен гана турушу мүмкүн."
+
+msgid "Ensure that the upper bound of the range is not greater than %(limit_value)s."
+msgstr "Диапазондун жогорку чеги %(limit_value)s ашпашы керек."
+
+msgid "Ensure that the lower bound of the range is not less than %(limit_value)s."
+msgstr "Диапазондун төмөнкү чеги %(limit_value)s кем болбошу керек."
+
+msgid "Successfully deleted %(count)d items."
+msgstr "%(count)d элемент өчүрүлдү."
+
+msgid "Delete selected %(verbose_name_plural)s"
+msgstr "Тандалган %(verbose_name_plural)s өчүрүү"
+
+msgid "Did not understand moving instruction."
+msgstr "Жылдыруу буйругу түшүнүксүз."
+
+msgid "Objects have disappeared, try again."
+msgstr "Объекттер жоголуп кетти, кайра аракет кылыңыз."
+
+msgid "No permission"
+msgstr "Укук жок"
+
+msgid "Database error: %s"
+msgstr "Маалымат базасынын катасы: %s"
+
+msgid "%s has been successfully moved."
+msgstr "%s жылдырылды."
+
+msgid "move node before node"
+msgstr "элементти башка элементтин алдына жылдыруу"
+
+msgid "move node to child position"
+msgstr "элементти ички абалга жылдыруу"
+
+msgid "move node after node"
+msgstr "элементти башка элементтен кийин жылдыруу"
+
+msgid "Collapse tree"
+msgstr "Даракты жыйноо"
+
+msgid "Expand tree"
+msgstr "Даракты жаюу"
+
+msgid "First child"
+msgstr "Биринчи ички элемент"
+
+msgid "Last child"
+msgstr "Акыркы ички элемент"
+
+msgid "Left sibling"
+msgstr "Сол жактагы кошуна"
+
+msgid "Right sibling"
+msgstr "Оң жактагы кошуна"
+
+msgid "Invalid parent"
+msgstr "Ата-элемент туура эмес"
+
+msgid "Cannot insert a node which has already been saved."
+msgstr "Сакталган элементти кайра кошууга болбойт."
+
+msgid "An invalid position was given: %s."
+msgstr "Туура эмес позиция берилди: %s."
+
+msgid "A node may not be made a sibling of itself."
+msgstr "Элемент өзүнө кошуна боло албайт."
+
+msgid "A node may not be made a child of itself."
+msgstr "Элемент өзүнө ички боло албайт."
+
+msgid "A node may not be made a child of any of its descendants."
+msgstr "Элемент өзүнүн урпагынын ичине кире албайт."
+
+msgid "A node may not be made a sibling of any of its descendants."
+msgstr "Элемент өзүнүн урпагына кошуна боло албайт."
+
+msgid "%(count)s %(name)s was changed successfully."
+msgid_plural "%(count)s %(name)s were changed successfully."
+msgstr[0] "%(count)s %(name)s өзгөртүлдү."
+
+msgid "Add child"
+msgstr "Ички элемент кошуу"
+
+msgid "Activate users"
+msgstr "Колдонуучуларды активдештирүү"
+
+msgid "Re-send activation emails"
+msgstr "Активдештирүү каттарын кайра жөнөтүү"
+
+msgid "E-mail"
+msgstr "E-mail"
+
+msgid "A user with that username already exists."
+msgstr "Мындай аттагы колдонуучу бар."
+
+msgid "I have read and agree to the Terms of Service"
+msgstr "Колдонуу эрежелерин окуп чыктым жана макулмун"
+
+msgid "You must agree to the terms to register"
+msgstr "Катталуу үчүн эрежелерге макул болушуңуз керек"
+
+msgid "This email address is already in use. Please supply a different email address."
+msgstr "Бул электрондук почта колдонулууда. Башка дарек киргизиңиз."
+
+msgid "Registration using free email addresses is prohibited. Please supply a different email address."
+msgstr "Акысыз почта даректери менен катталууга тыюу салынган. Башка дарек киргизиңиз."
+
+msgid "activation key"
+msgstr "активдештирүү ачкычы"
+
+msgid "registration profile"
+msgstr "катталуу картасы"
+
+msgid "registration profiles"
+msgstr "катталуу карталары"
+
+msgid "Activation Failure"
+msgstr "Активдештирүү катасы"
+
+msgid "Account activation failed."
+msgstr "Аккаунтту активдештирүү ишке ашкан жок."
+
+msgid "Account Activated"
+msgstr "Аккаунт активдештирилди"
+
+msgid "Your account is now activated."
+msgstr "Аккаунтуңуз активдештирилди."
+
+msgid "You can log in."
+msgstr "Кире аласыз."
+
+msgid "Once a site administrator activates your account you can login."
+msgstr "Сайттын администратору аккаунтуңузду активдештиргенден кийин кире аласыз."
+
+msgid "registration"
+msgstr "катталуу"
+
+msgid "Account activation on"
+msgstr "Аккаунтту активдештирүү:"
+
+msgid "Approval Failure"
+msgstr "Ырастоо катасы"
+
+msgid "Account Approval failed."
+msgstr "Аккаунтту ырастоо ишке ашкан жок."
+
+msgid "Account Approved"
+msgstr "Аккаунт ырасталды"
+
+msgid "The user's account is now approved."
+msgstr "Колдонуучунун аккаунту ырасталды."
+
+msgid "admin approval"
+msgstr "администратор ырастаган"
+
+msgid "log in."
+msgstr "кирүү."
+
+msgid "click here"
+msgstr "бул жерди басыңыз"
+
+msgid "Account approval on"
+msgstr "Аккаунтту ырастоо:"
+
+msgid "Forgot your password?"
+msgstr "Сырсөздү унуттуңузбу?"
+
+msgid "Reset it"
+msgstr "Калыбына келтирүү"
+
+msgid "Not a member?"
+msgstr "Аккаунтуңуз жокпу?"
+
+msgid "Logged out"
+msgstr "Чыктыңыз"
+
+msgid "Successfully logged out"
+msgstr "Аккаунттан чыктыңыз"
+
+msgid "Password changed"
+msgstr "Сырсөз өзгөртүлдү"
+
+msgid "Password successfully changed!"
+msgstr "Сырсөз өзгөртүлдү!"
+
+msgid "Password reset complete"
+msgstr "Сырсөз калыбына келтирилди"
+
+msgid "Your password has been reset!"
+msgstr "Сырсөзүңүз калыбына келтирилди!"
+
+msgid "You may now <a href=\"%(login_url)s\">log in</a>"
+msgstr "Эми <a href=\"%(login_url)s\">кире</a> аласыз"
+
+msgid "Confirm password reset"
+msgstr "Сырсөздү калыбына келтирүүнү ырастоо"
+
+msgid "Enter your new password below to reset your password:"
+msgstr "Жаңы сырсөздү киргизиңиз:"
+
+msgid "Password reset"
+msgstr "Сырсөздү калыбына келтирүү"
+
+msgid "Greetings"
+msgstr "Саламатсызбы"
+
+msgid "Your username, in case you've forgotten:"
+msgstr "Колдонуучу атыңыз, унутуп калсаңыз:"
+
+msgid "Best regards"
+msgstr "Урматтоо менен"
+
+msgid "Management"
+msgstr " "
+
+msgid "Registration is closed"
+msgstr "Катталуу жабык"
+
+msgid "Sorry, but registration is closed at this moment. Come back later."
+msgstr "Кечиресиз, азыр катталуу жабык. Кийинчерээк кайрылыңыз."
+
+msgid "Activation email sent"
+msgstr "Активдештирүү каты жөнөтүлдү"
+
+msgid "Please check your email to complete the registration process."
+msgstr "Катталууну бүтүрүү үчүн почтаңызды текшериңиз."
+
+msgid "Register for an account"
+msgstr "Аккаунт каттоо"
+
+msgid "Account Activation Resent"
+msgstr "Активдештирүү каты кайра жөнөтүлдү"
+
+msgid "Resend Activation Email"
+msgstr "Активдештирүү катын кайра жөнөтүү"
+
+msgid "Recover deleted %(name)s"
+msgstr "Өчүрүлгөн %(name)s калыбына келтирүү"
+
+msgid "Reverted to previous version, saved on %(datetime)s"
+msgstr "%(datetime)s сакталган мурунку версияга кайтарылды"
+
+msgid "The %(model)s \"%(name)s\" was reverted successfully. You may edit it again below."
+msgstr "%(model)s «%(name)s» мурунку версияга кайтарылды. Аны төмөндө кайра өзгөртө аласыз."
+
+msgid "Recover %s"
+msgstr "%s калыбына келтирүү"
+
+msgid "Revert %(name)s"
+msgstr "%(name)s мурунку версиясына кайтаруу"
+
+msgid "Add %(name)s"
+msgstr "%(name)s кошуу"
+
+msgid "Choose a date from the list below to revert to a previous version of this object."
+msgstr "Объекттин мурунку версиясына кайтуу үчүн тизмеден күндү тандаңыз."
+
+msgid "Date/time"
+msgstr "Күнү/убактысы"
+
+msgid "DATETIME_FORMAT"
+msgstr "d.m.Y H:i"
+
+msgid "This object doesn't have a change history. It probably wasn't added via this admin site."
+msgstr "Бул объекттин өзгөрүү тарыхы жок. Балким, ал администрация аркылуу кошулган эмес."
+
+msgid "Recover deleted %(verbose_name)s"
+msgstr "Өчүрүлгөн %(verbose_name)s калыбына келтирүү"
+
+msgid "Recover %(name)s"
+msgstr "%(name)s калыбына келтирүү"
+
+msgid "Press the save button below to recover this version of the object."
+msgstr "Объекттин бул версиясын калыбына келтирүү үчүн төмөндөгү «Сактоо» баскычын басыңыз."
+
+msgid "Choose a date from the list below to recover a deleted version of an object."
+msgstr "Өчүрүлгөн объекттин версиясын калыбына келтирүү үчүн тизмеден күндү тандаңыз."
+
+msgid "There are no deleted objects to recover."
+msgstr "Калыбына келтире турган өчүрүлгөн объект жок."
+
+msgid "History"
+msgstr "Тарых"
+
+msgid "Revert %(verbose_name)s"
+msgstr "%(verbose_name)s мурунку версиясына кайтаруу"
+
+msgid "Press the save button below to revert to this version of the object."
+msgstr "Объекттин бул версиясына кайтуу үчүн төмөндөгү «Сактоо» баскычын басыңыз."
+
+msgid "Site"
+msgstr "Сайт"
+
+msgid "Applications"
+msgstr "Тиркемелер"
+
+msgid "Administration"
+msgstr "Башкаруу"
+
+msgid "Menu options"
+msgstr "Меню жөндөөлөрү"
+
+msgid "Expand menu"
+msgstr "Менюну жаюу"
+
+msgid "Collapse menu"
+msgstr "Менюну жыйноо"
+
+msgid "Unpin menu"
+msgstr "Менюну бошотуу"
+
+msgid "Pin menu"
+msgstr "Менюну бекитүү"
+
+msgid "Добавление: %s"
+msgstr "Кошуу: %s"
+
+msgid "Изменение: %s"
+msgstr "Өзгөртүү: %s"
+
+msgid "Удаление: %s"
+msgstr "Өчүрүү: %s"
+
+msgid "Просмотр: %s"
+msgstr "Көрүү: %s"
+
+msgid "Панель управления"
+msgstr "Башкаруу панели"
+
+msgid "Password:"
+msgstr "Сырсөз:"
+
+msgid "Forgotten your password or username?"
+msgstr "Сырсөздү же колдонуучу атын унуттуңузбу?"
+
+msgid "You don't have permission to edit anything."
+msgstr "Сизде эч нерсени өзгөртүүгө укук жок."
+
+msgid "Recent Actions"
+msgstr "Акыркы аракеттер"
+
+msgid "My Actions"
+msgstr "Менин аракеттерим"
+
+msgid "Yes, I'm sure"
+msgstr "Ооба, ишенемин"
+
+msgid "Forgotten your password? Enter your email address below, and we'll email instructions for setting a new one."
+msgstr "Сырсөздү унуттуңузбу? Электрондук почтаңызды киргизиңиз, жаңысын коюу боюнча нускаманы жөнөтөбүз."
+
+msgid "Please enter your old password, for security's sake, and then enter your new password twice so we can verify you typed it in correctly."
+msgstr "Эски сырсөздү, андан кийин жаңысын эки жолу киргизиңиз, туура терилгенин текшеребиз."
+
+msgid "Password (again)"
+msgstr "Сырсөз (дагы бир жолу)"
+
+msgid "Type into this box to filter down the list."
+msgstr "Тизмени чыпкалоо үчүн бул жерге жазыңыз."
+
+msgid "Choose items and order by drag & drop."
+msgstr "Элементтерди тандап, сүйрөп иретке келтириңиз."
+
+msgid "Initial version."
+msgstr "Алгачкы версия."
+
+msgid "Could not load %(object_repr)s version - not found"
+msgstr "%(object_repr)s версиясын жүктөө мүмкүн болбоду: табылган жок"
+
+msgid "Could not save %(object_repr)s version - missing dependency."
+msgstr "%(object_repr)s версиясын сактоо мүмкүн болбоду: көз каранды объект жок."
+
+msgid "date created"
+msgstr "түзүлгөн күнү"
+
+msgid "revision"
+msgstr "ревизия"
+
+msgid "Could not load %(object_repr)s version - incompatible version data."
+msgstr "%(object_repr)s версиясын жүктөө мүмкүн болбоду: маалымат шайкеш эмес."
+
+msgid "Could not load %(object_repr)s version - unknown serializer %(format)s."
+msgstr "%(object_repr)s версиясын жүктөө мүмкүн болбоду: белгисиз формат %(format)s."
+
+msgid "version"
+msgstr "версия"
+
+msgid "versions"
+msgstr "версиялар"
+
+msgid "Reversion"
+msgstr "Өзгөртүүлөрдүн тарыхы"
+
+msgid "Move to first position"
+msgstr "Башына жылдыруу"
+
+msgid "Move to last position"
+msgstr "Аягына жылдыруу"
+
+msgid "URL"
+msgstr "Дарек"
+
+msgid "A paragraph after 1 blank line."
+msgstr "Бош саптан кийинки абзац."
+
+msgid "A paragraph."
+msgstr "Абзац."
+
+msgid "Horizontal Rule"
+msgstr "Горизонталдык сызык"
+
+msgid "Inline code"
+msgstr "Саптагы код"
+
+msgid "with backticks"
+msgstr "тескери тырмакчада"
+
+msgid "with tab / 4 spaces"
+msgstr "табуляция же 4 боштук менен"
+
+msgid "Strikethrough"
+msgstr "Сызылган"
+
+msgid "Heading 3"
+msgstr "Аталыш 3"
+
+msgid "Heading 4"
+msgstr "Аталыш 4"
+
+msgid "Blockquote"
+msgstr "Цитата"
+
+msgid "One"
+msgstr "Бир"
+
+msgid "Two"
+msgstr "Эки"
+
+msgid "Three"
+msgstr "Үч"
+
+msgid "Python Social Auth"
+msgstr "Социалдык тармактар аркылуу кирүү"
+
+msgid "user social auth"
+msgstr "социалдык тармак аркылуу кирүү"
+
+msgid "user social auths"
+msgstr "социалдык тармактар аркылуу кирүүлөр"
+
+msgid "nonce"
+msgstr "бир жолку код"
+
+msgid "nonces"
+msgstr "бир жолку коддор"
+
+msgid "association"
+msgstr "байланыш"
+
+msgid "associations"
+msgstr "байланыштар"
+
+msgid "codes"
+msgstr "коддор"
+
+msgid "partials"
+msgstr "бүтпөгөн кирүүлөр"
+
+msgid "impersonation log"
+msgstr "атынан кирүү"
+
+msgid "impersonation logs"
+msgstr "атынан кирүүлөр"
+
+msgid "supervised registration profile"
+msgstr "текшерүү менен катталуу"
+
+msgid "supervised registration profiles"
+msgstr "текшерүү менен катталуулар"
+
+msgid "uid"
+msgstr "идентификатор"
+
+msgid "extra data"
+msgstr "кошумча маалымат"
+
+msgid "server url"
+msgstr "сервердин дареги"
+
+msgid "timestamp"
+msgstr "убакыт"
+
+msgid "salt"
+msgstr "туз"
+
+msgid "handle"
+msgstr "дескриптор"
+
+msgid "secret"
+msgstr "сыр"
+
+msgid "issued"
+msgstr "берилди"
+
+msgid "lifetime"
+msgstr "мөөнөтү"
+
+msgid "assoc type"
+msgstr "байланыштын түрү"
+
+msgid "verified"
+msgstr "ырасталды"
+
+msgid "token"
+msgstr "токен"
+
+msgid "next step"
+msgstr "кийинки кадам"
+
+msgid "backend"
+msgstr "кирүү жолу"
+
+msgid "data"
+msgstr "маалымат"
+
+msgid "impersonator"
+msgstr "ким кирди"
+
+msgid "impersonating"
+msgstr "кимдин атынан"
+
+msgid "session key"
+msgstr "сессиянын ачкычы"
+
+msgid "session started at"
+msgstr "сессиянын башталышы"
+
+msgid "session ended at"
+msgstr "сессиянын аягы"
+
+msgid "session state"
+msgstr "сессиянын абалы"
+
+msgid "Incomplete"
+msgstr "Бүтө элек"
+
+msgid "Complete"
+msgstr "Бүттү"
+
+msgid "activated"
+msgstr "активдештирилди"
+
+msgid "registrationprofile ptr"
+msgstr "катталуу карточкасы"
+
+msgid "object id"
+msgstr "объекттин ID"
+
+msgid "content type"
+msgstr "мазмундун түрү"
+
+msgid "db"
+msgstr "маалымат базасы"
+
+msgid "format"
+msgstr "формат"
+
+msgid "serialized data"
+msgstr "сакталган маалымат"
+
+msgid "object repr"
+msgstr "объект (текст)"
+
+msgid "problem code alias"
+msgstr "маселенин башка коду"
+
+msgid "problem code aliases"
+msgstr "маселелердин башка коддору"
+
+msgid "runtime versions"
+msgstr "чөйрөлөрдүн версиялары"
+
+msgid "Client ID"
+msgstr "Кардардын идентификатору"
+
+msgid "Client secret"
+msgstr "Кардардын сыры"
+
+msgid "Google Gemini API key"
+msgstr "Google Gemini API ачкычы"
+
+msgid "Groq API key"
+msgstr "Groq API ачкычы"
+
+msgid "Impersonation"
+msgstr "Колдонуучунун атынан кирүү"
+
+msgid "linked item"
+msgstr "байланышкан объект"
+
+msgid "Scheduling"
+msgstr "Убакыт графиги"
+
+msgid "Details"
+msgstr "Толук маалымат"
+
+msgid "Format"
+msgstr "Формат"
+
+msgid "Access"
+msgstr "Жеткиликтүүлүк"
+
+msgid "Justice"
+msgstr "Калыстар"
+
+msgid "Social Media"
+msgstr "Социалдык тармактар"
+
+msgid "Limits"
+msgstr "Чектөөлөр"
+
+msgid "Comment body"
+msgstr "Комментарийдин тексти"
+
+msgid "IOI"
+msgstr "IOI"
+
+msgid "Any judge"
+msgstr "Каалаган текшерүү сервери"
+
+msgid "Rate all users who joined."
+msgstr "Катышкандардын баарынын рейтингин эсептөө."
+
+msgid "Live"
+msgstr "Түз эфир"
+
+msgid "Participation"
+msgstr "Катышуу"
+
+msgid "Issue description"
+msgstr "Көйгөйдүн сүрөттөлүшү"
+
+msgid "Tickets - Page %(number)d of %(total)d"
+msgstr "Тикеттер — %(total)d беттин %(number)d-бети"
+
+msgid "Hello, %(username)s."
+msgstr "Салам, %(username)s."
+
+msgid "List"
+msgstr "Тизме"
+
+msgid "Calendar"
+msgstr "Календарь"
+
+msgid "Show organizations"
+msgstr "Уюмдарды көрсөтүү"
+
+msgid "Update preview"
+msgstr "Алдын ала көрүүнү жаңыртуу"
+
+msgid "Remember to use this editorial **only** when stuck, and **not to copy-paste code from it**. Please be respectful to the problem author and editorialist."
+msgstr "Бул талдоону **тыгылып калганда гана** колдонуңуз жана **андан кодду көчүрбөңүз**. Маселенин жана талдоонун авторлорун урматтаңыз."
+
+msgid "Submitting an official solution before solving the problem yourself is a bannable offence."
+msgstr "Маселени өзүңүз чыгара электе расмий чечимди жөнөтүү эрежени бузуу болуп саналат жана бөгөттөлүүгө алып келет."
+
+msgid "Filter by type..."
+msgstr "Түрү боюнча чыпкалоо..."
+
+msgid "AC %%"
+msgstr "AC %%"
+
+msgid "Judge:"
+msgid_plural "Judges:"
+msgstr[0] "Текшерүү сервери:"
+
+msgid "none available"
+msgstr "жок"
+
+msgid "Show problem types"
+msgstr "Маселелердин категорияларын көрсөтүү"
+
+msgid "Point range"
+msgstr "Упайлардын диапазону"
+
+msgid "Your source code must contain at most 65536 characters."
+msgstr "Баштапкы код 65536 белгиден ашпашы керек."
+
+msgid "Warning!"
+msgstr "Көңүл буруңуз!"
+
+msgid "Send Reset Email"
+msgstr "Сырсөздү калыбына келтирүү катын жөнөтүү"
+
+msgid "We've emailed you instructions for setting your password. You should be receiving them shortly."
+msgstr "Сырсөз коюу боюнча нускаманы почтаңызга жөнөттүк. Жакын арада аласыз."
+
+msgid "If you don't receive an email, please make sure you've entered the address you registered with, and check your spam folder."
+msgstr "Кат келбесе, катталган дарегиңизди туура киргизгениңизди текшерип, «Спам» папкасын караңыз."
+
+msgid "Forgot your password on the %(site_name)s? Don't worry!"
+msgstr "%(site_name)s сайтындагы сырсөздү унуттуңузбу? Кабатыр болбоңуз!"
+
+msgid "See you soon! If you have problems resetting your password, feel free to shoot us an email at %(email)s."
+msgstr "Жакында көрүшөбүз! Сырсөздү калыбына келтирүүдө көйгөй чыкса, %(email)s дарегине жазыңыз."
+
+msgid "You're receiving this email because you requested a password reset for your user account at %(site_name)s."
+msgstr "Бул кат сизге %(site_name)s сайтындагы аккаунтуңуздун сырсөзүн калыбына келтирүүнү сурагандыктан келди."
+
+msgid "Please go to the following page and choose a new password:"
+msgstr "Төмөнкү шилтемеге өтүп, жаңы сырсөз тандаңыз:"
+
+msgid "Thanks for using our site!"
+msgstr "Биздин сайтты колдонгонуңуз үчүн рахмат!"
+
+msgid "The %(site_name)s team"
+msgstr "%(site_name)s командасы"
+
+msgid "Password reset on %(site_name)s"
+msgstr "%(site_name)s сайтында сырсөздү калыбына келтирүү"
+
+msgid "Below is a list of one-time use scratch codes."
+msgstr "Төмөндө бир жолку запастык коддордун тизмеси."
+
+msgid "These codes can only be used once and are for emergency use."
+msgstr "Бул коддор бир гана жолу жана өзгөчө учурда гана колдонулат."
+
+msgid "You can use these codes to login to your account or disable two-factor authentication."
+msgstr "Бул коддор менен аккаунтка кире аласыз же эки факторлуу аутентификацияны өчүрө аласыз."
+
+msgid "If you ever need more scratch codes, you can regenerate them on the edit profile tab."
+msgstr "Жаңы запастык коддор керек болсо, профилди түзөтүү бетинде кайра түзө аласыз."
+
+msgid "Please write these down and keep them in a secure location."
+msgstr "Бул коддорду жазып алып, коопсуз жерде сактаңыз."
+
+msgid "These codes will never be shown again after you enable two-factor authentication."
+msgstr "Эки факторлуу аутентификацияны иштеткенден кийин бул коддор кайра көрсөтүлбөйт."
+
+msgid "Versions"
+msgstr "Версиялар"
+
+msgid "Filter submissions"
+msgstr "Жөнөтүүлөрдү чыпкалоо"
+
+msgid "Total:"
+msgstr "Бардыгы:"
+
+msgid "Case #%(case)s"
+msgstr "Тест #%(case)s"
+
+msgid "view"
+msgstr "көрүү"
+
+msgid "rejudge"
+msgstr "кайра текшерүү"
+
+msgid "This submission has been locked, and cannot be rejudged."
+msgstr "Бул жөнөтүү бөгөттөлгөн, аны кайра текшерүүгө болбойт."
+
+msgid "locked"
+msgstr "бөгөттөлгөн"
+
+msgid "admin"
+msgstr "админ"
+
+msgid "Maximum single-case runtime:"
+msgstr "Бир тесттеги эң көп убакыт:"
+
+msgid "Thanks for opening a ticket!"
+msgstr "Тикет ачканыңыз үчүн рахмат!"
+
+msgid "Please keep in mind that this form is for reporting issues with a problem statement, and not for asking for help. If you require assistance on solving a problem, ask in the comments instead."
+msgstr "Эске алыңыз: бул форма маселенин шартындагы каталар жөнүндө кабарлоо үчүн, жардам суроо үчүн эмес. Маселени чыгарууда жардам керек болсо, комментарийлерде сураңыз."
+
+msgid "Self-description:"
+msgstr "Өзүм жөнүндө:"
+
+msgid "Select your closest major city"
+msgstr "Жакынкы чоң шаарды тандаңыз"
+
+msgid "Time zone:"
+msgstr "Убакыт алкагы:"
+
+msgid "Language:"
+msgstr "Тил:"
+
+msgid "Site theme:"
+msgstr "Сайттын темасы:"
+
+msgid "Editor theme:"
+msgstr "Редактордун темасы:"
+
+msgid "Math engine:"
+msgstr "Математиканы көрсөтүү жолу:"
+
+msgid "Affiliated organizations:"
+msgstr "Уюмдар:"
+
+msgid "Change your avatar"
+msgstr "Аватарды өзгөртүү"
+
+msgid "Change your password"
+msgstr "Сырсөздү өзгөртүү"
+
+msgid "API token:"
+msgstr "API токени:"
+
+msgid "Two-factor authentication is enabled:"
+msgstr "Эки факторлуу аутентификация күйгүзүлгөн:"
+
+msgid "Scratch codes:"
+msgstr "Запастык коддор:"
+
+msgid "If you ever need more scratch codes, you can regenerate them here."
+msgstr "Жаңы запастык коддор керек болсо, бул жерден кайра түзө аласыз."
+
+msgid "Two-factor Authentication is disabled:"
+msgstr "Эки факторлуу аутентификация өчүк:"
+
+msgid "Security keys:"
+msgstr "Коопсуздук ачкычтары:"
+
+msgid "Enter a name for this key"
+msgstr "Бул ачкычтын атын киргизиңиз"
+
+msgid "User-script:"
+msgstr "Колдонуучу скрипти:"
+
+msgid "weighted %(percent)s (%(pp)spp)"
+msgstr "%(percent)s салмак менен (%(pp)spp)"
+
+msgid "Once your data is ready, you will find a download link on this page."
+msgstr "Маалымат даяр болгондо, бул бетте жүктөп алуу шилтемеси пайда болот."
+
+msgid "You have not shared any information."
+msgstr "Сиз эч кандай маалымат көрсөткөн жоксуз."
+
+msgid "This user has not shared any information."
+msgstr "Бул колдонуучу эч кандай маалымат көрсөткөн жок."
+
+msgid "Tues"
+msgstr "Шй"
+
+msgid "Thurs"
+msgstr "Бш"
+
+msgid "%(counter)s problem solved"
+msgid_plural "%(counter)s problems solved"
+msgstr[0] "%(counter)s маселе чыгарылды"
+
+msgid "Rank by points:"
+msgstr "Упай боюнча орду:"
+
+msgid "Total points:"
+msgstr "Жалпы упай:"
+
+msgid "%(counter)s contest written"
+msgid_plural "%(counter)s contests written"
+msgstr[0] "%(counter)s мелдешке катышты"
+
+msgid "Rank by rating:"
+msgstr "Рейтинг боюнча орду:"
+
+msgid "Rating:"
+msgstr "Рейтинг:"
+
+msgid "Min. rating:"
+msgstr "Эң төмөнкү рейтинг:"
+
+msgid "Max rating:"
+msgstr "Эң жогорку рейтинг:"
+
+msgid "Points breakdown"
+msgstr "Упайлардын бөлүштүрүлүшү"
+
+msgid "Load more..."
+msgstr "Дагы жүктөө..."
+
+msgid "This user has not yet solved any problems."
+msgstr "Бул колдонуучу азырынча бир да маселе чыгара элек."
+
+msgid "%(group)s (%(val)s points)"
+msgstr "%(group)s (%(val)s упай)"
+
+msgid "%(points)s / %(total)s"
+msgstr "%(points)s / %(total)s"
+
+msgid "Admin User"
+msgstr "Администратор"
+
+msgid "Admin Profile"
+msgstr "Администратордун профили"
+
+msgid "No account yet?"
+msgstr "Аккаунтуңуз жокпу?"

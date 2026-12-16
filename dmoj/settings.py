@@ -190,10 +190,10 @@ else:
 
     WPADMIN = {
         'admin': {
-            'title': 'DMOJ Admin',
+            'title': _('Администрирование сайта'),
             'menu': {
                 'top': 'wpadmin.menu.menus.BasicTopMenu',
-                'left': 'wpadmin.menu.custom.CustomModelLeftMenuWithDashboard',
+                'left': 'judge.admin_menu.LeftMenu',
             },
             'custom_menu': [
                 ('judge.SiteTheme', 'fa-paint-brush'),

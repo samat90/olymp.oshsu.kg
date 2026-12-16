@@ -74,3 +74,83 @@ msgstr[0] "%(year)d-жылы %(cnt)d жөнөтүү"
 msgid "%(cnt)d submission on %(date)s"
 msgid_plural "%(cnt)d submissions on %(date)s"
 msgstr[0] "%(date)s: %(cnt)d жөнөтүү"
+
+msgid "Choose %s by selecting them and then select the \"Choose\" arrow button."
+msgstr "%s тандоо үчүн аларды белгилеп, «Тандоо» жебесин басыңыз."
+
+msgid "Choose all %s"
+msgstr "Бардык %s тандоо"
+
+msgid "Choose selected %s"
+msgstr "Белгиленген %s тандоо"
+
+msgid "Remove selected %s"
+msgstr "Белгиленген %s алып салуу"
+
+msgid "Remove %s by selecting them and then select the \"Remove\" arrow button."
+msgstr "%s алып салуу үчүн аларды белгилеп, «Алып салуу» жебесин басыңыз."
+
+msgid "Type into this box to filter down the list of selected %s."
+msgstr "Тандалган %s тизмесин чыпкалоо үчүн бул талаага жазыңыз."
+
+msgid "(click to clear)"
+msgstr "(тазалоо үчүн басыңыз)"
+
+msgid "Remove all %s"
+msgstr "Бардык %s алып салуу"
+
+msgid "%s selected option not visible"
+msgid_plural "%s selected options not visible"
+msgstr[0] "%s тандалган элемент көрүнбөйт"
+
+msgid "Sunday"
+msgstr "Жекшемби"
+
+msgid "Monday"
+msgstr "Дүйшөмбү"
+
+msgid "Tuesday"
+msgstr "Шейшемби"
+
+msgid "Wednesday"
+msgstr "Шаршемби"
+
+msgid "Thursday"
+msgstr "Бейшемби"
+
+msgid "Friday"
+msgstr "Жума"
+
+msgid "Saturday"
+msgstr "Ишемби"
+
+msgctxt "abbrev. day Sunday"
+msgid "Sun"
+msgstr "Жш"
+
+msgctxt "abbrev. day Monday"
+msgid "Mon"
+msgstr "Дш"
+
+msgctxt "abbrev. day Tuesday"
+msgid "Tue"
+msgstr "Шш"
+
+msgctxt "abbrev. day Wednesday"
+msgid "Wed"
+msgstr "Шр"
+
+msgctxt "abbrev. day Thursday"
+msgid "Thur"
+msgstr "Бш"
+
+msgctxt "abbrev. day Friday"
+msgid "Fri"
+msgstr "Жм"
+
+msgctxt "abbrev. day Saturday"
+msgid "Sat"
+msgstr "Иш"
+
+msgid "past year"
+msgstr "акыркы жыл"
