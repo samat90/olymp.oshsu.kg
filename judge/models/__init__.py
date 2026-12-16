@@ -10,7 +10,7 @@ from judge.models.course import Course, CourseAttempt, CourseBlock, CourseCommen
 from judge.models.course_ai import AIUsage, CourseAIJob
 from judge.models.games import PyLandProgress, PyLandProject
 from judge.models.hints import HintView, ProblemHint
-from judge.models.interface import BlogPost, MiscConfig, NavigationBar, validate_regex
+from judge.models.interface import BlogPost, MiscConfig, NavigationBar, SiteTheme, validate_regex
 from judge.models.problem import LanguageLimit, License, Problem, ProblemCodeAlias, ProblemClarification, \
     ProblemGroup, ProblemPointsVote, ProblemTranslation, ProblemType, Solution, SubmissionSourceAccess, \
     TranslatedProblemQuerySet

@@ -14577,3 +14577,33 @@ msgstr "This is a co-author of the course."
 
 msgid "8 А или ПИ-1-24"
 msgstr "8 A or CS-1-24"
+
+msgid "Снег"
+msgstr "Snow"
+
+msgid "По датам каждый год"
+msgstr "By dates every year"
+
+msgid "Всегда включена"
+msgstr "Always on"
+
+msgid "Новогодняя тема"
+msgstr "New Year theme"
+
+msgid "С (день)"
+msgstr "From (day)"
+
+msgid "С (месяц)"
+msgstr "From (month)"
+
+msgid "По (день)"
+msgstr "Until (day)"
+
+msgid "По (месяц)"
+msgstr "Until (month)"
+
+msgid "Тема сайта"
+msgstr "Site theme"
+
+msgid "В этом месяце нет такого дня."
+msgstr "This month has no such day."

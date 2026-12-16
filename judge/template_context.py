@@ -180,3 +180,8 @@ def notifications(request):
 def anticheat(request):
     from judge.views.anticheat import anticheat_state
     return {'anticheat_config': partial(anticheat_state, request)}
+
+
+def new_year(request):
+    from judge.utils.new_year import state
+    return {'NEW_YEAR': state(request)}

@@ -10,7 +10,7 @@ from mptt.models import MPTTModel
 
 from judge.models.profile import Profile
 
-__all__ = ['MiscConfig', 'validate_regex', 'NavigationBar', 'BlogPost']
+__all__ = ['MiscConfig', 'SiteTheme', 'validate_regex', 'NavigationBar', 'BlogPost']
 
 
 class MiscConfig(models.Model):
@@ -23,6 +23,42 @@ class MiscConfig(models.Model):
     class Meta:
         verbose_name = _('configuration item')
         verbose_name_plural = _('miscellaneous configuration')
+
+
+MONTHS = [(i, i) for i in range(1, 13)]
+DAYS = [(i, i) for i in range(1, 32)]
+DAYS_IN_MONTH = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+
+class SiteTheme(models.Model):
+    """The New Year decorations (judge/utils/new_year.py): by dates every year, always on or off. One row."""
+    AUTO, ON, OFF = 'auto', 'on', 'off'
+    MODES = ((AUTO, _('По датам каждый год')), (ON, _('Всегда включена')), (OFF, _('Выключена')))
+
+    mode = models.CharField(max_length=4, choices=MODES, default=AUTO, verbose_name=_('Новогодняя тема'))
+    start_day = models.PositiveSmallIntegerField(choices=DAYS, default=15, verbose_name=_('С (день)'))
+    start_month = models.PositiveSmallIntegerField(choices=MONTHS, default=12, verbose_name=_('С (месяц)'))
+    end_day = models.PositiveSmallIntegerField(choices=DAYS, default=10, verbose_name=_('По (день)'))
+    end_month = models.PositiveSmallIntegerField(choices=MONTHS, default=1, verbose_name=_('По (месяц)'))
+
+    class Meta:
+        verbose_name = _('Тема сайта')
+        verbose_name_plural = _('Тема сайта')
+
+    def __str__(self):
+        return '%s: %02d.%02d–%02d.%02d' % (self.get_mode_display(), self.start_day, self.start_month,
+                                            self.end_day, self.end_month)
+
+    def clean(self):
+        for day, month, field in ((self.start_day, self.start_month, 'start_day'),
+                                  (self.end_day, self.end_month, 'end_day')):
+            if day and month and day > DAYS_IN_MONTH[month - 1]:
+                raise ValidationError({field: _('В этом месяце нет такого дня.')})
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        from judge.utils.new_year import forget
+        forget()
 
 
 def validate_regex(regex):

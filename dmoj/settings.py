@@ -292,6 +292,7 @@ else:
                 },
                 ('flatpages.FlatPage', 'fa-file-text-o'),
                 ('judge.MiscConfig', 'fa-question-circle'),
+                ('judge.SiteTheme', 'fa-snowflake-o'),
             ],
             'dashboard': {
                 'breadcrumbs': True,
@@ -407,6 +408,7 @@ TEMPLATES = [
                 'judge.template_context.anticheat',
                 'judge.template_context.notifications',
                 'judge.template_context.teacher_request_news',
+                'judge.template_context.new_year',
                 'social_django.context_processors.backends',
                 'social_django.context_processors.login_redirect',
             ],

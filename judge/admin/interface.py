@@ -11,7 +11,7 @@ from mptt.admin import DraggableMPTTAdmin
 from reversion.admin import VersionAdmin
 
 from judge.dblock import LockModel
-from judge.models import BlogPost, MiscConfig, NavigationBar
+from judge.models import BlogPost, MiscConfig, NavigationBar, SiteTheme
 from judge.utils.site_secrets import AI_KEYS
 from judge.widgets import AdminHeavySelect2MultipleWidget, AdminHeavySelect2Widget, AdminMartorWidget
 
@@ -186,3 +186,22 @@ class MiscConfigAdmin(admin.ModelAdmin):
     form = MiscConfigForm
     list_display = ('key', 'value')
     search_fields = ('key',)
+
+
+class SiteThemeAdmin(admin.ModelAdmin):
+    fields = ('mode', ('start_day', 'start_month'), ('end_day', 'end_month'))
+    list_display = ('__str__',)
+
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and not SiteTheme.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        # One row: open it at once.
+        from django.shortcuts import redirect
+        theme = SiteTheme.objects.first()
+        if theme is not None and self.has_view_or_change_permission(request, theme):
+            return redirect('admin:judge_sitetheme_change', theme.pk)
+        return super().changelist_view(request, extra_context)

@@ -9,7 +9,7 @@ from judge.admin.course import CourseAdmin, CourseBlockAdmin, CourseCommentAdmin
     CourseLessonAdmin, CourseMaterialAdmin, CourseQuestionAdmin, CourseReviewAdmin, CourseWorkAdmin
 from judge.admin.games import PyLandProgressAdmin, PyLandProjectAdmin
 from judge.admin.interface import BlogPostAdmin, FlatPageAdmin, LicenseAdmin, LogEntryAdmin, MiscConfigAdmin, \
-    NavigationBarAdmin
+    NavigationBarAdmin, SiteThemeAdmin
 from judge.admin.organization import ClassAdmin, InstitutionRequestAdmin, OrganizationAdmin, OrganizationRequestAdmin
 from judge.admin.problem import ProblemAdmin, ProblemPointsVoteAdmin
 from judge.admin.profile import ProfileAdmin, UserAdmin
@@ -33,7 +33,7 @@ from judge.admin.ticket import TicketAdmin
 from judge.admin.workspace import TypingResultAdmin, WorkspaceFileAdmin
 from judge.models import BlogPost, Class, Comment, CommentLock, Contest, ContestParticipation, \
     ContestTag, Course, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, CourseQuestion, CourseReview, \
-    CourseWork, GameSession, Judge, Language, License, MiscConfig, NavigationBar, Organization, \
+    CourseWork, GameSession, Judge, Language, License, MiscConfig, NavigationBar, Organization, SiteTheme, \
     OrganizationRequest, Problem, ProblemGroup, ProblemPointsVote, ProblemType, Profile, Quiz, QuizReport, \
     Submission, Ticket, TypingResult, WorkspaceFile
 from judge.models import DailyActivity, DailyProblem, Deck, StudyGroup, UserAchievement
@@ -61,6 +61,7 @@ admin.site.register(Language, LanguageAdmin)
 admin.site.register(License, LicenseAdmin)
 admin.site.register(LogEntry, LogEntryAdmin)
 admin.site.register(MiscConfig, MiscConfigAdmin)
+admin.site.register(SiteTheme, SiteThemeAdmin)
 admin.site.register(NavigationBar, NavigationBarAdmin)
 admin.site.register(Class, ClassAdmin)
 admin.site.register(Organization, OrganizationAdmin)
