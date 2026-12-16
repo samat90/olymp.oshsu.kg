@@ -15530,3 +15530,6 @@ msgstr "Can view %s"
 
 msgid "Панель управления"
 msgstr "Dashboard"
+
+msgid "Закреплено"
+msgstr "Pinned"

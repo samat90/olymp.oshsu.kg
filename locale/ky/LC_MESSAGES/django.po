@@ -17952,3 +17952,6 @@ msgstr "ноябрь"
 
 msgid "December"
 msgstr "декабрь"
+
+msgid "Закреплено"
+msgstr "Бекитилген"
