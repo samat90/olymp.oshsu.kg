@@ -76,6 +76,8 @@ jobs:
         run: node scripts/dev/test_exam_take.js
       - name: Language of a run right after switching it in the compiler
         run: node scripts/dev/test_compiler_language.js
+      - name: Capital first letters in name fields
+        run: node scripts/dev/test_name_case.js
       - name: Django system check
         run: python manage.py check
       - name: Every model change has a migration

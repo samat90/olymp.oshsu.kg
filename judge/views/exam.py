@@ -29,7 +29,7 @@ from judge.models import (AICheckAllowance, AICheckUsage, AIKey, Exam, ExamAnswe
                           Quiz, QuizQuestion)
 from judge.models.exam import CODE_LENGTH, is_exam_code, new_exam_code, new_exam_key
 from judge.models.interface import MiscConfig
-from judge.utils import course_logic, exam_ai, exams, feedback
+from judge.utils import course_logic, exam_ai, exams, feedback, person_name
 from judge.utils.excel import safe_cell
 from judge.utils.exams import ExamError
 from judge.utils.notifications import notify
@@ -1113,6 +1113,7 @@ def go(request, code):
             name = group = ''
         elif len(name) < 3:
             return redirect(back + '?error=' + _('Укажите фамилию и имя'))
+        name = person_name.normalize(name)
         if not token:
             token = secrets.token_urlsafe(18)
             new_guest = True

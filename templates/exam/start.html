@@ -43,7 +43,7 @@
                 {% elif not request.user.is_authenticated %}
                     <div class="ex-field">
                         <label for="g-name">{{ _('Фамилия и имя') }}</label>
-                        <input type="text" id="g-name" name="name" maxlength="120" required minlength="3" autocomplete="name">
+                        <input type="text" id="g-name" name="name" maxlength="120" required minlength="3" autocomplete="name" data-name-case>
                     </div>
                     <div class="ex-field">
                         <label for="g-group">{{ _('Группа или класс') }}</label>

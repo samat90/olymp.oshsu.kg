@@ -3,6 +3,7 @@ import os
 from typing import Optional
 
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.cache.utils import make_template_fragment_key
 from django.db.models.signals import post_delete, post_save, pre_save
@@ -10,7 +11,8 @@ from django.dispatch import receiver
 
 from .caching import finished_submission
 from .models import BlogPost, Comment, Contest, ContestProblem, ContestSubmission, EFFECTIVE_MATH_ENGINES, Judge, \
-    Language, License, MiscConfig, Organization, Problem, Profile, Submission, WebAuthnCredential
+    Language, License, MiscConfig, Organization, Problem, Profile, Submission, TeacherRequest, WebAuthnCredential
+from .utils import person_name
 from .utils.institution_search import forget_institutions
 from .utils.languages import LEGACY_LANGUAGES
 from .utils.statement_pdf import delete_file as delete_statement_pdf
@@ -29,6 +31,19 @@ def unlink_if_exists(file):
     except OSError as e:
         if e.errno != errno.ENOENT:
             raise
+
+
+@receiver(pre_save, sender=User)
+def user_name_case(sender, instance, **kwargs):
+    """Every way a name is saved (profile, course, test, admin, import, social login) gets capital first letters."""
+    instance.first_name = person_name.normalize(instance.first_name)
+    instance.last_name = person_name.normalize(instance.last_name)
+
+
+@receiver(pre_save, sender=TeacherRequest)
+def teacher_request_name_case(sender, instance, **kwargs):
+    for field in ('last_name', 'first_name', 'middle_name'):
+        setattr(instance, field, person_name.normalize(getattr(instance, field)))
 
 
 @receiver(pre_save, sender=Problem)
