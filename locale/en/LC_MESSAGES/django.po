@@ -1790,11 +1790,11 @@ msgstr ""
 
 #: judge/models/problem.py:501
 msgid "Change is_public field"
-msgstr ""
+msgstr "Change problem visibility"
 
 #: judge/models/problem.py:502
 msgid "Change is_manually_managed field"
-msgstr ""
+msgstr "Change manual management of problems"
 
 #: judge/models/problem.py:503
 msgid "See organization-private problems"

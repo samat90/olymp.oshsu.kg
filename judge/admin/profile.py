@@ -1,5 +1,5 @@
 from django.contrib import admin, messages
-from django.contrib.auth.admin import UserAdmin as OldUserAdmin
+from django.contrib.auth.admin import GroupAdmin as OldGroupAdmin, UserAdmin as OldUserAdmin
 from django.contrib.auth.forms import UserChangeForm
 from django.core.exceptions import PermissionDenied
 from django.forms import BooleanField, CheckboxSelectMultiple, ModelForm, MultipleChoiceField
@@ -8,6 +8,7 @@ from django.utils.html import format_html
 from django.utils.translation import gettext, gettext_lazy as _, ngettext
 from reversion.admin import VersionAdmin
 
+from judge.i18n_thirdparty import live_permissions
 from judge.models import IMPLICIT_RIGHTS, Profile, TEACHER_RIGHTS, WebAuthnCredential
 from judge.utils import profile_card
 from judge.utils.views import NoBatchDeleteMixin
@@ -255,6 +256,14 @@ class UserForm(UserChangeForm):
         self.fields['rights'].initial = rights_initial(profile)
 
 
+class GroupAdmin(OldGroupAdmin):
+    def formfield_for_manytomany(self, db_field, request=None, **kwargs):
+        field = super().formfield_for_manytomany(db_field, request, **kwargs)
+        if db_field.name == 'permissions':
+            field.queryset = live_permissions(field.queryset)
+        return field
+
+
 class UserAdmin(OldUserAdmin):
     form = UserForm
     fieldsets = ((_('Роль на сайте'), {'fields': ('is_teacher', 'rights')}),) + tuple(OldUserAdmin.fieldsets)
@@ -265,6 +274,12 @@ class UserAdmin(OldUserAdmin):
 
     # Rights that only a superuser may hand out; otherwise a staff member could raise their own.
     SUPERUSER_ONLY = ('is_superuser', 'is_staff', 'groups', 'user_permissions')
+
+    def formfield_for_manytomany(self, db_field, request=None, **kwargs):
+        field = super().formfield_for_manytomany(db_field, request, **kwargs)
+        if db_field.name == 'user_permissions':
+            field.queryset = live_permissions(field.queryset)
+        return field
 
     def get_readonly_fields(self, request, obj=None):
         fields = tuple(super().get_readonly_fields(request, obj))

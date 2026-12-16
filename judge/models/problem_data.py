@@ -47,6 +47,10 @@ class ProblemData(models.Model):
     checker_args = models.TextField(verbose_name=_('checker arguments'), blank=True,
                                     help_text=_('Checker arguments as a JSON object.'))
 
+    class Meta:
+        verbose_name = _('problem data')
+        verbose_name_plural = _('problem data')
+
     __original_zipfile = None
 
     def __init__(self, *args, **kwargs):
@@ -96,3 +100,7 @@ class ProblemTestCase(models.Model):
                                     help_text=_('checker arguments as a JSON object'))
     batch_dependencies = models.TextField(verbose_name=_('batch dependencies'), blank=True,
                                           help_text=_('batch dependencies as a comma-separated list of integers'))
+
+    class Meta:
+        verbose_name = _('problem test case')
+        verbose_name_plural = _('problem test cases')

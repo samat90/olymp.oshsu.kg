@@ -29,7 +29,10 @@ def _default_str(self):
 def translate_names():
     translate_permissions()
     # Our models without their own text were shown as "Ticket object (1)", always in English.
-    for model in apps.get_app_config('judge').get_models():
+    judge = apps.get_app_config('judge')
+    # The same name as the section on the admin's main page, also in the list of rights.
+    judge.verbose_name = gettext_lazy('Соревнования и задачи')
+    for model in judge.get_models():
         if model.__str__ is models.Model.__str__:
             model.__str__ = _default_str
 
@@ -84,6 +87,13 @@ def permission_label(perm):
     else:
         name = gettext(perm.name)
     return '%s | %s' % (perm.content_type, name)
+
+
+def live_permissions(queryset):
+    """Rights of models that still exist: rights of removed models have no name to show."""
+    from django.contrib.contenttypes.models import ContentType
+    gone = [ct.pk for ct in ContentType.objects.all() if ct.model_class() is None]
+    return queryset.exclude(content_type__in=gone)
 
 
 def translate_permissions():

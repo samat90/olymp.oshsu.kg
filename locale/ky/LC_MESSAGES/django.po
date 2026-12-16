@@ -13384,10 +13384,10 @@ msgid "Bans the selected users from submitting to this problem."
 msgstr "Бул колдонуучуларга маселе боюнча жөнөтүүгө тыюу салынат."
 
 msgid "Change is_manually_managed field"
-msgstr "is_manually_managed талаасын өзгөртүү"
+msgstr "Маселелерди кол менен башкарууну өзгөртүү"
 
 msgid "Change is_public field"
-msgstr "is_public талаасын өзгөртүү"
+msgstr "Маселелердин көрүнүшүн өзгөртүү"
 
 msgid "Clone problem"
 msgstr "Маселени көчүрүү"
@@ -17907,3 +17907,12 @@ msgstr "Администратордун профили"
 
 msgid "No account yet?"
 msgstr "Аккаунтуңуз жокпу?"
+
+msgid "problem data"
+msgstr "маселенин маалыматтары"
+
+msgid "problem test case"
+msgstr "маселенин тести"
+
+msgid "problem test cases"
+msgstr "маселелердин тесттери"

@@ -190,6 +190,28 @@ class InterfacePagesTest(CatalogsAsOnServer, TestCase):
         hidden = Permission.objects.get(codename='see_private_problem')
         with translation.override('ky'):
             self.assertNotIn('See hidden', str(hidden))
+        visibility = Permission.objects.get(codename='change_public_visibility')
+        cases = Permission.objects.get(codename='add_problemtestcase')
+        with translation.override('en'):
+            self.assertIn('Contests and problems', str(visibility))
+            self.assertIn('Change problem visibility', str(visibility))
+        with translation.override('ky'):
+            self.assertIn('Мелдештер жана маселелер', str(visibility))
+            self.assertNotIn('is_public', str(visibility))
+            self.assertIn('маселенин тести', str(cases))
+
+    def test_rights_of_removed_models_are_hidden(self):
+        from django.contrib.auth.models import Permission
+        from django.contrib.contenttypes.models import ContentType
+        gone = ContentType.objects.create(app_label='judge', model='ortattempt')
+        Permission.objects.create(content_type=gone, codename='add_ortattempt', name='Can add ORT attempt')
+        admin = create_user(username='lead', is_superuser=True, is_staff=True)
+        client = client_in('en')
+        client.force_login(admin)
+        for url in (reverse('admin:auth_group_add'), reverse('admin:auth_user_change', args=[admin.pk])):
+            html = client.get(url).content.decode()
+            self.assertIn('Change problem visibility', html, url)
+            self.assertNotIn('ORT attempt', html, url)
 
     def test_third_party_admin_sections(self):
         from django.apps import apps

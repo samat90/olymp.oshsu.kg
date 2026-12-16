@@ -1774,11 +1774,11 @@ msgstr "Клонировать задачу"
 
 #: judge/models/problem.py:501
 msgid "Change is_public field"
-msgstr "Изменить поле is_public"
+msgstr "Изменение видимости задач"
 
 #: judge/models/problem.py:502
 msgid "Change is_manually_managed field"
-msgstr "Изменить поле is_manually_managed"
+msgstr "Изменение ручного управления задачами"
 
 #: judge/models/problem.py:503
 msgid "See organization-private problems"
@@ -9502,3 +9502,12 @@ msgstr "Вход от имени пользователя"
 
 msgid "linked item"
 msgstr "связанный объект"
+
+msgid "problem data"
+msgstr "данные задачи"
+
+msgid "problem test case"
+msgstr "тест задачи"
+
+msgid "problem test cases"
+msgstr "тесты задач"

@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, User
 from django.contrib.flatpages.models import FlatPage
 from django.utils.translation import gettext_lazy as _
 
@@ -13,7 +13,7 @@ from judge.admin.interface import BlogPostAdmin, FlatPageAdmin, LicenseAdmin, Lo
     NavigationBarAdmin, SiteThemeAdmin
 from judge.admin.organization import ClassAdmin, InstitutionRequestAdmin, OrganizationAdmin, OrganizationRequestAdmin
 from judge.admin.problem import ProblemAdmin, ProblemPointsVoteAdmin
-from judge.admin.profile import ProfileAdmin, UserAdmin
+from judge.admin.profile import GroupAdmin, ProfileAdmin, UserAdmin
 from judge.admin.exam import EXAM_ADMINS
 from judge.admin.quiz import GameSessionAdmin, QuizAdmin, QuizReportAdmin
 from judge.admin.records import CardStateAdmin, CommentVoteAdmin, ContestCheatEventAdmin, ContestMossAdmin, \
@@ -112,6 +112,8 @@ for _model, _model_admin in EXAM_ADMINS:
     admin.site.register(_model, _model_admin)
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
+admin.site.unregister(Group)
+admin.site.register(Group, GroupAdmin)
 
 
 # The quiz lives in the judge app too; show it as its own block in the admin, apart from olympiads.
