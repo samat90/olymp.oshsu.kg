@@ -21,7 +21,7 @@
    миграция `0231` переносит их при выкате, если файл можно записать; иначе ключи остаются в базе и работают.
    Менять их — «Админка → Почта, Google и ИИ». В разделе «Misc configs» админки их больше сохранить нельзя.
 
-## Четверг 18.12, ~8:30: машина судей (judge.oshsu.kg)
+## Четверг 17.12, ~8:30: машина судей (judge.oshsu.kg)
 
 Пункт 8: компилятор в редакторе (olymp-runner) переходит с пользователя `admin` на своего пользователя
 `runner`. Чужой код больше не видит ключ судьи, SSH-ключи и файлы admin, и не может открыть соединение наружу.
@@ -54,6 +54,39 @@ sudo bash /tmp/olymp/scripts/judge/runner_user.sh
 Вернуть как было: `sudo bash /tmp/olymp/scripts/judge/runner_user.sh --undo`.
 
 Если скрипт остановился с `setfacl is missing`: `sudo apt install acl` и запустить снова.
+
+## Четверг 17.12: проверка серверов и ночная вспышка
+
+Только чтение: скрипты ничего не меняют и не печатают паролей и ключей, их вывод можно прислать целиком.
+
+**Сайт (olymp.oshsu.kg):**
+
+```bash
+cd /var/www/olymp.oshsu.kg
+sudo bash scripts/server/security_check.sh web 2>&1 | tee /tmp/security-web.txt
+# вспышка 16.12 с 03:00 до 06:00 по Бишкеку (время в логе переводится само)
+sudo python3 -I scripts/server/bot_report.py --from '2026-12-16 03:00' --to '2026-12-16 06:00' --dns \
+    2>&1 | tee /tmp/bot-16dec.txt
+```
+
+`bot_report.py` читает все логи nginx, включая сжатые старые, и показывает: запросы по часам, тип клиента
+по User-Agent (поисковик, краулер, скрипт, браузер), топ подсетей /24 и /16, топ адресов с именами, топ
+страниц и коды ответов. 158.181.16.160 — общий адрес сети ОшГУ, за ним много людей.
+
+**Судьи (judge.oshsu.kg)**, после скрипта пользователя компилятора:
+
+```bash
+scp admin@10.10.8.226:/var/www/olymp.oshsu.kg/scripts/server/security_check.sh /tmp/olymp/
+sudo bash /tmp/olymp/security_check.sh judge 2>&1 | tee /tmp/security-judge.txt
+```
+
+Что проверяется: обновления и нужна ли перезагрузка, порты, открытые наружу, файрвол (ufw, iptables,
+nftables), SSH (root, пароли, ключи, неудачные входы за неделю), fail2ban, пользователи с uid 0 и без пароля,
+sudo без пароля, службы под root, права на секреты (local_settings, site_secrets, runner.secret, judge.yml,
+ключи SSH и TLS), файлы, которые может менять любой, setuid. На сайте ещё: nginx и заголовки, срок
+сертификата, старые TLS, PostgreSQL (адреса, pg_hba) и Redis, `manage.py check --deploy`.
+
+Три файла из /tmp прислать сюда, по ним будет список исправлений.
 
 ## По желанию
 
