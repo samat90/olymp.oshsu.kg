@@ -1,5 +1,5 @@
-"""New Year decorations: the setting on the administrator's page, the dates (Osh time), the quiet pages and what
-the pages carry."""
+"""How the site looks: the colours and the New Year decorations set on the administrator's page, the dates (Osh time),
+the quiet pages and what the pages carry."""
 import datetime
 from unittest import mock
 
@@ -15,6 +15,9 @@ from judge.utils import new_year
 LOCMEM = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
 
 UTC = datetime.timezone.utc
+
+FORM = {'header_color': '', 'footer_color': '', 'accent_color': '', 'mode': 'auto', 'start_day': 15,
+        'start_month': 12, 'end_day': 10, 'end_month': 1, 'garland': 'on', 'snow': 'on'}
 
 
 def osh(*args):
@@ -126,11 +129,55 @@ class AdminTest(TestCase):
         theme = SiteTheme.objects.get()
         url = reverse('admin:judge_sitetheme_change', args=[theme.pk])
         self.assertEqual(self.client.get(url).status_code, 200)
-        response = self.client.post(url, {'mode': 'off', 'start_day': 15, 'start_month': 12, 'end_day': 10,
-                                          'end_month': 1})
+        response = self.client.post(url, dict(FORM, mode='off'))
         self.assertEqual(response.status_code, 302)
         self.assertEqual(SiteTheme.objects.get().mode, 'off')
         self.assertFalse(new_year.in_season(osh(2026, 12, 31, 12, 0)))
+
+    def test_colours_from_the_admin(self):
+        theme = SiteTheme.objects.get()
+        url = reverse('admin:judge_sitetheme_change', args=[theme.pk])
+        page = self.client.get(url).content.decode()
+        self.assertIn('type="color"', page)
+        self.assertIn('name="_reset"', page)
+        response = self.client.post(url, dict(FORM, header_color='#2B4A2F', accent_color='#e0662b', snow=''))
+        self.assertEqual(response.status_code, 302)
+        theme.refresh_from_db()
+        self.assertEqual((theme.header_color, theme.footer_color, theme.accent_color, theme.garland, theme.snow),
+                         ('#2b4a2f', '', '#e0662b', True, False))
+
+    def test_wrong_colour_is_not_saved(self):
+        theme = SiteTheme.objects.get()
+        url = reverse('admin:judge_sitetheme_change', args=[theme.pk])
+        for value in ('red', '#12345', '#f5f5f5'):
+            response = self.client.post(url, dict(FORM, header_color=value))
+            self.assertEqual(response.status_code, 200, value)
+        self.assertEqual(SiteTheme.objects.get().header_color, '')
+
+    def test_reset_to_defaults(self):
+        SiteTheme.objects.update(mode=SiteTheme.OFF, header_color='#2b4a2f', footer_color='#000000',
+                                 accent_color='#e0662b', garland=False, snow=False, start_day=1, end_month=2)
+        theme = SiteTheme.objects.get()
+        url = reverse('admin:judge_sitetheme_change', args=[theme.pk])
+        response = self.client.post(url, {'_reset': '1'})
+        self.assertRedirects(response, url)
+        theme.refresh_from_db()
+        self.assertEqual((theme.mode, theme.header_color, theme.footer_color, theme.accent_color, theme.garland,
+                          theme.snow, theme.start_day, theme.start_month, theme.end_day, theme.end_month),
+                         ('auto', '', '', '', True, True, 15, 12, 10, 1))
+
+    def test_reset_needs_the_right_to_change(self):
+        SiteTheme.objects.update(header_color='#2b4a2f')
+        theme = SiteTheme.objects.get()
+        staff = create_user(username='theme_staff', is_staff=True)
+        self.client.force_login(staff)
+        response = self.client.post(reverse('admin:judge_sitetheme_change', args=[theme.pk]), {'_reset': '1'})
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(SiteTheme.objects.get().header_color, '#2b4a2f')
+
+    def test_easy_to_find(self):
+        url = reverse('admin:judge_sitetheme_changelist')
+        self.assertIn('href="%s"' % url, self.client.get(reverse('admin:index')).content.decode())
 
     def test_no_second_row_and_no_delete(self):
         self.assertEqual(self.client.get(reverse('admin:judge_sitetheme_add')).status_code, 403)
@@ -209,3 +256,85 @@ class PagesTest(TestCase):
         with at(osh(2026, 12, 20, 12, 0)):
             content = self.client.get(reverse('home')).content.decode()
         self.assertNotIn('newyear/', content)
+
+
+@override_settings(CACHES=LOCMEM)
+class LookTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.theme = SiteTheme.objects.get()
+
+    def page(self, when=osh(2026, 12, 20, 12, 0)):
+        with at(when):
+            return self.client.get(reverse('home')).content.decode()
+
+    def test_default_look_adds_nothing(self):
+        self.assertEqual(new_year.look_css(), '')
+        content = self.page()
+        self.assertNotIn('site-look', content)
+        self.assertIn('<meta name="theme-color" content="#1e3a5f">', content)
+
+    def test_colours_on_the_page(self):
+        self.theme.header_color = '#2B4A2F'
+        self.theme.footer_color = '#101820'
+        self.theme.accent_color = '#e0662b'
+        self.theme.save()
+        content = self.page(osh(2027, 3, 1, 12, 0))
+        self.assertIn('<style id="site-look">', content)
+        self.assertIn('#nav-container, nav ul li ul { background: #2b4a2f; }', content)
+        self.assertIn('#nav-list { background: #2b4a2f !important; }', content)
+        self.assertIn('footer { background: #101820;', content)
+        self.assertIn('color: #eef2f7;', content)
+        self.assertIn('--ui-accent: #e0662b;', content)
+        self.assertIn('<meta name="theme-color" content="#2b4a2f">', content)
+
+    def test_light_footer_gets_dark_text(self):
+        self.assertIn('color: #1b2430;', new_year.look_css(dict(new_year.DEFAULT, footer='#f4f1e8')))
+        self.assertIn('color: #eef2f7;', new_year.look_css(dict(new_year.DEFAULT, footer='#1e3a5f')))
+
+    def test_only_real_colours_reach_the_page(self):
+        css = new_year.look_css(dict(new_year.DEFAULT, header='red;}</style><script>', footer='#12', accent='x'))
+        self.assertEqual(css, '')
+
+    def test_check_of_the_colours(self):
+        self.theme.header_color = '#ffffff'
+        with self.assertRaises(ValidationError) as error:
+            self.theme.full_clean()
+        self.assertIn('header_color', error.exception.message_dict)
+        self.theme.header_color = 'blue'
+        with self.assertRaises(ValidationError):
+            self.theme.full_clean()
+        self.theme.header_color = '#1e3a5f'
+        self.theme.footer_color = '#ffffff'
+        self.theme.full_clean()
+
+    def test_reset(self):
+        self.theme.header_color = '#2b4a2f'
+        self.theme.snow = False
+        self.theme.mode = SiteTheme.ON
+        self.theme.reset()
+        self.assertEqual((self.theme.header_color, self.theme.snow, self.theme.mode), ('', True, 'auto'))
+
+    def test_garland_off(self):
+        SiteTheme.objects.update(garland=False)
+        new_year.forget()
+        content = self.page()
+        self.assertNotIn('ny-garland"', content)
+        self.assertIn('newyear/newyear.js', content)
+        self.assertIn('id="ny-toggle"', content)
+
+    def test_snow_off_hides_the_button(self):
+        SiteTheme.objects.update(snow=False)
+        new_year.forget()
+        content = self.page()
+        self.assertIn('class="ny-garland"', content)
+        self.assertNotIn('newyear/newyear.js', content)
+        self.assertNotIn('ny-toggle', content)
+        self.assertNotIn("localStorage.getItem('oshsu-ny')", content)
+
+    def test_garland_and_snow_off(self):
+        SiteTheme.objects.update(garland=False, snow=False)
+        new_year.forget()
+        content = self.page()
+        self.assertNotIn('newyear/', content)
+        self.assertNotIn('ny-toggle', content)

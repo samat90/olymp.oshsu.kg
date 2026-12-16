@@ -65,6 +65,14 @@
         <a class="oa-link" href="{% url 'admin:judge_language_changelist' %}">{% trans "Языки программирования" %}</a>
         <a class="oa-link" href="/admin-guide/" target="_blank">📖 {% trans "Инструкция для организатора" %}</a>
     </div>
+    {% if perms.judge.change_sitetheme %}
+    <div class="oa-card">
+        <h3>{% trans "Сайт" %}</h3>
+        <a class="oa-main" href="{% url 'admin:judge_sitetheme_changelist' %}">🎨 {% trans "Оформление сайта" %}</a>
+        <a class="oa-link" href="{% url 'admin:judge_navigationbar_changelist' %}">{% trans "Меню" %}</a>
+        <a class="oa-link" href="{% url 'admin:judge_blogpost_changelist' %}">{% trans "Новости" %}</a>
+    </div>
+    {% endif %}
 </div>
 
 <details class="oa-all">

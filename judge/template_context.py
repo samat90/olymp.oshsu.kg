@@ -183,5 +183,5 @@ def anticheat(request):
 
 
 def new_year(request):
-    from judge.utils.new_year import state
-    return {'NEW_YEAR': state(request)}
+    from judge.utils.new_year import context
+    return context(request)

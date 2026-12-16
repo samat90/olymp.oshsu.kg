@@ -31,7 +31,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
     {# Chrome 39 for Android colour #}
-    <meta name="theme-color" content="#1e3a5f">
+    <meta name="theme-color" content="{{ SITE_HEADER_COLOR or '#1e3a5f' }}">
     {% if og_image %}
         <meta property="og:image" content="{{ request.build_absolute_uri(og_image) }}">
     {% endif %}
@@ -70,8 +70,9 @@
     <link rel="stylesheet" href="{{ static('ui.css') }}?v={{ STATIC_VERSION }}">
     {% if NEW_YEAR %}
         <link rel="stylesheet" href="{{ static('newyear/newyear.css') }}?v={{ STATIC_VERSION }}">
-        <script>try { if (localStorage.getItem('oshsu-ny') === 'off') document.documentElement.classList.add('ny-off'); } catch (e) {}</script>
+        {% if NEW_YEAR_SNOW %}<script>try { if (localStorage.getItem('oshsu-ny') === 'off') document.documentElement.classList.add('ny-off'); } catch (e) {}</script>{% endif %}
     {% endif %}
+    {% if SITE_LOOK_CSS %}<style id="site-look">{{ SITE_LOOK_CSS|safe }}</style>{% endif %}
     {% if INLINE_FONTAWESOME %}<link rel="stylesheet" href="{{ static('libs/fontawesome/font-awesome.css') }}">{% endif %}
     <link rel="stylesheet" type="text/css" href="{{ static('libs/clipboard/tooltip.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ static('libs/select2/select2.css') }}">
@@ -391,7 +392,7 @@
         </span>
     </div>
     <div id="nav-shadow"></div>
-    {% if NEW_YEAR %}<div class="ny-garland" aria-hidden="true"><span class="ny-g1"></span><span class="ny-g2"></span><span class="ny-g3"></span></div>{% endif %}
+    {% if NEW_YEAR_GARLAND %}<div class="ny-garland" aria-hidden="true"><span class="ny-g1"></span><span class="ny-g2"></span><span class="ny-g3"></span></div>{% endif %}
 </nav>
 <script>
 // Theme toggle: light → dark → auto → light
@@ -600,12 +601,12 @@
     <script>window.OLYMP_COMPOSE = {send: {{ _('Отправить')|htmltojs }}, placeholder: {{ _('Написать комментарий')|htmltojs }}};</script>
     <script src="{{ static('compose.js') }}?v={{ STATIC_VERSION }}"></script>
     <script src="{{ static('deploy-banner.js') }}?v={{ STATIC_VERSION }}" defer></script>
-    {% if NEW_YEAR %}<script src="{{ static('newyear/newyear.js') }}?v={{ STATIC_VERSION }}" defer></script>{% endif %}
+    {% if NEW_YEAR_SNOW %}<script src="{{ static('newyear/newyear.js') }}?v={{ STATIC_VERSION }}" defer></script>{% endif %}
 
     <footer>
         <div id="footer-content">
             <div class="footer-credit">© <span class="footer-year">2026</span> ОшГУ · МФТИТ · Кафедра ИСП</div>
-            {% if NEW_YEAR %}
+            {% if NEW_YEAR_SNOW %}
             <button type="button" id="ny-toggle" class="ny-toggle" aria-pressed="true">
                 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.2 10.4l3.4-.9-.9-3.4M20.8 13.6l-3.4.9.9 3.4M3.2 13.6l3.4.9-.9 3.4M20.8 10.4l-3.4-.9.9-3.4"/></g></svg>
                 {{ _('Снег') }}

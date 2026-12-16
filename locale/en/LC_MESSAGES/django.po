@@ -14607,3 +14607,45 @@ msgstr "Site theme"
 
 msgid "В этом месяце нет такого дня."
 msgstr "This month has no such day."
+
+msgid "Цвета"
+msgstr "Colours"
+
+msgid "Цвет шапки"
+msgstr "Header colour"
+
+msgid "Цвет футера"
+msgstr "Footer colour"
+
+msgid "Цвет акцента"
+msgstr "Accent colour"
+
+msgid "Гирлянда"
+msgstr "Garland"
+
+msgid "Оформление сайта"
+msgstr "Site appearance"
+
+msgid "Меню"
+msgstr "Menu"
+
+msgid "Новости"
+msgstr "News"
+
+msgid "Сбросить по умолчанию"
+msgstr "Reset to defaults"
+
+msgid "Палитра"
+msgstr "Palette"
+
+msgid "Настройки сброшены."
+msgstr "Settings reset."
+
+msgid "Цвет в виде #1e3a5f."
+msgstr "Colour as #1e3a5f."
+
+msgid "Слишком светлый: текст меню будет плохо виден."
+msgstr "Too light: the menu text will be hard to read."
+
+msgid "Вернуть цвета и новогоднюю тему как было по умолчанию?"
+msgstr "Return colours and the New Year theme to defaults?"

@@ -1,0 +1,41 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block extrahead %}{{ block.super }}
+    <style>
+        .site-color-row { display: inline-flex; align-items: center; gap: 8px; }
+        .site-color-row .site-color { width: 7.5em; font-family: monospace; }
+        .site-color-pick { width: 38px; height: 30px; padding: 0; border: 1px solid #ccc; border-radius: 6px;
+                           background: none; cursor: pointer; }
+        .site-color-row.is-default .site-color-pick { opacity: .45; }
+        .site-reset { margin: 12px 0; }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var hex = /^#[0-9a-fA-F]{6}$/;
+            document.querySelectorAll('.site-color-row').forEach(function (row) {
+                var box = row.querySelector('.site-color'), pick = row.querySelector('.site-color-pick');
+                function sync() {
+                    var v = box.value.trim();
+                    row.classList.toggle('is-default', !v);
+                    pick.value = hex.test(v) ? v.toLowerCase() : box.placeholder;
+                }
+                pick.addEventListener('input', function () { box.value = pick.value; sync(); });
+                box.addEventListener('input', sync);
+                sync();
+            });
+        });
+    </script>
+{% endblock extrahead %}
+
+{% block submit_buttons_bottom %}{{ block.super }}
+    {% if original and has_change_permission %}
+        <div class="site-reset">
+            <button type="submit" name="_reset" value="1" class="button" formnovalidate
+                    data-confirm="{% trans "Вернуть цвета и новогоднюю тему как было по умолчанию?" %}"
+                    data-confirm-yes="{% trans "Сбросить" %}" data-confirm-safe>
+                {% trans "Сбросить по умолчанию" %}
+            </button>
+        </div>
+    {% endif %}
+{% endblock %}

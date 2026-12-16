@@ -1,6 +1,7 @@
 import re
 
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -28,34 +29,57 @@ class MiscConfig(models.Model):
 MONTHS = [(i, i) for i in range(1, 13)]
 DAYS = [(i, i) for i in range(1, 32)]
 DAYS_IN_MONTH = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+color_validator = RegexValidator(r'^#[0-9a-fA-F]{6}$', _('Цвет в виде #1e3a5f.'))
 
 
 class SiteTheme(models.Model):
-    """The New Year decorations (judge/utils/new_year.py): by dates every year, always on or off. One row."""
+    """How the site looks (judge/utils/new_year.py): colours of the menu bar, the footer and the accent, and the
+    New Year decorations by dates every year, always or never. One row."""
     AUTO, ON, OFF = 'auto', 'on', 'off'
     MODES = ((AUTO, _('По датам каждый год')), (ON, _('Всегда включена')), (OFF, _('Выключена')))
 
-    mode = models.CharField(max_length=4, choices=MODES, default=AUTO, verbose_name=_('Новогодняя тема'))
+    header_color = models.CharField(max_length=7, blank=True, validators=[color_validator],
+                                    verbose_name=_('Цвет шапки'))
+    footer_color = models.CharField(max_length=7, blank=True, validators=[color_validator],
+                                    verbose_name=_('Цвет футера'))
+    accent_color = models.CharField(max_length=7, blank=True, validators=[color_validator],
+                                    verbose_name=_('Цвет акцента'))
+    mode = models.CharField(max_length=4, choices=MODES, default=AUTO, verbose_name=_('Режим'))
     start_day = models.PositiveSmallIntegerField(choices=DAYS, default=15, verbose_name=_('С (день)'))
     start_month = models.PositiveSmallIntegerField(choices=MONTHS, default=12, verbose_name=_('С (месяц)'))
     end_day = models.PositiveSmallIntegerField(choices=DAYS, default=10, verbose_name=_('По (день)'))
     end_month = models.PositiveSmallIntegerField(choices=MONTHS, default=1, verbose_name=_('По (месяц)'))
+    garland = models.BooleanField(default=True, verbose_name=_('Гирлянда'))
+    snow = models.BooleanField(default=True, verbose_name=_('Снег'))
+
+    COLORS = ('header_color', 'footer_color', 'accent_color')
+    DEFAULT_COLORS = {'header_color': '#1e3a5f', 'footer_color': '#ffffff', 'accent_color': '#4c8dff'}
 
     class Meta:
-        verbose_name = _('Тема сайта')
-        verbose_name_plural = _('Тема сайта')
+        verbose_name = _('Оформление сайта')
+        verbose_name_plural = _('Оформление сайта')
 
     def __str__(self):
-        return '%s: %02d.%02d–%02d.%02d' % (self.get_mode_display(), self.start_day, self.start_month,
-                                            self.end_day, self.end_month)
+        return str(_('Оформление сайта'))
 
     def clean(self):
         for day, month, field in ((self.start_day, self.start_month, 'start_day'),
                                   (self.end_day, self.end_month, 'end_day')):
             if day and month and day > DAYS_IN_MONTH[month - 1]:
                 raise ValidationError({field: _('В этом месяце нет такого дня.')})
+        from judge.utils.new_year import COLOR, white_text_readable
+        if COLOR.match(self.header_color or '') and not white_text_readable(self.header_color):
+            raise ValidationError({'header_color': _('Слишком светлый: текст меню будет плохо виден.')})
+
+    def reset(self):
+        """Everything back to how the site looks out of the box."""
+        for field in self._meta.concrete_fields:
+            if not field.primary_key:
+                setattr(self, field.attname, field.get_default())
 
     def save(self, *args, **kwargs):
+        for field in self.COLORS:
+            setattr(self, field, (getattr(self, field) or '').strip().lower())
         super().save(*args, **kwargs)
         from judge.utils.new_year import forget
         forget()

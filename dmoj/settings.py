@@ -196,6 +196,7 @@ else:
                 'left': 'wpadmin.menu.custom.CustomModelLeftMenuWithDashboard',
             },
             'custom_menu': [
+                ('judge.SiteTheme', 'fa-paint-brush'),
                 {
                     'model': 'judge.Problem',
                     'icon': 'fa-question-circle',
@@ -292,7 +293,6 @@ else:
                 },
                 ('flatpages.FlatPage', 'fa-file-text-o'),
                 ('judge.MiscConfig', 'fa-question-circle'),
-                ('judge.SiteTheme', 'fa-snowflake-o'),
             ],
             'dashboard': {
                 'breadcrumbs': True,

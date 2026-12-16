@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.contrib.flatpages.admin import FlatPageAdmin as OldFlatPageAdmin
 from django.contrib.flatpages.forms import FlatpageForm as OldFlatpageForm
 from django.core.exceptions import ValidationError
-from django.forms import ModelForm
+from django.forms import ModelForm, TextInput
 from django.urls import NoReverseMatch, reverse, reverse_lazy
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
@@ -188,8 +188,35 @@ class MiscConfigAdmin(admin.ModelAdmin):
     search_fields = ('key',)
 
 
+class ColorInput(TextInput):
+    """A text box for #rrggbb with a colour picker next to it; empty means the site's own colour (shown greyed)."""
+
+    def __init__(self, default):
+        super().__init__(attrs={'placeholder': default, 'maxlength': 7, 'size': 9, 'class': 'site-color',
+                                'autocomplete': 'off', 'spellcheck': 'false'})
+        self.default = default
+
+    def render(self, name, value, attrs=None, renderer=None):
+        box = super().render(name, value, attrs, renderer)
+        return format_html('<span class="site-color-row">{}<input type="color" class="site-color-pick" value="{}" '
+                           'aria-label="{}" tabindex="-1"></span>', box, value or self.default, _('Палитра'))
+
+
+class SiteThemeForm(ModelForm):
+    class Meta:
+        model = SiteTheme
+        fields = '__all__'
+        widgets = {field: ColorInput(default) for field, default in SiteTheme.DEFAULT_COLORS.items()}
+
+
 class SiteThemeAdmin(admin.ModelAdmin):
-    fields = ('mode', ('start_day', 'start_month'), ('end_day', 'end_month'))
+    form = SiteThemeForm
+    fieldsets = (
+        (_('Цвета'), {'fields': ('header_color', 'footer_color', 'accent_color')}),
+        (_('Новогодняя тема'), {
+            'fields': ('mode', ('start_day', 'start_month'), ('end_day', 'end_month'), ('garland', 'snow')),
+        }),
+    )
     list_display = ('__str__',)
 
     def has_add_permission(self, request):
@@ -205,3 +232,18 @@ class SiteThemeAdmin(admin.ModelAdmin):
         if theme is not None and self.has_view_or_change_permission(request, theme):
             return redirect('admin:judge_sitetheme_change', theme.pk)
         return super().changelist_view(request, extra_context)
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        if request.method == 'POST' and '_reset' in request.POST:
+            from django.contrib import messages
+            from django.shortcuts import redirect
+            theme = self.get_object(request, object_id)
+            if theme is None or not self.has_change_permission(request, theme):
+                from django.core.exceptions import PermissionDenied
+                raise PermissionDenied
+            theme.reset()
+            theme.save()
+            self.log_change(request, theme, [{'changed': {'fields': ['reset']}}])
+            messages.success(request, _('Настройки сброшены.'))
+            return redirect(request.path)
+        return super().change_view(request, object_id, form_url, extra_context)
