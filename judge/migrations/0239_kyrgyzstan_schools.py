@@ -21,8 +21,8 @@ _LATIN = dict(zip(
 _SKIP = {'им', 'имени', 'и', 'в', 'при'}
 
 
-def institutions():
-    with open(DATA, encoding='utf-8') as f:
+def institutions(path=DATA):
+    with open(path, encoding='utf-8') as f:
         for line in f:
             line = line.rstrip('\r\n')
             if line:
@@ -50,7 +50,7 @@ def short_for(name, aliases):
     return short[:20] or 'org'
 
 
-def add(apps, schema_editor):
+def add(apps, schema_editor, path=DATA):
     Organization = apps.get_model('judge', 'Organization').objects.using(schema_editor.connection.alias)
     known = {}
     slugs = set()
@@ -58,7 +58,7 @@ def add(apps, schema_editor):
         known.setdefault(name.strip().lower(), set()).add(city.strip().lower())
         slugs.add(slug)
     new = []
-    for kind, city, name, aliases in institutions():
+    for kind, city, name, aliases in institutions(path):
         cities = known.setdefault(name.lower(), set())
         if city.lower() in cities or (cities and ('' in cities or not city)):
             continue
@@ -78,9 +78,9 @@ def add(apps, schema_editor):
     Organization.bulk_create(new, batch_size=500)
 
 
-def remove(apps, schema_editor):
+def remove(apps, schema_editor, path=DATA):
     Organization = apps.get_model('judge', 'Organization').objects.using(schema_editor.connection.alias)
-    for kind, city, name, aliases in institutions():
+    for kind, city, name, aliases in institutions(path):
         Organization.filter(name=name, city=city, kind=kind, aliases=aliases, member__isnull=True,
                             admins__isnull=True).delete()
 
