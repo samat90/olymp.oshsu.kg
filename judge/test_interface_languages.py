@@ -1,5 +1,6 @@
 """The interface follows the language of the site: every Russian string in templates has an English and a Kyrgyz
 translation, and pages show no Russian controls in English or Kyrgyz. Materials keep their own language."""
+import ast
 import glob
 import os
 import re
@@ -7,14 +8,32 @@ from datetime import datetime, timezone
 
 from babel.messages.pofile import read_po
 from django.conf import settings
-from django.test import Client, SimpleTestCase, TestCase
+from django.test import Client, SimpleTestCase, TestCase, override_settings
+from django.urls import reverse
 from django.utils import translation
+from django.utils.translation import trans_real
 
+from judge.models.tests.util import create_user
 from judge.utils import olympiads
+from judge.utils.event_detail import event_detail
+from judge.utils.problem_import import read_upload
 from judge.utils.quiz_i18n import JS_STRINGS
 
 CYRILLIC = re.compile('[а-яА-ЯёЁ]')
+GETTEXT = {'_', '_l', 'gettext', 'gettext_lazy', 'gettext_noop'}
 TEMPLATE_STRING = re.compile(r"""_\(\s*'((?:[^'\\]|\\.)*)'\s*\)|_\(\s*"((?:[^"\\]|\\.)*)"\s*\)""")
+
+
+# As on the server: Russian is the default language.
+AS_ON_SERVER = override_settings(LANGUAGE_CODE='ru')
+
+
+class CatalogsAsOnServer:
+    """Builds the catalogs again with Russian as the default, as on the server. A catalog cached while another
+    default language was set would fall back to that language instead of the Russian original."""
+    def setUp(self):
+        super().setUp()
+        trans_real._translations = {}
 
 
 def client_in(language):
@@ -28,7 +47,8 @@ def catalog(language):
         return read_po(f)
 
 
-class CatalogTest(SimpleTestCase):
+@AS_ON_SERVER
+class CatalogTest(CatalogsAsOnServer, SimpleTestCase):
     def test_every_russian_template_string_is_translated(self):
         strings = set()
         for path in glob.glob(os.path.join(settings.BASE_DIR, 'templates', '**', '*.html'), recursive=True):
@@ -42,6 +62,40 @@ class CatalogTest(SimpleTestCase):
             messages = catalog(language)
             missing = sorted(s for s in strings if not (messages.get(s) and messages.get(s).string))
             self.assertEqual(missing, [], language)
+
+    def test_every_russian_python_message_is_translated(self):
+        strings = set()
+        for path in glob.glob(os.path.join(settings.BASE_DIR, 'judge', '**', '*.py'), recursive=True):
+            if os.sep + 'migrations' + os.sep in path or os.sep + 'tests' + os.sep in path or \
+                    os.path.basename(path).startswith('test'):
+                continue
+            with open(path, encoding='utf-8') as f:
+                tree = ast.parse(f.read())
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.Call) or not node.args:
+                    continue
+                name = getattr(node.func, 'id', None) or getattr(node.func, 'attr', None)
+                text = node.args[0].value if isinstance(node.args[0], ast.Constant) else None
+                if name in GETTEXT and isinstance(text, str) and CYRILLIC.search(text):
+                    strings.add(text)
+        self.assertGreater(len(strings), 500)
+        for language in ('en', 'ky'):
+            messages = catalog(language)
+            missing = sorted(s for s in strings if not (messages.get(s) and messages.get(s).string))
+            self.assertEqual(missing, [], language)
+
+    def test_anticheat_notes_follow_the_language(self):
+        with translation.override('en'):
+            self.assertEqual(event_detail('отсутствовал 45 с'), 'away for 45 s')
+            self.assertEqual(event_detail('вставлено 120 символов'), '120 characters pasted')
+            self.assertEqual(event_detail('другое'), 'другое')
+        with translation.override('ru'):
+            self.assertEqual(event_detail('отсутствовал 45 с'), 'отсутствовал 45 с')
+
+    def test_problem_import_warnings_follow_the_language(self):
+        with translation.override('en'):
+            parsed = read_upload('task.md', 'Условие без названия'.encode(), None)
+        self.assertIn('No tests found.', parsed.warnings)
 
     def test_quiz_avatar_names_are_translated(self):
         for name in ('Кот', 'Робот', 'Осьминог'):
@@ -60,7 +114,8 @@ class CatalogTest(SimpleTestCase):
             self.assertNotIn('января', olympiads.page_date_label(moment))
 
 
-class InterfacePagesTest(TestCase):
+@AS_ON_SERVER
+class InterfacePagesTest(CatalogsAsOnServer, TestCase):
     def test_problem_filters(self):
         words = {'en': ('Filters', 'any of the selected', 'all selected'),
                  'ky': ('Чыпкалар', 'тандалгандардын бири', 'бардык тандалгандар')}
@@ -79,3 +134,34 @@ class InterfacePagesTest(TestCase):
         html = client_in('ky').get('/about/').content.decode()
         self.assertIn('Платформа тууралуу', html)
         self.assertIn('МСП кафедрасы', html)
+
+    @override_settings(SITE_LONG_NAME='OshSU Olymp — Олимпиады по программированию ОшГУ')
+    def test_tab_title_follows_the_language(self):
+        html = client_in('en').get('/about/').content.decode()
+        self.assertIn('OshSU Olymp — OshSU programming contests', html)
+        self.assertNotIn('Олимпиады по программированию', html)
+        html = client_in('ky').get('/about/').content.decode()
+        self.assertIn('программалоо боюнча мелдештери', html)
+        html = client_in('ru').get('/about/').content.decode()
+        self.assertIn('Олимпиады по программированию ОшГУ', html)
+
+    def test_admin_follows_the_language(self):
+        admin = create_user(username='boss', is_superuser=True, is_staff=True)
+        words = {'en': ('Site administration', 'Learning'), 'ky': ('Сайтты башкаруу', 'Окуу')}
+        for language, expected in words.items():
+            client = client_in(language)
+            client.force_login(admin)
+            html = client.get(reverse('admin:index')).content.decode()
+            for text in expected:
+                self.assertIn(text, html, language)
+            self.assertNotIn('Администрирование сайта', html, language)
+
+    def test_every_admin_list_opens_in_english(self):
+        from django.contrib import admin as django_admin
+        admin = create_user(username='chief', is_superuser=True, is_staff=True)
+        client = client_in('en')
+        client.force_login(admin)
+        for model in django_admin.site._registry:
+            url = reverse('admin:%s_%s_changelist' % (model._meta.app_label, model._meta.model_name))
+            response = client.get(url, follow=True)   # a single-row model goes straight to its page
+            self.assertEqual(response.status_code, 200, url)

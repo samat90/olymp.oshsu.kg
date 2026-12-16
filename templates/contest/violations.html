@@ -49,7 +49,7 @@
                         {% for event in events %}
                             <div{% if not event.counted %} class="muted"{% endif %}>
                                 {{ event.time|date('H:i:s') }} · {{ event.get_kind_display() }}
-                                {% if event.detail %}({{ event.detail }}){% endif %}
+                                {% if event.detail %}({{ event.detail|event_detail }}){% endif %}
                                 {% if not event.counted and event.kind != 'paste' %} · {{ _('merged with the previous one') }}{% endif %}
                             </div>
                         {% endfor %}

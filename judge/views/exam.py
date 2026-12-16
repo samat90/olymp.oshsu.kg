@@ -30,6 +30,7 @@ from judge.models import (AICheckAllowance, AICheckUsage, AIKey, Exam, ExamAnswe
 from judge.models.exam import CODE_LENGTH, is_exam_code, new_exam_code, new_exam_key
 from judge.models.interface import MiscConfig
 from judge.utils import course_logic, exam_ai, exams, feedback, person_name
+from judge.utils.event_detail import event_detail
 from judge.utils.excel import safe_cell
 from judge.utils.exams import ExamError
 from judge.utils.notifications import notify
@@ -753,7 +754,7 @@ def export(request, exam):
     for event in ExamEvent.objects.filter(attempt__exam=exam).select_related('attempt__profile__user') \
             .order_by('attempt_id', 'time')[:20000]:
         events.append([safe_cell(event.attempt.name), event.attempt.number, local(event.time),
-                       str(names.get(event.kind, event.kind)), safe_cell(event.detail),
+                       str(names.get(event.kind, event.kind)), safe_cell(event_detail(event.detail)),
                        _('да') if event.counted else _('повтор')])
     for ws in (sheet, details, events):
         for column in ws.columns:

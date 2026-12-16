@@ -9154,3 +9154,9 @@ msgstr "Архивировать заблокированные посылки:"
 
 msgid "Archived"
 msgstr "В архиве"
+
+msgid "{time}"
+msgstr "{time}"
+
+msgid "on {time}"
+msgstr "{time}"

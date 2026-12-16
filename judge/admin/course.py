@@ -9,9 +9,9 @@ from django.utils.translation import gettext_lazy as _
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseModule, CourseOption, CourseQuestion
 from judge.utils import quiz_images  # noqa: F401  (removes picture files together with their rows)
 
-DISABLE_NOTE = ('Чтобы временно закрыть запись, сдачу работ и правки (например, на время соревнования), добавьте в '
-                '«Misc configs» ключ courses_disabled со значением — текстом для пользователей. '
-                'Удалите ключ, чтобы снова разрешить.')
+DISABLE_NOTE = _('Чтобы временно закрыть запись, сдачу работ и правки (например, на время соревнования), добавьте в '
+                 '«Misc configs» ключ courses_disabled со значением — текстом для пользователей. '
+                 'Удалите ключ, чтобы снова разрешить.')
 
 
 def recount_learners(course_ids):
@@ -44,10 +44,10 @@ class CourseAdmin(admin.ModelAdmin):
     fieldsets = (
         (None, {'fields': ('title', 'author', 'instructor_name', 'coauthors', 'key', 'site_links', 'subject',
                            'language', 'description', 'cover')}),
-        ('Доступ', {'fields': ('status', 'access', 'organization', 'is_hidden', 'is_deleted')}),
-        ('Правила', {'fields': ('sequential', 'pass_percent', 'certificate', 'reviews_on', 'auto_mode')}),
-        ('Служебное', {'fields': ('enrollments_count', 'created', 'updated')}),
-        ('Остановить запись и работы', {'fields': (), 'description': DISABLE_NOTE}),
+        (_('Доступ'), {'fields': ('status', 'access', 'organization', 'is_hidden', 'is_deleted')}),
+        (_('Правила'), {'fields': ('sequential', 'pass_percent', 'certificate', 'reviews_on', 'auto_mode')}),
+        (_('Служебное'), {'fields': ('enrollments_count', 'created', 'updated')}),
+        (_('Остановить запись и работы'), {'fields': (), 'description': DISABLE_NOTE}),
     )
     readonly_fields = ('site_links', 'enrollments_count', 'created', 'updated')
     inlines = [ModuleInline, LessonInline]
@@ -77,33 +77,33 @@ class CourseAdmin(admin.ModelAdmin):
         return format_html('<a href="{}">{}</a>', reverse('user_page', args=[obj.author.user.username]),
                            obj.author.user.username)
 
-    @admin.display(description='Уроков', ordering='lessons_total')
+    @admin.display(description=_('Уроков'), ordering='lessons_total')
     def lesson_count(self, obj):
         return obj.lessons_total
 
-    @admin.display(description='На сайте')
+    @admin.display(description=_('На сайте'))
     def site_links(self, obj):
         if not obj.pk or not obj.key:
             return '—'
-        return format_html('<a href="{}">страница</a> · <a href="{}">конструктор</a> · <a href="{}">слушатели</a>',
+        return format_html(_('<a href="{}">страница</a> · <a href="{}">конструктор</a> · <a href="{}">слушатели</a>'),
                            reverse('course_detail', args=[obj.key]), reverse('course_edit', args=[obj.key]),
                            reverse('course_students', args=[obj.key]))
 
-    @admin.action(description='Скрыть выбранные курсы')
+    @admin.action(description=_('Скрыть выбранные курсы'))
     def hide(self, request, queryset):
-        self.message_user(request, 'Скрыто: %d' % queryset.update(is_hidden=True), messages.SUCCESS)
+        self.message_user(request, _('Скрыто: %d') % queryset.update(is_hidden=True), messages.SUCCESS)
 
-    @admin.action(description='Показать выбранные курсы')
+    @admin.action(description=_('Показать выбранные курсы'))
     def unhide(self, request, queryset):
-        self.message_user(request, 'Показано: %d' % queryset.update(is_hidden=False), messages.SUCCESS)
+        self.message_user(request, _('Показано: %d') % queryset.update(is_hidden=False), messages.SUCCESS)
 
-    @admin.action(description='Опубликовать выбранные курсы')
+    @admin.action(description=_('Опубликовать выбранные курсы'))
     def publish(self, request, queryset):
-        self.message_user(request, 'Опубликовано: %d' % queryset.update(status=Course.PUBLISHED), messages.SUCCESS)
+        self.message_user(request, _('Опубликовано: %d') % queryset.update(status=Course.PUBLISHED), messages.SUCCESS)
 
-    @admin.action(description='Перевести выбранные курсы в черновики')
+    @admin.action(description=_('Перевести выбранные курсы в черновики'))
     def unpublish(self, request, queryset):
-        self.message_user(request, 'В черновиках: %d' % queryset.update(status=Course.DRAFT), messages.SUCCESS)
+        self.message_user(request, _('В черновиках: %d') % queryset.update(status=Course.DRAFT), messages.SUCCESS)
 
 
 class QuestionInline(admin.StackedInline):

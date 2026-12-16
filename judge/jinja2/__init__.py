@@ -9,6 +9,7 @@ from statici18n.templatetags.statici18n import inlinei18n
 
 from judge.highlight_code import highlight_code
 from judge.user_translations import gettext
+from judge.utils.event_detail import event_detail
 from judge.utils.quiz_i18n import js_catalog as quiz_js_catalog
 from . import (camo, datetime, filesize, format, gravatar, language, markdown, rating, reference, render, social,
                spaceless, submission, timedelta)
@@ -35,6 +36,7 @@ def profile_name_visible(context, profile):
 
 
 registry.filter('str', str)
+registry.filter('event_detail', event_detail)
 registry.filter('json', json.dumps)
 registry.filter('highlight', highlight_code)
 registry.filter('urlquote', quote)

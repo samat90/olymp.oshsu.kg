@@ -15206,3 +15206,258 @@ msgstr "Sunny"
 
 msgid "Осьминог"
 msgstr "Octopus"
+
+msgid "OshSU Olymp — Олимпиады по программированию ОшГУ"
+msgstr "OshSU Olymp — OshSU programming contests"
+
+msgid "Соревнования и задачи"
+msgstr "Contests and problems"
+
+msgid "Обучение"
+msgstr "Learning"
+
+msgid "Администрирование сайта"
+msgstr "Site administration"
+
+msgid "Служебное"
+msgstr "System"
+
+msgid "Остановить запись и работы"
+msgstr "Stop enrollment and work"
+
+msgid "Уроков"
+msgstr "Lessons"
+
+msgid "На сайте"
+msgstr "On the site"
+
+msgid "<a href=\"{}\">страница</a> · <a href=\"{}\">конструктор</a> · <a href=\"{}\">слушатели</a>"
+msgstr "<a href=\"{}\">page</a> · <a href=\"{}\">builder</a> · <a href=\"{}\">students</a>"
+
+msgid "Скрыть выбранные курсы"
+msgstr "Hide selected courses"
+
+msgid "Скрыто: %d"
+msgstr "Hidden: %d"
+
+msgid "Показать выбранные курсы"
+msgstr "Show selected courses"
+
+msgid "Показано: %d"
+msgstr "Shown: %d"
+
+msgid "Опубликовать выбранные курсы"
+msgstr "Publish selected courses"
+
+msgid "Опубликовано: %d"
+msgstr "Published: %d"
+
+msgid "Перевести выбранные курсы в черновики"
+msgstr "Move selected courses to drafts"
+
+msgid "В черновиках: %d"
+msgstr "In drafts: %d"
+
+msgid "тип"
+msgstr "type"
+
+msgid "Настройки (JSON)"
+msgstr "Settings (JSON)"
+
+msgid "<a href=\"{}\">страница теста</a> · <a href=\"{}\">ответы</a> · <a href=\"{}\">ученику</a>"
+msgstr "<a href=\"{}\">test page</a> · <a href=\"{}\">answers</a> · <a href=\"{}\">for students</a>"
+
+msgid "Скрыть выбранные тесты"
+msgstr "Hide selected tests"
+
+msgid "Показать выбранные тесты"
+msgstr "Show selected tests"
+
+msgid "Закрыть приём ответов"
+msgstr "Stop accepting answers"
+
+msgid "Закрыто: %d"
+msgstr "Closed: %d"
+
+msgid "Вернуть удалённые автором"
+msgstr "Restore deleted by author"
+
+msgid "Восстановлено: %d"
+msgstr "Restored: %d"
+
+msgid "Пересчитать баллы и оценки"
+msgstr "Recalculate points and grades"
+
+msgid "Пересчитано"
+msgstr "Recalculated"
+
+msgid "Разрешить ещё одну попытку"
+msgstr "Allow one more attempt"
+
+msgid "Разрешено: %d"
+msgstr "Allowed: %d"
+
+msgid "Ключ не показывается. Оставьте пустым, чтобы не менять."
+msgstr "The key is not shown. Leave empty to keep it."
+
+msgid "автор"
+msgstr "author"
+
+msgid "Скрыть из галереи"
+msgstr "Hide from gallery"
+
+msgid "Может создавать курсы и проверять работы слушателей."
+msgstr "Can create courses and review students' work."
+
+msgid "Действуют, пока отмечено «Преподаватель»."
+msgstr "Apply while \"Teacher\" is checked."
+
+msgid "Что видно всем в анкете"
+msgstr "What everyone sees in the profile"
+
+msgid "Видно всем: %s. Только владельцу и администраторам: %s."
+msgstr "Visible to everyone: %s. Only to the owner and admins: %s."
+
+msgid "Сделать преподавателями"
+msgstr "Make teachers"
+
+msgid "Преподавателей назначено: %d"
+msgstr "Teachers assigned: %d"
+
+msgid "Снять статус преподавателя"
+msgstr "Remove teacher status"
+
+msgid "Статус снят у: %d"
+msgstr "Status removed from: %d"
+
+msgid "Роль на сайте"
+msgstr "Role on the site"
+
+msgid "Остановить игры"
+msgstr "Stop games"
+
+msgid "<a href=\"{}\">страница</a> · <a href=\"{}\">редактор</a>"
+msgstr "<a href=\"{}\">page</a> · <a href=\"{}\">editor</a>"
+
+msgid "Скрыть выбранные викторины"
+msgstr "Hide selected quizzes"
+
+msgid "Показать выбранные викторины"
+msgstr "Show selected quizzes"
+
+msgid "<a href=\"{}\">{}</a> (<a href=\"{}\">в админке</a>)"
+msgstr "<a href=\"{}\">{}</a> (<a href=\"{}\">in admin</a>)"
+
+msgid "Скрыта"
+msgstr "Hidden"
+
+msgid "Отметить как рассмотренные"
+msgstr "Mark as reviewed"
+
+msgid "Рассмотрено: %d"
+msgstr "Reviewed: %d"
+
+msgid "Скрыть викторины и отметить рассмотренными"
+msgstr "Hide quizzes and mark as reviewed"
+
+msgid "Скрыто викторин: %d"
+msgstr "Quizzes hidden: %d"
+
+msgid "<a href=\"{}\">открыть</a>"
+msgstr "<a href=\"{}\">open</a>"
+
+msgid "пользователь"
+msgstr "user"
+
+msgid "получатель"
+msgstr "recipient"
+
+msgid "от кого"
+msgstr "from"
+
+msgid "кому"
+msgstr "to"
+
+msgid "текст"
+msgstr "text"
+
+msgid "кто"
+msgstr "who"
+
+msgid "кого"
+msgstr "whom"
+
+msgid "Соревнование"
+msgstr "Contest"
+
+msgid "преподаватель"
+msgstr "teacher"
+
+msgid "Скрыть выбранные наборы"
+msgstr "Hide selected sets"
+
+msgid "Вернуть выбранные наборы"
+msgstr "Restore selected sets"
+
+msgid "ФИО"
+msgstr "Full name"
+
+msgid "Отметьте хотя бы одно право."
+msgstr "Select at least one permission."
+
+msgid "Заявка одобрена: %s теперь преподаватель."
+msgstr "Request approved: %s is now a teacher."
+
+msgid "Заявка отклонена."
+msgstr "Request declined."
+
+msgid "По этой заявке уже принято решение."
+msgstr "This request has already been decided."
+
+msgid "Соединить пары"
+msgstr "Match pairs"
+
+msgid "Вписать слова в пропуски"
+msgstr "Fill in the blanks"
+
+msgid "Числовой ответ, можно с параметрами"
+msgstr "Numeric answer, parameters allowed"
+
+msgid "Свободный ответ, проверяет учитель или ИИ"
+msgstr "Open answer, checked by the teacher or AI"
+
+msgid "отсутствовал %(seconds)s с"
+msgstr "away for %(seconds)s s"
+
+msgid "вставлено %(count)s символов"
+msgstr "%(count)s characters pasted"
+
+msgid "Не найдено название задачи. Впишите его вручную."
+msgstr "The problem name was not found. Enter it manually."
+
+msgid "Условие задачи пустое."
+msgstr "The problem statement is empty."
+
+msgid "Архив повреждён или это не zip."
+msgstr "The archive is damaged or not a zip."
+
+msgid "Файл с условием больше 2 МБ."
+msgstr "The statement file is larger than 2 MB."
+
+msgid "Не найден файл с условием (.md или .txt)."
+msgstr "No statement file found (.md or .txt)."
+
+msgid "Тесты занимают больше 64 МБ, архив не принят."
+msgstr "The tests take more than 64 MB, the archive was not accepted."
+
+msgid "Тестов нет: тестами стали примеры из условия."
+msgstr "No tests: the samples from the statement became the tests."
+
+msgid "Тесты не найдены."
+msgstr "No tests found."
+
+msgid "Чтобы временно запретить новые игры (например, на время соревнования), добавьте в «Misc configs» ключ quiz_disabled со значением — текстом, который увидят пользователи. Удалите ключ, чтобы снова разрешить игры."
+msgstr "To stop new games for a while (for example, during a contest), add the key quiz_disabled to «Misc configs» with a value: the text users will see. Delete the key to allow games again."
+
+msgid "Чтобы временно закрыть запись, сдачу работ и правки (например, на время соревнования), добавьте в «Misc configs» ключ courses_disabled со значением — текстом для пользователей. Удалите ключ, чтобы снова разрешить."
+msgstr "To close enrollment, work submission and edits for a while (for example, during a contest), add the key courses_disabled to «Misc configs» with a value: the text for users. Delete the key to allow them again."

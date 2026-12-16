@@ -3,6 +3,7 @@ from django import forms
 from django.contrib import admin, messages
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
 
 from judge.models import (AICheckAllowance, AICheckUsage, AIKey, Exam, ExamAnswer, ExamAppeal, ExamAttempt,
                           ExamBlock, ExamDecision, ExamEvent, ExamSimilarity, ExamTemplate)
@@ -17,7 +18,7 @@ def user_link(profile):
 
 
 class KindFilter(admin.SimpleListFilter):
-    title = 'тип'
+    title = _('тип')
     parameter_name = 'kind'
 
     def lookups(self, request, model_admin):
@@ -28,7 +29,7 @@ class KindFilter(admin.SimpleListFilter):
 
 
 class ExamForm(forms.ModelForm):
-    kind = forms.ChoiceField(label='Тип', choices=KINDS)
+    kind = forms.ChoiceField(label=_('Тип'), choices=KINDS)
 
     class Meta:
         model = Exam
@@ -54,48 +55,49 @@ class ExamAdmin(admin.ModelAdmin):
     fieldsets = (
         (None, {'fields': ('title', 'description', 'author', 'site_links', 'key', 'code', 'pool', 'group', 'kind',
                            'mode')}),
-        ('Доступ', {'fields': ('is_open', 'opens_at', 'closes_at', 'is_hidden', 'is_deleted', 'reminded', 'done_notified')}),
-        ('Настройки (JSON)', {'classes': ('collapse',), 'fields': ('settings', 'live')}),
-        ('Время', {'fields': ('created', 'updated')}),
+        (_('Доступ'), {'fields': ('is_open', 'opens_at', 'closes_at', 'is_hidden', 'is_deleted', 'reminded',
+                                  'done_notified')}),
+        (_('Настройки (JSON)'), {'classes': ('collapse',), 'fields': ('settings', 'live')}),
+        (_('Время'), {'fields': ('created', 'updated')}),
     )
     inlines = (ExamBlockInline,)
     actions = ('hide', 'unhide', 'close', 'restore')
 
-    @admin.display(description='Автор', ordering='author__user__username')
+    @admin.display(description=_('Автор'), ordering='author__user__username')
     def author_link(self, obj):
         return user_link(obj.author)
 
-    @admin.display(description='Тип', ordering='kind')
+    @admin.display(description=_('Тип'), ordering='kind')
     def kind_name(self, obj):
         return dict(KINDS).get(obj.kind, obj.kind)
 
-    @admin.display(description='Попыток')
+    @admin.display(description=_('Попыток'))
     def attempt_count(self, obj):
         return obj.attempts.count()
 
-    @admin.display(description='На сайте')
+    @admin.display(description=_('На сайте'))
     def site_links(self, obj):
         if not obj.pk:
             return '—'
-        return format_html('<a href="{}">страница теста</a> · <a href="{}">ответы</a> · <a href="{}">ученику</a>',
+        return format_html(_('<a href="{}">страница теста</a> · <a href="{}">ответы</a> · <a href="{}">ученику</a>'),
                            reverse('exam_dashboard', args=[obj.key]), reverse('exam_answers', args=[obj.key]),
                            reverse('exam_start', args=[obj.code]))
 
-    @admin.action(description='Скрыть выбранные тесты')
+    @admin.action(description=_('Скрыть выбранные тесты'))
     def hide(self, request, queryset):
-        self.message_user(request, 'Скрыто: %d' % queryset.update(is_hidden=True), messages.SUCCESS)
+        self.message_user(request, _('Скрыто: %d') % queryset.update(is_hidden=True), messages.SUCCESS)
 
-    @admin.action(description='Показать выбранные тесты')
+    @admin.action(description=_('Показать выбранные тесты'))
     def unhide(self, request, queryset):
-        self.message_user(request, 'Показано: %d' % queryset.update(is_hidden=False), messages.SUCCESS)
+        self.message_user(request, _('Показано: %d') % queryset.update(is_hidden=False), messages.SUCCESS)
 
-    @admin.action(description='Закрыть приём ответов')
+    @admin.action(description=_('Закрыть приём ответов'))
     def close(self, request, queryset):
-        self.message_user(request, 'Закрыто: %d' % queryset.update(is_open=False), messages.SUCCESS)
+        self.message_user(request, _('Закрыто: %d') % queryset.update(is_open=False), messages.SUCCESS)
 
-    @admin.action(description='Вернуть удалённые автором')
+    @admin.action(description=_('Вернуть удалённые автором'))
     def restore(self, request, queryset):
-        self.message_user(request, 'Восстановлено: %d' % queryset.update(is_deleted=False), messages.SUCCESS)
+        self.message_user(request, _('Восстановлено: %d') % queryset.update(is_deleted=False), messages.SUCCESS)
 
 
 class ExamAnswerInline(admin.TabularInline):
@@ -137,15 +139,15 @@ class ExamAttemptAdmin(admin.ModelAdmin):
         if form.instance.status != ExamAttempt.ACTIVE:
             recount(form.instance)
 
-    @admin.action(description='Пересчитать баллы и оценки')
+    @admin.action(description=_('Пересчитать баллы и оценки'))
     def recount_attempts(self, request, queryset):
         for attempt in queryset.exclude(status=ExamAttempt.ACTIVE):
             recount(attempt)
-        self.message_user(request, 'Пересчитано', messages.SUCCESS)
+        self.message_user(request, _('Пересчитано'), messages.SUCCESS)
 
-    @admin.action(description='Разрешить ещё одну попытку')
+    @admin.action(description=_('Разрешить ещё одну попытку'))
     def allow_retake(self, request, queryset):
-        self.message_user(request, 'Разрешено: %d' % queryset.update(may_retake=True), messages.SUCCESS)
+        self.message_user(request, _('Разрешено: %d') % queryset.update(may_retake=True), messages.SUCCESS)
 
 
 class ExamAnswerAdmin(admin.ModelAdmin):
@@ -218,7 +220,7 @@ class AIKeyAdmin(admin.ModelAdmin):
             # The key is never shown back: an empty field keeps the saved one.
             form.base_fields['key'].widget = forms.PasswordInput(render_value=False)
             form.base_fields['key'].required = obj is None
-            form.base_fields['key'].help_text = 'Ключ не показывается. Оставьте пустым, чтобы не менять.'
+            form.base_fields['key'].help_text = _('Ключ не показывается. Оставьте пустым, чтобы не менять.')
         return form
 
     def save_model(self, request, obj, form, change):

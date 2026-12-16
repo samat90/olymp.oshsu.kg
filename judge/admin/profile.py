@@ -14,14 +14,14 @@ from judge.utils.views import NoBatchDeleteMixin
 from judge.widgets import AdminAceWidget, AdminMartorWidget, AdminSelect2Widget
 
 
-TEACHER_LABEL = 'Преподаватель'
-TEACHER_HELP = 'Может создавать курсы и проверять работы слушателей.'
+TEACHER_LABEL = _('Преподаватель')
+TEACHER_HELP = _('Может создавать курсы и проверять работы слушателей.')
 RIGHT_KEYS = [key for key, label in TEACHER_RIGHTS]
 
 
 def rights_field():
-    return MultipleChoiceField(label='Права преподавателя', required=False, choices=TEACHER_RIGHTS,
-                               widget=CheckboxSelectMultiple, help_text='Действуют, пока отмечено «Преподаватель».')
+    return MultipleChoiceField(label=_('Права преподавателя'), required=False, choices=TEACHER_RIGHTS,
+                               widget=CheckboxSelectMultiple, help_text=_('Действуют, пока отмечено «Преподаватель».'))
 
 
 def rights_initial(profile):
@@ -155,15 +155,15 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
 
         return actions
 
-    @admin.display(description='Фамилия и имя')
+    @admin.display(description=_('Фамилия и имя'))
     def full_name(self, obj):
         return ' '.join(part for part in (obj.user.last_name, obj.user.first_name) if part) or '—'
 
-    @admin.display(description='Что видно всем в анкете')
+    @admin.display(description=_('Что видно всем в анкете'))
     def visibility(self, obj):
         shown = [str(profile_card.LABELS[key]) for key in profile_card.KEYS if profile_card.is_public(obj, key)]
         hidden = [str(profile_card.LABELS[key]) for key in profile_card.KEYS if not profile_card.is_public(obj, key)]
-        return 'Видно всем: %s. Только владельцу и администраторам: %s.' % (
+        return _('Видно всем: %s. Только владельцу и администраторам: %s.') % (
             ', '.join(shown) or '—', ', '.join(hidden) or '—')
 
     @admin.display(description=TEACHER_LABEL, ordering='is_teacher', boolean=True)
@@ -216,13 +216,13 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
                                             '%d users were banned.',
                                             count) % count)
 
-    @admin.display(description='Сделать преподавателями')
+    @admin.display(description=_('Сделать преподавателями'))
     def make_teachers(self, request, queryset):
-        self.message_user(request, 'Преподавателей назначено: %d' % queryset.update(is_teacher=True))
+        self.message_user(request, _('Преподавателей назначено: %d') % queryset.update(is_teacher=True))
 
-    @admin.display(description='Снять статус преподавателя')
+    @admin.display(description=_('Снять статус преподавателя'))
     def remove_teachers(self, request, queryset):
-        self.message_user(request, 'Статус снят у: %d' % queryset.update(is_teacher=False))
+        self.message_user(request, _('Статус снят у: %d') % queryset.update(is_teacher=False))
 
     @admin.display(description=_('Mute users'))
     def mute_users(self, request, queryset):
@@ -257,7 +257,7 @@ class UserForm(UserChangeForm):
 
 class UserAdmin(OldUserAdmin):
     form = UserForm
-    fieldsets = (('Роль на сайте', {'fields': ('is_teacher', 'rights')}),) + tuple(OldUserAdmin.fieldsets)
+    fieldsets = ((_('Роль на сайте'), {'fields': ('is_teacher', 'rights')}),) + tuple(OldUserAdmin.fieldsets)
     list_display = OldUserAdmin.list_display + ('teacher_flag',)
     list_filter = ('profile__is_teacher',) + tuple(OldUserAdmin.list_filter)
     list_select_related = ('profile',)
@@ -301,12 +301,12 @@ class UserAdmin(OldUserAdmin):
             Profile.objects.filter(user=obj).update(is_teacher=form.cleaned_data['is_teacher'],
                                                     teacher_rights=rights_value(form.cleaned_data.get('rights', [])))
 
-    @admin.action(description='Сделать преподавателями', permissions=['change'])
+    @admin.action(description=_('Сделать преподавателями'), permissions=['change'])
     def make_teachers(self, request, queryset):
-        self.message_user(request, 'Преподавателей назначено: %d' % Profile.objects.filter(user__in=queryset)
+        self.message_user(request, _('Преподавателей назначено: %d') % Profile.objects.filter(user__in=queryset)
                           .update(is_teacher=True))
 
-    @admin.action(description='Снять статус преподавателя', permissions=['change'])
+    @admin.action(description=_('Снять статус преподавателя'), permissions=['change'])
     def remove_teachers(self, request, queryset):
-        self.message_user(request, 'Статус снят у: %d' % Profile.objects.filter(user__in=queryset)
+        self.message_user(request, _('Статус снят у: %d') % Profile.objects.filter(user__in=queryset)
                           .update(is_teacher=False))

@@ -8,9 +8,9 @@ from judge.models import Quiz
 from judge.utils import quiz_images  # noqa: F401  (deletes picture files together with quizzes)
 from judge.utils import quiz_stats  # noqa: F401  (recounts statistics when a game is deleted)
 
-DISABLE_NOTE = ('Чтобы временно запретить новые игры (например, на время соревнования), добавьте в «Misc configs» '
-                'ключ quiz_disabled со значением — текстом, который увидят пользователи. Удалите ключ, '
-                'чтобы снова разрешить игры.')
+DISABLE_NOTE = _('Чтобы временно запретить новые игры (например, на время соревнования), добавьте в «Misc configs» '
+                 'ключ quiz_disabled со значением — текстом, который увидят пользователи. Удалите ключ, '
+                 'чтобы снова разрешить игры.')
 
 
 class QuizAdmin(admin.ModelAdmin):
@@ -23,7 +23,7 @@ class QuizAdmin(admin.ModelAdmin):
     fieldsets = (
         (None, {'fields': ('title', 'author', 'key', 'site_links', 'subject', 'description', 'theme', 'access',
                            'is_hidden', 'is_deleted', 'copied_from', 'plays', 'created', 'updated', 'question_list')}),
-        ('Остановить игры', {'fields': (), 'description': DISABLE_NOTE}),
+        (_('Остановить игры'), {'fields': (), 'description': DISABLE_NOTE}),
     )
     readonly_fields = ('author', 'key', 'site_links', 'copied_from', 'plays', 'created', 'updated', 'question_list')
     actions = ('hide', 'unhide')
@@ -44,16 +44,16 @@ class QuizAdmin(admin.ModelAdmin):
         return format_html('<a href="{}">{}</a>', reverse('user_page', args=[obj.author.user.username]),
                            obj.author.user.username)
 
-    @admin.display(description='Вопросов', ordering='questions_total')
+    @admin.display(description=_('Вопросов'), ordering='questions_total')
     def question_count(self, obj):
         return obj.questions_total
 
-    @admin.display(description='На сайте')
+    @admin.display(description=_('На сайте'))
     def site_links(self, obj):
-        return format_html('<a href="{}">страница</a> · <a href="{}">редактор</a>',
+        return format_html(_('<a href="{}">страница</a> · <a href="{}">редактор</a>'),
                            reverse('quiz_detail', args=[obj.key]), reverse('quiz_edit', args=[obj.key]))
 
-    @admin.display(description='Вопросы')
+    @admin.display(description=_('Вопросы'))
     def question_list(self, obj):
         rows = obj.questions.order_by('order', 'id').values_list('order', 'type', 'text')
         names = dict(obj.questions.model.TYPES)
@@ -62,15 +62,15 @@ class QuizAdmin(admin.ModelAdmin):
         return format_html('<ol style="margin:0;padding-left:20px">{}</ol>', format_html_join(
             '', '<li><b>{}</b>: {}</li>', ((names.get(t, t), (text or '')[:160]) for _o, t, text in rows)))
 
-    @admin.action(description='Скрыть выбранные викторины')
+    @admin.action(description=_('Скрыть выбранные викторины'))
     def hide(self, request, queryset):
         count = queryset.update(is_hidden=True)
-        self.message_user(request, 'Скрыто: %d' % count, messages.SUCCESS)
+        self.message_user(request, _('Скрыто: %d') % count, messages.SUCCESS)
 
-    @admin.action(description='Показать выбранные викторины')
+    @admin.action(description=_('Показать выбранные викторины'))
     def unhide(self, request, queryset):
         count = queryset.update(is_hidden=False)
-        self.message_user(request, 'Показано: %d' % count, messages.SUCCESS)
+        self.message_user(request, _('Показано: %d') % count, messages.SUCCESS)
 
 
 class QuizReportAdmin(admin.ModelAdmin):
@@ -88,7 +88,7 @@ class QuizReportAdmin(admin.ModelAdmin):
 
     @admin.display(description=_('quiz'), ordering='quiz__title')
     def quiz_link(self, obj):
-        return format_html('<a href="{}">{}</a> (<a href="{}">в админке</a>)',
+        return format_html(_('<a href="{}">{}</a> (<a href="{}">в админке</a>)'),
                            reverse('quiz_detail', args=[obj.quiz.key]), obj.quiz.title,
                            reverse('admin:judge_quiz_change', args=[obj.quiz_id]))
 
@@ -96,20 +96,20 @@ class QuizReportAdmin(admin.ModelAdmin):
     def short_reason(self, obj):
         return obj.reason[:120]
 
-    @admin.display(description='Скрыта', boolean=True)
+    @admin.display(description=_('Скрыта'), boolean=True)
     def quiz_hidden(self, obj):
         return obj.quiz.is_hidden
 
-    @admin.action(description='Отметить как рассмотренные')
+    @admin.action(description=_('Отметить как рассмотренные'))
     def resolve(self, request, queryset):
         count = queryset.update(is_resolved=True)
-        self.message_user(request, 'Рассмотрено: %d' % count, messages.SUCCESS)
+        self.message_user(request, _('Рассмотрено: %d') % count, messages.SUCCESS)
 
-    @admin.action(description='Скрыть викторины и отметить рассмотренными')
+    @admin.action(description=_('Скрыть викторины и отметить рассмотренными'))
     def hide_quiz(self, request, queryset):
         count = Quiz.objects.filter(id__in=queryset.values('quiz_id')).update(is_hidden=True)
         queryset.update(is_resolved=True)
-        self.message_user(request, 'Скрыто викторин: %d' % count, messages.SUCCESS)
+        self.message_user(request, _('Скрыто викторин: %d') % count, messages.SUCCESS)
 
 
 class GameSessionAdmin(admin.ModelAdmin):
@@ -131,10 +131,10 @@ class GameSessionAdmin(admin.ModelAdmin):
     def has_change_permission(self, request, obj=None):
         return False
 
-    @admin.display(description='Игроков', ordering='players_total')
+    @admin.display(description=_('Игроков'), ordering='players_total')
     def player_count(self, obj):
         return obj.players_total
 
-    @admin.display(description='Отчёт')
+    @admin.display(description=_('Отчёт'))
     def report_link(self, obj):
-        return format_html('<a href="{}">открыть</a>', reverse('quiz_game_report', args=[obj.id]))
+        return format_html(_('<a href="{}">открыть</a>'), reverse('quiz_game_report', args=[obj.id]))

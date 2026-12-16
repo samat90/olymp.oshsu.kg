@@ -119,6 +119,18 @@ class TeacherRequestTests(TestCase):
         self.assertEqual(self.client_of(self.user).get(reverse('my_problems')).status_code, 404)
         self.assertEqual(self.client_of(self.user).get(reverse('class_new_study')).status_code, 200)
 
+    def test_admin_messages_follow_the_language(self):
+        self.send()
+        row = TeacherRequest.objects.get()
+        admin = self.client_of(self.admin)
+        admin.cookies['django_language'] = 'en'
+        url = reverse('admin:judge_teacherrequest_change', args=[row.id])
+        response = admin.post(url, {'action': 'approve'}, follow=True)
+        self.assertContains(response, 'Select at least one permission.')
+        response = admin.post(url, {'action': 'approve', 'rights': ['courses']}, follow=True)
+        self.assertContains(response, 'is now a teacher.')
+        self.assertNotContains(response, 'Заявка одобрена')
+
     def test_approve_with_every_right_keeps_none(self):
         self.send()
         self.decide(TeacherRequest.objects.get(), action='approve',

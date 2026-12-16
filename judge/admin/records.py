@@ -6,6 +6,7 @@ site itself (results, logs of answers) can be looked at and deleted, not typed i
 from django.contrib import admin
 from django.db import transaction
 from django.db.models import F
+from django.utils.translation import gettext_lazy as _
 
 from judge.models import Comment, HomeworkItem, HomeworkMark, Profile, QuizAnswer, QuizOption, Rating
 from judge.utils import quiz_images  # noqa: F401  (removes picture files together with their rows)
@@ -28,7 +29,7 @@ class SiteRecordAdmin(RecordAdmin):
         return False
 
 
-def username(path, title='пользователь'):
+def username(path, title=_('пользователь')):
     """A column with the login behind the profile at `path`."""
     @admin.display(description=title, ordering=path + '__user__username')
     def column(obj):
@@ -46,7 +47,7 @@ class ProblemClarificationAdmin(RecordAdmin):
     search_fields = ('problem__code', 'problem__name', 'description')
     raw_id_fields = ('problem',)
 
-    @admin.display(description='Текст')
+    @admin.display(description=_('Текст'))
     def short(self, obj):
         return obj.description[:100]
 
@@ -91,7 +92,7 @@ class RatingAdmin(SiteRecordAdmin):
 
 
 class NotificationAdmin(SiteRecordAdmin):
-    list_display = (username('recipient', 'получатель'), 'kind', 'created', 'is_read')
+    list_display = (username('recipient', _('получатель')), 'kind', 'created', 'is_read')
     list_filter = ('kind', 'is_read')
     list_select_related = ('recipient__user',)
     search_fields = ('recipient__user__username',)
@@ -100,7 +101,7 @@ class NotificationAdmin(SiteRecordAdmin):
 
 
 class PrivateMessageAdmin(SiteRecordAdmin):
-    list_display = (username('sender', 'от кого'), username('recipient', 'кому'), 'created', 'reported', 'short')
+    list_display = (username('sender', _('от кого')), username('recipient', _('кому')), 'created', 'reported', 'short')
     list_filter = ('reported',)
     list_select_related = ('sender__user', 'recipient__user')
     search_fields = ('sender__user__username', 'recipient__user__username')
@@ -108,13 +109,13 @@ class PrivateMessageAdmin(SiteRecordAdmin):
     readonly_fields = ('created',)
     raw_id_fields = ('sender', 'recipient')
 
-    @admin.display(description='текст')
+    @admin.display(description=_('текст'))
     def short(self, obj):
         return obj.text[:80]
 
 
 class UserBlockAdmin(SiteRecordAdmin):
-    list_display = (username('blocker', 'кто'), username('blocked', 'кого'), 'created')
+    list_display = (username('blocker', _('кто')), username('blocked', _('кого')), 'created')
     list_select_related = ('blocker__user', 'blocked__user')
     search_fields = ('blocker__user__username', 'blocked__user__username')
 
@@ -130,7 +131,7 @@ class ContestCheatEventAdmin(RecordAdmin):
     def has_add_permission(self, request):
         return False
 
-    @admin.display(description='Соревнование')
+    @admin.display(description=_('Соревнование'))
     def contest(self, obj):
         return obj.participation.contest.name
 
@@ -193,7 +194,7 @@ class QuestionAdmin(RecordAdmin):
     raw_id_fields = ('quiz',)
     inlines = [OptionInline]
 
-    @admin.display(description='Вопрос')
+    @admin.display(description=_('Вопрос'))
     def short(self, obj):
         return obj.text[:80] or '#%d' % obj.pk
 
@@ -221,7 +222,7 @@ class PlayerAdmin(RecordAdmin):
     def has_add_permission(self, request):
         return False
 
-    @admin.display(description='пользователь', ordering='profile__user__username')
+    @admin.display(description=_('пользователь'), ordering='profile__user__username')
     def profile_name(self, obj):
         return obj.profile.user.username if obj.profile else '—'
 
@@ -253,7 +254,7 @@ class CourseMarkAdmin(RecordAdmin):
     search_fields = ('enrollment__profile__user__username', 'enrollment__course__title')
     raw_id_fields = ('enrollment', 'lesson', 'given_by')
 
-    @admin.display(description='Курс')
+    @admin.display(description=_('Курс'))
     def course(self, obj):
         return obj.enrollment.course.title
 
@@ -332,7 +333,7 @@ class StudyStatsAdmin(RecordAdmin):
 
 
 class TeacherProblemAdmin(RecordAdmin):
-    list_display = ('problem', username('owner', 'преподаватель'), 'is_deleted', 'created')
+    list_display = ('problem', username('owner', _('преподаватель')), 'is_deleted', 'created')
     list_filter = ('is_deleted',)
     list_select_related = ('problem', 'owner__user')
     search_fields = ('problem__code', 'problem__name', 'owner__user__username')

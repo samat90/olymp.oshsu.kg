@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import User
 from django.contrib.flatpages.models import FlatPage
+from django.utils.translation import gettext_lazy as _
 
 from judge.admin.comments import CommentAdmin
 from judge.admin.contest import ContestAdmin, ContestParticipationAdmin, ContestTagAdmin
@@ -138,16 +139,17 @@ def get_app_list(request, app_label=None):
         rest = [m for m in app['models']
                 if m['object_name'] not in QUIZ_MODELS | COURSE_MODELS | STUDY_MODELS | EXAM_MODELS]
         if rest:
-            apps.append(dict(app, name='Соревнования и задачи', models=rest))
+            apps.append(dict(app, name=_('Соревнования и задачи'), models=rest))
         if quiz:
-            apps.append(dict(app, name='Викторины', models=quiz, app_url=quiz[0].get('admin_url') or app['app_url']))
+            apps.append(dict(app, name=_('Викторины'), models=quiz, app_url=quiz[0].get('admin_url') or app['app_url']))
         if courses:
-            apps.append(dict(app, name='Курсы', models=courses,
+            apps.append(dict(app, name=_('Курсы'), models=courses,
                              app_url=courses[0].get('admin_url') or app['app_url']))
         if study:
-            apps.append(dict(app, name='Обучение', models=study, app_url=study[0].get('admin_url') or app['app_url']))
+            apps.append(dict(app, name=_('Обучение'), models=study,
+                             app_url=study[0].get('admin_url') or app['app_url']))
         if tests:
-            apps.append(dict(app, name='Тесты', models=tests, app_url=tests[0].get('admin_url') or app['app_url']))
+            apps.append(dict(app, name=_('Тесты'), models=tests, app_url=tests[0].get('admin_url') or app['app_url']))
     return apps
 
 
@@ -177,4 +179,4 @@ _use_site_avatars()
 
 admin.site.site_header = 'OshSU Olymp'
 admin.site.site_title = 'OshSU Olymp'
-admin.site.index_title = 'Администрирование сайта'
+admin.site.index_title = _('Администрирование сайта')

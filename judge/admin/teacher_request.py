@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
 
 from judge.models import EXPLICIT_RIGHTS, TEACHER_RIGHTS, TeacherRequest
 from judge.utils import teacher_request as logic
@@ -26,16 +27,16 @@ class TeacherRequestAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).select_related('user__user', 'decided_by__user')
 
-    @admin.display(description='ФИО', ordering='last_name')
+    @admin.display(description=_('ФИО'), ordering='last_name')
     def full_name(self, obj):
         return obj.full_name
 
-    @admin.display(description='Аккаунт', ordering='user__user__username')
+    @admin.display(description=_('Аккаунт'), ordering='user__user__username')
     def account(self, obj):
         return format_html('<a href="{}">{}</a>', reverse('user_page', args=[obj.user.user.username]),
                            obj.user.user.username)
 
-    @admin.display(description='Статус', ordering='status')
+    @admin.display(description=_('Статус'), ordering='status')
     def status_badge(self, obj):
         return format_html('<b style="color:{}">{}</b>', STATUS_COLORS[obj.status], obj.get_status_display())
 
@@ -65,16 +66,16 @@ class TeacherRequestAdmin(admin.ModelAdmin):
             if request.POST.get('action') == 'approve':
                 rights = request.POST.getlist('rights')
                 if not rights:
-                    messages.error(request, 'Отметьте хотя бы одно право.')
+                    messages.error(request, _('Отметьте хотя бы одно право.'))
                     return redirect(request.path)
                 logic.approve(row, request.profile, rights, link)
-                messages.success(request, 'Заявка одобрена: %s теперь преподаватель.' % row.full_name)
+                messages.success(request, _('Заявка одобрена: %s теперь преподаватель.') % row.full_name)
             elif request.POST.get('action') == 'reject':
                 logic.reject(row, request.profile, request.POST.get('reason', ''), link)
-                messages.success(request, 'Заявка отклонена.')
+                messages.success(request, _('Заявка отклонена.'))
             else:
                 return redirect(request.path)
         except logic.RequestError:
-            messages.error(request, 'По этой заявке уже принято решение.')
+            messages.error(request, _('По этой заявке уже принято решение.'))
             return redirect(request.path)
         return redirect('admin:judge_teacherrequest_changelist')

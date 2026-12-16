@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
 
 from judge.admin.records import SiteRecordAdmin, username
 
@@ -13,7 +14,7 @@ class PyLandProgressAdmin(SiteRecordAdmin):
 class PyLandProjectAdmin(admin.ModelAdmin):
     """Moderation of the gallery; the same hide and show buttons are on the project page."""
 
-    list_display = ('title', username('author', 'автор'), 'is_public', 'is_hidden', 'is_deleted', 'updated')
+    list_display = ('title', username('author', _('автор')), 'is_public', 'is_hidden', 'is_deleted', 'updated')
     list_filter = ('is_public', 'is_hidden', 'is_deleted')
     search_fields = ('title', 'author__user__username', 'code')
     list_select_related = ('author__user',)
@@ -21,10 +22,10 @@ class PyLandProjectAdmin(admin.ModelAdmin):
     readonly_fields = ('key', 'created', 'updated')
     actions = ('hide', 'show')
 
-    @admin.action(description='Скрыть из галереи', permissions=['change'])
+    @admin.action(description=_('Скрыть из галереи'), permissions=['change'])
     def hide(self, request, queryset):
         queryset.update(is_hidden=True)
 
-    @admin.action(description='Показать', permissions=['change'])
+    @admin.action(description=_('Показать'), permissions=['change'])
     def show(self, request, queryset):
         queryset.update(is_hidden=False)

@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
 
 from judge.models import Card, GroupMember
 
@@ -53,11 +54,11 @@ class DeckAdmin(admin.ModelAdmin):
         super().save_related(request, form, formsets, change)
         form.instance.recount()
 
-    @admin.action(description='Скрыть выбранные наборы')
+    @admin.action(description=_('Скрыть выбранные наборы'))
     def hide(self, request, queryset):
         queryset.update(is_hidden=True)
 
-    @admin.action(description='Вернуть выбранные наборы')
+    @admin.action(description=_('Вернуть выбранные наборы'))
     def show(self, request, queryset):
         queryset.update(is_hidden=False)
 

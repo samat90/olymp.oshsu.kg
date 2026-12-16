@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib.auth.context_processors import PermWrapper
 from django.contrib.sites.shortcuts import get_current_site
 from django.utils.functional import SimpleLazyObject, new_method_proxy
+from django.utils.translation import gettext, gettext_noop
 
 from judge.utils.caniuse import CanIUse, SUPPORT
 from .models import NavigationBar, Profile
@@ -87,9 +88,13 @@ def misc_config(request):
     return {'misc_config': request.misc_config}
 
 
+# The long site name set on the server, translated in the tab title of English and Kyrgyz pages.
+SITE_LONG_NAMES = (gettext_noop('OshSU Olymp — Олимпиады по программированию ОшГУ'),)
+
+
 def site_name(request):
     return {'SITE_NAME': settings.SITE_NAME,
-            'SITE_LONG_NAME': settings.SITE_LONG_NAME,
+            'SITE_LONG_NAME': gettext(settings.SITE_LONG_NAME) if settings.SITE_LONG_NAME else '',
             'SITE_ADMIN_EMAIL': settings.SITE_ADMIN_EMAIL}
 
 

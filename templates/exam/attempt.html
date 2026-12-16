@@ -44,7 +44,7 @@
                 {% if events %}
                     <ul class="ex-events">
                         {% for event in events %}
-                            <li><time>{{ event.time|date('H:i:s') }}</time><span>{{ event_names.get(event.kind, event.kind) }}{% if event.detail %} <span class="ex-muted ex-small">{{ event.detail }}</span>{% endif %}{% if not event.counted %} <span class="ex-muted ex-small">({{ _('повтор') }})</span>{% endif %}</span></li>
+                            <li><time>{{ event.time|date('H:i:s') }}</time><span>{{ event_names.get(event.kind, event.kind) }}{% if event.detail %} <span class="ex-muted ex-small">{{ event.detail|event_detail }}</span>{% endif %}{% if not event.counted %} <span class="ex-muted ex-small">({{ _('повтор') }})</span>{% endif %}</span></li>
                         {% endfor %}
                     </ul>
                 {% else %}

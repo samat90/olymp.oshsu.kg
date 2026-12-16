@@ -23,6 +23,8 @@ import zipfile
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
+from django.utils.translation import gettext
+
 from judge.utils.problem_samples import extract_samples
 from judge.utils.test_files import natural_key, pair_test_files
 
@@ -141,9 +143,9 @@ def parse_statement(text: str, filename: str = '') -> ParsedProblem:
     if not result.name:
         result.name = name_from_filename(filename)
     if not result.name:
-        result.warnings.append('Не найдено название задачи. Впишите его вручную.')
+        result.warnings.append(gettext('Не найдено название задачи. Впишите его вручную.'))
     if not body.strip():
-        result.warnings.append('Условие задачи пустое.')
+        result.warnings.append(gettext('Условие задачи пустое.'))
     return result
 
 
@@ -155,7 +157,7 @@ def read_upload(statement_name: str, statement_data: Optional[bytes], zip_data: 
             archive = zipfile.ZipFile(io.BytesIO(zip_data))
         except zipfile.BadZipFile:
             result = ParsedProblem()
-            result.warnings.append('Архив повреждён или это не zip.')
+            result.warnings.append(gettext('Архив повреждён или это не zip.'))
             return result
 
     if statement_data is None and archive is not None:
@@ -169,13 +171,13 @@ def read_upload(statement_name: str, statement_data: Optional[bytes], zip_data: 
             statement_name = candidates[0]
             if archive.getinfo(statement_name).file_size > MAX_STATEMENT_SIZE:
                 result = ParsedProblem()
-                result.warnings.append('Файл с условием больше 2 МБ.')
+                result.warnings.append(gettext('Файл с условием больше 2 МБ.'))
                 return result
             statement_data = archive.read(candidates[0])
 
     if statement_data is None:
         result = ParsedProblem()
-        result.warnings.append('Не найден файл с условием (.md или .txt).')
+        result.warnings.append(gettext('Не найден файл с условием (.md или .txt).'))
         return result
 
     result = parse_statement(decode_text(statement_data), statement_name)
@@ -189,7 +191,7 @@ def read_upload(statement_name: str, statement_data: Optional[bytes], zip_data: 
         names = [n for n in archive.namelist() if n != statement_name]
         total = sum(archive.getinfo(n).file_size for n in names)
         if total > MAX_TEST_BYTES:
-            result.warnings.append('Тесты занимают больше 64 МБ, архив не принят.')
+            result.warnings.append(gettext('Тесты занимают больше 64 МБ, архив не принят.'))
         else:
             pairs = pair_test_files(names)
             # Nested zips with tests ("tests.zip" inside the archive) are common too.
@@ -200,7 +202,7 @@ def read_upload(statement_name: str, statement_data: Optional[bytes], zip_data: 
                     except zipfile.BadZipFile:
                         continue
                     if sum(info.file_size for info in nested.infolist()) > MAX_TEST_BYTES:
-                        result.warnings.append('Тесты занимают больше 64 МБ, архив не принят.')
+                        result.warnings.append(gettext('Тесты занимают больше 64 МБ, архив не принят.'))
                         continue
                     pairs = pair_test_files(nested.namelist())
                     if pairs:
@@ -214,9 +216,9 @@ def read_upload(statement_name: str, statement_data: Optional[bytes], zip_data: 
     if not result.tests and result.samples:
         result.tests = [(s['input'].encode(), s['output'].encode()) for s in result.samples]
         result.tests_source = 'samples'
-        result.warnings.append('Тестов нет: тестами стали примеры из условия.')
+        result.warnings.append(gettext('Тестов нет: тестами стали примеры из условия.'))
     if not result.tests:
-        result.warnings.append('Тесты не найдены.')
+        result.warnings.append(gettext('Тесты не найдены.'))
     return result
 
 
