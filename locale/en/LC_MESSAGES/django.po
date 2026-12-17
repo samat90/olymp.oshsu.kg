@@ -15570,3 +15570,12 @@ msgstr "OshSU Olymp participants ranking."
 
 msgid "Школы, вузы и организации участников OshSU Olymp."
 msgstr "Schools, universities and organizations of OshSU Olymp participants."
+
+msgid "Общение"
+msgstr "Communication"
+
+msgid "Другое"
+msgstr "Other"
+
+msgid "Посылки и проверка"
+msgstr "Submissions and judging"

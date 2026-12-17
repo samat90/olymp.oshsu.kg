@@ -1,37 +1,49 @@
 {% extends "admin/base_site.html" %}
-{% load i18n %}
+{% load i18n static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/forms.css" %}">{% endblock %}
 
 {% block content %}
 <div id="content-main">
-    <h1>{{ title }}</h1>
-    <form method="post" style="max-width:40em; padding:1em; background:var(--body-bg, #fff); color:var(--body-fg, inherit); border:1px solid var(--border-color, #ccc); border-radius:6px;">
+    <form method="post" class="oa-narrow">
         {% csrf_token %}
-        <table>
-            {{ form.as_table }}
-        </table>
-        <p style="margin-top:1em">
-            <button type="submit" name="action" value="create" class="default">{% trans "Создать" %}</button>
-            <button type="submit" name="download" value="1">{% trans "Создать и скачать CSV" %}</button>
-        </p>
+        {{ form.non_field_errors }}
+        <fieldset class="module aligned">
+            {% for field in form %}
+            <div class="form-row field-{{ field.name }}{% if field.errors %} errors{% endif %}">
+                {{ field.errors }}
+                <div class="flex-container">{{ field.label_tag }}{{ field }}</div>
+                {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        </fieldset>
+        <div class="submit-row oa-static">
+            <button type="submit" name="action" value="create" class="button default">{% trans "Создать" %}</button>
+            <button type="submit" name="download" value="1" class="button">{% trans "Создать и скачать CSV" %}</button>
+        </div>
     </form>
 
     {% if generated %}
-    <h2 style="margin-top:2em">{% trans "Созданные учётные записи" %} ({{ generated|length }})</h2>
-    <p>
-        <button type="button" onclick="copyCreds()" class="default">{% trans "Скопировать в буфер" %}</button>
-        <span id="copy-status" style="margin-left:1em; color:green; display:none;">{% trans "Скопировано!" %}</span>
-    </p>
-    <textarea id="creds" readonly rows="{{ generated|length|add:2 }}" style="width:100%; font-family:monospace; font-size:13px; padding:8px;">login	password	name	university
+    <div class="module oa-narrow">
+        <h2>{% trans "Созданные учётные записи" %} ({{ generated|length }})</h2>
+        <div class="form-row">
+            <p>
+                <button type="button" onclick="copyCreds()" class="button default">{% trans "Скопировать в буфер" %}</button>
+                <span id="copy-status" class="oa-ok" hidden>{% trans "Скопировано!" %}</span>
+            </p>
+            <textarea id="creds" class="oa-mono" readonly rows="{{ generated|length|add:2 }}">login	password	name	university
 {% for u in generated %}{{ u.login }}	{{ u.password }}	{{ u.name }}	{{ u.org }}
 {% endfor %}</textarea>
+        </div>
+    </div>
     <script>
         function copyCreds() {
             var ta = document.getElementById('creds');
             ta.select();
             document.execCommand('copy');
             var s = document.getElementById('copy-status');
-            s.style.display = 'inline';
-            setTimeout(function(){ s.style.display='none'; }, 2000);
+            s.hidden = false;
+            setTimeout(function(){ s.hidden = true; }, 2000);
         }
     </script>
     {% endif %}

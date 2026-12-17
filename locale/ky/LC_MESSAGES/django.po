@@ -16861,7 +16861,7 @@ msgid "Move selected to last page"
 msgstr "Тандалгандарды акыркы бетке жылдыруу"
 
 msgid "Add another %(verbose_name)s"
-msgstr "Дагы %(verbose_name)s кошуу"
+msgstr "Дагы кошуу"
 
 msgid "Move selected to previous page"
 msgstr "Тандалгандарды мурунку бетке жылдыруу"
@@ -17991,3 +17991,12 @@ msgstr "OshSU Olymp катышуучуларынын рейтинги."
 
 msgid "Школы, вузы и организации участников OshSU Olymp."
 msgstr "OshSU Olymp катышуучуларынын мектептери, жогорку окуу жайлары жана уюмдары."
+
+msgid "Общение"
+msgstr "Баарлашуу"
+
+msgid "Другое"
+msgstr "Башка"
+
+msgid "Посылки и проверка"
+msgstr "Жөнөтүүлөр жана текшерүү"

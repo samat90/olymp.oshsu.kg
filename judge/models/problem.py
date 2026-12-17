@@ -613,6 +613,9 @@ class ProblemTranslation(models.Model):
         verbose_name = _('problem translation')
         verbose_name_plural = _('problem translations')
 
+    def __str__(self):
+        return '%s: %s' % (self.get_language_display(), self.name)
+
 
 class ProblemClarification(models.Model):
     problem = models.ForeignKey(Problem, verbose_name=_('clarified problem'), on_delete=CASCADE)

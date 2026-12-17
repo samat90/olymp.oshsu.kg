@@ -118,7 +118,6 @@ class ProblemTranslationForm(ModelForm):
 
 class ProblemTranslationInline(admin.StackedInline):
     model = ProblemTranslation
-    classes = ('collapse',)
     fields = ('language', 'name', 'description')
     form = ProblemTranslationForm
     extra = 0
@@ -152,18 +151,13 @@ class ProblemAdmin(NoBatchDeleteMixin, VersionAdmin):
         if not obj or not obj.pk:
             return _('Ссылка на тесты появится после сохранения.')
         url = reverse('problem_data', args=[obj.code])
-        return format_html(
-            '<a href="{0}" target="_blank" style="display:inline-block;padding:8px 16px;background:#1e3a5f;'
-            'color:#fff !important;text-decoration:none;border-radius:6px;font-weight:500;">'
-            '📂 {1}</a>',
-            url,
-            _('Управление тестами задачи'),
-        )
+        return format_html('<a href="{0}" target="_blank" class="oa-btn"><i class="fa fa-folder-open"></i> {1}</a>',
+                           url, _('Управление тестами задачи'))
     test_data_link.short_description = _('Тесты')
     list_display = ['code', 'name', 'show_authors', 'difficulty', 'points', 'is_listed', 'is_public', 'show_public']
     ordering = ['code']
     search_fields = ('code', 'name', 'authors__user__username', 'curators__user__username')
-    inlines = [ProblemHintInline, ProblemSolutionInline, ProblemTranslationInline]
+    inlines = [ProblemTranslationInline, ProblemHintInline, ProblemSolutionInline]
     list_max_show_all = 1000
     actions_on_top = True
     actions_on_bottom = True

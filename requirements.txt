@@ -8,7 +8,6 @@ django-reversion==6.1.0
 django-social-share==2.3.0
 django-sortedm2m==4.0.0
 django-impersonate==1.9.5
-dmoj-wpadmin @ git+https://github.com/DMOJ/dmoj-wpadmin.git@dfafe1b20d69e2e0f8cf625fecbb957414040b80
 lxml==6.1.0
 lxml_html_clean==0.4.4
 Pygments==2.20.0

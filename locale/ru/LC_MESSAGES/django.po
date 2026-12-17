@@ -1798,7 +1798,7 @@ msgstr "перевод задачи"
 
 #: judge/models/problem.py:519
 msgid "problem translations"
-msgstr "перевод задачи"
+msgstr "переводы задачи"
 
 #: judge/models/problem.py:523
 msgid "clarified problem"
@@ -9511,3 +9511,12 @@ msgstr "тест задачи"
 
 msgid "problem test cases"
 msgstr "тесты задач"
+
+msgid "Recover deleted %(name)s"
+msgstr "Удалённые %(name)s"
+
+msgid "Recover deleted %(verbose_name)s"
+msgstr "Удалённые: %(verbose_name)s"
+
+msgid "Add another %(verbose_name)s"
+msgstr "Добавить ещё"

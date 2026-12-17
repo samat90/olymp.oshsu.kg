@@ -174,8 +174,8 @@ class InterfacePagesTest(CatalogsAsOnServer, TestCase):
 
     def test_admin_menu_and_page_title(self):
         admin = create_user(username='head', is_superuser=True, is_staff=True)
-        words = {'en': ('Dashboard', 'Site administration'), 'ky': ('Башкаруу панели', 'Сайтты башкаруу'),
-                 'ru': ('Панель управления', 'Администрирование сайта')}
+        words = {'en': ('View site', 'Log out', '>Problems<'), 'ky': ('Сайтты ачуу', 'Чыгуу', '>Маселелер<'),
+                 'ru': ('Открыть сайт', 'Выйти', '>Задачи<')}
         for language, expected in words.items():
             client = client_in(language)
             client.force_login(admin)

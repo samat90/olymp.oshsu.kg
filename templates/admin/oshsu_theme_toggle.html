@@ -1,0 +1,9 @@
+{% load i18n %}
+<button type="button" class="oa-theme-toggle" onclick="window.oshsuTheme && oshsuTheme.next()">
+    <span class="visually-hidden oa-when-auto">{% translate 'Toggle theme (current theme: auto)' %}</span>
+    <span class="visually-hidden oa-when-light">{% translate 'Toggle theme (current theme: light)' %}</span>
+    <span class="visually-hidden oa-when-dark">{% translate 'Toggle theme (current theme: dark)' %}</span>
+    <svg aria-hidden="true" class="oa-when-auto"><use href="#icon-auto"></use></svg>
+    <svg aria-hidden="true" class="oa-when-dark"><use href="#icon-moon"></use></svg>
+    <svg aria-hidden="true" class="oa-when-light"><use href="#icon-sun"></use></svg>
+</button>

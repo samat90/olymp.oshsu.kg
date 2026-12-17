@@ -116,68 +116,63 @@ admin.site.unregister(Group)
 admin.site.register(Group, GroupAdmin)
 
 
-# The quiz lives in the judge app too; show it as its own block in the admin, apart from olympiads.
-QUIZ_MODELS = {'Quiz', 'QuizReport', 'GameSession', 'Question', 'Player'}
-COURSE_MODELS = {'Course', 'CourseLesson', 'CourseBlock', 'CourseQuestion', 'CourseEnrollment', 'CourseWork',
-                 'CourseComment', 'CourseReview', 'TeacherRequest', 'CourseMark', 'CourseProgress', 'CourseAttempt',
-                 'CourseAIJob'}
-STUDY_MODELS = {'DailyProblem', 'DailyActivity', 'UserAchievement', 'Deck', 'StudyGroup', 'CardState', 'DeckResult',
-                'Homework', 'StudyStats', 'HintView', 'TeacherProblem', 'PyLandProgress', 'PyLandProject'}
-EXAM_MODELS = {'Exam', 'ExamAttempt', 'ExamAnswer', 'ExamEvent', 'ExamDecision', 'ExamAppeal', 'ExamSimilarity',
-               'ExamTemplate', 'AIKey', 'AICheckUsage', 'AICheckAllowance'}
+# Every table of the judge app goes into one of these blocks, in this order, in the menu and on the main page.
+JUDGE_SECTIONS = (
+    (_('Соревнования'), ('Contest', 'ContestParticipation', 'ContestTag', 'ContestQuestion', 'ContestCheatEvent',
+                         'ContestMoss', 'Rating')),
+    (_('Задачи'), ('Problem', 'ProblemGroup', 'ProblemType', 'ProblemClarification', 'ProblemCodeAlias',
+                   'LanguageLimit', 'ProblemPointsVote', 'License')),
+    (_('Посылки и проверка'), ('Submission', 'Judge', 'Language', 'RuntimeVersion')),
+    (_('Пользователи'), ('Profile', 'Organization', 'Class', 'OrganizationRequest', 'InstitutionRequest')),
+    (_('Курсы'), ('Course', 'CourseLesson', 'CourseBlock', 'CourseMaterial', 'CourseQuestion', 'CourseEnrollment',
+                  'CourseWork', 'CourseComment', 'CourseReview', 'TeacherRequest', 'CourseMark', 'CourseProgress',
+                  'CourseAttempt', 'CourseAIJob')),
+    (_('Обучение'), ('DailyProblem', 'DailyActivity', 'UserAchievement', 'Deck', 'StudyGroup', 'CardState',
+                     'DeckResult', 'Homework', 'StudyStats', 'HintView', 'TeacherProblem', 'TypingResult',
+                     'WorkspaceFile', 'PyLandProgress', 'PyLandProject')),
+    (_('Тесты'), ('Exam', 'ExamTemplate', 'ExamAttempt', 'ExamAnswer', 'ExamEvent', 'ExamDecision', 'ExamAppeal',
+                  'ExamSimilarity', 'AIKey', 'AICheckUsage', 'AICheckAllowance')),
+    (_('Викторины'), ('Quiz', 'QuizReport', 'GameSession', 'Question', 'Player')),
+    (_('Общение'), ('Comment', 'CommentLock', 'CommentVote', 'Ticket', 'PrivateMessage', 'UserBlock', 'Notification')),
+    (_('Сайт'), ('SiteTheme', 'NavigationBar', 'BlogPost', 'MiscConfig', 'AIUsage')),
+)
+QUIZ_MODELS = set(JUDGE_SECTIONS[7][1])
+# Other apps go after the judge blocks: the ones used more often first.
+OTHER_APPS = ('auth', 'flatpages', 'registration', 'impersonate', 'social_django', 'redirects', 'sites', 'admin')
 _judge_app_list = admin.site.get_app_list
 
 
 def get_app_list(request, app_label=None):
-    apps = []
+    judge, others = [], []
     for app in _judge_app_list(request, app_label):
         if app['app_label'] != 'judge':
-            apps.append(app)
+            others.append(app)
             continue
-        quiz = [m for m in app['models'] if m['object_name'] in QUIZ_MODELS]
-        courses = [m for m in app['models'] if m['object_name'] in COURSE_MODELS]
-        study = [m for m in app['models'] if m['object_name'] in STUDY_MODELS]
-        tests = [m for m in app['models'] if m['object_name'] in EXAM_MODELS]
-        rest = [m for m in app['models']
-                if m['object_name'] not in QUIZ_MODELS | COURSE_MODELS | STUDY_MODELS | EXAM_MODELS]
-        if rest:
-            apps.append(dict(app, name=_('Соревнования и задачи'), models=rest))
-        if quiz:
-            apps.append(dict(app, name=_('Викторины'), models=quiz, app_url=quiz[0].get('admin_url') or app['app_url']))
-        if courses:
-            apps.append(dict(app, name=_('Курсы'), models=courses,
-                             app_url=courses[0].get('admin_url') or app['app_url']))
-        if study:
-            apps.append(dict(app, name=_('Обучение'), models=study,
-                             app_url=study[0].get('admin_url') or app['app_url']))
-        if tests:
-            apps.append(dict(app, name=_('Тесты'), models=tests, app_url=tests[0].get('admin_url') or app['app_url']))
-    return apps
+        models = {m['object_name']: m for m in app['models']}
+        for name, object_names in JUDGE_SECTIONS:
+            section = [models.pop(n) for n in object_names if n in models]
+            if section:
+                judge.append(dict(app, name=name, models=section,
+                                  app_url=section[0].get('admin_url') or app['app_url']))
+        if models:
+            judge.append(dict(app, name=_('Другое'), models=sorted(models.values(), key=lambda m: str(m['name']))))
+    others.sort(key=lambda a: OTHER_APPS.index(a['app_label']) if a['app_label'] in OTHER_APPS else len(OTHER_APPS))
+    return judge + others
 
 
 admin.site.get_app_list = get_app_list
+_app_index = admin.site.app_index
 
 
-def _use_site_avatars():
-    """The admin top bar shows the same avatar as the site instead of a gravatar identicon."""
-    try:
-        from wpadmin.templatetags import wpadmin_menu_tags
-    except ImportError:
-        return
-    from judge.jinja2.gravatar import gravatar
-
-    def render(self, context):
-        user = context.get('user')
-        value = gravatar(user) if user is not None and getattr(user, 'is_authenticated', False) else gravatar('')
-        if self.variable is not None:
-            context[self.variable] = value
-            return ''
-        return value
-
-    wpadmin_menu_tags.GravatarUrlNode.render = render
+def app_index(request, app_label, extra_context=None):
+    # One app is shown as several blocks, so the page takes the app's own name.
+    from django.apps import apps
+    context = {'title': apps.get_app_config(app_label).verbose_name, **(extra_context or {})}
+    return _app_index(request, app_label, context)
 
 
-_use_site_avatars()
+admin.site.app_index = app_index
+
 
 admin.site.site_header = 'OshSU Olymp'
 admin.site.site_title = 'OshSU Olymp'

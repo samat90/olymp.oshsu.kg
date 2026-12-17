@@ -99,7 +99,7 @@ def site_name(request):
 
 
 # Folders under resources/ that are copies of outside libraries: they change only with the library itself.
-_STATIC_VERSION_SKIP = {'libs', 'ace', 'icons', 'select2', 'admin', 'wpadmin'}
+_STATIC_VERSION_SKIP = {'libs', 'ace', 'icons', 'select2', 'admin'}
 
 
 def _own_static_paths(root):

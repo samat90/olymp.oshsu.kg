@@ -1741,8 +1741,10 @@ class QuizAdminBlockTest(TestCase):
         self.assertEqual(index.status_code, 200)
         apps = {app['name']: [m['object_name'] for m in app['models']] for app in index.context['app_list']}
         self.assertEqual(sorted(apps['Викторины']), ['GameSession', 'Player', 'Question', 'Quiz', 'QuizReport'])
-        self.assertIn('Problem', apps['Соревнования и задачи'])
-        self.assertNotIn('Quiz', apps['Соревнования и задачи'])
+        self.assertIn('Problem', apps['Задачи'])
+        self.assertIn('Contest', apps['Соревнования'])
+        self.assertNotIn('Quiz', apps['Задачи'])
+        self.assertNotIn('Другое', apps)
         self.assertEqual(client.get(reverse('admin:app_list', args=['judge'])).status_code, 200)
         for name in ('judge_quiz_changelist', 'judge_gamesession_changelist', 'judge_quizreport_changelist',
                      'judge_problem_changelist', 'judge_contest_changelist', 'judge_submission_changelist'):
