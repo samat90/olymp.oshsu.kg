@@ -1,8 +1,8 @@
 #!/bin/bash
 # Daily backup of olymp.oshsu.kg: the database, the problem data, the files uploaded through the site (media/)
 # and Redis (visit statistics live only there).
-# Only the latest good copy of each stays on the server, except the database: its last OLYMP_KEEP_DB (7) daily
-# dumps stay (7 MB each), so a mistake noticed a few days later can still be undone.
+# Only the latest good copy of each kind stays on the server (Samat's rule, 17.12.2026: one backup, made every
+# day, the old one removed). OLYMP_KEEP_DB=N keeps the newest N database dumps instead of one.
 #
 # A new copy is written to a *.part file and checked. It gets its final name only when the check passes, and
 # only when it is on the disk are the older copies of that kind removed. When a new copy has lost much of
@@ -24,7 +24,7 @@ RDB=${OLYMP_REDIS_RDB:-/var/lib/redis/dump.rdb}
 ACCEPT_SHRINK=${OLYMP_ACCEPT_SHRINK:-0}
 MIN_DB_BYTES=${OLYMP_MIN_DB_BYTES:-1000000}   # the compressed dump was 5.4 MB in November 2026
 T=${OLYMP_BACKUP_STAMP:-$(date +%Y%m%d-%H%M)}
-KEEP_DB=${OLYMP_KEEP_DB:-7}
+KEEP_DB=${OLYMP_KEEP_DB:-1}
 status=0
 
 log() { echo "[$(date '+%F %T')] backup: $*"; }
