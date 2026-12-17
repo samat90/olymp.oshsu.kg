@@ -167,7 +167,7 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
         return _('Видно всем: %s. Только владельцу и администраторам: %s.') % (
             ', '.join(shown) or '—', ', '.join(hidden) or '—')
 
-    @admin.display(description=TEACHER_LABEL, ordering='is_teacher', boolean=True)
+    @admin.display(description=_('Учитель'), ordering='is_teacher', boolean=True)
     def teacher_flag(self, obj):
         return obj.is_teacher
 

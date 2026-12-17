@@ -678,3 +678,5 @@ ul.object-tools li { display: flex; height: auto; }
 .oa-deploy #result_list { width: 100%; }
 .oa-deploy #result_list td:first-child, .oa-deploy #result_list td:nth-child(2) { white-space: nowrap; }
 .oa-deploy-json { color: var(--oa-muted); }
+/* long e-mail addresses break inside the cell instead of widening the list */
+#changelist #result_list td.field-email { overflow-wrap: anywhere; min-width: 120px; }
