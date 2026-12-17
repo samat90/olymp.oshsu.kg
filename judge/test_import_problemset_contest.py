@@ -141,3 +141,66 @@ class MonthlySetsTest(TestCase):
             self.assertTrue(all(m['contest_size'] == 7 for m in metas), name)
             by_order = sorted(metas, key=lambda m: m['order'])
             self.assertEqual([m['difficulty'] for m in by_order], sorted(m['difficulty'] for m in metas), name)
+
+
+class ImportTranslationsTest(TestCase):
+    """Statements in Kyrgyz and English come with the problem and open in those languages."""
+    fixtures = ['language_small.json']
+    setUp = ImportIntoContestTest.setUp
+    run_import = ImportIntoContestTest.run_import
+
+    def test_translations_are_imported(self):
+        write_problem(self.build, 'tr', translations={
+            'ky': {'name': 'Эки сан', 'description': 'Эки санды кошуңуз.'},
+            'en': {'name': 'Two Numbers', 'description': 'Add two numbers.'}})
+        self.run_import()
+        problem = Problem.objects.get(name='Задача tr')
+        self.assertEqual(dict(problem.translations.values_list('language', 'name')),
+                         {'ky': 'Эки сан', 'en': 'Two Numbers'})
+        problem.is_public = True
+        problem.save()
+        for language, name, text in (('ky', 'Эки сан', 'Эки санды кошуңуз.'), ('en', 'Two Numbers', 'Add two numbers.'),
+                                     ('ru', 'Задача tr', 'Сложите два числа.')):
+            self.client.cookies['django_language'] = language
+            page = self.client.get('/problem/%s' % problem.code).content.decode()
+            self.assertIn(name, page, msg=language)
+            self.assertIn(text, page, msg=language)
+
+    def test_without_translations(self):
+        write_problem(self.build, 'plain')
+        self.run_import()
+        self.assertFalse(Problem.objects.get(name='Задача plain').translations.exists())
+
+
+class HardSetTest(TestCase):
+    """problemsets/hard2026: four hard problems, each with statements in Russian, Kyrgyz and English."""
+
+    def test_manifests(self):
+        base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'problemsets')
+        root = os.path.join(base, 'hard2026')
+        folders = sorted(f for f in os.listdir(root) if os.path.exists(os.path.join(root, f, 'problem.json')))
+        self.assertEqual(folders, ['caravans', 'kayles', 'rivals', 'squares'])
+        others = set()
+        for name in os.listdir(base):
+            if name == 'hard2026' or not os.path.isdir(os.path.join(base, name)):
+                continue
+            for folder in os.listdir(os.path.join(base, name)):
+                path = os.path.join(base, name, folder, 'problem.json')
+                if os.path.exists(path):
+                    others.add(json.load(open(path, encoding='utf-8'))['name'])
+        for folder in folders:
+            meta = json.load(open(os.path.join(root, folder, 'problem.json'), encoding='utf-8'))
+            for needed in ('statement.md', 'statement.ky.md', 'statement.en.md', 'editorial.md', 'sol.cpp', 'gen.py',
+                           'brute.py'):
+                self.assertTrue(os.path.exists(os.path.join(root, folder, needed)), '%s: %s' % (folder, needed))
+            self.assertTrue(meta['name_ky'] and meta['name_en'], folder)
+            self.assertNotIn(meta['name'], others, folder)
+            self.assertNotIn('contest', meta, folder)
+            self.assertEqual(100 % len(meta['tests']), 0, folder)
+            self.assertGreaterEqual(meta['difficulty'], 90, folder)
+            samples = sorted(os.listdir(os.path.join(root, folder, 'samples')))
+            for language in ('', '.ky', '.en'):
+                text = open(os.path.join(root, folder, 'statement%s.md' % language), encoding='utf-8').read()
+                for sample in samples:
+                    if sample.endswith('.in'):
+                        self.assertIn('{{sample %s}}' % sample[:-3], text, '%s%s' % (folder, language))

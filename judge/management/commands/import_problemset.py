@@ -7,6 +7,7 @@ A problem whose manifest names a contest (the problems of a coming olympiad) sta
 is added to that contest at its place, and the contest is shown once all of its problems are there; after the
 contest the usual publication opens the problems. A problem whose contest does not exist yet is not added.
 An editorial in the manifest becomes the problem's editorial, shown after the contest (or at once without one).
+Translations in the manifest ({"ky": {"name": ..., "description": ...}, ...}) become the problem's translations.
 
     python manage.py import_problemset problemsets/kg2026/build --public --dry-run
 """
@@ -24,7 +25,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from judge.models import (Contest, ContestProblem, Problem, ProblemCodeAlias, ProblemData, ProblemGroup,
-                          ProblemTestCase, ProblemType, Profile, Solution)
+                          ProblemTestCase, ProblemTranslation, ProblemType, Profile, Solution)
 from judge.utils.languages import problem_languages
 from judge.utils.problem_data import ProblemDataCompiler
 
@@ -160,6 +161,9 @@ class Command(BaseCommand):
             problem.types.set(types)
             if author is not None:
                 problem.authors.add(author)
+            for language, text in sorted(manifest.get('translations', {}).items()):
+                ProblemTranslation.objects.create(problem=problem, language=language, name=text['name'],
+                                                  description=text['description'])
 
             data = ProblemData.objects.create(problem=problem)
             data.zipfile.save('tests.zip', ContentFile(tests.getvalue()), save=True)

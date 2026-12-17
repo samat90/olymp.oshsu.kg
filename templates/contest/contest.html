@@ -127,7 +127,7 @@
                     {% with authors=contest.authors.all() %}
                         {% if authors %}
                             <li>
-                                {% trans trimmed count=authors|length, link_authors=link_users(authors) %}
+                                {% trans trimmed count=authors|length, link_authors=link_authors(authors) %}
                                     The author of this contest is {{ link_authors }}.
                                 {% pluralize count %}
                                     The authors of this contest are {{ link_authors }}.

@@ -40,6 +40,20 @@ def user_name_case(sender, instance, **kwargs):
     instance.last_name = person_name.normalize(instance.last_name)
 
 
+def forget_problem_authors(problem_ids):
+    """The cached author line of a problem page (surname and name of each author)."""
+    cache.delete_many([make_template_fragment_key('problem_author_names', (pid, lang))
+                       for pid in problem_ids for lang, _ in settings.LANGUAGES])
+
+
+@receiver(post_save, sender=User)
+def user_name_changed(sender, instance, created=False, update_fields=None, **kwargs):
+    """A new surname or name shows at once on the pages of the problems this user wrote."""
+    if created or (update_fields is not None and not {'first_name', 'last_name'} & set(update_fields)):
+        return
+    forget_problem_authors(list(Problem.objects.filter(authors__user=instance).values_list('id', flat=True)))
+
+
 @receiver(pre_save, sender=TeacherRequest)
 def teacher_request_name_case(sender, instance, **kwargs):
     for field in ('last_name', 'first_name', 'middle_name'):
@@ -80,8 +94,7 @@ def problem_update(sender, instance, **kwargs):
     ])
     cache.delete_many([make_template_fragment_key('problem_html', (instance.id, engine, lang))
                        for lang, _ in settings.LANGUAGES for engine in EFFECTIVE_MATH_ENGINES])
-    cache.delete_many([make_template_fragment_key('problem_authors', (instance.id, lang))
-                       for lang, _ in settings.LANGUAGES])
+    forget_problem_authors([instance.id])
     cache.delete_many(['generated-meta-problem:%s:%d' % (lang, instance.id) for lang, _ in settings.LANGUAGES])
 
     for lang, _ in settings.LANGUAGES:

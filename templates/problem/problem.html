@@ -245,7 +245,7 @@
     <hr style="padding-top: 0.7em">
 
     {% if not contest_problem or not contest_problem.contest.hide_problem_authors %}
-        {% cache 86400 'problem_authors' problem.id LANGUAGE_CODE %}
+        {% cache 86400 'problem_author_names' problem.id LANGUAGE_CODE %}
             {% with authors=problem.authors.all() %}
                 {% if authors %}
                     <div class="problem-info-entry">
@@ -255,7 +255,7 @@
                         {% pluralize count %}
                         Authors:
                     {% endtrans %}</span>
-                        <div class="pi-value authors-value">{{ link_users(authors) }}</div>
+                        <div class="pi-value authors-value">{{ link_authors(authors) }}</div>
                     </div>
                 {% endif %}
             {% endwith %}
