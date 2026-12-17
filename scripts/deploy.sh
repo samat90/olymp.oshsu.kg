@@ -54,7 +54,17 @@ git --git-dir="$REPO" --work-tree="$APP" checkout -f "$REF" -- .
 cd "$APP"
 
 log "Python packages"
-"$APP/venv/bin/pip" install -q -r requirements.txt
+# pip is run only when requirements.txt changed since the last good install: it clones the git
+# dependencies from GitHub every time, and over the slow university link a dropped connection
+# (17.12.2026: "Connection reset by peer") failed a deploy that changed no package.
+REQ_STAMP="$APP/venv/.requirements.sha256"
+req_sum=$(sha256sum requirements.txt | cut -d' ' -f1)
+if [ "$(cat "$REQ_STAMP" 2>/dev/null)" = "$req_sum" ]; then
+    log "  requirements.txt unchanged, packages already installed"
+else
+    "$APP/venv/bin/pip" install -q -r requirements.txt
+    echo "$req_sum" > "$REQ_STAMP"
+fi
 
 log "Front-end libraries"
 bash scripts/fetch_vendor.sh
