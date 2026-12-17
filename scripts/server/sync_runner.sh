@@ -56,6 +56,8 @@ if ! tar cf - $FILES | $SSH "$JUDGE" "set -e; cd '$DIR'; mkdir -p 'backup/$STAMP
 fi
 if wait_healthy "$version"; then
     log "OK: running $version"
+    # Only the newest backup of the runner stays (the one just made).
+    $SSH "$JUDGE" "cd '$DIR/backup' && find . -mindepth 1 -maxdepth 1 -type d ! -name '$STAMP' -exec rm -rf {} +" || true
     exit 0
 fi
 

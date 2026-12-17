@@ -115,4 +115,8 @@ if [ "$changed_nginx" = 1 ]; then
     fi
 fi
 [ ${#installed[@]} = 0 ] && log "nothing to update"
+# Only the newest backup of the old settings stays (the one just made), when everything went well.
+if [ "$status" = 0 ] && $SUDO test -d "$BACKUP"; then
+    $SUDO find "$(dirname "$BACKUP")" -mindepth 1 -maxdepth 1 -type d ! -path "$BACKUP" -exec rm -rf {} +
+fi
 exit $status

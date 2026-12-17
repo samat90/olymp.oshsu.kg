@@ -118,6 +118,8 @@ if (cd "$bundle/files" && tar cf - .) | $SSH "$JUDGE" "set -u
         esac
     done
     rm -rf \$t
+    # Only the newest backup stays on the judge (the one just made), when everything was installed.
+    [ \$fail = 0 ] && [ -d \$b ] && find $BACKUP -mindepth 1 -maxdepth 1 -type d ! -path \$b -exec rm -rf {} + 2>/dev/null
     [ \$units = 1 ] && { sudo -n systemctl daemon-reload || fail=1; }
     [ \$sysctl = 1 ] && { sudo -n sysctl -q --system || fail=1; }
     # The runner of the editor uses the same executors.
