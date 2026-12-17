@@ -4,7 +4,9 @@ from django.contrib.auth.forms import UserChangeForm
 from django.core.exceptions import PermissionDenied
 from django.forms import BooleanField, CheckboxSelectMultiple, ModelForm, MultipleChoiceField
 from django.urls import reverse_lazy
+from django.utils.dateformat import format as date_format
 from django.utils.html import format_html
+from django.utils.timezone import localtime
 from django.utils.translation import gettext, gettext_lazy as _, ngettext
 from reversion.admin import VersionAdmin
 
@@ -84,6 +86,11 @@ class WebAuthnInline(admin.TabularInline):
 
     def has_add_permission(self, request, obj=None):
         return False
+
+
+def short_datetime(value):
+    # 16.12.2026 16:11 keeps the date columns of the profile list narrow
+    return date_format(localtime(value), 'd.m.Y H:i') if value else None
 
 
 class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
@@ -190,7 +197,7 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
 
     @admin.display(description=_('Последний вход'), ordering='last_access')
     def list_last_access(self, obj):
-        return obj.last_access
+        return short_datetime(obj.last_access)
 
     @admin.display(description='IP', ordering='ip', empty_value='—')
     def list_ip(self, obj):
@@ -202,7 +209,7 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
 
     @admin.display(description=_('Регистрация'), ordering='user__date_joined')
     def date_joined(self, obj):
-        return obj.user.date_joined
+        return short_datetime(obj.user.date_joined)
 
     @admin.display(description=_('Recalculate scores'))
     def recalculate_points(self, request, queryset):

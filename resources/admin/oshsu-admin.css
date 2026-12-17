@@ -646,6 +646,9 @@ ul.object-tools li { display: flex; height: auto; }
 #changelist #result_list thead th:not(.action-checkbox-column) { min-width: 44px; }
 #changelist #result_list td.nowrap { white-space: normal; min-width: 88px; }
 #changelist #result_list thead th .text a, #changelist #result_list thead th .text span { line-height: 1.3; }
+/* header text already has its own padding, so the wrapper adds none */
+#changelist #result_list thead th:not(.action-checkbox-column):not(.sorted) > div.text { padding: 0; }
+#changelist #result_list thead th:not(.sorted) .text a, #changelist #result_list thead th:not(.sorted) .text span { padding-left: 10px; padding-right: 10px; }
 #result_list a.oa-site-link {
     font-size: 0; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
     border-radius: 8px; color: var(--oa-muted); text-decoration: none;
@@ -680,3 +683,4 @@ ul.object-tools li { display: flex; height: auto; }
 .oa-deploy-json { color: var(--oa-muted); }
 /* long e-mail addresses break inside the cell instead of widening the list */
 #changelist #result_list td.field-email { overflow-wrap: anywhere; min-width: 120px; }
+#changelist #result_list td.field-list_ip { overflow-wrap: anywhere; min-width: 112px; }
