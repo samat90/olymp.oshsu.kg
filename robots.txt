@@ -18,6 +18,8 @@ Disallow: /data
 Disallow: /edit/profile/$
 Disallow: /feed
 Disallow: /judge-select2
+Disallow: /login
+Disallow: /organization/*/users
 Disallow: /mailgun/mail_activate/$
 Disallow: /organization/*/edit
 Disallow: /organization/*/join
@@ -50,3 +52,5 @@ Disallow: /user/$
 Disallow: /users/find/$
 Disallow: /user/*/submissions
 Disallow: /widgets
+
+Sitemap: https://olymp.oshsu.kg/sitemap.xml

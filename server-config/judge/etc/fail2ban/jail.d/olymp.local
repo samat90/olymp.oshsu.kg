@@ -1,0 +1,13 @@
+# fail2ban on the olymp machines (installed from git): an address that fails the SSH login 5 times
+# within 10 minutes is shut out for an hour. The two olymp machines never ban each other.
+#   sudo fail2ban-client status sshd                 # who is banned
+#   sudo fail2ban-client set sshd unbanip <address>  # let someone in again
+[DEFAULT]
+ignoreip = 127.0.0.1/8 ::1 10.10.8.226 10.10.8.227
+bantime = 1h
+findtime = 10m
+maxretry = 5
+
+[sshd]
+enabled = true
+backend = systemd
