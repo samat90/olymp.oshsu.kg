@@ -684,3 +684,4 @@ ul.object-tools li { display: flex; height: auto; }
 /* long e-mail addresses break inside the cell instead of widening the list */
 #changelist #result_list td.field-email { overflow-wrap: anywhere; min-width: 120px; }
 #changelist #result_list td.field-list_ip { overflow-wrap: anywhere; min-width: 112px; }
+#changelist #result_list th.field-admin_user_admin { overflow-wrap: anywhere; min-width: 100px; }
