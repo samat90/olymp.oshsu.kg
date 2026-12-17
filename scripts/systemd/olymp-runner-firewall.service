@@ -1,4 +1,5 @@
-# On judge.oshsu.kg: the code runner port 9910 accepts connections only from the web server.
+# On judge.oshsu.kg: the code runner port 9910 accepts connections only from the web server and from the judge
+# machine itself (health checks of runner_user.sh and sync_runner.sh go to 127.0.0.1).
 [Unit]
 Description=OshSU Olymp: allow code runner port 9910 only from the web server
 After=network-pre.target
@@ -7,8 +8,8 @@ Before=olymp-runner.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/bin/sh -c 'iptables -C INPUT -p tcp --dport 9910 -s 10.10.8.226 -j ACCEPT 2>/dev/null || iptables -I INPUT 1 -p tcp --dport 9910 -s 10.10.8.226 -j ACCEPT; iptables -C INPUT -p tcp --dport 9910 -j DROP 2>/dev/null || iptables -I INPUT 2 -p tcp --dport 9910 -j DROP'
-ExecStop=/bin/sh -c 'iptables -D INPUT -p tcp --dport 9910 -j DROP; iptables -D INPUT -p tcp --dport 9910 -s 10.10.8.226 -j ACCEPT'
+ExecStart=/bin/sh -c 'iptables -C INPUT -i lo -p tcp --dport 9910 -j ACCEPT 2>/dev/null || iptables -I INPUT 1 -i lo -p tcp --dport 9910 -j ACCEPT; iptables -C INPUT -p tcp --dport 9910 -s 10.10.8.226 -j ACCEPT 2>/dev/null || iptables -I INPUT 2 -p tcp --dport 9910 -s 10.10.8.226 -j ACCEPT; iptables -C INPUT -p tcp --dport 9910 -j DROP 2>/dev/null || iptables -A INPUT -p tcp --dport 9910 -j DROP'
+ExecStop=/bin/sh -c 'iptables -D INPUT -p tcp --dport 9910 -j DROP; iptables -D INPUT -p tcp --dport 9910 -s 10.10.8.226 -j ACCEPT; iptables -D INPUT -i lo -p tcp --dport 9910 -j ACCEPT; true'
 
 [Install]
 WantedBy=multi-user.target

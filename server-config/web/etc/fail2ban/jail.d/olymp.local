@@ -11,3 +11,5 @@ maxretry = 5
 [sshd]
 enabled = true
 backend = systemd
+# The unit is ssh.service on Ubuntu 24.04; the packaged default looks for sshd.service and catches nothing.
+journalmatch = _SYSTEMD_UNIT=ssh.service + _COMM=sshd
