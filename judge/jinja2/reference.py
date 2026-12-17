@@ -152,21 +152,44 @@ def _user_mark(icon, css, title):
     return '<i class="fa {0} {1}" title="{2}" aria-label="{2}" role="img"></i>'.format(icon, css, escape(title))
 
 
-@registry.function
-def link_user(user):
+def _user_and_profile(user):
     if isinstance(user, Profile):
-        user, profile = user.user, user
+        return user.user, user
     elif isinstance(user, AbstractUser):
-        profile = user.profile
+        return user, user.profile
     elif type(user).__name__ == 'ContestRankingProfile':
-        user, profile = user.user, user
-    else:
-        raise ValueError('Expected profile or user, got %s' % (type(user),))
+        return user.user, user
+    raise ValueError('Expected profile or user, got %s' % (type(user),))
+
+
+def _linked_name(user, profile, name, title=''):
     badges = ''.join(_user_mark(icon, css, gettext(title)) for flag, icon, css, title in USER_MARKS
                      if getattr(profile, flag, False))
+    title = f' title="{escape(title)}"' if title else ''
     return mark_safe(f'<span class="{profile.css_class}">'
-                     f'<a href="{escape(reverse("user_page", args=[user.username]))}">'
-                     f'{escape(profile.display_name)}</a>{badges}</span>')
+                     f'<a href="{escape(reverse("user_page", args=[user.username]))}"{title}>'
+                     f'{escape(name)}</a>{badges}</span>')
+
+
+@registry.function
+def link_user(user):
+    user, profile = _user_and_profile(user)
+    return _linked_name(user, profile, profile.display_name)
+
+
+@registry.function
+def link_author(user):
+    """An author of a news post: surname and name from the profile, the login when it is empty."""
+    from judge.utils.course_logic import student_name
+    user, profile = _user_and_profile(user)
+    name = student_name(user)
+    return _linked_name(user, profile, name, user.username if name != user.username else '')
+
+
+@registry.function
+@registry.render_with('user/author-list.html')
+def link_authors(users):
+    return {'users': users}
 
 
 @registry.function

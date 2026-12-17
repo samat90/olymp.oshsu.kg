@@ -60,7 +60,7 @@
                             {%- if post.sticky %}<i title="{{ _('Закреплено') }}" class="fa fa-star fa-fw"></i>{% endif -%}
                             {% with authors=post.authors.all() %}
                                 {%- if authors -%}
-                                    <span class="post-authors">{{ link_users(authors) }}</span>
+                                    <span class="post-authors">{{ link_authors(authors) }}</span>
                                 {%- endif -%}
                             {% endwith %}
                             {% with abs=_('posted on {time}'), rel=_('posted {time}') %}

@@ -75,7 +75,8 @@ class BlogFeed(Feed):
     description = 'The latest blog posts from the %s' % settings.SITE_LONG_NAME
 
     def items(self):
-        return BlogPost.objects.filter(visible=True, publish_on__lte=timezone.now()).order_by('-publish_on', '-id')
+        return (BlogPost.objects.filter(visible=True, publish_on__lte=timezone.now()).order_by('-publish_on', '-id')
+                .prefetch_related('authors__user'))
 
     def item_title(self, post):
         return post.title
@@ -90,6 +91,10 @@ class BlogFeed(Feed):
 
     def item_pubdate(self, post):
         return post.publish_on
+
+    def item_author_name(self, post):
+        from judge.utils.course_logic import student_name
+        return ', '.join(student_name(author.user) for author in post.authors.all()) or None
 
     item_updateddate = item_pubdate
 
