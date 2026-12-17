@@ -1,5 +1,11 @@
 /* OshSU Olymp admin: list filters as drop-down lists, section links on long forms. */
 document.addEventListener('DOMContentLoaded', function () {
+    // "View on site" in lists: an icon with a tooltip, so the table fits.
+    document.querySelectorAll('#result_list td.field-show_public a, #result_list td.field-view_on_site a').forEach(function (a) {
+        a.title = a.textContent.trim();
+        a.setAttribute('aria-label', a.title);
+        a.classList.add('oa-site-link');
+    });
     // Filters: one row of drop-down lists under the search, instead of a side column.
     var filters = document.getElementById('changelist-filter');
     if (filters) {
