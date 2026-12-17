@@ -1,0 +1,1002 @@
+{
+ "000009": {
+  "en": {
+   "description": "You are given a natural number `N`. Add up the cubes of all integers from 1 to `N` inclusive. The cube of a number is the product of the number with itself three times.\n\n## Input\n\nThe only line contains an integer `N` (`1 ≤ N ≤ 10000`).\n\n## Output\n\nPrint the exact integer value of `1³ + 2³ + … + N³`, without taking any remainder.\n\n## Example\n\n**Input**\n\n```\n3\n```\n\n**Output**\n\n```\n36\n```\n",
+   "name": "Sum of Cubes"
+  },
+  "ky": {
+   "description": "Натуралдык сан `N` берилген. 1ден `N`ге чейинки (`N`ди кошо алганда) бардык бүтүн сандардын кубдарын кошуу керек. Сандын кубу — ал санды өзүнө үч жолу көбөйтүүнүн натыйжасы.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта бүтүн сан `N` (`1 ≤ N ≤ 10000`) берилет.\n\n## Чыгуучу маалыматтар\n\n`1³ + 2³ + … + N³` суммасынын так бүтүн маанисин калдык албастан чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n3\n```\n\n**Чыгуу**\n\n```\n36\n```\n",
+   "name": "Кубдардын суммасы"
+  }
+ },
+ "000010": {
+  "en": {
+   "description": "A positive integer `N` is given. Consider all integers from 1 to `N` inclusive and find their sum. The value of `N` must be read from the input; the limit in the problem name is not a fixed input.\n\n## Input\n\nThe only line contains an integer `N` (`1 ≤ N ≤ 100000`).\n\n## Output\n\nPrint the exact integer value of the sum `1 + 2 + … + N`. No remainder needs to be taken.\n\n## Example\n\n**Input**\n\n```\n5\n```\n\n**Output**\n\n```\n15\n```\n",
+   "name": "Sum of Numbers"
+  },
+  "ky": {
+   "description": "`N` натуралдык саны берилген. 1ден `N`ге чейинки (камтып) бардык бүтүн сандарды карап, алардын суммасын табыңыз. `N` маанисин кирүүчү маалыматтардан окуу керек; маселенин аталышындагы чектөө туруктуу кирүү эмес.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта `N` бүтүн саны берилген (`1 ≤ N ≤ 100000`).\n\n## Чыгуучу маалыматтар\n\n`1 + 2 + … + N` суммасынын так бүтүн маанисин чыгарыңыз. Бөлүүдөн калган калдыкты алуунун кереги жок.\n\n## Мисал\n\n**Кирүү**\n\n```\n5\n```\n\n**Чыгуу**\n\n```\n15\n```\n",
+   "name": "Сандардын суммасы"
+  }
+ },
+ "000014": {
+  "en": {
+   "description": "You are given a natural number `N`. For every integer from 1 to `N` inclusive, its square is computed. Find the sum of these squares: the square of the last number is also included.\n\n## Input\n\nThe only line contains an integer `N` (`1 ≤ N ≤ 1000000`).\n\n## Output\n\nPrint the exact integer value of `1² + 2² + … + N²`, without taking any remainder.\n\n## Example\n\n**Input**\n\n```\n3\n```\n\n**Output**\n\n```\n14\n```\n",
+   "name": "Sum of Squares"
+  },
+  "ky": {
+   "description": "Натуралдык сан `N` берилген. 1ден `N`ге чейинки (`N`ди кошо алганда) ар бир бүтүн сандын квадраты эсептелет. Алынган квадраттардын суммасын тапкыла: акыркы сандын квадраты да суммага кирет.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта бүтүн сан `N` (`1 ≤ N ≤ 1000000`) берилет.\n\n## Чыгуучу маалыматтар\n\n`1² + 2² + … + N²` суммасынын так бүтүн маанисин калдык албастан чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n3\n```\n\n**Чыгуу**\n\n```\n14\n```\n",
+   "name": "Квадраттардын суммасы"
+  }
+ },
+ "000019": {
+  "en": {
+   "description": "You are given a sequence of `N` non-negative integers. Find the remainder of the sum of all its elements divided by `7`. The modulus is fixed for this problem and is not given in the input.\n\n## Input\n\nThe first line contains an integer `N` (`1 ≤ N ≤ 1000`). The second line contains `N` integers `aᵢ` (`0 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint one integer — the non-negative remainder of the sum divided by `7`. It must be less than `7`.\n\n## Example\n\n**Input**\n\n```\n3\n1 2 3\n```\n\n**Output**\n\n```\n6\n```\n",
+   "name": "Sum Modulo 7"
+  },
+  "ky": {
+   "description": "`N` терс эмес бүтүн сандан турган удаалаштык берилген. Анын бардык элементтеринин суммасын `7`ге бөлгөндөгү калдыкты тапкыла. Модуль бул маселе үчүн туруктуу жана кирүүчү маалыматтарда берилбейт.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` (`1 ≤ N ≤ 1000`) берилет. Экинчи сапта `N` бүтүн сан `aᵢ` (`0 ≤ aᵢ ≤ 10^9`) берилет.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — сумманы `7`ге бөлгөндөгү терс эмес калдыкты чыгаргыла. Ал `7`ден кичине болушу керек.\n\n## Мисал\n\n**Кирүү**\n\n```\n3\n1 2 3\n```\n\n**Чыгуу**\n\n```\n6\n```\n",
+   "name": "Сумманын 7 модулу боюнча калдыгы"
+  }
+ },
+ "000029": {
+  "en": {
+   "description": "You are given a sequence of `N` positive integers. Find the remainder of the product of all elements divided by `1000000007`. The modulus is fixed for this problem and is not given in the input.\n\n## Input\n\nThe first line contains an integer `N` (`1 ≤ N ≤ 1000`). The second line contains `N` integers `aᵢ` (`1 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint one integer — the non-negative remainder of the product divided by `1000000007`. It must be less than `1000000007`.\n\n## Example\n\n**Input**\n\n```\n3\n1 2 3\n```\n\n**Output**\n\n```\n6\n```\n",
+   "name": "Product Modulo 1000000007"
+  },
+  "ky": {
+   "description": "`N` оң бүтүн сандан турган удаалаштык берилген. Бардык элементтердин көбөйтүндүсүн `1000000007` санына бөлгөндөгү калдыкты тапкыла. Модуль бул маселе үчүн туруктуу жана кирүүчү маалыматтарда берилбейт.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` (`1 ≤ N ≤ 1000`) берилет. Экинчи сапта `N` бүтүн сан `aᵢ` (`1 ≤ aᵢ ≤ 10^9`) берилет.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — көбөйтүндүнү `1000000007` санына бөлгөндөгү терс эмес калдыкты чыгаргыла. Ал `1000000007` санынан кичине болушу керек.\n\n## Мисал\n\n**Кирүү**\n\n```\n3\n1 2 3\n```\n\n**Чыгуу**\n\n```\n6\n```\n",
+   "name": "1000000007 модулу боюнча көбөйтүндү"
+  }
+ },
+ "000062": {
+  "en": {
+   "description": "The Tribonacci sequence is defined by the initial values `T(0) = 0`, `T(1) = 0`, `T(2) = 1`. For `n ≥ 3`, `T(n) = T(n−1) + T(n−2) + T(n−3)`. Find the element with index `N`; indexing starts from zero.\n\n## Input\n\nThe only line contains an integer `N` (`0 ≤ N ≤ 1000000`).\n\n## Output\n\nPrint one integer — the remainder of the answer modulo `1000000007` (from 0 to 1000000006).\n\n## Example\n\n**Input**\n\n```\n5\n```\n\n**Output**\n\n```\n4\n```\n",
+   "name": "Tribonacci mod 1000000007"
+  },
+  "ky": {
+   "description": "Трибоначчи удаалаштыгы баштапкы маанилер менен берилген: `T(0) = 0`, `T(1) = 0`, `T(2) = 1`. `n ≥ 3` болгондо `T(n) = T(n−1) + T(n−2) + T(n−3)` аткарылат. Индекси `N` болгон элементти тапкыла; номерлөө нөлдөн башталат.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта бүтүн сан `N` (`0 ≤ N ≤ 1000000`) берилет.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — жоопту `1000000007` санына бөлгөндөгү калдыкты (0дөн 1000000006га чейин) чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n5\n```\n\n**Чыгуу**\n\n```\n4\n```\n",
+   "name": "Трибоначчи mod 1000000007"
+  }
+ },
+ "000069": {
+  "en": {
+   "description": "Positive integers `A` and `B` are given. Find their greatest common divisor: the largest positive integer that divides both `A` and `B` without a remainder.\n\n## Input\n\nOne line contains integers `A` and `B` (`1 ≤ A, B ≤ 10^18`).\n\n## Output\n\nPrint one positive integer — the GCD of A and B.\n\n## Example\n\n**Input**\n\n```\n18 24\n```\n\n**Output**\n\n```\n6\n```\n",
+   "name": "GCD of Two Numbers"
+  },
+  "ky": {
+   "description": "Оң бүтүн сандар `A` жана `B` берилген. Алардын эң чоң жалпы бөлүүчүсүн тапкыла: `A` да, `B` да калдыксыз бөлүнгөн эң чоң оң бүтүн сан.\n\n## Кирүүчү маалыматтар\n\nБир сапта бүтүн сандар `A` жана `B` жазылган (`1 ≤ A, B ≤ 10^18`).\n\n## Чыгуучу маалыматтар\n\nБир оң бүтүн санды — A жана B сандарынын ЭЧЖБсын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n18 24\n```\n\n**Чыгуу**\n\n```\n6\n```\n",
+   "name": "Эки сандын ЭЧЖБ"
+  }
+ },
+ "000070": {
+  "en": {
+   "description": "Positive integers `A` and `B` are given. Find their least common multiple: the smallest positive integer that is divisible without a remainder by both `A` and `B`.\n\n## Input\n\nOne line contains integers `A` and `B` (`1 ≤ A, B ≤ 10^9`).\n\n## Output\n\nPrint one positive integer — the LCM of A and B.\n\n## Example\n\n**Input**\n\n```\n6 8\n```\n\n**Output**\n\n```\n24\n```\n",
+   "name": "LCM of Two Numbers"
+  },
+  "ky": {
+   "description": "Оң бүтүн сандар `A` жана `B` берилген. Алардын эң кичине жалпы бөлүнүүчүсүн тапкыла: `A` санына да, `B` санына да калдыксыз бөлүнгөн эң кичине оң бүтүн сан.\n\n## Кирүүчү маалыматтар\n\nБир сапта бүтүн сандар `A` жана `B` жазылган (`1 ≤ A, B ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир оң бүтүн санды — A жана B сандарынын ЭКЖБсын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n6 8\n```\n\n**Чыгуу**\n\n```\n24\n```\n",
+   "name": "Эки сандын ЭКЖБ"
+  }
+ },
+ "000084": {
+  "en": {
+   "description": "You are given two integers `A` and `B`. Find the distance between them on the number line, that is, the absolute value of their difference. The distance is always non-negative and does not depend on the order of the numbers.\n\n## Input\n\nA single line contains `A` and `B` (`−10^9 ≤ A, B ≤ 10^9`).\n\n## Output\n\nPrint one integer, `|A − B|`.\n\n## Example\n\n**Input**\n\n```\n-4 7\n```\n\n**Output**\n\n```\n11\n```\n",
+   "name": "Absolute Difference"
+  },
+  "ky": {
+   "description": "Эки бүтүн сан `A` жана `B` берилген. Алардын сан түз сызыгындагы ара аралыгын — айырмасынын модулун табыңыз. Аралык ар дайым терс эмес жана сандардын тартибинен көз каранды эмес.\n\n## Кирүүчү маалыматтар\n\nБир сапта `A` жана `B` жазылган (`−10^9 ≤ A, B ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — `|A − B|` чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n-4 7\n```\n\n**Чыгуу**\n\n```\n11\n```\n",
+   "name": "Айырманын абсолюттук мааниси"
+  }
+ },
+ "000085": {
+  "en": {
+   "description": "You are given three integers. Find the smallest of them. The numbers may repeat; print the value, not its position.\n\n## Input\n\nA single line contains `A`, `B` and `C` (`−10^9 ≤ A, B, C ≤ 10^9`).\n\n## Output\n\nPrint one integer, the minimum of A, B and C.\n\n## Example\n\n**Input**\n\n```\n8 -2 5\n```\n\n**Output**\n\n```\n-2\n```\n",
+   "name": "Minimum of Three"
+  },
+  "ky": {
+   "description": "Үч бүтүн сан берилген. Алардын эң кичинесин табыңыз. Сандар кайталанышы мүмкүн; анын ордун эмес, маанисин чыгаруу керек.\n\n## Кирүүчү маалыматтар\n\nБир сапта `A`, `B` жана `C` берилген (`−10^9 ≤ A, B, C ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — A, B жана C сандарынын эң кичинесин чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n8 -2 5\n```\n\n**Чыгуу**\n\n```\n-2\n```\n",
+   "name": "Үч сандын эң кичинеси"
+  }
+ },
+ "000086": {
+  "en": {
+   "description": "Three integers are given. Arrange them mentally in non-decreasing order and find the number in the second position. This is the median of the three numbers; it is not their arithmetic mean. Repeated values are counted separately.\n\n## Input\n\nOne line contains `A`, `B` and `C` (`−10^9 ≤ A, B, C ≤ 10^9`).\n\n## Output\n\nPrint one integer — the median of the given numbers.\n\n## Example\n\n**Input**\n\n```\n9 1 4\n```\n\n**Output**\n\n```\n4\n```\n",
+   "name": "Median of Three Numbers"
+  },
+  "ky": {
+   "description": "Үч бүтүн сан берилген. Аларды ойлоп кемибөө тартибинде жайгаштырып, экинчи орундагы санды табыңыз. Бул үч сандын медианасы; ал алардын орточо арифметикалыгы эмес. Кайталанган маанилер өз-өзүнчө эсептелет.\n\n## Кирүүчү маалыматтар\n\nБир сапта `A`, `B` жана `C` берилген (`−10^9 ≤ A, B, C ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — берилген сандардын медианасын чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n9 1 4\n```\n\n**Чыгуу**\n\n```\n4\n```\n",
+   "name": "Үч сандын медианасы"
+  }
+ },
+ "000087": {
+  "en": {
+   "description": "You are given an integer `N`. Determine whether it is positive, negative or zero. Print a different numeric code for each of these three cases.\n\n## Input\n\nThe only line contains `N` (`−10^9 ≤ N ≤ 10^9`).\n\n## Output\n\nPrint `1` if N > 0, `−1` if N < 0, and `0` if N = 0. Write the minus sign in the answer as the ordinary character `-`.\n\n## Example\n\n**Input**\n\n```\n-12\n```\n\n**Output**\n\n```\n-1\n```\n",
+   "name": "Sign of a Number"
+  },
+  "ky": {
+   "description": "Бүтүн сан `N` берилген. Ал оң, терс же нөл экенин аныктаңыз. Бул үч учур үчүн ар башка сандык белгилерди чыгаруу керек.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта `N` берилген (`−10^9 ≤ N ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nЭгер N > 0 болсо `1`, N < 0 болсо `−1`, N = 0 болсо `0` чыгарыңыз. Жооптогу минусту кадимки `-` белгиси менен жазыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n-12\n```\n\n**Чыгуу**\n\n```\n-1\n```\n",
+   "name": "Сандын белгиси"
+  }
+ },
+ "000099": {
+  "en": {
+   "description": "You are given a string `S`. Determine how many characters it contains. Each letter counts as one character, even if the same letter occurs several times.\n\n## Input\n\nThe only line contains a non-empty string `S` of length from 1 to 1000. It consists only of lowercase Latin letters `a`–`z`, with no spaces. The newline character is not part of `S`.\n\n## Output\n\nPrint one integer, the length of the string S.\n\n## Example\n\n**Input**\n\n```\noshsu\n```\n\n**Output**\n\n```\n5\n```\n",
+   "name": "String Length"
+  },
+  "ky": {
+   "description": "`S` сабы берилген. Анда канча символ бар экенин аныктаңыз. Ар бир тамга, ал бир нече жолу кездешсе да, бир символ болуп эсептелет.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта узундугу 1ден 1000ге чейинки символдон турган бош эмес `S` сабы берилген. Ал боштуксуз, латындын `a`–`z` кичине тамгаларынан гана турат. Жаңы сапка өтүү символу `S` сабына кирбейт.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — S сабынын узундугун чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\noshsu\n```\n\n**Чыгуу**\n\n```\n5\n```\n",
+   "name": "Саптын узундугу"
+  }
+ },
+ "000100": {
+  "en": {
+   "description": "A string `S` is given. Write its characters in reverse order: the last character must become the first, the second to last the second, and so on. The characters themselves must not be changed.\n\n## Input\n\nThe only line contains a non-empty string `S` of length from 1 to 1000 characters. It consists only of lowercase Latin letters `a`–`z`, without spaces. The newline character is not part of `S`.\n\n## Output\n\nPrint one line — the reversed string S, without spaces between letters.\n\n## Example\n\n**Input**\n\n```\nabcd\n```\n\n**Output**\n\n```\ndcba\n```\n",
+   "name": "Reverse a String"
+  },
+  "ky": {
+   "description": "`S` сабы берилген. Анын символдорун тескери тартипте жазыңыз: акыркы символ биринчи, акыркыдан мурункусу экинчи болушу керек жана ушул сыяктуу. Символдордун өзүн өзгөртүүнүн кереги жок.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта узундугу 1ден 1000 символго чейинки бош эмес `S` сабы берилген. Ал боштуксуз, кичине латын тамгаларынан `a`–`z` гана турат. Жаңы сапка өтүү символу `S`тин бөлүгү эмес.\n\n## Чыгуучу маалыматтар\n\nБир сапты — тамгалардын ортосунда боштук жок, тескери бурулган S сабын чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\nabcd\n```\n\n**Чыгуу**\n\n```\ndcba\n```\n",
+   "name": "Сапты тескери буруу"
+  }
+ },
+ "000101": {
+  "en": {
+   "description": "Count all occurrences of vowels in the string `S`. In this problem only `a`, `e`, `i`, `o`, `u` are vowels. The letter `y` is not a vowel; repeated letters are counted every time.\n\n## Input\n\nThe only line contains a non-empty string `S` of length from 1 to 1000 characters. It consists only of lowercase Latin letters `a`–`z`, without spaces. The newline character is not part of `S`.\n\n## Output\n\nPrint one integer — the number of vowels in the string.\n\n## Example\n\n**Input**\n\n```\neducation\n```\n\n**Output**\n\n```\n5\n```\n",
+   "name": "Number of Vowels"
+  },
+  "ky": {
+   "description": "`S` сабындагы үндүү тамгалардын баарын санагыла. Бул маселеде үндүү деп `a`, `e`, `i`, `o`, `u` гана эсептелет. `y` тамгасы үндүү деп эсептелбейт; кайталанган тамгалар ар бир жолу эсепке алынат.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта узундугу 1ден 1000 символго чейинки бош эмес `S` сабы берилет. Ал боштуксуз, кичине латын тамгаларынан `a`–`z` гана турат. Сапты которуу символу `S`ке кирбейт.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — саптагы үндүүлөрдүн санын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\neducation\n```\n\n**Чыгуу**\n\n```\n5\n```\n",
+   "name": "Үндүүлөрдүн саны"
+  }
+ },
+ "000102": {
+  "en": {
+   "description": "Count all occurrences of consonants in the string. The vowels are `a`, `e`, `i`, `o`, `u`; all other lowercase Latin letters, including `y`, are considered consonants in this problem.\n\n## Input\n\nThe only line contains a non-empty string `S` of length from 1 to 1000 characters. It consists only of lowercase Latin letters `a`–`z`, without spaces. The newline character is not part of `S`.\n\n## Output\n\nPrint one integer — the number of consonants. Count repeated occurrences separately.\n\n## Example\n\n**Input**\n\n```\nschool\n```\n\n**Output**\n\n```\n4\n```\n",
+   "name": "Number of Consonants"
+  },
+  "ky": {
+   "description": "Саптагы үнсүз тамгалардын баарын санагыла. Үндүүлөр — `a`, `e`, `i`, `o`, `u`; калган кичине латын тамгалары, анын ичинде `y` да, бул маселеде үнсүз деп эсептелет.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта узундугу 1ден 1000 символго чейинки бош эмес `S` сабы берилет. Ал боштуксуз, кичине латын тамгаларынан `a`–`z` гана турат. Сапты которуу символу `S`ке кирбейт.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — үнсүздөрдүн санын чыгаргыла. Кайталанган тамгаларды өзүнчө эсептегиле.\n\n## Мисал\n\n**Кирүү**\n\n```\nschool\n```\n\n**Чыгуу**\n\n```\n4\n```\n",
+   "name": "Үнсүздөрдүн саны"
+  }
+ },
+ "000103": {
+  "en": {
+   "description": "Convert each lowercase Latin letter of the string `S` into the corresponding uppercase letter. The order of letters and the length of the string must be preserved.\n\n## Input\n\nThe only line contains a non-empty string `S` of length from 1 to 1000 characters. It consists only of lowercase Latin letters `a`–`z`, without spaces. The newline character is not part of `S`.\n\n## Output\n\nPrint a string of uppercase Latin letters — the result of the conversion.\n\n## Example\n\n**Input**\n\n```\noshsu\n```\n\n**Output**\n\n```\nOSHSU\n```\n",
+   "name": "To Upper Case"
+  },
+  "ky": {
+   "description": "`S` сабындагы ар бир кичине латын тамгасын тиешелүү баш тамгага айлантыңыз. Тамгалардын тартиби жана саптын узундугу сакталышы керек.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта узундугу 1ден 1000 символго чейинки бош эмес `S` сабы берилген. Ал боштуксуз, кичине латын тамгаларынан `a`–`z` гана турат. Жаңы сапка өтүү символу `S`тин бөлүгү эмес.\n\n## Чыгуучу маалыматтар\n\nБаш латын тамгаларынан турган сапты — өзгөртүүнүн жыйынтыгын чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\noshsu\n```\n\n**Чыгуу**\n\n```\nOSHSU\n```\n",
+   "name": "Баш тамгаларга"
+  }
+ },
+ "000104": {
+  "en": {
+   "description": "A palindrome is a string that reads the same from left to right as from right to left. Determine whether the given string `S` is a palindrome. A string of one letter is considered a palindrome.\n\n## Input\n\nThe only line contains a non-empty string `S` of length from 1 to 1000 characters. It consists only of lowercase Latin letters `a`–`z`, without spaces. The newline character is not part of `S`.\n\n## Output\n\nPrint `YES` if the string is a palindrome, otherwise print `NO`. Use uppercase Latin letters.\n\n## Example\n\n**Input**\n\n```\nlevel\n```\n\n**Output**\n\n```\nYES\n```\n",
+   "name": "Palindrome?"
+  },
+  "ky": {
+   "description": "Палиндром — солдон оңго карай да, оңдон солго карай да бирдей окулган сап. Берилген `S` сабы палиндром экенин аныктагыла. Бир тамгадан турган сап палиндром деп эсептелет.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта узундугу 1ден 1000 символго чейинки бош эмес `S` сабы берилет. Ал боштуксуз, кичине латын тамгаларынан `a`–`z` гана турат. Сапты которуу символу `S` сабына кирбейт.\n\n## Чыгуучу маалыматтар\n\nЭгер сап палиндром болсо `YES`, антпесе `NO` чыгаргыла. Баш латын тамгаларын колдонгула.\n\n## Мисал\n\n**Кирүү**\n\n```\nlevel\n```\n\n**Чыгуу**\n\n```\nYES\n```\n",
+   "name": "Палиндромбу?"
+  }
+ },
+ "000105": {
+  "en": {
+   "description": "Find the letter that occurs the most times in the string `S`. If there are several such letters, choose the earliest one in the Latin alphabet (`a` comes before `b`, and so on).\n\n## Input\n\nThe only line contains a non-empty string `S` of length from 1 to 1000 characters. It consists only of lowercase Latin letters `a`–`z`, without spaces. The newline character is not part of `S`.\n\n## Output\n\nPrint exactly one lowercase Latin letter. You do not need to print the number of its occurrences.\n\n## Example\n\n**Input**\n\n```\nbanana\n```\n\n**Output**\n\n```\na\n```\n",
+   "name": "Most Frequent Character"
+  },
+  "ky": {
+   "description": "`S` сабында эң көп кездешкен тамганы тапкыла. Эгер мындай тамгалар бир нече болсо, латын алфавитинде эң мурда турганын тандагыла (`a` тамгасы `b` тамгасынан мурда, ж.б.).\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта узундугу 1ден 1000 символго чейинки бош эмес `S` сабы берилет. Ал боштуксуз, кичине латын тамгаларынан `a`–`z` гана турат. Сапты которуу символу `S` сабына кирбейт.\n\n## Чыгуучу маалыматтар\n\nТак бир кичине латын тамгасын чыгаргыла. Анын кездешүү санын чыгаруунун кереги жок.\n\n## Мисал\n\n**Кирүү**\n\n```\nbanana\n```\n\n**Чыгуу**\n\n```\na\n```\n",
+   "name": "Эң көп кездешкен символ"
+  }
+ },
+ "000106": {
+  "en": {
+   "description": "Scan the string `S` from left to right. For each letter, keep only its very first occurrence and delete all later ones. The order of the remaining letters must match the order of their first appearances; you do not need to sort the result.\n\n## Input\n\nThe only line contains a non-empty string `S` of length from 1 to 1000 characters. It consists only of lowercase Latin letters `a`–`z`, without spaces. The newline character is not part of `S`.\n\n## Output\n\nPrint the resulting string without repeated letters.\n\n## Example\n\n**Input**\n\n```\nbanana\n```\n\n**Output**\n\n```\nban\n```\n",
+   "name": "Remove Duplicates"
+  },
+  "ky": {
+   "description": "`S` сабын солдон оңго карай карап чыккыла. Ар бир тамганын эң биринчи кездешүүсүн гана калтырып, кийинкилеринин баарын өчүргүлө. Калган тамгалардын тартиби алардын биринчи пайда болуу тартибине дал келиши керек; жыйынтыкты иреттөөнүн кереги жок.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта узундугу 1ден 1000 символго чейинки бош эмес `S` сабы берилет. Ал боштуксуз, кичине латын тамгаларынан `a`–`z` гана турат. Сапты которуу символу `S` сабына кирбейт.\n\n## Чыгуучу маалыматтар\n\nКайталанган тамгалары жок алынган сапты чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\nbanana\n```\n\n**Чыгуу**\n\n```\nban\n```\n",
+   "name": "Кайталанмаларды өчүрүү"
+  }
+ },
+ "000107": {
+  "en": {
+   "description": "A string is given in which words consist of lowercase Latin letters and are separated by spaces. A word is a maximal non-empty sequence of letters. There may be several spaces between words and at the beginning and end of the string; they do not form empty words.\n\n## Input\n\nOne string S of length from 1 to 1000 characters. Only lowercase Latin letters and ordinary spaces are allowed. The string may consist of spaces only.\n\n## Output\n\nPrint one integer — the number of words in the string.\n\n## Example\n\n**Input**\n\n```\nhello world\n```\n\n**Output**\n\n```\n2\n```\n",
+   "name": "Number of Words"
+  },
+  "ky": {
+   "description": "Сөздөрү кичине латын тамгаларынан турган жана боштуктар менен бөлүнгөн сап берилген. Сөз деп тамгалардын максималдуу бош эмес удаалаштыгы эсептелет. Сөздөрдүн ортосунда, саптын башында жана аягында бир нече боштук болушу мүмкүн; алар бош сөздөрдү түзбөйт.\n\n## Кирүүчү маалыматтар\n\nУзундугу 1ден 1000 символго чейинки бир сап S. Кичине латын тамгалары жана кадимки боштуктар гана болушу мүмкүн. Сап боштуктардан гана турушу мүмкүн.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — саптагы сөздөрдүн санын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\nhello world\n```\n\n**Чыгуу**\n\n```\n2\n```\n",
+   "name": "Сөздөрдүн саны"
+  }
+ },
+ "000108": {
+  "en": {
+   "description": "Compress the string `S` by runs of equal adjacent letters. Replace each maximal contiguous run with its letter followed by the decimal length of the run. Even a run of one letter must be written with the number 1. Non-adjacent runs of the same letter are not merged.\n\n## Input\n\nThe only line contains a non-empty string `S` of length from 1 to 1000 characters. It consists only of lowercase Latin letters `a`–`z`, without spaces. The newline character is not part of `S`.\n\n## Output\n\nPrint the compressed string without spaces: for each run, first the letter, then its length.\n\n## Example\n\n**Input**\n\n```\naaabbc\n```\n\n**Output**\n\n```\na3b2c1\n```\n",
+   "name": "String Compression"
+  },
+  "ky": {
+   "description": "`S` сабын бирдей коңшу тамгалардын сериялары боюнча кыскыла. Ар бир максималдуу үзгүлтүксүз серияны анын тамгасы жана серия узундугунун ондук жазылышы менен алмаштыргыла. Бир тамгадан турган серия да 1 саны менен жазылышы керек. Бир эле тамганын коңшу эмес сериялары бириктирилбейт.\n\n## Кирүүчү маалыматтар\n\nЖалгыз сапта узундугу 1ден 1000 символго чейинки бош эмес `S` сабы берилет. Ал боштуксуз, кичине латын тамгаларынан `a`–`z` гана турат. Сапты которуу символу `S` сабына кирбейт.\n\n## Чыгуучу маалыматтар\n\nКысылган сапты боштуксуз чыгаргыла: ар бир серия үчүн адегенде тамга, андан кийин анын узундугу.\n\n## Мисал\n\n**Кирүү**\n\n```\naaabbc\n```\n\n**Чыгуу**\n\n```\na3b2c1\n```\n",
+   "name": "Сапты кысуу"
+  }
+ },
+ "000199": {
+  "en": {
+   "description": "Find the sum of all elements of an array. Each element is counted once, including negative numbers and repeated values.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint one integer, the sum of the elements.\n\n## Example\n\n**Input**\n\n```\n5\n3 -2 0 3 6\n```\n\n**Output**\n\n```\n10\n```\n",
+   "name": "Array Sum"
+  },
+  "ky": {
+   "description": "Массивдин бардык элементтеринин суммасын табыңыз. Ар бир элемент бир жолу эсептелет, анын ичинде терс сандар жана кайталанган маанилер да.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — элементтердин суммасын чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n5\n3 -2 0 3 6\n```\n\n**Чыгуу**\n\n```\n10\n```\n",
+   "name": "Массивдин суммасы"
+  }
+ },
+ "000200": {
+  "en": {
+   "description": "Find the largest value among the elements of an array. If it occurs several times, the value is still printed once.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint one integer, the largest element.\n\n## Example\n\n**Input**\n\n```\n4\n2 9 -3 9\n```\n\n**Output**\n\n```\n9\n```\n",
+   "name": "Array Maximum"
+  },
+  "ky": {
+   "description": "Массивдин элементтеринин ичинен эң чоң маанини табыңыз. Ал бир нече жолу кездешсе да, маани бир жолу гана чыгарылат.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — эң чоң элементти чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n2 9 -3 9\n```\n\n**Чыгуу**\n\n```\n9\n```\n",
+   "name": "Массивдин эң чоң элементи"
+  }
+ },
+ "000201": {
+  "en": {
+   "description": "Find the smallest value among the array elements. Repeated occurrences do not change the answer.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint one integer — the smallest element.\n\n## Example\n\n**Input**\n\n```\n4\n2 9 -3 9\n```\n\n**Output**\n\n```\n-3\n```\n",
+   "name": "Array Minimum"
+  },
+  "ky": {
+   "description": "Массивдин элементтеринин ичинен эң кичине маанини табыңыз. Кайталанып келүүлөр жоопту өзгөртпөйт.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — эң кичине элементти чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n2 9 -3 9\n```\n\n**Чыгуу**\n\n```\n-3\n```\n",
+   "name": "Массивдин минимуму"
+  }
+ },
+ "000202": {
+  "en": {
+   "description": "Find the arithmetic mean of the array elements: the sum of all N elements divided by N. The result may be fractional or negative.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint the arithmetic mean with exactly six digits after the decimal point, rounded to the nearest value with six decimals.\n\n## Example\n\n**Input**\n\n```\n4\n1 2 3 4\n```\n\n**Output**\n\n```\n2.500000\n```\n",
+   "name": "Arithmetic Mean"
+  },
+  "ky": {
+   "description": "Массивдин элементтеринин орточо арифметикалыгын табыңыз: бардык N элементтин суммасын N ге бөлгөндөгү маани. Жыйынтык бөлчөк же терс болушу мүмкүн.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nОрточо арифметикалыкты ондук чекиттен кийин так алты цифра менен, алты белгиге чейинки эң жакын мааниге тегеректеп чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n1 2 3 4\n```\n\n**Чыгуу**\n\n```\n2.500000\n```\n",
+   "name": "Орточо арифметикалык"
+  }
+ },
+ "000203": {
+  "en": {
+   "description": "Count the array elements that are strictly greater than zero. Zero is not considered positive. Repeated positive elements are counted separately.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint one integer — the number of positive elements.\n\n## Example\n\n**Input**\n\n```\n5\n-1 0 2 2 7\n```\n\n**Output**\n\n```\n3\n```\n",
+   "name": "Count of Positives"
+  },
+  "ky": {
+   "description": "Массивдин нөлдөн катуу чоң элементтерин санагыла. Нөл оң сан деп эсептелбейт. Кайталанган оң элементтер өзүнчө эсепке алынат.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — оң элементтердин санын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n5\n-1 0 2 2 7\n```\n\n**Чыгуу**\n\n```\n3\n```\n",
+   "name": "Оң сандардын саны"
+  }
+ },
+ "000204": {
+  "en": {
+   "description": "Count the array elements that are divisible by 2 without remainder. Zero and negative even numbers are also counted.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint one integer — the number of even elements.\n\n## Example\n\n**Input**\n\n```\n5\n-4 -1 0 3 8\n```\n\n**Output**\n\n```\n3\n```\n",
+   "name": "Count of Even Numbers"
+  },
+  "ky": {
+   "description": "Массивдин 2ге калдыксыз бөлүнгөн элементтерин санаңыз. Нөл жана терс жуп сандар да эсепке алынат.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — жуп элементтердин санын чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n5\n-4 -1 0 3 8\n```\n\n**Чыгуу**\n\n```\n3\n```\n",
+   "name": "Жуп сандардын саны"
+  }
+ },
+ "000205": {
+  "en": {
+   "description": "All values in the array are pairwise distinct. Find the second largest value: after sorting in descending order, it is in the second position.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`2 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`). All elements are pairwise distinct.\n\n## Output\n\nPrint the second largest element of the array.\n\n## Example\n\n**Input**\n\n```\n4\n8 1 5 3\n```\n\n**Output**\n\n```\n5\n```\n",
+   "name": "Second Maximum"
+  },
+  "ky": {
+   "description": "Массивдеги бардык маанилер жуп-жубу менен ар түрдүү. Чоңдугу боюнча экинчи маанини тапкыла: кемүү тартибинде иреттелгенден кийин ал экинчи орунда турат.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`2 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`). Бардык элементтер жуп-жубу менен ар түрдүү.\n\n## Чыгуучу маалыматтар\n\nМассивдин чоңдугу боюнча экинчи элементин чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n8 1 5 3\n```\n\n**Чыгуу**\n\n```\n5\n```\n",
+   "name": "Экинчи максимум"
+  }
+ },
+ "000206": {
+  "en": {
+   "description": "Print the array elements in reverse order: from the last to the first. Element values and their number of occurrences are preserved.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint N integers on one line separated by spaces — the array in reverse order.\n\n## Example\n\n**Input**\n\n```\n4\n3 -1 3 8\n```\n\n**Output**\n\n```\n8 3 -1 3\n```\n",
+   "name": "Reverse the Array"
+  },
+  "ky": {
+   "description": "Массивдин элементтерин тескери тартипте чыгарыңыз: акыркысынан биринчисине чейин. Элементтердин маанилери жана алардын кайталануу саны сакталат.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир сапта боштук аркылуу N бүтүн санды — тескери тартиптеги массивди чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n3 -1 3 8\n```\n\n**Чыгуу**\n\n```\n8 3 -1 3\n```\n",
+   "name": "Массивди тескери буруу"
+  }
+ },
+ "000207": {
+  "en": {
+   "description": "For each i from 1 to N, compute the sum of the first i elements of the array. These N sums form the prefix sum array; the original elements may be negative.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint N integers separated by spaces. Position i must contain the sum a₁ + a₂ + … + aᵢ.\n\n## Example\n\n**Input**\n\n```\n4\n2 -3 5 1\n```\n\n**Output**\n\n```\n2 -1 4 5\n```\n",
+   "name": "Prefix Sums"
+  },
+  "ky": {
+   "description": "1ден Nге чейинки ар бир i үчүн массивдин алгачкы i элементинин суммасын эсептегиле. Алынган N сумма префикстик суммалардын массивин түзөт; баштапкы элементтер терс болушу мүмкүн.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nN бүтүн санды боштук аркылуу чыгаргыла. i-позицияда a₁ + a₂ + … + aᵢ суммасы турушу керек.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n2 -3 5 1\n```\n\n**Чыгуу**\n\n```\n2 -1 4 5\n```\n",
+   "name": "Префикстик суммалар"
+  }
+ },
+ "000208": {
+  "en": {
+   "description": "Determine how many distinct values occur in the array. All occurrences of the same value together count as one distinct value.\n\n## Input\n\nThe first line contains an integer `N` — the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint one integer — the number of distinct values.\n\n## Example\n\n**Input**\n\n```\n6\n3 3 -1 0 -1 3\n```\n\n**Output**\n\n```\n3\n```\n",
+   "name": "Number of Distinct Values"
+  },
+  "ky": {
+   "description": "Массивде канча ар түрдүү маани кездешерин аныктагыла. Бир эле мааниниң бардык кездешүүлөрү чогуу бир ар түрдүү маани катары эсептелет.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны (`1 ≤ N ≤ 100000`) берилет. Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — ар түрдүү маанилердин санын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n6\n3 3 -1 0 -1 3\n```\n\n**Чыгуу**\n\n```\n3\n```\n",
+   "name": "Уникалдуу маанилердин саны"
+  }
+ },
+ "000299": {
+  "en": {
+   "description": "Arrange the array elements in non-decreasing order. Keep all repeated elements.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint N integers separated by spaces — the sorted array.\n\n## Example\n\n**Input**\n\n```\n4\n2 -1 7 2\n```\n\n**Output**\n\n```\n-1 2 2 7\n```\n",
+   "name": "Sorting in Ascending Order"
+  },
+  "ky": {
+   "description": "Массивдин элементтерин кемибөө тартибинде жайгаштыргыла. Кайталанган элементтердин баарын сактагыла.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nN бүтүн санды боштук аркылуу чыгаргыла — иреттелген массивди.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n2 -1 7 2\n```\n\n**Чыгуу**\n\n```\n-1 2 2 7\n```\n",
+   "name": "Өсүү тартибинде иреттөө"
+  }
+ },
+ "000300": {
+  "en": {
+   "description": "Arrange the elements of the array in non-increasing order. Keep all repeated elements.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint N integers separated by spaces — the sorted array.\n\n## Example\n\n**Input**\n\n```\n4\n2 -1 7 2\n```\n\n**Output**\n\n```\n7 2 2 -1\n```\n",
+   "name": "Sorting in Descending Order"
+  },
+  "ky": {
+   "description": "Массивдин элементтерин өспөө тартибинде жайгаштыргыла. Бардык кайталанган элементтерди сактагыла.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБоштук менен бөлүнгөн N бүтүн санды — иреттелген массивди чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n2 -1 7 2\n```\n\n**Чыгуу**\n\n```\n7 2 2 -1\n```\n",
+   "name": "Кемүү тартибинде иреттөө"
+  }
+ },
+ "000301": {
+  "en": {
+   "description": "Imagine the array sorted in non-decreasing order and find the element at position K. Positions are numbered from 1. Equal values occupy separate positions.\n\n## Input\n\nThe first line contains N and K (1 ≤ K ≤ N ≤ 100000). The second line contains N integers aᵢ (−10^9 ≤ aᵢ ≤ 10^9).\n\n## Output\n\nPrint one integer — the K-th element of the sorted array.\n\n## Example\n\n**Input**\n\n```\n5 3\n8 2 2 -1 6\n```\n\n**Output**\n\n```\n2\n```\n",
+   "name": "K-th Minimum"
+  },
+  "ky": {
+   "description": "Массивди ойдо кемибөө тартибинде иреттеп, K-позициядагы элементти тапкыла. Позициялар 1ден баштап номерленет. Бирдей маанилер өзүнчө позицияларды ээлейт.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта N жана K (1 ≤ K ≤ N ≤ 100000) берилет. Экинчи сапта N бүтүн сан aᵢ (−10^9 ≤ aᵢ ≤ 10^9) берилет.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — иреттелген массивдеги K-элементти чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n5 3\n8 2 2 -1 6\n```\n\n**Чыгуу**\n\n```\n2\n```\n",
+   "name": "K-минимум"
+  }
+ },
+ "000302": {
+  "en": {
+   "description": "Sort the array in non-decreasing order and find its lower median. For odd N it is the middle element, for even N it is the left of the two middle elements. Repeated elements are counted separately; you do not need to average the middle values.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint the element at position ⌊(N + 1) / 2⌋ in the sorted array. Numbering starts from 1.\n\n## Example\n\n**Input**\n\n```\n4\n9 1 7 3\n```\n\n**Output**\n\n```\n3\n```\n",
+   "name": "Median of an Array"
+  },
+  "ky": {
+   "description": "Массивди кемибөө тартибинде иреттеп, анын төмөнкү медианасын тапкыла. N так болгондо бул борбордогу элемент, жуп болгондо — эки борбордук элементтин сол жагындагысы. Кайталанган элементтер өзүнчө эсептелет; борбордук маанилердин орточосун алуунун кереги жок.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nИреттелген массивдеги ⌊(N + 1) / 2⌋ орундагы элементти чыгаргыла. Номерлөө 1ден башталат.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n9 1 7 3\n```\n\n**Чыгуу**\n\n```\n3\n```\n",
+   "name": "Массивдин медианасы"
+  }
+ },
+ "000304": {
+  "en": {
+   "description": "Keep only the even elements of the array and arrange them in non-decreasing order. Zero and negative even numbers also count. All repetitions of the chosen elements are kept.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint the chosen elements separated by spaces. If there are no even elements, print the single number `0`.\n\n## Example\n\n**Input**\n\n```\n6\n3 -2 4 0 4 7\n```\n\n**Output**\n\n```\n-2 0 4 4\n```\n",
+   "name": "Sorting Even Numbers"
+  },
+  "ky": {
+   "description": "Массивде жуп элементтерди гана калтырып, аларды кемибөө тартибинде жайгаштыргыла. Нөл жана терс жуп сандар да туура келет. Туура келген элементтердин бардык кайталанмалары сакталат.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nТандалган элементтерди боштук аркылуу чыгаргыла. Эгер жуп элементтер жок болсо, бир санды `0` чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n6\n3 -2 4 0 4 7\n```\n\n**Чыгуу**\n\n```\n-2 0 4 4\n```\n",
+   "name": "Жуп сандарды иреттөө"
+  }
+ },
+ "000305": {
+  "en": {
+   "description": "Choose K elements of the array with the smallest distance to zero, that is, with the smallest absolute value. If absolute values are equal, the element that appears earlier in the input array is chosen first. After choosing, arrange the chosen values in non-decreasing order.\n\n## Input\n\nThe first line contains N and K (1 ≤ K ≤ N ≤ 100000). The second line contains N integers aᵢ (−10^9 ≤ aᵢ ≤ 10^9).\n\n## Output\n\nPrint the K chosen integers separated by spaces in non-decreasing order. Repetitions are kept.\n\n## Example\n\n**Input**\n\n```\n5 3\n4 -1 2 -2 0\n```\n\n**Output**\n\n```\n-1 0 2\n```\n",
+   "name": "Closest to Zero"
+  },
+  "ky": {
+   "description": "Массивдин нөлгө чейинки аралыгы эң кичине, башкача айтканда абсолюттук мааниси эң кичине болгон K элементин тандагыла. Абсолюттук маанилер бирдей болсо, кирүүчү массивде мурда турган элемент биринчи тандалат. Тандагандан кийин тандалган маанилерди кемибөө тартибинде жайгаштыргыла.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта N жана K (1 ≤ K ≤ N ≤ 100000) берилет. Экинчи сапта N бүтүн сан aᵢ (−10^9 ≤ aᵢ ≤ 10^9) берилет.\n\n## Чыгуучу маалыматтар\n\nТандалган K бүтүн санды кемибөө тартибинде боштук менен бөлүп чыгаргыла. Кайталанмалар сакталат.\n\n## Мисал\n\n**Кирүү**\n\n```\n5 3\n4 -1 2 -2 0\n```\n\n**Чыгуу**\n\n```\n-1 0 2\n```\n",
+   "name": "Нөлгө эң жакындар"
+  }
+ },
+ "000306": {
+  "en": {
+   "description": "Find the value that occurs in the array most often. If several values share the maximum frequency, choose the smallest of them.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint one integer — the chosen value. You do not need to print its frequency.\n\n## Example\n\n**Input**\n\n```\n5\n4 2 4 2 9\n```\n\n**Output**\n\n```\n2\n```\n",
+   "name": "Mode of an Array"
+  },
+  "ky": {
+   "description": "Массивде эң көп кездешкен маанини тапкыла. Эгер максималдуу жыштык бир нече мааниде бирдей болсо, алардын эң кичинесин тандагыла.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — тандалган маанини чыгаргыла. Анын жыштыгын чыгаруунун кереги жок.\n\n## Мисал\n\n**Кирүү**\n\n```\n5\n4 2 4 2 9\n```\n\n**Чыгуу**\n\n```\n2\n```\n",
+   "name": "Массивдин модасы"
+  }
+ },
+ "000307": {
+  "en": {
+   "description": "Remove repeated occurrences of values in the array and print the remaining distinct values in ascending order. Each value must appear in the answer exactly once.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint the distinct values separated by spaces in strictly increasing order. Do not print their count separately.\n\n## Example\n\n**Input**\n\n```\n6\n3 -1 3 0 -1 8\n```\n\n**Output**\n\n```\n-1 0 3 8\n```\n",
+   "name": "Remove Duplicates (sorted)"
+  },
+  "ky": {
+   "description": "Массивдеги маанилердин кайталанган кездешүүлөрүн өчүрүп, калган ар башка маанилерди өсүү тартибинде чыгаргыла. Ар бир маани жоопто так бир жолу чыгышы керек.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nАр башка маанилерди боштук аркылуу катуу өсүү тартибинде чыгаргыла. Алардын санын өзүнчө чыгаруунун кереги жок.\n\n## Мисал\n\n**Кирүү**\n\n```\n6\n3 -1 3 0 -1 8\n```\n\n**Чыгуу**\n\n```\n-1 0 3 8\n```\n",
+   "name": "Кайталанмаларды өчүрүү (иреттелген)"
+  }
+ },
+ "000308": {
+  "en": {
+   "description": "Two arrays are given, each already sorted in non-decreasing order. Merge them into one array, also sorted in non-decreasing order. All elements of both arrays, including repeated ones, must be included in the answer.\n\n## Input\n\nThe first line contains the lengths N and M (1 ≤ N, M ≤ 100000). The second line contains N elements of the first array, the third line contains M elements of the second. All elements are integers from −10^9 to 10^9; each array is sorted in non-decreasing order.\n\n## Output\n\nPrint N + M integers separated by spaces — the merged sorted array.\n\n## Example\n\n**Input**\n\n```\n3 2\n1 3 3\n2 3\n```\n\n**Output**\n\n```\n1 2 3 3 3\n```\n",
+   "name": "Merging Two Arrays"
+  },
+  "ky": {
+   "description": "Ар бири кемибөө тартибинде иреттелген эки массив берилген. Аларды кемибөө тартибинде иреттелген бир массивге бириктиргиле. Эки массивдин бардык элементтери, кайталангандары да, жоопко кириши керек.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта узундуктар N жана M (1 ≤ N, M ≤ 100000) берилет. Экинчи сапта биринчи массивдин N элементи, үчүнчүсүндө — экинчи массивдин M элементи берилет. Бардык элементтер −10^9дан 10^9га чейинки бүтүн сандар; ар бир массив кемибөө тартибинде иреттелген.\n\n## Чыгуучу маалыматтар\n\nБоштук менен бөлүнгөн N + M бүтүн санды — бириктирилген иреттелген массивди чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n3 2\n1 3 3\n2 3\n```\n\n**Чыгуу**\n\n```\n1 2 3 3 3\n```\n",
+   "name": "Эки массивди бириктирүү"
+  }
+ },
+ "000343": {
+  "en": {
+   "description": "An inversion is a pair of positions (i, j) such that i < j and aᵢ > aⱼ. Count all such pairs. Equal elements do not form an inversion; one position may take part in several pairs.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 1000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint one integer — the number of inversions.\n\n## Example\n\n**Input**\n\n```\n4\n3 1 2 2\n```\n\n**Output**\n\n```\n3\n```\n",
+   "name": "Number of Inversions (simple)"
+  },
+  "ky": {
+   "description": "i < j жана aᵢ > aⱼ болгон (i, j) позициялар жубу инверсия деп аталат. Мындай жуптардын баарын эсептегиле. Бирдей элементтер инверсия түзбөйт; бир позиция бир нече жупка катыша алат.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 1000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — инверсиялардын санын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n3 1 2 2\n```\n\n**Чыгуу**\n\n```\n3\n```\n",
+   "name": "Инверсиялардын саны (жөнөкөй)"
+  }
+ },
+ "000399": {
+  "en": {
+   "description": "An integer greater than 1 is called prime if its only positive divisors are 1 and the number itself. Determine whether the given N is prime.\n\n## Input\n\nOne integer N (2 ≤ N ≤ 10^9) is given.\n\n## Output\n\nPrint `YES` if N is prime, and `NO` otherwise.\n\n## Example\n\n**Input**\n\n```\n2\n```\n\n**Output**\n\n```\nYES\n```\n",
+   "name": "Is It Prime?"
+  },
+  "ky": {
+   "description": "1ден чоң бүтүн сан, эгер анын оң бөлүүчүлөрү 1 жана сандын өзү гана болсо, жөнөкөй сан деп аталат. Берилген N жөнөкөй сан экенин аныктагыла.\n\n## Кирүүчү маалыматтар\n\nБир бүтүн сан N (2 ≤ N ≤ 10^9) берилет.\n\n## Чыгуучу маалыматтар\n\nЭгер N жөнөкөй болсо `YES`, антпесе `NO` чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n2\n```\n\n**Чыгуу**\n\n```\nYES\n```\n",
+   "name": "Сан жөнөкөйбү?"
+  }
+ },
+ "000400": {
+  "en": {
+   "description": "Find the number of all positive divisors of N. A divisor is a positive integer that divides N without a remainder. Each divisor is counted exactly once, including 1 and N.\n\n## Input\n\nOne integer N (1 ≤ N ≤ 10^9) is given.\n\n## Output\n\nPrint one integer — the number of positive divisors of N.\n\n## Example\n\n**Input**\n\n```\n12\n```\n\n**Output**\n\n```\n6\n```\n",
+   "name": "Number of Divisors"
+  },
+  "ky": {
+   "description": "N санынын бардык оң бөлүүчүлөрүнүн санын тапкыла. Бөлүүчү — N калдыксыз бөлүнгөн оң бүтүн сан. Ар бир бөлүүчү, анын ичинде 1 жана N, так бир жолу эсептелет.\n\n## Кирүүчү маалыматтар\n\nБир бүтүн сан N (1 ≤ N ≤ 10^9) берилет.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — N санынын оң бөлүүчүлөрүнүн санын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n12\n```\n\n**Чыгуу**\n\n```\n6\n```\n",
+   "name": "Бөлүүчүлөрдүн саны"
+  }
+ },
+ "000401": {
+  "en": {
+   "description": "Find the sum of all positive divisors of N. A divisor is a positive integer that divides N without a remainder. Each divisor is counted exactly once, including 1 and N.\n\n## Input\n\nOne integer N is given (1 ≤ N ≤ 10^9).\n\n## Output\n\nPrint one integer — the sum of the positive divisors of N.\n\n## Example\n\n**Input**\n\n```\n12\n```\n\n**Output**\n\n```\n28\n```\n",
+   "name": "Sum of Divisors"
+  },
+  "ky": {
+   "description": "N санынын бардык оң бөлүүчүлөрүнүн суммасын тапкыла. Бөлүүчү — N калдыксыз бөлүнгөн оң бүтүн сан. Ар бир бөлүүчү, анын ичинде 1 жана N, так бир жолу эсептелет.\n\n## Кирүүчү маалыматтар\n\nБир бүтүн сан N (1 ≤ N ≤ 10^9) берилет.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — N санынын оң бөлүүчүлөрүнүн суммасын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n12\n```\n\n**Чыгуу**\n\n```\n28\n```\n",
+   "name": "Бөлүүчүлөрдүн суммасы"
+  }
+ },
+ "000402": {
+  "en": {
+   "description": "Find the sum of the digits in the decimal notation of a non-negative integer N. Each occurrence of a digit is counted separately.\n\n## Input\n\nAn integer N (0 ≤ N ≤ 10^18) is given, written without leading zeros, except for the number 0 itself.\n\n## Output\n\nPrint one integer — the sum of the digits of N.\n\n## Example\n\n**Input**\n\n```\n10027\n```\n\n**Output**\n\n```\n10\n```\n",
+   "name": "Sum of Digits"
+  },
+  "ky": {
+   "description": "Терс эмес бүтүн N санынын ондук жазылышындагы цифралардын суммасын тапкыла. Цифранын ар бир кездешүүсү өзүнчө эсептелет.\n\n## Кирүүчү маалыматтар\n\nАлдыңкы нөлдөрсүз жазылган бүтүн сан N (0 ≤ N ≤ 10^18) берилет; 0 санынын өзү гана мындан тышкары.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — N санынын цифраларынын суммасын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n10027\n```\n\n**Чыгуу**\n\n```\n10\n```\n",
+   "name": "Цифралардын суммасы"
+  }
+ },
+ "000403": {
+  "en": {
+   "description": "Find the number of digits in the decimal notation of a non-negative integer N. The number 0 has one digit.\n\n## Input\n\nAn integer N (0 ≤ N ≤ 10^18) is given, written without leading zeros, except for the number 0 itself.\n\n## Output\n\nPrint the number of digits of N.\n\n## Example\n\n**Input**\n\n```\n10027\n```\n\n**Output**\n\n```\n5\n```\n",
+   "name": "Number of Digits"
+  },
+  "ky": {
+   "description": "Терс эмес бүтүн N санынын ондук жазылышындагы цифралардын санын аныктагыла. 0 санында бир цифра бар.\n\n## Кирүүчү маалыматтар\n\nАлдыңкы нөлдөрсүз жазылган бүтүн сан N (0 ≤ N ≤ 10^18) берилет; 0 санынын өзү гана мындан тышкары.\n\n## Чыгуучу маалыматтар\n\nN санынын цифраларынын санын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n10027\n```\n\n**Чыгуу**\n\n```\n5\n```\n",
+   "name": "Цифралардын саны"
+  }
+ },
+ "000499": {
+  "en": {
+   "description": "The adjacent sides of a rectangle have lengths A and B. Find its area. Both lengths are given in the same units.\n\n## Input\n\nA single line contains two integers A and B (1 ≤ A, B ≤ 10^9).\n\n## Output\n\nPrint one integer, the area of the rectangle.\n\n## Example\n\n**Input**\n\n```\n3 5\n```\n\n**Output**\n\n```\n15\n```\n",
+   "name": "Rectangle Area"
+  },
+  "ky": {
+   "description": "Тик бурчтуктун жанаша жактарынын узундуктары A жана B. Анын аянтын табыңыз. Узундуктар бирдей өлчөм бирдиктеринде берилген.\n\n## Кирүүчү маалыматтар\n\nБир сапта эки бүтүн сан A жана B берилген (1 ≤ A, B ≤ 10^9).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — тик бурчтуктун аянтын чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n3 5\n```\n\n**Чыгуу**\n\n```\n15\n```\n",
+   "name": "Тик бурчтуктун аянты"
+  }
+ },
+ "000500": {
+  "en": {
+   "description": "The adjacent sides of a rectangle have lengths A and B. Find its perimeter. Both lengths are given in the same units.\n\n## Input\n\nA single line contains two integers A and B (1 ≤ A, B ≤ 10^9).\n\n## Output\n\nPrint one integer, the perimeter of the rectangle.\n\n## Example\n\n**Input**\n\n```\n3 5\n```\n\n**Output**\n\n```\n16\n```\n",
+   "name": "Rectangle Perimeter"
+  },
+  "ky": {
+   "description": "Тик бурчтуктун жанаша жактарынын узундуктары A жана B. Анын периметрин табыңыз. Узундуктар бирдей өлчөм бирдиктеринде берилген.\n\n## Кирүүчү маалыматтар\n\nБир сапта эки бүтүн сан A жана B берилген (1 ≤ A, B ≤ 10^9).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — тик бурчтуктун периметрин чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n3 5\n```\n\n**Чыгуу**\n\n```\n16\n```\n",
+   "name": "Тик бурчтуктун периметри"
+  }
+ },
+ "000501": {
+  "en": {
+   "description": "The length of the base B of a triangle and the height H dropped onto this base are given. The height is perpendicular to the line containing the base. Find the area of the triangle.\n\n## Input\n\nOne line contains integers B and H (1 ≤ B, H ≤ 10^9).\n\n## Output\n\nPrint the area with exactly one digit after the decimal point: `.0` for an integer value or `.5` for a half-integer one.\n\n## Example\n\n**Input**\n\n```\n3 4\n```\n\n**Output**\n\n```\n6.0\n```\n",
+   "name": "Triangle Area"
+  },
+  "ky": {
+   "description": "Үч бурчтуктун B негизинин узундугу жана ушул негизге түшүрүлгөн H бийиктиги берилген. Бийиктик негизди камтыган түз сызыкка перпендикуляр. Үч бурчтуктун аянтын табыңыз.\n\n## Кирүүчү маалыматтар\n\nБир сапта B жана H бүтүн сандары берилген (1 ≤ B, H ≤ 10^9).\n\n## Чыгуучу маалыматтар\n\nАянтты ондук чекиттен кийин так бир цифра менен чыгарыңыз: бүтүн маани үчүн `.0`, жарым бүтүн маани үчүн `.5`.\n\n## Мисал\n\n**Кирүү**\n\n```\n3 4\n```\n\n**Чыгуу**\n\n```\n6.0\n```\n",
+   "name": "Үч бурчтуктун аянты"
+  }
+ },
+ "000502": {
+  "en": {
+   "description": "Two points with Cartesian coordinates (x₁, y₁) and (x₂, y₂) are given on a plane. Find the length of the straight segment between them. The points may coincide.\n\n## Input\n\nOne line contains four integers x₁, y₁, x₂, y₂. Each coordinate is in the range from −10000 to 10000.\n\n## Output\n\nPrint the distance with exactly six digits after the decimal point, rounded to the nearest value with six decimal places.\n\n## Example\n\n**Input**\n\n```\n0 0 3 4\n```\n\n**Output**\n\n```\n5.000000\n```\n",
+   "name": "Distance Between Points"
+  },
+  "ky": {
+   "description": "Тегиздикте декарттык координаталары (x₁, y₁) жана (x₂, y₂) болгон эки чекит берилген. Алардын ортосундагы түз кесиндинин узундугун тапкыла. Чекиттер дал келиши мүмкүн.\n\n## Кирүүчү маалыматтар\n\nБир сапта төрт бүтүн сан x₁, y₁, x₂, y₂ берилет. Ар бир координата −10000ден 10000ге чейинки аралыкта жатат.\n\n## Чыгуучу маалыматтар\n\nАралыкты ондук чекиттен кийин так алты цифра менен, алты белгиге чейин жакынкы мааниге тегеректеп чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n0 0 3 4\n```\n\n**Чыгуу**\n\n```\n5.000000\n```\n",
+   "name": "Чекиттердин ортосундагы аралык"
+  }
+ },
+ "000503": {
+  "en": {
+   "description": "The radius R of a circle is given. Find the area of the circle. Use the mathematical constant π with sufficient precision, not the approximation 3.14.\n\n## Input\n\nOne integer R is given (1 ≤ R ≤ 10000).\n\n## Output\n\nPrint the area with exactly six digits after the decimal point, rounded to the nearest value with six decimals.\n\n## Example\n\n**Input**\n\n```\n1\n```\n\n**Output**\n\n```\n3.141593\n```\n",
+   "name": "Area of a Circle"
+  },
+  "ky": {
+   "description": "Тегеректин R радиусу берилген. Тегеректин аянтын табыңыз. 3.14 жакындатуусун эмес, π математикалык турактуусун жетиштүү тактык менен колдонуңуз.\n\n## Кирүүчү маалыматтар\n\nБир бүтүн сан R берилген (1 ≤ R ≤ 10000).\n\n## Чыгуучу маалыматтар\n\nАянтты ондук чекиттен кийин так алты цифра менен, алты белгиге чейинки эң жакын мааниге тегеректеп чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n1\n```\n\n**Чыгуу**\n\n```\n3.141593\n```\n",
+   "name": "Тегеректин аянты"
+  }
+ },
+ "000549": {
+  "en": {
+   "description": "There is an unlimited number of coins with denominations 1, 5, 10 and 25. Make the sum S using as few coins as possible. The sum of the chosen coins must be exactly S.\n\n## Input\n\nOne integer S is given (1 ≤ S ≤ 1000000).\n\n## Output\n\nPrint the minimum number of coins.\n\n## Example\n\n**Input**\n\n```\n41\n```\n\n**Output**\n\n```\n4\n```\n",
+   "name": "Making Change with Coins"
+  },
+  "ky": {
+   "description": "1, 5, 10 жана 25 номиналдагы тыйындар чексиз санда бар. Мүмкүн болушунча аз тыйын колдонуп, S суммасын түзгүлө. Тандалган тыйындардын суммасы так S болушу керек.\n\n## Кирүүчү маалыматтар\n\nБир бүтүн сан S (1 ≤ S ≤ 1000000) берилет.\n\n## Чыгуучу маалыматтар\n\nТыйындардын минималдуу санын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n41\n```\n\n**Чыгуу**\n\n```\n4\n```\n",
+   "name": "Тыйындар менен майдалоо"
+  }
+ },
+ "000550": {
+  "en": {
+   "description": "A tape of length L is given. Cut as many pieces of length K from it as possible. Cuts consume no length; a leftover shorter than K cannot be used.\n\n## Input\n\nOne line contains integers L and K (1 ≤ K ≤ L ≤ 10^9).\n\n## Output\n\nPrint the maximum number of whole pieces of length K.\n\n## Example\n\n**Input**\n\n```\n17 5\n```\n\n**Output**\n\n```\n3\n```\n",
+   "name": "Maximum Number of Pieces"
+  },
+  "ky": {
+   "description": "Узундугу L болгон тасма берилген. Андан узундугу K болгон кесиндилерди мүмкүн болушунча көп кесип алуу керек. Кесүүгө узундук сарпталбайт; K дан кыска калдыкты колдонууга болбойт.\n\n## Кирүүчү маалыматтар\n\nБир сапта L жана K бүтүн сандары берилген (1 ≤ K ≤ L ≤ 10^9).\n\n## Чыгуучу маалыматтар\n\nУзундугу K болгон бүтүн кесиндилердин эң көп санын чыгарыңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n17 5\n```\n\n**Чыгуу**\n\n```\n3\n```\n",
+   "name": "Кесиндилердин эң көп саны"
+  }
+ },
+ "000551": {
+  "en": {
+   "description": "A shop has N items with given prices. Each item can be bought at most once. With a budget of S, determine the largest number of items that can be bought. You do not have to spend the whole budget; items with equal prices are considered different.\n\n## Input\n\nThe first line contains N and S (1 ≤ N ≤ 100000, 0 ≤ S ≤ 10^14). The second line contains N integer prices aᵢ (1 ≤ aᵢ ≤ 10^9).\n\n## Output\n\nPrint the maximum number of items whose total cost does not exceed S.\n\n## Example\n\n**Input**\n\n```\n5 10\n7 2 3 8 4\n```\n\n**Output**\n\n```\n3\n```\n",
+   "name": "Maximum Number of Purchases"
+  },
+  "ky": {
+   "description": "Дүкөндө баалары белгилүү N товар бар. Ар бир товарды бир жолудан ашык сатып алууга болбойт. S бюджети менен сатып алууга мүмкүн болгон товарлардын эң чоң санын аныктагыла. Бюджеттин баарын коротуу милдеттүү эмес; баалары бирдей товарлар ар башка деп эсептелет.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта N жана S (1 ≤ N ≤ 100000, 0 ≤ S ≤ 10^14) берилет. Экинчи сапта N бүтүн баа aᵢ (1 ≤ aᵢ ≤ 10^9) берилет.\n\n## Чыгуучу маалыматтар\n\nЖалпы баасы S ашпаган товарлардын максималдуу санын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n5 10\n7 2 3 8 4\n```\n\n**Чыгуу**\n\n```\n3\n```\n",
+   "name": "Сатып алуулардын максималдуу саны"
+  }
+ },
+ "000669": {
+  "en": {
+   "description": "Choose a non-empty contiguous segment of the array with the largest sum of elements. A segment is given by two positions L and R, where 1 ≤ L ≤ R ≤ N, and includes all elements between them. Elements inside the segment cannot be removed.\n\n## Input\n\nThe first line contains an integer `N`, the number of elements (`1 ≤ N ≤ 100000`). The second line contains exactly `N` integers `a₁, a₂, …, aₙ` separated by spaces (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Output\n\nPrint the maximum sum of elements of such a segment. If all elements are negative, the answer is negative too: an empty segment cannot be chosen.\n\n## Example\n\n**Input**\n\n```\n6\n-2 3 -1 4 -5 2\n```\n\n**Output**\n\n```\n6\n```\n",
+   "name": "Maximum Subarray Sum"
+  },
+  "ky": {
+   "description": "Массивден элементтеринин суммасы эң чоң болгон бош эмес үзгүлтүксүз кесиндини тандагыла. Кесинди 1 ≤ L ≤ R ≤ N болгон эки L жана R позициясы менен берилет жана алардын ортосундагы бардык элементтерди камтыйт. Кесиндинин ичиндеги элементтерди өчүрүүгө болбойт.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта бүтүн сан `N` — элементтердин саны берилген (`1 ≤ N ≤ 100000`). Экинчи сапта боштук менен бөлүнгөн так `N` бүтүн сан `a₁, a₂, …, aₙ` жазылган (`−10^9 ≤ aᵢ ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nМындай кесиндинин элементтеринин максималдуу суммасын чыгаргыла. Эгер бардык элементтер терс болсо, жооп да терс болот: бош кесиндини тандоого болбойт.\n\n## Мисал\n\n**Кирүү**\n\n```\n6\n-2 3 -1 4 -5 2\n```\n\n**Чыгуу**\n\n```\n6\n```\n",
+   "name": "Максималдуу ички массив суммасы"
+  }
+ },
+ "000679": {
+  "en": {
+   "description": "Determine whether an integer N is even. An even number is divisible by 2 with no remainder; zero is even too.\n\n## Input\n\nAn integer N is given (−10^9 ≤ N ≤ 10^9).\n\n## Output\n\nPrint `Even` for an even number and `Odd` for an odd one. Letter case matters.\n\n## Example\n\n**Input**\n\n```\n0\n```\n\n**Output**\n\n```\nEven\n```\n",
+   "name": "Even or Odd"
+  },
+  "ky": {
+   "description": "Бүтүн сан N жуп экенин аныктаңыз. Жуп сан 2ге калдыксыз бөлүнөт; нөл да жуп.\n\n## Кирүүчү маалыматтар\n\nБүтүн сан N берилген (−10^9 ≤ N ≤ 10^9).\n\n## Чыгуучу маалыматтар\n\nЖуп сан үчүн `Even`, так сан үчүн `Odd` чыгарыңыз. Тамгалардын регистри маанилүү.\n\n## Мисал\n\n**Кирүү**\n\n```\n0\n```\n\n**Чыгуу**\n\n```\nEven\n```\n",
+   "name": "Жуп же так"
+  }
+ },
+ "000680": {
+  "en": {
+   "description": "Determine whether the year Y is a leap year according to the rules of the Gregorian calendar. A year is a leap year if it is divisible by 400, or divisible by 4 but not by 100. These rules apply to the whole given range of years.\n\n## Input\n\nOne integer Y (1 ≤ Y ≤ 10^9) is given.\n\n## Output\n\nPrint `YES` for a leap year and `NO` for a common year.\n\n## Example\n\n**Input**\n\n```\n2000\n```\n\n**Output**\n\n```\nYES\n```\n",
+   "name": "Leap Year"
+  },
+  "ky": {
+   "description": "Y жылы григориан календарынын эрежелери боюнча кибиса жыл экенин аныктагыла. Жыл 400гө бөлүнсө, же 4кө бөлүнүп, бирок 100гө бөлүнбөсө, кибиса болот. Бул эрежелер берилген жылдардын бүт диапазонуна колдонулат.\n\n## Кирүүчү маалыматтар\n\nБир бүтүн сан Y (1 ≤ Y ≤ 10^9) берилет.\n\n## Чыгуучу маалыматтар\n\nКибиса жыл үчүн `YES`, кадимки жыл үчүн `NO` чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n2000\n```\n\n**Чыгуу**\n\n```\nYES\n```\n",
+   "name": "Кибиса жыл"
+  }
+ },
+ "000681": {
+  "en": {
+   "description": "Apply the FizzBuzz rule to the given number N. If N is divisible by both 3 and 5, the answer is FizzBuzz. If only by 3 — Fizz, if only by 5 — Buzz. If by neither 3 nor 5, the answer is N itself.\n\n## Input\n\nOne integer N is given (1 ≤ N ≤ 1000000).\n\n## Output\n\nPrint exactly one answer for the given N: `FizzBuzz`, `Fizz`, `Buzz` or the decimal notation of N. Keep the letter case; there is no need to print the sequence from 1 to N.\n\n## Example\n\n**Input**\n\n```\n15\n```\n\n**Output**\n\n```\nFizzBuzz\n```\n",
+   "name": "FizzBuzz"
+  },
+  "ky": {
+   "description": "Берилген N саны үчүн FizzBuzz эрежесин аткарыңыз. Эгер N 3кө да, 5ке да бөлүнсө, жооп — FizzBuzz. 3кө гана бөлүнсө — Fizz, 5ке гана бөлүнсө — Buzz. 3кө да, 5ке да бөлүнбөсө, жооп N дин өзү.\n\n## Кирүүчү маалыматтар\n\nБир бүтүн сан N берилген (1 ≤ N ≤ 1000000).\n\n## Чыгуучу маалыматтар\n\nБерилген N үчүн так бир жоопту чыгарыңыз: `FizzBuzz`, `Fizz`, `Buzz` же N дин ондук жазылышы. Тамгалардын чоң-кичинелигин сактаңыз; 1ден N ге чейинки удаалаштыкты чыгаруунун кереги жок.\n\n## Мисал\n\n**Кирүү**\n\n```\n15\n```\n\n**Чыгуу**\n\n```\nFizzBuzz\n```\n",
+   "name": "FizzBuzz"
+  }
+ },
+ "000682": {
+  "en": {
+   "description": "Convert a non-negative integer N from the decimal number system to binary. The answer uses only the digits 0 and 1, without leading zeros. For N = 0 the answer is 0.\n\n## Input\n\nAn integer N (0 ≤ N ≤ 10^18) is given.\n\n## Output\n\nPrint the binary notation of N without the `0b` prefix and without spaces.\n\n## Example\n\n**Input**\n\n```\n13\n```\n\n**Output**\n\n```\n1101\n```\n",
+   "name": "Convert to Binary"
+  },
+  "ky": {
+   "description": "Терс эмес бүтүн сан Nди ондук эсептөө системасынан экилик системага которгула. Жоопто башында нөлдөрү жок, 0 жана 1 цифралары гана колдонулат. N = 0 үчүн жооп 0 болот.\n\n## Кирүүчү маалыматтар\n\nБүтүн сан N (0 ≤ N ≤ 10^18) берилет.\n\n## Чыгуучу маалыматтар\n\nN санынын экилик жазылышын `0b` префиксисиз жана боштуксуз чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n13\n```\n\n**Чыгуу**\n\n```\n1101\n```\n",
+   "name": "Экилик системага которуу"
+  }
+ },
+ "000683": {
+  "en": {
+   "description": "Reverse the order of digits in the decimal notation of the absolute value of N, then keep the original sign. Leading zeros of the resulting number are removed. For example, −120 becomes −21; for zero the answer is zero.\n\n## Input\n\nAn integer N (−10^18 ≤ N ≤ 10^18) is given, written without extra leading zeros.\n\n## Output\n\nPrint the resulting integer in ordinary decimal notation.\n\n## Example\n\n**Input**\n\n```\n1200\n```\n\n**Output**\n\n```\n21\n```\n",
+   "name": "Reversed Number"
+  },
+  "ky": {
+   "description": "N санынын модулунун ондук жазылышындагы цифралардын тартибин тескери буруп, андан кийин баштапкы белгини сактагыла. Алынган сандын башындагы нөлдөр алынып салынат. Мисалы, −120 санынан −21 алынат; нөл үчүн жооп нөлгө барабар.\n\n## Кирүүчү маалыматтар\n\nБашында ашыкча нөлдөрү жок жазылган бүтүн сан N (−10^18 ≤ N ≤ 10^18) берилет.\n\n## Чыгуучу маалыматтар\n\nАлынган бүтүн санды кадимки ондук жазылышта чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n1200\n```\n\n**Чыгуу**\n\n```\n21\n```\n",
+   "name": "Тескери сан"
+  }
+ },
+ "000879": {
+  "en": {
+   "description": "The factorial of N is the product of all integers from 1 to N. By definition, 0! = 1. Find the remainder of N! divided by 1000000007.\n\n## Input\n\nAn integer N (0 ≤ N ≤ 1000000) is given.\n\n## Output\n\nPrint one integer — the remainder of the answer modulo `1000000007` (from 0 to 1000000006).\n\n## Example\n\n**Input**\n\n```\n5\n```\n\n**Output**\n\n```\n120\n```\n",
+   "name": "Factorial mod 10^9+7"
+  },
+  "ky": {
+   "description": "N факториалы — 1ден Nге чейинки бардык бүтүн сандардын көбөйтүндүсү. Аныктама боюнча 0! = 1. N! санын 1000000007ге бөлгөндөгү калдыкты тапкыла.\n\n## Кирүүчү маалыматтар\n\nБүтүн сан N (0 ≤ N ≤ 1000000) берилет.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — жоопту `1000000007` санына бөлгөндөгү калдыкты (0дөн 1000000006га чейин) чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n5\n```\n\n**Чыгуу**\n\n```\n120\n```\n",
+   "name": "Факториал mod 10^9+7"
+  }
+ },
+ "000880": {
+  "en": {
+   "description": "You need to choose exactly K of N distinct items. The order of the chosen items does not matter: two choices differ only if their sets of items differ. Find the number of ways to choose modulo 1000000007.\n\n## Input\n\nOne line contains integers N and K (0 ≤ K ≤ N ≤ 1000).\n\n## Output\n\nPrint one integer — the remainder of the answer modulo `1000000007` (from 0 to 1000000006).\n\n## Example\n\n**Input**\n\n```\n4 2\n```\n\n**Output**\n\n```\n6\n```\n",
+   "name": "C(N, K) mod 10^9+7"
+  },
+  "ky": {
+   "description": "N ар түрдүү буюмдан так K буюм тандоо керек. Тандалган буюмдардын тартиби мааниге ээ эмес: эки тандоо курамы боюнча айырмаланганда гана ар башка болот. Тандоо ыкмаларынын санын 1000000007 модулу боюнча тапкыла.\n\n## Кирүүчү маалыматтар\n\nБир сапта бүтүн сандар N жана K (0 ≤ K ≤ N ≤ 1000) берилет.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — жоопту `1000000007` санына бөлгөндөгү калдыкты (0дөн 1000000006га чейин) чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n4 2\n```\n\n**Чыгуу**\n\n```\n6\n```\n",
+   "name": "C(N, K) mod 10^9+7"
+  }
+ },
+ "000881": {
+  "en": {
+   "description": "From N distinct items, form an ordered sequence of length K without using any item more than once. Order matters here: the sequences (1, 2) and (2, 1) are different. Find the number of sequences modulo 1000000007.\n\n## Input\n\nOne line contains integers N and K (0 ≤ K ≤ N ≤ 1000).\n\n## Output\n\nPrint one integer — the remainder of the answer modulo `1000000007` (from 0 to 1000000006).\n\n## Example\n\n**Input**\n\n```\n4 2\n```\n\n**Output**\n\n```\n12\n```\n",
+   "name": "P(N, K) — Arrangements"
+  },
+  "ky": {
+   "description": "N ар түрдүү буюмдан, буюмдарды кайра колдонбостон, узундугу K болгон иреттелген удаалаштык түзгүлө. Бул жерде тартип маанилүү: (1, 2) жана (2, 1) удаалаштыктары ар башка. Удаалаштыктардын санын 1000000007 модулу боюнча тапкыла.\n\n## Кирүүчү маалыматтар\n\nБир сапта бүтүн сандар N жана K (0 ≤ K ≤ N ≤ 1000) берилет.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — жоопту `1000000007` санына бөлгөндөгү калдыкты (0дөн 1000000006га чейин) чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n4 2\n```\n\n**Чыгуу**\n\n```\n12\n```\n",
+   "name": "P(N, K) — жайгаштыруулар"
+  }
+ },
+ "000882": {
+  "en": {
+   "description": "Print row number N of Pascal's triangle. Rows are numbered from 0: row 0 consists of a single one. The ends of each next row are 1, and each inner element equals the sum of the two adjacent elements of the previous row.\n\n## Input\n\nAn integer N is given (0 ≤ N ≤ 30).\n\n## Output\n\nPrint N + 1 integers separated by spaces — row N from left to right. Exact values are required, without taking a remainder.\n\n## Example\n\n**Input**\n\n```\n4\n```\n\n**Output**\n\n```\n1 4 6 4 1\n```\n",
+   "name": "Row of Pascal's Triangle"
+  },
+  "ky": {
+   "description": "Паскаль үч бурчтугунун N номерлүү сабын чыгаргыла. Саптар 0дөн баштап номерленет: 0-сап бир бирдиктен турат. Ар бир кийинки саптын четтери 1ге барабар, ал эми ички элементи мурунку саптын эки коңшу элементинин суммасына барабар.\n\n## Кирүүчү маалыматтар\n\nБүтүн сан N (0 ≤ N ≤ 30) берилет.\n\n## Чыгуучу маалыматтар\n\nN + 1 бүтүн санды боштук аркылуу чыгаргыла — N-сапты солдон оңго. Калдык алынбаган так маанилер талап кылынат.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n```\n\n**Чыгуу**\n\n```\n1 4 6 4 1\n```\n",
+   "name": "Паскаль үч бурчтугунун сабы"
+  }
+ },
+ "000929": {
+  "en": {
+   "description": "Find the number X in a sorted array whose elements are pairwise distinct. Positions are numbered from 1 to N.\n\n## Input\n\nThe first line contains N and X (1 ≤ N ≤ 100000, −10^9 ≤ X ≤ 10^9). The second line contains N integers from −10^9 to 10^9 in non-decreasing order. All array elements are pairwise distinct.\n\n## Output\n\nIf X is present, print its position. Otherwise print `-1`.\n\n## Example\n\n**Input**\n\n```\n4 5\n-2 1 5 9\n```\n\n**Output**\n\n```\n3\n```\n",
+   "name": "Element Search"
+  },
+  "ky": {
+   "description": "Элементтери жуп-жубу менен ар башка болгон иреттелген массивден X санын тапкыла. Элементтердин позициялары 1ден Nге чейин номерленет.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта N жана X берилет (1 ≤ N ≤ 100000, −10^9 ≤ X ≤ 10^9). Экинчи сапта кемибөө тартибинде иреттелген, −10^9дан 10^9га чейинки N бүтүн сан берилет. Массивдин бардык элементтери жуп-жубу менен ар башка.\n\n## Чыгуучу маалыматтар\n\nЭгер X массивде бар болсо, анын позициясынын номерин чыгаргыла. Болбосо `-1` чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n4 5\n-2 1 5 9\n```\n\n**Чыгуу**\n\n```\n3\n```\n",
+   "name": "Элементти издөө"
+  }
+ },
+ "000932": {
+  "en": {
+   "description": "Find the integer part of the square root of a non-negative integer N. It is the largest non-negative integer X such that X^2 ≤ N. The answer is rounded down, not to the nearest integer.\n\n## Input\n\nAn integer N (0 ≤ N ≤ 10^18) is given.\n\n## Output\n\nPrint one integer X.\n\n## Example\n\n**Input**\n\n```\n15\n```\n\n**Output**\n\n```\n3\n```\n",
+   "name": "Integer Square Root"
+  },
+  "ky": {
+   "description": "Терс эмес бүтүн сан Nдин квадрат тамырынын бүтүн бөлүгүн тапкыла. Бул X^2 ≤ N шартын канааттандырган эң чоң терс эмес бүтүн X. Жооп жакынкы бүтүнгө эмес, төмөн карай тегеректелет.\n\n## Кирүүчү маалыматтар\n\nБүтүн сан N (0 ≤ N ≤ 10^18) берилет.\n\n## Чыгуучу маалыматтар\n\nБир бүтүн сан Xти чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n15\n```\n\n**Чыгуу**\n\n```\n3\n```\n",
+   "name": "Бүтүн квадрат тамыр"
+  }
+ },
+ "001029": {
+  "en": {
+   "description": "You are given two integers `A` and `B`. Find their sum. The numbers can be positive, negative or zero.\n\n## Input\n\nA single line contains two integers `A` and `B` separated by a space (`−10^9 ≤ A, B ≤ 10^9`).\n\n## Output\n\nPrint one integer, the value of `A + B`. Do not print any explanatory text.\n\n## Example\n\n**Input**\n\n```\n7 5\n```\n\n**Output**\n\n```\n12\n```\n",
+   "name": "A + B"
+  },
+  "ky": {
+   "description": "Эки бүтүн сан `A` жана `B` берилген. Алардын суммасын табуу керек. Сандар оң, терс же нөлгө барабар болушу мүмкүн.\n\n## Кирүүчү маалыматтар\n\nБир сапта боштук менен бөлүнгөн эки бүтүн сан `A` жана `B` жазылган (`−10^9 ≤ A, B ≤ 10^9`).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — `A + B` маанисин чыгарыңыз. Түшүндүрмө текст чыгарбаңыз.\n\n## Мисал\n\n**Кирүү**\n\n```\n7 5\n```\n\n**Чыгуу**\n\n```\n12\n```\n",
+   "name": "A + B"
+  }
+ },
+ "001030": {
+  "en": {
+   "description": "At the university, the first bell of the day rings at 08:00, and then bells repeat every 90 minutes: 09:30, 11:00 and so on until the end of the day. Given the current time, determine how many bells have already rung today. A bell that coincides with the given time also counts. Before 08:00 the answer is zero.\n\n## Input\n\nOne line contains two integers H and M — the hours and minutes of the current time (0 ≤ H ≤ 23, 0 ≤ M ≤ 59).\n\n## Output\n\nPrint the number of bells from the start of the current day up to and including the given time.\n\n## Example\n\n**Input**\n\n```\n9 30\n```\n\n**Output**\n\n```\n2\n```\n",
+   "name": "Bell Schedule"
+  },
+  "ky": {
+   "description": "Университетте күндүн биринчи коңгуроосу 08:00дө кагылат, андан кийин коңгуроолор ар бир 90 мүнөт сайын кайталанат: 09:30, 11:00 жана ушундай эле сутканын аягына чейин. Учурдагы убакыт боюнча бүгүн канча коңгуроо кагылганын аныктагыла. Көрсөтүлгөн убакытка дал келген коңгуроо да эсептелет. 08:00гө чейин жооп нөлгө барабар.\n\n## Кирүүчү маалыматтар\n\nБир сапта эки бүтүн сан H жана M — учурдагы убакыттын сааты жана мүнөтү (0 ≤ H ≤ 23, 0 ≤ M ≤ 59) берилет.\n\n## Чыгуучу маалыматтар\n\nУчурдагы сутканын башынан тартып көрсөтүлгөн убакытка чейин (аны кошо алганда) кагылган коңгуроолордун санын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n9 30\n```\n\n**Чыгуу**\n\n```\n2\n```\n",
+   "name": "Коңгуроолордун тартиби"
+  }
+ },
+ "001031": {
+  "en": {
+   "description": "There are N desks in a classroom. A desk can seat either two students or one teacher; a teacher occupies the whole desk. First, each of the P teachers gets a separate desk. Then S students are seated at the remaining desks as densely as possible: two per desk, except possibly the last student. If there are not enough seats, the extra students remain standing. Determine the number of completely free desks.\n\n## Input\n\nOne line contains integers N, S and P: the number of desks, students and teachers (1 ≤ N ≤ 10^9, 0 ≤ S ≤ 2 · 10^9, 0 ≤ P ≤ N).\n\n## Output\n\nPrint one integer — the number of desks where nobody sits.\n\n## Example\n\n**Input**\n\n```\n10 6 2\n```\n\n**Output**\n\n```\n5\n```\n",
+   "name": "Free Desks"
+  },
+  "ky": {
+   "description": "Аудиторияда N парта бар. Бир партада же эки студент, же бир окутуучу отура алат; окутуучу партаны толугу менен ээлейт. Адегенде P окутуучунун ар бири өзүнчө парта алат. Андан кийин S студент калган парталарга мүмкүн болушунча тыгыз отургузулат: экиден, балким, акыркы студенттен башкасы. Орун жетишпесе, ашыкча студенттер туруп калышат. Толугу менен бош парталардын санын аныктагыла.\n\n## Кирүүчү маалыматтар\n\nБир сапта бүтүн сандар N, S жана P берилет: парталардын, студенттердин жана окутуучулардын саны (1 ≤ N ≤ 10^9, 0 ≤ S ≤ 2 · 10^9, 0 ≤ P ≤ N).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн санды — эч ким отурбаган парталардын санын чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n10 6 2\n```\n\n**Чыгуу**\n\n```\n5\n```\n",
+   "name": "Бош парталар"
+  }
+ },
+ "001033": {
+  "en": {
+   "description": "Sort the positive integers in increasing order of the sum of their decimal digits. If the digit sums are equal, the larger number must come first. Repeated numbers are kept as many times as they occur.\n\n## Input\n\nThe first line contains N (1 ≤ N ≤ 100000). The second line contains N integers aᵢ (1 ≤ aᵢ ≤ 10^9).\n\n## Output\n\nPrint the N numbers separated by spaces in the required order.\n\n## Example\n\n**Input**\n\n```\n6\n12 21 100 1 10 13\n```\n\n**Output**\n\n```\n100 10 1 21 12 13\n```\n",
+   "name": "Strange Number Sorting"
+  },
+  "ky": {
+   "description": "Оң бүтүн сандарды алардын ондук цифраларынын суммасынын өсүшү боюнча иреттегиле. Эгер цифралардын суммалары барабар болсо, чоңураак сан биринчи турушу керек. Кайталанган сандар баштапкы санында сакталат.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта N (1 ≤ N ≤ 100000) берилет. Экинчи сапта N бүтүн сан aᵢ (1 ≤ aᵢ ≤ 10^9) берилет.\n\n## Чыгуучу маалыматтар\n\nN санды талап кылынган тартипте боштук аркылуу чыгаргыла.\n\n## Мисал\n\n**Кирүү**\n\n```\n6\n12 21 100 1 10 13\n```\n\n**Чыгуу**\n\n```\n100 10 1 21 12 13\n```\n",
+   "name": "Сандарды кызыктай иреттөө"
+  }
+ },
+ "001036": {
+  "en": {
+   "description": "Read a number and pass it to the output unchanged.\n\n## Input\n\nAn integer N, 1 ≤ N ≤ 100.\n\n## Output\n\nThe number N.\n\n## Example\n\n**Input**\n\n```\n37\n```\n\n**Output**\n\n```\n37\n```\n\nSource: [ACMP №108](https://acmp.ru/index.asp?main=task&id_task=108).\n",
+   "name": "Unbroken Telephone"
+  },
+  "ky": {
+   "description": "Санды окуп, аны өзгөртпөстөн чыгарууга бериңиз.\n\n## Кирүүчү маалыматтар\n\nБүтүн N, 1 ≤ N ≤ 100.\n\n## Чыгуучу маалыматтар\n\nN саны.\n\n## Мисал\n\n**Кирүү**\n\n```\n37\n```\n\n**Чыгуу**\n\n```\n37\n```\n\nБулак: [ACMP №108](https://acmp.ru/index.asp?main=task&id_task=108).\n",
+   "name": "Бузулбаган телефон"
+  }
+ },
+ "001037": {
+  "en": {
+   "description": "There are beads of N colors, and the supply of each color is unlimited. What is the minimum number of beads you must take without looking to be sure to get at least one pair of the same color?\n\n## Input\n\nAn integer N, 1 ≤ N ≤ 10^9.\n\n## Output\n\nThe minimum number of beads.\n\n## Example\n\n**Input**\n\n```\n7\n```\n\n**Output**\n\n```\n8\n```\n\nSource: [ACMP №903](https://acmp.ru/index.asp?main=task&id_task=903).\n",
+   "name": "Beads"
+  },
+  "ky": {
+   "description": "N түстөгү мончоктор бар, ар бир түстүн запасы чексиз. Сөзсүз түрдө бир түстөгү жок дегенде бир жуп алуу үчүн караңгыда эң аз дегенде канча мончок алуу керек?\n\n## Кирүүчү маалыматтар\n\nБүтүн N, 1 ≤ N ≤ 10^9.\n\n## Чыгуучу маалыматтар\n\nМончоктордун эң аз саны.\n\n## Мисал\n\n**Кирүү**\n\n```\n7\n```\n\n**Чыгуу**\n\n```\n8\n```\n\nБулак: [ACMP №903](https://acmp.ru/index.asp?main=task&id_task=903).\n",
+   "name": "Мончок"
+  }
+ },
+ "001038": {
+  "en": {
+   "description": "Three contestants solve problems during 300 minutes. The 5th-year student goes in the input order, the 3rd-year student in reverse order, and the 1st-year student in increasing order of solving time. The times are the same for everyone; there are no mistakes. The one who solves more problems wins. On a tie, the sums of the finishing moments of the solved problems are compared, and then the younger year wins. Determine the year of the winner.\n\n## Input\n\nN (1 ≤ N ≤ 10), then N integer times from 1 to 300 minutes.\n\n## Output\n\nThe winner's year: 1, 3 or 5.\n\n## Example\n\n**Input**\n\n```\n3\n90 10 40\n```\n\n**Output**\n\n```\n1\n```\n\nSource: [ACMP №942](https://acmp.ru/index.asp?main=task&id_task=942).\n",
+   "name": "Olympiad"
+  },
+  "ky": {
+   "description": "Үч катышуучу 300 мүнөттө маселелерди чыгарат. 5-курстун студенти маселелерди берилген тартипте, 3-курстуку тескери тартипте, 1-курстуку чыгаруу убактысынын өсүшү боюнча чыгарат. Убакыттар баары үчүн бирдей; ката жок. Көбүрөөк маселе чыгарган жеңет. Бирдей болсо, чыгарылган маселелердин бүткөн убакыттарынын суммасы салыштырылат, андан кийин кичүү курс жеңет. Жеңүүчүнүн курсун аныктаңыз.\n\n## Кирүүчү маалыматтар\n\nN (1 ≤ N ≤ 10), андан кийин 1ден 300 мүнөткө чейинки N бүтүн убакыт.\n\n## Чыгуучу маалыматтар\n\nЖеңүүчүнүн курсунун номери: 1, 3 же 5.\n\n## Мисал\n\n**Кирүү**\n\n```\n3\n90 10 40\n```\n\n**Чыгуу**\n\n```\n1\n```\n\nБулак: [ACMP №942](https://acmp.ru/index.asp?main=task&id_task=942).\n",
+   "name": "Олимпиада"
+  }
+ },
+ "001039": {
+  "en": {
+   "description": "Compare two integers.\n\n## Input\n\nThe numbers A and B on separate lines, |A|, |B| ≤ 2·10^9.\n\n## Output\n\nThe character <, > or = depending on how A relates to B.\n\n## Example\n\n**Input**\n\n```\n-12\n-5\n```\n\n**Output**\n\n```\n<\n```\n\nSource: [ACMP №25](https://acmp.ru/index.asp?main=task&id_task=25).\n",
+   "name": "Greater or Less"
+  },
+  "ky": {
+   "description": "Эки бүтүн санды салыштырыңыз.\n\n## Кирүүчү маалыматтар\n\nA жана B сандары өзүнчө саптарда, |A|, |B| ≤ 2·10^9.\n\n## Чыгуучу маалыматтар\n\nA менен B кандай катышта экенине жараша <, > же = символу.\n\n## Мисал\n\n**Кирүү**\n\n```\n-12\n-5\n```\n\n**Чыгуу**\n\n```\n<\n```\n\nБулак: [ACMP №25](https://acmp.ru/index.asp?main=task&id_task=25).\n",
+   "name": "Чоңбу-кичинеби"
+  }
+ },
+ "001040": {
+  "en": {
+   "description": "Each of N pine cones contains M nuts. Check whether this supply is enough to cover a need of K nuts.\n\n## Input\n\nN M K: 1 ≤ N, M ≤ 100; 1 ≤ K ≤ 10000.\n\n## Output\n\nYES if the supply is enough, otherwise NO.\n\n## Example\n\n**Input**\n\n```\n7 3 21\n```\n\n**Output**\n\n```\nYES\n```\n\nSource: [ACMP №766](https://acmp.ru/index.asp?main=task&id_task=766).\n",
+   "name": "Nuts"
+  },
+  "ky": {
+   "description": "N тобурчактын ар биринде M жаңгак бар. Бул запас K жаңгакка болгон муктаждыкка жетеби, текшериңиз.\n\n## Кирүүчү маалыматтар\n\nN M K: 1 ≤ N, M ≤ 100; 1 ≤ K ≤ 10000.\n\n## Чыгуучу маалыматтар\n\nЗапас жетсе YES, болбосо NO.\n\n## Мисал\n\n**Кирүү**\n\n```\n7 3 21\n```\n\n**Чыгуу**\n\n```\nYES\n```\n\nБулак: [ACMP №766](https://acmp.ru/index.asp?main=task&id_task=766).\n",
+   "name": "Жаңгактар"
+  }
+ },
+ "001041": {
+  "en": {
+   "description": "Both sides of N rectangular panels of size A by B meters must be coated. One nanogram of the substance is used per square meter. Determine the total amount used.\n\n## Input\n\nThree integers N A B, each from 1 to 100.\n\n## Output\n\nThe amount of the substance in nanograms.\n\n## Example\n\n**Input**\n\n```\n4 3 7\n```\n\n**Output**\n\n```\n168\n```\n\nSource: [ACMP №195](https://acmp.ru/index.asp?main=task&id_task=195).\n",
+   "name": "Enia"
+  },
+  "ky": {
+   "description": "Өлчөмү A га B метр болгон N тик бурчтуу панелдин эки тарабын тең каптоо керек. Бир чарчы метрге бир нанограмм зат сарпталат. Жалпы сарпталган затты аныктаңыз.\n\n## Кирүүчү маалыматтар\n\nҮч бүтүн сан N A B, ар бири 1ден 100гө чейин.\n\n## Чыгуучу маалыматтар\n\nСарпталган зат нанограмм менен.\n\n## Мисал\n\n**Кирүү**\n\n```\n4 3 7\n```\n\n**Чыгуу**\n\n```\n168\n```\n\nБулак: [ACMP №195](https://acmp.ru/index.asp?main=task&id_task=195).\n",
+   "name": "Эния"
+  }
+ },
+ "001042": {
+  "en": {
+   "description": "The length and width of a large mattress are K times those of a small one. The large mattress is assembled from small ones laid in M identical layers without gaps. How many small mattresses are needed?\n\n## Input\n\nIntegers K M, 2 ≤ K, M ≤ 100.\n\n## Output\n\nThe number of small mattresses.\n\n## Example\n\n**Input**\n\n```\n3 4\n```\n\n**Output**\n\n```\n36\n```\n\nSource: [ACMP №773](https://acmp.ru/index.asp?main=task&id_task=773).\n",
+   "name": "Gulliver"
+  },
+  "ky": {
+   "description": "Чоң матрастын узундугу менен туурасы кичинекей матрастыкынан K эсе чоң. Чоң матрасты кичинекейлерден M бирдей катмарга боштуксуз тизип чогултушат. Канча кичинекей матрас керек болот?\n\n## Кирүүчү маалыматтар\n\nK M бүтүн сандары, 2 ≤ K, M ≤ 100.\n\n## Чыгуучу маалыматтар\n\nКичинекей матрастардын саны.\n\n## Мисал\n\n**Кирүү**\n\n```\n3 4\n```\n\n**Чыгуу**\n\n```\n36\n```\n\nБулак: [ACMP №773](https://acmp.ru/index.asp?main=task&id_task=773).\n",
+   "name": "Гулливер"
+  }
+ },
+ "001043": {
+  "en": {
+   "description": "Two shooters broke all the cans, moving from opposite ends of a row. Only the last can was hit by both. The first hit A cans, the second hit B. How many cans did each shooter not hit?\n\n## Input\n\nA B are positive numbers; the total number of cans is at most 10.\n\n## Output\n\nTwo numbers: how many cans the first did not break and how many the second did not break.\n\n## Example\n\n**Input**\n\n```\n3 5\n```\n\n**Output**\n\n```\n4 2\n```\n\nSource: [ACMP №33](https://acmp.ru/index.asp?main=task&id_task=33).\n",
+   "name": "Two Bandits"
+  },
+  "ky": {
+   "description": "Эки мерген катардын карама-каршы учтарынан жылып, бардык банкаларды талкалашты. Акыркы банканы гана экөө тең талкалашты. Биринчиси A банкага, экинчиси B банкага тийгизди. Ар бир мергендин огу тийбей калган банкалар канча?\n\n## Кирүүчү маалыматтар\n\nA B — оң сандар; банкалардын жалпы саны 10дон ашпайт.\n\n## Чыгуучу маалыматтар\n\nЭки сан: биринчиси канча банканы талкалаган жок жана экинчиси канча банканы талкалаган жок.\n\n## Мисал\n\n**Кирүү**\n\n```\n3 5\n```\n\n**Чыгуу**\n\n```\n4 2\n```\n\nБулак: [ACMP №33](https://acmp.ru/index.asp?main=task&id_task=33).\n",
+   "name": "Эки каракчы"
+  }
+ },
+ "001044": {
+  "en": {
+   "description": "Find the difference between the largest and the smallest of three salaries.\n\n## Input\n\nThree integer salaries from 1 to 100000.\n\n## Output\n\nThe difference between the maximum and minimum salaries.\n\n## Example\n\n**Input**\n\n```\n400 850 600\n```\n\n**Output**\n\n```\n450\n```\n\nSource: [ACMP №21](https://acmp.ru/index.asp?main=task&id_task=21).\n",
+   "name": "Salary"
+  },
+  "ky": {
+   "description": "Үч айлыктын эң чоңу менен эң кичинесинин айырмасын табыңыз.\n\n## Кирүүчү маалыматтар\n\n1ден 100000ге чейинки үч бүтүн айлык.\n\n## Чыгуучу маалыматтар\n\nЭң чоң жана эң кичине айлыктардын айырмасы.\n\n## Мисал\n\n**Кирүү**\n\n```\n400 850 600\n```\n\n**Чыгуу**\n\n```\n450\n```\n\nБулак: [ACMP №21](https://acmp.ru/index.asp?main=task&id_task=21).\n",
+   "name": "Айлык"
+  }
+ },
+ "001045": {
+  "en": {
+   "description": "The outer digits of a three-digit number differ by more than 1. Swapping them gives a second number; the smaller is subtracted from the larger. The first digit K of the resulting three-digit difference is known. Restore the whole difference.\n\n## Input\n\nA digit K, 1 ≤ K ≤ 8.\n\n## Output\n\nThe resulting difference.\n\n## Example\n\n**Input**\n\n```\n4\n```\n\n**Output**\n\n```\n495\n```\n\nSource: [ACMP №4](https://acmp.ru/index.asp?main=task&id_task=4).\n",
+   "name": "Game"
+  },
+  "ky": {
+   "description": "Үч орундуу сандын четки цифралары бири-биринен 1ден ашык айырмаланат. Аларды алмаштырып, экинчи санды алышат; чоңунан кичинесин кемитишет. Алынган үч орундуу айырманын биринчи цифрасы K белгилүү. Айырманы толук калыбына келтириңиз.\n\n## Кирүүчү маалыматтар\n\nK цифрасы, 1 ≤ K ≤ 8.\n\n## Чыгуучу маалыматтар\n\nАлынган айырма.\n\n## Мисал\n\n**Кирүү**\n\n```\n4\n```\n\n**Чыгуу**\n\n```\n495\n```\n\nБулак: [ACMP №4](https://acmp.ru/index.asp?main=task&id_task=4).\n",
+   "name": "Оюн"
+  }
+ },
+ "001046": {
+  "en": {
+   "description": "Check whether the given result of multiplying two numbers is correct.\n\n## Input\n\nA B C: 1 ≤ A, B ≤ 100; 1 ≤ C ≤ 10^6.\n\n## Output\n\nYES if the product of A and B equals C, otherwise NO.\n\n## Example\n\n**Input**\n\n```\n7 8 56\n```\n\n**Output**\n\n```\nYES\n```\n\nSource: [ACMP №8](https://acmp.ru/index.asp?main=task&id_task=8).\n",
+   "name": "Arithmetic"
+  },
+  "ky": {
+   "description": "Эки сандын көбөйтүндүсүнүн көрсөтүлгөн жыйынтыгы туура экенин текшериңиз.\n\n## Кирүүчү маалыматтар\n\nA B C: 1 ≤ A, B ≤ 100; 1 ≤ C ≤ 10^6.\n\n## Чыгуучу маалыматтар\n\nA менен B нын көбөйтүндүсү C га барабар болсо YES, болбосо NO.\n\n## Мисал\n\n**Кирүү**\n\n```\n7 8 56\n```\n\n**Чыгуу**\n\n```\nYES\n```\n\nБулак: [ACMP №8](https://acmp.ru/index.asp?main=task&id_task=8).\n",
+   "name": "Арифметика"
+  }
+ },
+ "001047": {
+  "en": {
+   "description": "Determine the result of a match from the points of two teams over four quarters. The total points of each team are compared.\n\n## Input\n\nFour lines with two integers A B each, 0 ≤ A, B ≤ 100 — the teams' points in that quarter.\n\n## Output\n\n1 or 2 — the number of the winner; DRAW if the score is tied.\n\n## Example\n\n**Input**\n\n```\n10 8\n5 7\n9 9\n12 10\n```\n\n**Output**\n\n```\n1\n```\n\nSource: [ACMP №61](https://acmp.ru/index.asp?main=task&id_task=61).\n",
+   "name": "Basketball"
+  },
+  "ky": {
+   "description": "Эки команданын төрт чейректеги упайлары боюнча беттештин жыйынтыгын аныктаңыз. Ар бир команданын упайларынын жалпы саны салыштырылат.\n\n## Кирүүчү маалыматтар\n\nАр биринде эки бүтүн сан A B болгон төрт сап, 0 ≤ A, B ≤ 100 — командалардын ушул чейректеги упайлары.\n\n## Чыгуучу маалыматтар\n\n1 же 2 — жеңүүчүнүн номери; эсеп тең болсо DRAW.\n\n## Мисал\n\n**Кирүү**\n\n```\n10 8\n5 7\n9 9\n12 10\n```\n\n**Чыгуу**\n\n```\n1\n```\n\nБулак: [ACMP №61](https://acmp.ru/index.asp?main=task&id_task=61).\n",
+   "name": "Баскетбол"
+  }
+ },
+ "001048": {
+  "en": {
+   "description": "Two people picked X and Y berries, and then together ate Z of them. Find how many are left. If it was impossible to eat that many, report it.\n\n## Input\n\nX Y Z are integers from 1 to 1000.\n\n## Output\n\nThe number of berries left, or Impossible if more were eaten than picked.\n\n## Example\n\n**Input**\n\n```\n8 5 6\n```\n\n**Output**\n\n```\n7\n```\n\nSource: [ACMP №755](https://acmp.ru/index.asp?main=task&id_task=755).\n",
+   "name": "Picking Strawberries"
+  },
+  "ky": {
+   "description": "Эки адам X жана Y мөмө терип, андан кийин чогуу Z мөмө жешти. Канча калганын аныктагыла. Эгер мынча мөмө жеш мүмкүн эмес болсо, ушуну билдиргиле.\n\n## Кирүүчү маалыматтар\n\nX Y Z — 1ден 1000ге чейинки бүтүн сандар.\n\n## Чыгуучу маалыматтар\n\nКалган мөмөлөрдүн саны же терилгенден көп желген болсо Impossible.\n\n## Мисал\n\n**Кирүү**\n\n```\n8 5 6\n```\n\n**Чыгуу**\n\n```\n7\n```\n\nБулак: [ACMP №755](https://acmp.ru/index.asp?main=task&id_task=755).\n",
+   "name": "Кулпунай терүү"
+  }
+ },
+ "001049": {
+  "en": {
+   "description": "A round cake must be divided into N equal sectors. One cut is made along a radius or a diameter. The cake and its pieces are not stacked. Find the minimum number of cuts.\n\n## Input\n\nAn integer N, 1 ≤ N ≤ 1000.\n\n## Output\n\nThe minimum number of cuts.\n\n## Example\n\n**Input**\n\n```\n6\n```\n\n**Output**\n\n```\n3\n```\n\nSource: [ACMP №539](https://acmp.ru/index.asp?main=task&id_task=539).\n",
+   "name": "Cake"
+  },
+  "ky": {
+   "description": "Тегерек тортту N барабар секторго бөлүү керек. Бир кесүү радиус же диаметр боюнча жүргүзүлөт. Тортту жана анын бөлүктөрүн бүктөшпөйт. Кесүүлөрдүн эң аз санын табыңыз.\n\n## Кирүүчү маалыматтар\n\nN бүтүн саны, 1 ≤ N ≤ 1000.\n\n## Чыгуучу маалыматтар\n\nКесүүлөрдүн эң аз саны.\n\n## Мисал\n\n**Кирүү**\n\n```\n6\n```\n\n**Чыгуу**\n\n```\n3\n```\n\nБулак: [ACMP №539](https://acmp.ru/index.asp?main=task&id_task=539).\n",
+   "name": "Торт"
+  }
+ },
+ "001050": {
+  "en": {
+   "description": "Petya and Seryozha made the same number of paper cranes. Katya made twice as many as both boys together. In total there were S cranes. Find how many each of them made.\n\n## Input\n\nA positive integer S < 10^6. The data matches the described situation.\n\n## Output\n\nThree integers in this order: Petya, Katya, Seryozha.\n\n## Example\n\n**Input**\n\n```\n42\n```\n\n**Output**\n\n```\n7 28 7\n```\n\nSource: [ACMP №92](https://acmp.ru/index.asp?main=task&id_task=92).\n",
+   "name": "Paper Cranes"
+  },
+  "ky": {
+   "description": "Петя менен Серёжа бирдей сандагы кагаз турна жасашты. Катя эки бала чогуу жасагандан эки эсе көп жасады. Баары болуп S турна чыкты. Ар бири канчадан жасаганын аныктагыла.\n\n## Кирүүчү маалыматтар\n\nОң бүтүн сан S < 10^6. Маалыматтар сүрөттөлгөн кырдаалга туура келет.\n\n## Чыгуучу маалыматтар\n\nУшул тартипте үч бүтүн сан: Петя, Катя, Серёжа.\n\n## Мисал\n\n**Кирүү**\n\n```\n42\n```\n\n**Чыгуу**\n\n```\n7 28 7\n```\n\nБулак: [ACMP №92](https://acmp.ru/index.asp?main=task&id_task=92).\n",
+   "name": "Турналар"
+  }
+ },
+ "001051": {
+  "en": {
+   "description": "Three mass measurements were taken. Each one is valid only in the range from 94 to 727 kg inclusive. If all measurements are valid, find the largest mass.\n\n## Input\n\nThree integers; the absolute value of each does not exceed 10000.\n\n## Output\n\nThe maximum mass, or Error if at least one measurement is invalid.\n\n## Example\n\n**Input**\n\n```\n120 240 180\n```\n\n**Output**\n\n```\n240\n```\n\nSource: [ACMP №754](https://acmp.ru/index.asp?main=task&id_task=754).\n",
+   "name": "Three Fat Men"
+  },
+  "ky": {
+   "description": "Салмактын үч өлчөөсү алынды. Ар бири 94төн 727 кгга чейинки аралыкта гана (чектерин кошо алганда) жарактуу. Өлчөөлөр туура болсо, эң чоң салмакты тапкыла.\n\n## Кирүүчү маалыматтар\n\nҮч бүтүн сан; ар биринин абсолюттук мааниси 10000ден ашпайт.\n\n## Чыгуучу маалыматтар\n\nЭң чоң салмак же жок дегенде бир өлчөө жараксыз болсо Error.\n\n## Мисал\n\n**Кирүү**\n\n```\n120 240 180\n```\n\n**Чыгуу**\n\n```\n240\n```\n\nБулак: [ACMP №754](https://acmp.ru/index.asp?main=task&id_task=754).\n",
+   "name": "Үч семиз"
+  }
+ },
+ "001052": {
+  "en": {
+   "description": "Determine whether an integer N can be represented as 2^K for an integer K ≥ 0.\n\n## Input\n\nAn integer N, |N| ≤ 10000.\n\n## Output\n\nYES if such a representation exists, otherwise NO.\n\n## Example\n\n**Input**\n\n```\n4096\n```\n\n**Output**\n\n```\nYES\n```\n\nSource: [ACMP №692](https://acmp.ru/index.asp?main=task&id_task=692).\n",
+   "name": "Binary Numbers"
+  },
+  "ky": {
+   "description": "Бүтүн N санын бүтүн K ≥ 0 үчүн 2^K түрүндө көрсөтүүгө болобу, аныктагыла.\n\n## Кирүүчү маалыматтар\n\nБүтүн сан N, |N| ≤ 10000.\n\n## Чыгуучу маалыматтар\n\nУшундай көрсөтүүгө мүмкүн болсо YES, болбосо NO.\n\n## Мисал\n\n**Кирүү**\n\n```\n4096\n```\n\n**Чыгуу**\n\n```\nYES\n```\n\nБулак: [ACMP №692](https://acmp.ru/index.asp?main=task&id_task=692).\n",
+   "name": "Бинардык сандар"
+  }
+ },
+ "001053": {
+  "en": {
+   "description": "Coins lie with side 0 or side 1 facing up. In one move you can flip one coin. How many moves are needed so that all coins show the same side?\n\n## Input\n\nN (1 ≤ N ≤ 100), then N lines with values 0 or 1.\n\n## Output\n\nThe minimum number of flips.\n\n## Example\n\n**Input**\n\n```\n6\n0\n1\n0\n1\n0\n0\n```\n\n**Output**\n\n```\n2\n```\n\nSource: [ACMP №106](https://acmp.ru/index.asp?main=task&id_task=106).\n",
+   "name": "Coins"
+  },
+  "ky": {
+   "description": "Тыйындар 0 же 1 тарабы өйдө карап жатат. Бир жүрүштө бир тыйынды оодарууга болот. Бардык тыйындар бир эле тарабын көрсөтүшү үчүн канча жүрүш керек?\n\n## Кирүүчү маалыматтар\n\nN (1 ≤ N ≤ 100), андан кийин 0 же 1 маанилүү N сап.\n\n## Чыгуучу маалыматтар\n\nОодаруулардын эң аз саны.\n\n## Мисал\n\n**Кирүү**\n\n```\n6\n0\n1\n0\n1\n0\n0\n```\n\n**Чыгуу**\n\n```\n2\n```\n\nБулак: [ACMP №106](https://acmp.ru/index.asp?main=task&id_task=106).\n",
+   "name": "Тыйындар"
+  }
+ },
+ "001054": {
+  "en": {
+   "description": "Compute the square of a natural number whose last decimal digit is 5.\n\n## Input\n\nAn integer A, 1 ≤ A ≤ 400000; A ends in 5.\n\n## Output\n\nThe square of A in decimal notation without leading zeros.\n\n## Example\n\n**Input**\n\n```\n135\n```\n\n**Output**\n\n```\n18225\n```\n\nSource: [ACMP №3](https://acmp.ru/index.asp?main=task&id_task=3).\n",
+   "name": "Five Times Five Is Twenty-Five!"
+  },
+  "ky": {
+   "description": "Акыркы ондук цифрасы 5 болгон натуралдык сандын квадратын эсептегиле.\n\n## Кирүүчү маалыматтар\n\nБүтүн сан A, 1 ≤ A ≤ 400000; A 5 менен бүтөт.\n\n## Чыгуучу маалыматтар\n\nA санынын квадраты, алдыңкы нөлдөрсүз ондук жазылышта.\n\n## Мисал\n\n**Кирүү**\n\n```\n135\n```\n\n**Чыгуу**\n\n```\n18225\n```\n\nБулак: [ACMP №3](https://acmp.ru/index.asp?main=task&id_task=3).\n",
+   "name": "Беш жолу беш — жыйырма беш!"
+  }
+ },
+ "001055": {
+  "en": {
+   "description": "Check whether a circle of radius R fits completely inside a rectangle of width W and height H. Touching the border is allowed.\n\n## Input\n\nW H R are integers from 1 to 10^9.\n\n## Output\n\nYES if the circle fits, otherwise NO.\n\n## Example\n\n**Input**\n\n```\n10 6 3\n```\n\n**Output**\n\n```\nYES\n```\n\nSource: [ACMP №907](https://acmp.ru/index.asp?main=task&id_task=907).\n",
+   "name": "Mouse"
+  },
+  "ky": {
+   "description": "Радиусу R болгон тегерек туурасы W жана бийиктиги H болгон тик бурчтуктун ичине толук батабы, текшергиле. Чекке тийүүгө уруксат.\n\n## Кирүүчү маалыматтар\n\nW H R — 1ден 10^9га чейинки бүтүн сандар.\n\n## Чыгуучу маалыматтар\n\nТегерек батса YES, болбосо NO.\n\n## Мисал\n\n**Кирүү**\n\n```\n10 6 3\n```\n\n**Чыгуу**\n\n```\nYES\n```\n\nБулак: [ACMP №907](https://acmp.ru/index.asp?main=task&id_task=907).\n",
+   "name": "Чычкан"
+  }
+ },
+ "001056": {
+  "en": {
+   "description": "A school is going on a trip. `N` students are going. One bus holds `K` people, and **each** bus must carry one teacher, who also takes a seat.\n\nWhat is the minimum number of buses to order?\n\n## Input\n\nOne line: two integers `N` and `K` separated by a space (1 ≤ N ≤ 1 000 000 000, 2 ≤ K ≤ 100).\n\n## Output\n\nOne integer — the minimum number of buses.\n\n## Example 1\n\nInput:\n\n```\n25 11\n```\n\nOutput:\n\n```\n3\n```\n\n## Example 2\n\nInput:\n\n```\n30 11\n```\n\nOutput:\n\n```\n3\n```\n\n## Explanation\n\nAn 11-seat bus carries a teacher and 10 students. 25 students need 3 buses (10 + 10 + 5), and 30 students also need 3 (10 + 10 + 10).\n",
+   "name": "Buses for a Trip"
+  },
+  "ky": {
+   "description": "Мектеп экскурсияга барат. `N` окуучу барат. Бир автобуска `K` адам батат, мында **ар бир** автобуста сөзсүз бир мугалим барат жана ал да бир орунду ээлейт.\n\nЭң аз дегенде канча автобус заказ кылуу керек?\n\n## Кирүүчү маалыматтар\n\nБир сап: боштук менен бөлүнгөн эки бүтүн сан `N` жана `K` (1 ≤ N ≤ 1 000 000 000, 2 ≤ K ≤ 100).\n\n## Чыгуучу маалыматтар\n\nБир бүтүн сан — автобустардын эң аз саны.\n\n## Мисал 1\n\nКирүү:\n\n```\n25 11\n```\n\nЧыгуу:\n\n```\n3\n```\n\n## Мисал 2\n\nКирүү:\n\n```\n30 11\n```\n\nЧыгуу:\n\n```\n3\n```\n\n## Түшүндүрмө\n\n11 орундуу автобуска мугалим жана 10 окуучу отурат. 25 окуучуга 3 автобус керек (10 + 10 + 5), 30 окуучуга да 3 (10 + 10 + 10).\n",
+   "name": "Экскурсияга автобустар"
+  }
+ },
+ "001058": {
+  "en": {
+   "description": "Two natural numbers `A` and `B` are given. Find their greatest common divisor (GCD) and least common multiple (LCM).\n\n## Input\n\nOne line: two integers `A` and `B` separated by a space (1 ≤ A, B ≤ 1 000 000 000).\n\n## Output\n\nTwo space-separated integers: GCD(A, B) and LCM(A, B).\n\n## Example 1\n\nInput:\n\n```\n12 18\n```\n\nOutput:\n\n```\n6 36\n```\n\n## Example 2\n\nInput:\n\n```\n7 13\n```\n\nOutput:\n\n```\n1 91\n```\n\n## Explanation\n\nThe LCM may not fit into a 32-bit type — use 64-bit integers (`long long` in C++, `long` in Java/C#). Trying all divisors up to `min(A, B)` is too slow — use the Euclidean algorithm.\n",
+   "name": "GCD and LCM"
+  },
+  "ky": {
+   "description": "Эки натуралдык сан `A` жана `B` берилген. Алардын эң чоң жалпы бөлүүчүсүн (ЭЧЖБ) жана эң кичине жалпы бөлүнүүчүсүн (ЭКЖБ) тапкыла.\n\n## Кирүүчү маалыматтар\n\nБир сап: боштук менен бөлүнгөн эки бүтүн сан `A` жана `B` (1 ≤ A, B ≤ 1 000 000 000).\n\n## Чыгуучу маалыматтар\n\nБоштук менен бөлүнгөн эки бүтүн сан: ЭЧЖБ(A, B) жана ЭКЖБ(A, B).\n\n## Мисал 1\n\nКирүү:\n\n```\n12 18\n```\n\nЧыгуу:\n\n```\n6 36\n```\n\n## Мисал 2\n\nКирүү:\n\n```\n7 13\n```\n\nЧыгуу:\n\n```\n1 91\n```\n\n## Түшүндүрмө\n\nЭКЖБ 32 биттик типке батпай калышы мүмкүн — 64 биттик бүтүн сандарды колдонгула (C++ тилинде `long long`, Java/C# тилинде `long`). Бөлүүчүлөрдү `min(A, B)` чейин иргөө өтө узак иштейт — Евклиддин алгоритмин колдонгула.\n",
+   "name": "ЭЧЖБ жана ЭКЖБ"
+  }
+ },
+ "001059": {
+  "en": {
+   "description": "You are given a sequence of `N` integers. Find the largest number in it and determine how many times it occurs.\n\n## Input\n\nThe first line contains an integer `N` (1 ≤ N ≤ 100 000). The second line contains `N` space-separated integers, each not exceeding 1 000 000 000 in absolute value.\n\n## Output\n\nTwo space-separated integers: the maximum value and the number of its occurrences.\n\n## Example 1\n\nInput:\n\n```\n6\n3 7 2 7 1 7\n```\n\nOutput:\n\n```\n7 3\n```\n\n## Example 2\n\nInput:\n\n```\n3\n-5 -10 -5\n```\n\nOutput:\n\n```\n-5 2\n```\n",
+   "name": "Maximum and Its Count"
+  },
+  "ky": {
+   "description": "`N` бүтүн сандан турган удаалаштык берилген. Андагы эң чоң санды таап, ал канча жолу кездешерин аныктагыла.\n\n## Кирүүчү маалыматтар\n\nБиринчи сапта — бүтүн сан `N` (1 ≤ N ≤ 100 000). Экинчи сапта — боштук менен бөлүнгөн `N` бүтүн сан, ар биринин модулу 1 000 000 000дон ашпайт.\n\n## Чыгуучу маалыматтар\n\nБоштук менен бөлүнгөн эки бүтүн сан: эң чоң маани жана анын кездешүү саны.\n\n## Мисал 1\n\nКирүү:\n\n```\n6\n3 7 2 7 1 7\n```\n\nЧыгуу:\n\n```\n7 3\n```\n\n## Мисал 2\n\nКирүү:\n\n```\n3\n-5 -10 -5\n```\n\nЧыгуу:\n\n```\n-5 2\n```\n",
+   "name": "Максимум жана анын саны"
+  }
+ },
+ "001060": {
+  "en": {
+   "description": "You are given a string consisting only of brackets of three kinds: `()`, `[]` and `{}`. A sequence is called **correct** if every opening bracket has a matching closing bracket of the same kind and the pairs of brackets are properly nested.\n\nFor example, `([]{})` and `{[()()]}` are correct sequences, while `([)]`, `)(` and `((` are not.\n\nDetermine whether the given sequence is correct.\n\n## Input\n\nOne line of length from 1 to 100 000 characters, consisting only of the characters `(`, `)`, `[`, `]`, `{`, `}`.\n\n## Output\n\nPrint `YES` if the sequence is correct, and `NO` otherwise.\n\n## Example 1\n\nInput:\n\n```\n([]{})\n```\n\nOutput:\n\n```\nYES\n```\n\n## Example 2\n\nInput:\n\n```\n([)]\n```\n\nOutput:\n\n```\nNO\n```\n\n## Explanation\n\nIn the second example, the square bracket is closed before the round bracket opened inside it, so the nesting is broken.\n",
+   "name": "Bracket Sequence"
+  },
+  "ky": {
+   "description": "Үч түрдүү кашаалардан гана турган сап берилген: `()`, `[]` жана `{}`. Эгер ар бир ачуучу кашаага ошол эле түрдөгү жабуучу кашаа туура келсе жана кашаалардын жуптары бири-бирине туура салынса, удаалаштык **туура** деп аталат.\n\nМисалы, `([]{})` жана `{[()()]}` — туура удаалаштыктар, ал эми `([)]`, `)(` жана `((` — туура эмес.\n\nБерилген удаалаштык туура экенин аныктагыла.\n\n## Кирүүчү маалыматтар\n\nУзундугу 1ден 100 000 символго чейинки, `(`, `)`, `[`, `]`, `{`, `}` символдорунан гана турган бир сап.\n\n## Чыгуучу маалыматтар\n\nЭгер удаалаштык туура болсо, `YES`, болбосо `NO` чыгаргыла.\n\n## Мисал 1\n\nКирүү:\n\n```\n([]{})\n```\n\nЧыгуу:\n\n```\nYES\n```\n\n## Мисал 2\n\nКирүү:\n\n```\n([)]\n```\n\nЧыгуу:\n\n```\nNO\n```\n\n## Түшүндүрмө\n\nЭкинчи мисалда төрт бурчтуу кашаа анын ичинде ачылган тегерек кашаадан мурун жабылат, ошондуктан салынуу тартиби бузулган.\n",
+   "name": "Кашаалар удаалаштыгы"
+  }
+ },
+ "001141": {
+  "en": {
+   "description": "# The First Loner\n\nParticipants of the Naryn festival go on stage one by one; the `i`-th one has team number `aᵢ`. Find the position of the first participant whose team appears exactly once.\n\n## Input format\n\nThe first line contains `n` (`1 ≤ n ≤ 2·10⁵`). The second line contains `n` numbers `aᵢ` (`1 ≤ aᵢ ≤ 10⁹`).\n\n## Output format\n\nThe position (from 1) or `-1`.\n\n## Example 1\n\nInput:\n\n```\n6\n3 3 2 5 2 7\n```\n\nOutput:\n\n```\n4\n```\n",
+   "name": "The First Loner"
+  },
+  "ky": {
+   "description": "# Биринчи жалгыз\n\nНарын фестивалынын катышуучулары сахнага кезек менен чыгышат, `i`-катышуучунун команда номери `aᵢ`. Командасы так бир жолу гана чыккан биринчи катышуучунун позициясын тапкыла.\n\n## Кирүү форматы\n\nБиринчи сапта `n` (`1 ≤ n ≤ 2·10⁵`). Экинчи сапта — `n` сан `aᵢ` (`1 ≤ aᵢ ≤ 10⁹`).\n\n## Чыгуу форматы\n\nПозиция (1ден баштап) же `-1`.\n\n## Мисал 1\n\nКирүү:\n\n```\n6\n3 3 2 5 2 7\n```\n\nЧыгуу:\n\n```\n4\n```\n",
+   "name": "Биринчи жалгыз"
+  }
+ },
+ "001238": {
+  "en": {
+   "description": "# Anagrams\n\nTwo words are called anagrams if one can be obtained from the other by rearranging its letters. Check whether Asylbek's and Gulmira's words are anagrams.\n\n## Input\n\nTwo strings of lowercase Latin letters, each of length from 1 to 200000.\n\n## Output\n\n`YES` or `NO`.\n\n## Example 1\n\n**Input**\n\n```\nlisten\nsilent\n```\n\n**Output**\n\n```\nYES\n```\n\n## Example 2\n\n**Input**\n\n```\nosh\nosha\n```\n\n**Output**\n\n```\nNO\n```\n",
+   "name": "Anagrams"
+  },
+  "ky": {
+   "description": "# Анаграммалар\n\nЭгер бир сөз экинчисинен тамгаларды орун алмаштыруу менен алынса, ал эки сөз анаграммалар деп аталат. Асылбек менен Гүлмиранын сөздөрү анаграммалар экенин текшергиле.\n\n## Кирүү\n\nКичине латын тамгаларынан турган эки сап, ар биринин узундугу 1ден 200000ге чейин.\n\n## Чыгуу\n\n`YES` же `NO`.\n\n## Мисал 1\n\n**Кирүү**\n\n```\nlisten\nsilent\n```\n\n**Чыгуу**\n\n```\nYES\n```\n\n## Мисал 2\n\n**Кирүү**\n\n```\nosh\nosha\n```\n\n**Чыгуу**\n\n```\nNO\n```\n",
+   "name": "Анаграммалар"
+  }
+ },
+ "001262": {
+  "en": {
+   "description": "# First Unique Letter\n\nIn the word written by Temirlan, find the leftmost letter that occurs in the word exactly once.\n\n## Input\n\nOne line of lowercase Latin letters, with length from 1 to 200000.\n\n## Output\n\nThe position of this letter (numbered from 1), or `-1` if there is no such letter.\n\n## Example 1\n\n**Input**\n\n```\nalamudun\n```\n\n**Output**\n\n```\n2\n```\n\n## Example 2\n\n**Input**\n\n```\naabb\n```\n\n**Output**\n\n```\n-1\n```\n",
+   "name": "First Unique Letter"
+  },
+  "ky": {
+   "description": "# Биринчи кайталанбаган тамга\n\nТемирлан жазган сөздөн сол жактан биринчи турган, сөздө так бир жолу гана кездешкен тамганы табуу керек.\n\n## Кирүү\n\nКичине латын тамгаларынан турган бир сап, узундугу 1ден 200000ге чейин.\n\n## Чыгуу\n\nОшол тамганын позициясынын номери (номерлөө 1ден башталат) же мындай тамга жок болсо, `-1`.\n\n## Мисал 1\n\n**Кирүү**\n\n```\nalamudun\n```\n\n**Чыгуу**\n\n```\n2\n```\n\n## Мисал 2\n\n**Кирүү**\n\n```\naabb\n```\n\n**Чыгуу**\n\n```\n-1\n```\n",
+   "name": "Биринчи кайталанбаган тамга"
+  }
+ },
+ "001299": {
+  "en": {
+   "description": "# Letter from a Newspaper\n\nNurgul cuts letters out of a newspaper to compose a note. Each cut-out letter can be used only once. Are there enough letters in the newspaper to compose the note?\n\n## Input\n\nThe first line is the note, the second is the newspaper. Both consist of lowercase Latin letters, each of length from 1 to 200000.\n\n## Output\n\n`YES` or `NO`.\n\n## Example 1\n\n**Input**\n\n```\naa\naab\n```\n\n**Output**\n\n```\nYES\n```\n\n## Example 2\n\n**Input**\n\n```\naaa\naab\n```\n\n**Output**\n\n```\nNO\n```\n",
+   "name": "Letter from a Newspaper"
+  },
+  "ky": {
+   "description": "# Гезиттен кат\n\nНургүл кат түзүү үчүн гезиттен тамгаларды кесип алат. Кесилген ар бир тамганы бир жолу гана колдонсо болот. Катты түзүүгө гезиттин тамгалары жетеби?\n\n## Кирүү\n\nБиринчи сап — кат, экинчиси — гезит. Экөө тең кичине латын тамгаларынан турат, ар биринин узундугу 1ден 200000ге чейин.\n\n## Чыгуу\n\n`YES` же `NO`.\n\n## Мисал 1\n\n**Кирүү**\n\n```\naa\naab\n```\n\n**Чыгуу**\n\n```\nYES\n```\n\n## Мисал 2\n\n**Кирүү**\n\n```\naaa\naab\n```\n\n**Чыгуу**\n\n```\nNO\n```\n",
+   "name": "Гезиттен кат"
+  }
+ },
+ "002049": {
+  "en": {
+   "description": "# Mirror Number\n\nWrite the digits of the number in reverse order. The sign is kept, and leading zeros of the result are dropped.\n\n## Input format\n\nOne integer `n` (`|n| ≤ 10¹⁸`).\n\n## Output format\n\nThe number with its digits in reverse order.\n\n## Example 1\n\nInput:\n\n```\n123\n```\n\nOutput:\n\n```\n321\n```\n\n## Example 2\n\nInput:\n\n```\n-120\n```\n\nOutput:\n\n```\n-21\n```\n",
+   "name": "Mirror Number"
+  },
+  "ky": {
+   "description": "# Күзгү сан\n\nСандын цифраларын тескери тартипте жазгыла. Белгиси сакталат, жыйынтыктын башындагы нөлдөр алынып салынат.\n\n## Кирүү форматы\n\nБир бүтүн сан `n` (`|n| ≤ 10¹⁸`).\n\n## Чыгуу форматы\n\nЦифралары тескери тартипте жазылган сан.\n\n## Мисал 1\n\nКирүү:\n\n```\n123\n```\n\nЧыгуу:\n\n```\n321\n```\n\n## Мисал 2\n\nКирүү:\n\n```\n-120\n```\n\nЧыгуу:\n\n```\n-21\n```\n",
+   "name": "Күзгү сан"
+  }
+ }
+}
