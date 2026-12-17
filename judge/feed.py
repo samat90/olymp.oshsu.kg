@@ -2,11 +2,12 @@ from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.syndication.views import Feed
 from django.core.cache import cache
+from django.db.models import Prefetch
 from django.utils import timezone
 from django.utils.feedgenerator import Atom1Feed
 
 from judge.jinja2.markdown import markdown
-from judge.models import BlogPost, Comment, Problem
+from judge.models import BlogPost, Comment, Problem, Profile
 
 
 class ProblemFeed(Feed):
@@ -76,7 +77,7 @@ class BlogFeed(Feed):
 
     def items(self):
         return (BlogPost.objects.filter(visible=True, publish_on__lte=timezone.now()).order_by('-publish_on', '-id')
-                .prefetch_related('authors__user'))
+                .prefetch_related(Prefetch('authors', queryset=Profile.objects.select_related('user').order_by('id'))))
 
     def item_title(self, post):
         return post.title
