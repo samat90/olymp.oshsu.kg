@@ -95,8 +95,8 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
               'math_engine', 'last_access', 'ip', 'mute', 'is_unlisted', 'is_banned_from_problem_voting',
               'username_display_override', 'notes', 'is_totp_enabled', 'user_script', 'current_contest')
     readonly_fields = ('user', 'full_name', 'visibility')
-    list_display = ('admin_user_admin', 'email', 'teacher_flag', 'is_totp_enabled', 'timezone_full',
-                    'date_joined', 'last_access', 'ip', 'show_public')
+    list_display = ('admin_user_admin', 'email', 'teacher_flag', 'totp_flag', 'timezone_full',
+                    'date_joined', 'list_last_access', 'list_ip', 'show_public')
     ordering = ('user__username',)
     search_fields = ('user__username', 'ip', 'user__email')
     list_filter = ('is_teacher', 'is_developer', 'language', TimezoneFilter)
@@ -184,11 +184,23 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
     def email(self, obj):
         return obj.user.email
 
-    @admin.display(description=_('timezone'), ordering='timezone')
+    @admin.display(description='2FA', ordering='is_totp_enabled', boolean=True)
+    def totp_flag(self, obj):
+        return obj.is_totp_enabled
+
+    @admin.display(description=_('Последний вход'), ordering='last_access')
+    def list_last_access(self, obj):
+        return obj.last_access
+
+    @admin.display(description='IP', ordering='ip', empty_value='—')
+    def list_ip(self, obj):
+        return obj.ip
+
+    @admin.display(description=_('Пояс'), ordering='timezone')
     def timezone_full(self, obj):
         return obj.timezone
 
-    @admin.display(description=_('date joined'), ordering='user__date_joined')
+    @admin.display(description=_('Регистрация'), ordering='user__date_joined')
     def date_joined(self, obj):
         return obj.user.date_joined
 

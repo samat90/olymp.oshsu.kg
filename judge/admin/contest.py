@@ -127,8 +127,10 @@ class ContestAdmin(NoBatchDeleteMixin, SortableAdminBase, VersionAdmin):
             'fields': ('authors', 'curators', 'testers', 'locked_after'),
         }),
     )
-    list_display = ('key', 'name', 'is_visible', 'is_rated', 'locked_after', 'start_time', 'end_time', 'time_limit',
-                    'user_count')
+    # Short column titles: the full field names made the list wider than the screen.
+    list_display = ('list_key', 'list_name', 'list_visible', 'list_rated', 'list_locked', 'list_start', 'list_end',
+                    'list_time_limit', 'list_users')
+    list_display_links = ('list_key', 'list_name')
     search_fields = ('key', 'name')
     inlines = [ContestProblemInline]
     actions_on_top = True
@@ -137,6 +139,42 @@ class ContestAdmin(NoBatchDeleteMixin, SortableAdminBase, VersionAdmin):
     change_list_template = 'admin/judge/contest/change_list.html'
     filter_horizontal = ['rate_exclude']
     date_hierarchy = 'start_time'
+
+    @admin.display(description=_('Код'), ordering='key')
+    def list_key(self, obj):
+        return obj.key
+
+    @admin.display(description=_('Название'), ordering='name')
+    def list_name(self, obj):
+        return obj.name
+
+    @admin.display(description=_('Видно'), boolean=True, ordering='is_visible')
+    def list_visible(self, obj):
+        return obj.is_visible
+
+    @admin.display(description=_('Рейтинг'), boolean=True, ordering='is_rated')
+    def list_rated(self, obj):
+        return obj.is_rated
+
+    @admin.display(description=_('Закрыто с'), ordering='locked_after', empty_value='—')
+    def list_locked(self, obj):
+        return obj.locked_after
+
+    @admin.display(description=_('Начало'), ordering='start_time')
+    def list_start(self, obj):
+        return obj.start_time
+
+    @admin.display(description=_('Конец'), ordering='end_time')
+    def list_end(self, obj):
+        return obj.end_time
+
+    @admin.display(description=_('Лимит времени'), ordering='time_limit', empty_value='—')
+    def list_time_limit(self, obj):
+        return obj.time_limit
+
+    @admin.display(description=_('Участники'), ordering='user_count')
+    def list_users(self, obj):
+        return obj.user_count
 
     def get_actions(self, request):
         actions = super(ContestAdmin, self).get_actions(request)

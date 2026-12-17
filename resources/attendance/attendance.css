@@ -71,3 +71,5 @@ html[data-theme="dark"] .at { --at-users: #3987e5; --at-guests: #199e70; }
 .at-meter { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--at-users); }
 .at-list .at-empty { display: block; color: var(--ui-muted); }
 .at .online-live { margin-bottom: 14px; }
+.at-back { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; color: var(--ui-muted); }
+.at-back:hover { color: var(--ui-accent, #1d6ee6); }

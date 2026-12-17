@@ -15579,3 +15579,24 @@ msgstr "Other"
 
 msgid "Посылки и проверка"
 msgstr "Submissions and judging"
+
+msgid "Видно"
+msgstr "Visible"
+
+msgid "Закрыто с"
+msgstr "Locked after"
+
+msgid "Конец"
+msgstr "End"
+
+msgid "Лимит времени"
+msgstr "Time limit"
+
+msgid "Последний вход"
+msgstr "Last login"
+
+msgid "Пояс"
+msgstr "Time zone"
+
+msgid "Регистрация"
+msgstr "Joined"

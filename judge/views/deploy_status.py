@@ -2,9 +2,10 @@ import json
 import os
 
 from django.conf import settings
+from django.contrib import admin
 from django.contrib.admin.views.decorators import staff_member_required
-from django.http import HttpResponse, JsonResponse
-from django.utils.html import escape
+from django.http import JsonResponse
+from django.shortcuts import render
 from django.utils.translation import gettext as _, gettext_lazy
 
 # One JSON object per line, written by scripts/server/autodeploy.sh after every deploy, rollback or skip.
@@ -52,9 +53,9 @@ def read_ci():
     return data if isinstance(data, dict) else None
 
 
-def ci_html(ci):
+def ci_lines(ci):
     if not ci:
-        return ''
+        return '', ''
     line = _('%(time)s, коммит %(commit)s: %(state)s') % {
         'time': ci.get('time', ''), 'commit': ci.get('commit', ''), 'state': CI_WORDS.get(ci.get('ci'), ci.get('ci')),
     }
@@ -63,7 +64,7 @@ def ci_html(ci):
         'token': (_('с токеном только для чтения') if ci.get('token')
                   else _('без токена: 60 в час на всю сеть университета')),
     }
-    return '<h2>%s</h2><p>%s<br>%s</p>' % (escape(_('Последняя проверка')), escape(line), escape(limit))
+    return line, limit
 
 
 @staff_member_required
@@ -78,17 +79,15 @@ def deploy_status(request):
     def cell(row, key):
         value = row.get(key, '')
         return RESULTS.get(value, value) if key == 'result' else value
-    body = ''.join(
-        '<tr>%s</tr>' % ''.join('<td>%s</td>' % escape(cell(row, k)) for k in head) for row in rows
-    )
-    html = (
-        '<!doctype html><meta charset="utf-8"><title>%s</title>'
-        '<style>body{font:14px sans-serif;margin:2em}td,th{border:1px solid #bbb;padding:4px 8px;text-align:left}'
-        'table{border-collapse:collapse}</style>'
-        '%s<h1>%s</h1><table><tr>%s</tr>%s</table>'
-        '<p>JSON: <a href="?format=json">?format=json</a></p>'
-        % (escape(_('Выкладки')), ci_html(ci), escape(_('Последние выкладки: %d') % LIMIT),
-           ''.join('<th>%s</th>' % escape(h) for h in titles),
-           body or '<tr><td colspan="6">%s</td></tr>' % escape(_('Записей пока нет')))
-    )
-    return HttpResponse(html)
+    ci_line, ci_limit = ci_lines(ci)
+    return render(request, 'admin/deploy_status.html', {
+        **admin.site.each_context(request),
+        'title': _('Выкладки'),
+        'ci_title': _('Последняя проверка'),
+        'ci_line': ci_line,
+        'ci_limit': ci_limit,
+        'history_title': _('Последние выкладки: %d') % LIMIT,
+        'titles': titles,
+        'rows': [[cell(row, k) for k in head] for row in rows],
+        'empty': _('Записей пока нет'),
+    })

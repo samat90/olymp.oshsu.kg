@@ -8,6 +8,7 @@
 
 {% block body %}
 <div id="attendance" class="at" data-url="{{ url('online_dashboard_data') }}" data-labels="{{ chart_labels }}">
+    <a class="at-back" href="{{ url('admin:index') }}"><i class="fa fa-arrow-left"></i> {{ _('Админка') }}</a>
     <p class="at-note" id="at-note" aria-live="polite"></p>
     <div class="at-tiles" id="at-tiles"></div>
 
