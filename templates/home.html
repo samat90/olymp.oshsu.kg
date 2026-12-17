@@ -1,4 +1,5 @@
 {% extends "blog/list.html" %}
+{% block title %}{{ _('OshSU Olymp — соревнования и курсы по программированию ОшГУ') }}{% endblock %}
 {% block media %}
     {{ super() }}
     <link rel="stylesheet" href="{{ static('home/home.css') }}?v={{ STATIC_VERSION }}">

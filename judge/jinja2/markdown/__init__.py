@@ -25,9 +25,74 @@ NOFOLLOW_WHITELIST = settings.NOFOLLOW_EXCLUDED
 SAFE_AUTOLINK = re.compile(r'^(https?://|ftp://|mailto:)', re.I)
 
 
+class _CodeSpanMatch:
+    __slots__ = ('_groups',)
+
+    def __init__(self, *groups):
+        self._groups = groups
+
+    def group(self, index=0):
+        return self._groups[index]
+
+
+class CodeSpanPattern:
+    """The `code` rule of mistune 0.8 (``^(`+)\\s*([\\s\\S]*?[^`])\\s*\\1(?!`)``) without its regular expression.
+
+    The expression backtracks over every length of the opening run of backticks and over the whole text, and the
+    lexer retries it after each backtick, so a comment of a few thousand backticks held a worker for minutes.
+    This gives the same match as the expression in one pass over the text.
+    """
+
+    def match(self, text):
+        n = len(text)
+        length = n - len(text.lstrip('`'))
+        if not length:
+            return None
+        spaces = n - length - len(text[length:].lstrip())
+        # Later runs of backticks (each preceded by another character), by their length.
+        runs = {}
+        i = length
+        while True:
+            i = text.find('`', i)
+            if i < 0:
+                break
+            j = i
+            while j < n and text[j] == '`':
+                j += 1
+            runs.setdefault(j - i, []).append(i)
+            i = j
+
+        # The expression tries the whole opening run first, the spaces after it taken; then fewer spaces; then
+        # shorter openings, where the rest of the run belongs to the code.
+        start = length + spaces
+        close = next((q for q in runs.get(length, ()) if q > start), None)
+        if close is None and spaces and start in runs.get(length, ()):
+            start, close = start - 1, start
+        k = length
+        if close is None:
+            k = next((size for size in range(length - 1, 0, -1) if size in runs), None)
+            if k is None:
+                return None
+            start, close = k, runs[k][0]
+
+        # The code ends at its first character after which only spaces come before the closing run;
+        # that character may be a space itself when a backtick stands before it.
+        r = close
+        while r > start and text[r - 1].isspace():
+            r -= 1
+        if r == close:
+            end = close
+        elif r > start and text[r - 1] != '`':
+            end = r
+        else:
+            end = r + 1
+        return _CodeSpanMatch(text[:close + k], '`' * k, text[start:end])
+
+
 class CodeSafeInlineGrammar(mistune.InlineGrammar):
     double_emphasis = re.compile(r'^\*{2}([\s\S]+?)()\*{2}(?!\*)')  # **word**
     emphasis = re.compile(r'^\*((?:\*\*|[^\*])+?)()\*(?!\*)')  # *word*
+    code = CodeSpanPattern()
 
 
 class AwesomeInlineGrammar(MathInlineGrammar, CodeSafeInlineGrammar):

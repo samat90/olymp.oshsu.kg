@@ -27,6 +27,7 @@ from judge.models import Exam, GameSession, Quiz, QuizAnswer, QuizPlayer, QuizQu
 from judge.utils import quiz_game as engine, quiz_stats
 from judge.utils.excel import safe_cell
 from judge.utils.quiz_game import GameError
+from judge.utils.seo import plain_description
 
 logger = logging.getLogger('judge.quiz')
 COOKIE_SALT = 'quiz-player'
@@ -213,7 +214,8 @@ def quiz_detail(request, key):
     for q in questions:
         q.stats = stats['questions'].get(q.id) if stats else None
     return render(request, 'quiz/detail.html', {
-        'title': quiz.title, 'quiz': quiz, 'questions': questions, 'records': records, 'stats': stats,
+        'title': quiz.title, 'meta_description': plain_description(quiz.description), 'quiz': quiz,
+        'questions': questions, 'records': records, 'stats': stats,
         'can_edit': quiz.can_edit(request.user), 'modes': GameSession.MODES,
         'type_names': dict(QuizQuestion.TYPES), 'disabled': engine.games_disabled(),
         'max_players': GameSession.MAX_PLAYERS,

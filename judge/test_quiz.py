@@ -385,12 +385,14 @@ class QuizTimingTest(QuizGameTestCase):
 class QuizPermissionRulesTest(QuizGameTestCase):
     """Anyone signed in creates and hosts any catalog quiz; only the author edits or deletes it."""
 
-    def test_new_quiz_is_in_the_catalog_by_default(self):
+    def test_new_quiz_enters_the_catalog_when_the_author_opens_it(self):
         response = self.login(self.other).get(reverse('quiz_new'))
         quiz = Quiz.objects.get(author=self.other.profile)
         self.assertRedirects(response, reverse('quiz_edit', args=[quiz.key]), fetch_redirect_response=False)
-        self.assertEqual(quiz.access, Quiz.PUBLIC)
+        self.assertEqual(quiz.access, Quiz.LINK)
         add_question(quiz, Q.SINGLE, [('Да', True), ('Нет', False)])
+        self.assertNotIn(quiz, visible_quizzes())
+        Quiz.objects.filter(id=quiz.id).update(access=Quiz.PUBLIC)
         self.assertIn(quiz, visible_quizzes())
 
     def test_anyone_signed_in_hosts_someone_elses_quiz_in_every_mode(self):
@@ -1680,7 +1682,7 @@ class QuizEditorTest(TestCase):
         response = self.stranger.post(url)
         copy = Quiz.objects.get(author=self.other.profile)
         self.assertRedirects(response, reverse('quiz_edit', args=[copy.key]), fetch_redirect_response=False)
-        self.assertEqual((copy.copied_from, copy.access), (self.quiz, Quiz.PUBLIC))
+        self.assertEqual((copy.copied_from, copy.access), (self.quiz, Quiz.LINK))
         self.assertTrue(copy.title.endswith('Моя'))
         copied = copy.questions.get()
         self.assertEqual((copied.text, copied.explanation), (question.text, 'почему'))

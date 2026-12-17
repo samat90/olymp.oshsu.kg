@@ -53,4 +53,7 @@ Disallow: /users/find/$
 Disallow: /user/*/submissions
 Disallow: /widgets
 
+
+# Yandex: sorting, filters and search give no new pages.
+Clean-param: search&q&order&subject&type&types_mode&category&point_start&point_end&difficulty_start&difficulty_end&hide_solved&full&view&lang&v&next&utm_source&utm_medium&utm_campaign
 Sitemap: https://olymp.oshsu.kg/sitemap.xml

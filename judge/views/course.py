@@ -19,6 +19,7 @@ from judge.models import Course, CourseAttempt, CourseBlock, CourseComment, Cour
     CourseReview, CourseWork, MiscConfig
 from judge.utils import ai_suspicion, course_classes, course_grader, course_logic as logic, course_rules, feedback, \
     gradebook
+from judge.utils.seo import plain_description
 
 CATALOG_PAGE = 24
 WORK_MAX = 10 * 1024 * 1024
@@ -172,7 +173,8 @@ def course_detail(request, key):
     mine = reviews.filter(profile=request.profile).first() if request.user.is_authenticated else None
     first = next((x for x in lessons if not x.is_draft), None)
     return render(request, 'courses/detail.html', {
-        'title': course.title, 'course': course, 'groups': structure(course, lessons), 'enrollment': enrollment,
+        'title': course.title, 'meta_description': plain_description(course.description), 'course': course,
+        'groups': structure(course, lessons), 'enrollment': enrollment,
         'progress': progress, 'can_edit': can_edit, 'lesson_total': sum(1 for x in lessons if not x.is_draft),
         'reviews': reviews[:20], 'summary': summary, 'my_review': mine, 'first': first,
         'closed': section_closed(), 'can_review': enrollment is not None and course.reviews_on, 'now': timezone.now(),

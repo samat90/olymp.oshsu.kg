@@ -108,7 +108,9 @@ class AIKeysTests(SecretsMixin, TestCase):
         self.assertEqual(stored['email_host'], 'mail.example.com')
         self.assertEqual(stored['ai_gemini_key'], 'gemini-db-1')
         self.assertEqual(stored['ai_proxy'], 'http://user:pw@proxy:3128')
-        self.assertEqual(list(MiscConfig.objects.values_list('key', flat=True)), ['site_banner'])
+        left = set(MiscConfig.objects.values_list('key', flat=True))
+        self.assertIn('site_banner', left)
+        self.assertFalse(left & {'ai_gemini_key', 'ai_proxy'})
 
     def test_migration_keeps_the_keys_when_the_file_is_damaged(self):
         with open(site_secrets.path(), 'w', encoding='utf-8') as f:

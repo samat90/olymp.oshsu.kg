@@ -160,7 +160,8 @@ def new_quiz(request):
         return redirect('quiz_edit', key=recent.key)
     if quiz_limit_reached(request):
         return message(request, _('У вас уже %d викторин. Удалите ненужные, чтобы создать новую.') % MAX_QUIZZES)
-    quiz = Quiz.objects.create(author=request.profile, title=_(NEW_TITLE), key=new_key())
+    # Shown to others only when the author opens it: a draft or a copy is not listed in the catalog.
+    quiz = Quiz.objects.create(author=request.profile, title=_(NEW_TITLE), access=Quiz.LINK, key=new_key())
     return redirect('quiz_edit', key=quiz.key)
 
 
@@ -232,7 +233,7 @@ def copy_quiz(request, key):
     with transaction.atomic():
         quiz = Quiz.objects.create(
             author=request.profile, title=(_('Копия: %s') % source.title)[:120], description=source.description,
-            subject=source.subject, theme=source.theme, access=Quiz.PUBLIC, key=new_key(), copied_from=source,
+            subject=source.subject, theme=source.theme, access=Quiz.LINK, key=new_key(), copied_from=source,
             cover=images.copy_file(source.cover))
         for question in questions_of(source):
             copy_question(question, quiz, question.order)

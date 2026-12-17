@@ -20,6 +20,7 @@
     {% if misc_config.meta_keywords %}
         <meta name="keywords" content="{{ misc_config.meta_keywords }}">
     {% endif %}
+    {% set meta_description = meta_description or page_meta_description %}
     {% if meta_description %}
         <meta name="description" content="{{ meta_description }}">
     {% endif %}
@@ -37,8 +38,12 @@
     {% endif %}
     {% block og_title %}{% endblock %}
     <meta property="og:site_name" content="{{ SITE_LONG_NAME }}">
-    <meta property="og:url"
-          content="{{ DMOJ_SCHEME }}://{{ DMOJ_CANONICAL|default(site.domain) }}{{ request.get_full_path() }}">
+    {# One address per page for search engines: the path, plus the page number of a list; sorting and filters are dropped. #}
+    {% set page_no = request.GET.get('page', '')|string %}
+    {% set canonical_url = DMOJ_SCHEME ~ '://' ~ (DMOJ_CANONICAL or site.domain) ~ request.path ~ ('?page=' ~ page_no if page_no.isdigit() and page_no != '1' else '') %}
+    <meta property="og:url" content="{{ canonical_url }}">
+    {% if misc_config.google_site_verification %}<meta name="google-site-verification" content="{{ misc_config.google_site_verification }}">{% endif %}
+    {% if misc_config.yandex_verification %}<meta name="yandex-verification" content="{{ misc_config.yandex_verification }}">{% endif %}
     {% if meta_description %}
         <meta property="og:description" content="{{ meta_description }}">
     {% endif %}
@@ -76,8 +81,7 @@
     {% if INLINE_FONTAWESOME %}<link rel="stylesheet" href="{{ static('libs/fontawesome/font-awesome.css') }}">{% endif %}
     <link rel="stylesheet" type="text/css" href="{{ static('libs/clipboard/tooltip.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ static('libs/select2/select2.css') }}">
-    <link rel="canonical"
-          href="{{ DMOJ_SCHEME }}://{{ DMOJ_CANONICAL|default(site.domain) }}{{ request.get_full_path() }}">
+    <link rel="canonical" href="{{ canonical_url }}">
     {% if request.user.is_impersonate %}
         <style>
             #nav-container {

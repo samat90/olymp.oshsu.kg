@@ -15533,3 +15533,40 @@ msgstr "Dashboard"
 
 msgid "Закреплено"
 msgstr "Pinned"
+
+
+msgid "OshSU Olymp — соревнования и курсы по программированию ОшГУ"
+msgstr "OshSU Olymp — programming contests and courses of Osh State University"
+
+msgid "Соревнования ОшГУ по программированию: открытые туры каждый месяц, тренировки и результаты прошедших туров."
+msgstr "Programming contests of Osh State University: open rounds every month, training contests and results of past rounds."
+
+msgid "Соревнования по программированию на OshSU Olymp: идущие, будущие и прошедшие, с таблицами результатов."
+msgstr "Programming contests on OshSU Olymp: current, upcoming and past, with result tables."
+
+msgid "Архив задач по программированию с автоматической проверкой решений на C++, Python, Java, C# и других языках."
+msgstr "Archive of programming problems with automatic checking of solutions in C++, Python, Java, C# and other languages."
+
+msgid "Курсы по программированию и информатике: C++, Python, C#, Go и школьная информатика с проверкой заданий."
+msgstr "Programming and computer science courses: C++, Python, C#, Go and school informatics with checked assignments."
+
+msgid "Тесты по программированию и информатике с автоматической проверкой."
+msgstr "Programming and computer science tests with automatic checking."
+
+msgid "Викторины по программированию и информатике: игра с классом или самостоятельно."
+msgstr "Programming and computer science quizzes: play with a class or on your own."
+
+msgid "Тренажёр слепой печати: уроки, проверка скорости и таблица рекордов."
+msgstr "Touch typing trainer: lessons, speed tests and a records table."
+
+msgid "Онлайн-компилятор: код на C++, Python, Java, C# и других языках запускается прямо в браузере."
+msgstr "Online compiler: run code in C++, Python, Java, C# and other languages right in the browser."
+
+msgid "Задача дня: каждый день новая задача по программированию."
+msgstr "Problem of the day: a new programming problem every day."
+
+msgid "Рейтинг участников OshSU Olymp."
+msgstr "OshSU Olymp participants ranking."
+
+msgid "Школы, вузы и организации участников OshSU Olymp."
+msgstr "Schools, universities and organizations of OshSU Olymp participants."

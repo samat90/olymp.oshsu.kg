@@ -190,3 +190,8 @@ def anticheat(request):
 def new_year(request):
     from judge.utils.new_year import context
     return context(request)
+
+
+def page_description(request):
+    from judge.utils.seo import page_description as describe
+    return describe(request)

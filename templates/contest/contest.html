@@ -22,6 +22,20 @@
 
 {% block content_media %}
     {% include "comments/media-css.html" %}
+    {# A contest with a fixed date for everyone is an event for search engines; trainings with a personal window are not. #}
+    {% if not contest.is_private and not contest.is_organization_private and not contest.time_limit %}
+    <script type="application/ld+json">{{ {
+        '@context': 'https://schema.org', '@type': 'Event', 'name': contest.name,
+        'description': meta_description or contest.name,
+        'startDate': contest.start_time.isoformat(), 'endDate': contest.end_time.isoformat(),
+        'eventStatus': 'https://schema.org/EventScheduled',
+        'eventAttendanceMode': 'https://schema.org/OnlineEventAttendanceMode',
+        'location': {'@type': 'VirtualLocation',
+                     'url': DMOJ_SCHEME ~ '://' ~ (DMOJ_CANONICAL or site.domain) ~ request.path},
+        'organizer': {'@type': 'CollegeOrUniversity', 'name': 'Ошский государственный университет',
+                      'url': 'https://oshsu.kg/'},
+    }|tojson }}</script>
+    {% endif %}
     <style>
         .organizer-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
             margin: 12px 0 4px; }

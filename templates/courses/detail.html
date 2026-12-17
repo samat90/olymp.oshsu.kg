@@ -6,6 +6,15 @@
 {% block media %}
     <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
     <meta property="og:title" content="{{ course.title }}">
+    {% if course.in_catalog %}
+    <script type="application/ld+json">{{ {
+        '@context': 'https://schema.org', '@type': 'Course', 'name': course.title,
+        'description': meta_description or course.title, 'inLanguage': course.language,
+        'url': DMOJ_SCHEME ~ '://' ~ (DMOJ_CANONICAL or site.domain) ~ request.path,
+        'provider': {'@type': 'CollegeOrUniversity', 'name': 'Ошский государственный университет',
+                     'url': 'https://oshsu.kg/'},
+    }|tojson }}</script>
+    {% endif %}
 {% endblock %}
 
 {% block body %}

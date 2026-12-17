@@ -404,6 +404,7 @@ TEMPLATES = [
                 'judge.template_context.site_name',
                 'judge.template_context.site_theme',
                 'judge.template_context.misc_config',
+                'judge.template_context.page_description',
                 'judge.template_context.math_setting',
                 'judge.template_context.anticheat',
                 'judge.template_context.notifications',

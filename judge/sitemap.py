@@ -3,7 +3,9 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 from django.utils import timezone
 
-from judge.models import BlogPost, Contest, Organization, Problem, Solution
+from django.db.models import Count, Q
+
+from judge.models import BlogPost, Contest, Course, Organization, Problem, Solution
 
 
 class ProblemSitemap(Sitemap):
@@ -22,7 +24,9 @@ class UserSitemap(Sitemap):
     priority = 0.5
 
     def items(self):
-        return User.objects.order_by('username').values_list('username')
+        # Only people who solved something: an empty profile tells a search engine nothing.
+        return (User.objects.filter(profile__is_unlisted=False, profile__problem_count__gt=0)
+                .order_by('username').values_list('username'))
 
     def location(self, obj):
         return reverse('user_page', args=obj)
@@ -45,7 +49,9 @@ class OrganizationSitemap(Sitemap):
     priority = 0.5
 
     def items(self):
-        return Organization.objects.order_by('id').values_list('id', 'slug')
+        # Schools and universities from the list appear once someone of theirs is on the site.
+        return (Organization.objects.annotate(member_count=Count('member'))
+                .filter(Q(kind='') | Q(member_count__gt=0)).order_by('id').values_list('id', 'slug'))
 
     def location(self, obj):
         return reverse('organization_home', args=obj)
@@ -74,6 +80,30 @@ class SolutionSitemap(Sitemap):
 
     def location(self, obj):
         return reverse('problem_editorial', args=obj)
+
+
+class CourseSitemap(Sitemap):
+    changefreq = 'weekly'
+    priority = 0.8
+
+    def items(self):
+        return (Course.objects.filter(access=Course.PUBLIC, status=Course.PUBLISHED, is_hidden=False, is_deleted=False)
+                .order_by('key').values_list('key'))
+
+    def location(self, obj):
+        return reverse('course_detail', args=obj)
+
+
+class QuizSitemap(Sitemap):
+    changefreq = 'weekly'
+    priority = 0.5
+
+    def items(self):
+        from judge.views.quiz import visible_quizzes
+        return visible_quizzes().order_by('key').values_list('key')
+
+    def location(self, obj):
+        return reverse('quiz_detail', args=obj)
 
 
 class HomePageSitemap(Sitemap):
@@ -107,10 +137,22 @@ class UrlSitemap(Sitemap):
 sitemaps = {
     'home': HomePageSitemap,
     'pages': UrlSitemap([
-        {'location': '/about/', 'priority': 0.9},
+        {'location': '/olympiads/', 'priority': 0.9, 'changefreq': 'daily'},
+        {'location': '/problems/', 'priority': 0.9, 'changefreq': 'daily'},
+        {'location': '/courses/', 'priority': 0.9, 'changefreq': 'weekly'},
+        {'location': '/tests/', 'priority': 0.7, 'changefreq': 'weekly'},
+        {'location': '/quiz/', 'priority': 0.7, 'changefreq': 'daily'},
+        {'location': '/daily/', 'priority': 0.7, 'changefreq': 'daily'},
+        {'location': '/typing/', 'priority': 0.6, 'changefreq': 'monthly'},
+        {'location': '/compiler/', 'priority': 0.6, 'changefreq': 'monthly'},
+        {'location': '/contests/', 'priority': 0.6, 'changefreq': 'daily'},
+        {'location': '/about/', 'priority': 0.5, 'changefreq': 'monthly'},
+        {'location': '/guide/', 'priority': 0.4, 'changefreq': 'monthly'},
     ]),
     'problem': ProblemSitemap,
     'solutions': SolutionSitemap,
+    'course': CourseSitemap,
+    'quiz': QuizSitemap,
     'blog': BlogPostSitemap,
     'contest': ContestSitemap,
     'organization': OrganizationSitemap,
