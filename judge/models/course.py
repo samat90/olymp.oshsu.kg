@@ -413,7 +413,7 @@ class SolutionCheck(models.Model):
 
     The solution keeps its result on the problem itself. `signals` is how the code was entered in the editor
     (None for solutions sent before the editor recorded it), `level` 0 counts, 1..3 does not count until
-    a teacher clears it.
+    a teacher clears it. `restored` is the share of the result given back anyway (judge/utils/give_back.py).
     """
     submission = models.OneToOneField('Submission', verbose_name=_('submission'), on_delete=CASCADE,
                                       related_name='cheat_check')
@@ -423,6 +423,7 @@ class SolutionCheck(models.Model):
     cleared = models.BooleanField(verbose_name=_('cleared by a teacher'), default=False)
     cleared_by = models.ForeignKey(Profile, verbose_name=_('cleared by'), null=True, blank=True,
                                    on_delete=SET_NULL, related_name='+')
+    restored = models.PositiveSmallIntegerField(verbose_name=_('points given back, percent'), default=0)
 
 
 class CourseComment(models.Model):

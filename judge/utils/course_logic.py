@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from judge.models import CourseAttempt, CourseBlock, CourseEnrollment, CourseLesson, CourseProgress, CourseQuestion, \
     CourseWork, Submission
-from judge.utils import achievements, course_rules, work_checks
+from judge.utils import achievements, course_rules, give_back, work_checks
 
 CERT_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
@@ -53,13 +53,14 @@ def problem_ratio(profile, problem_id):
     return problem_ratios([profile.id], [problem_id]).get((profile.id, problem_id), 0.0)
 
 
-def problem_ratios(profile_ids, problem_ids, honest=True, solved=None):
+def problem_ratios(profile_ids, problem_ids, honest=True, solved=None, restored=True, lifted=None):
     """problem_ratio for many users and problems with one query: {(profile id, problem id): share}.
 
     With `honest`, solutions held by judge/utils/solution_checks.py count only up to the cap of their level
     (work_checks caps: copied code counts nothing, code typed by hand that looks suspicious counts half), unless a
     teacher cleared them. `solved`, when given, gets the share of the tests passed whatever the checks say: a problem
-    solved with retyped code is still solved."""
+    solved with retyped code is still solved. With `restored`, a held old solution counts the share given back to it
+    (judge/utils/give_back.py); `lifted`, when given, gets the keys that count more because of it."""
     if not profile_ids or not problem_ids:
         return {}
     rows = Submission.objects.filter(user_id__in=profile_ids, problem_id__in=problem_ids, status='D',
@@ -70,9 +71,11 @@ def problem_ratios(profile_ids, problem_ids, honest=True, solved=None):
         return {(row['user_id'], row['problem_id']): float(row['m'] or 0) for row in rows}
     rows = rows.annotate(ratio=F('case_points') / F('case_total'), held=Case(
         When(Q(cheat_check__isnull=True) | Q(cheat_check__cleared=True), then=Value(0)),
-        default=F('cheat_check__level'), output_field=IntegerField())) \
-        .values('user_id', 'problem_id', 'held').annotate(m=Max('ratio')).order_by()
-    ratios, caps = {}, None
+        default=F('cheat_check__level'), output_field=IntegerField()), back=Case(
+        When(Q(cheat_check__isnull=True) | Q(cheat_check__cleared=True), then=Value(0)),
+        default=F('cheat_check__restored'), output_field=IntegerField())) \
+        .values('user_id', 'problem_id', 'held', 'back').annotate(m=Max('ratio')).order_by()
+    ratios, caps, plain = {}, None, {}
     for row in rows:
         key, share, level = (row['user_id'], row['problem_id']), float(row['m'] or 0), row['held'] or 0
         if level:
@@ -81,9 +84,14 @@ def problem_ratios(profile_ids, problem_ids, honest=True, solved=None):
             counted = min(share, caps.get(level, 0) / 100)
         else:
             counted = share
+        plain[key] = max(plain.get(key, 0.0), counted)
+        if level and restored and row['back']:
+            counted = max(counted, share * row['back'] / 100)
         ratios[key] = max(ratios.get(key, 0.0), counted)
         if solved is not None and level < work_checks.CERTAIN:
             solved[key] = max(solved.get(key, 0.0), share)
+    if lifted is not None:
+        lifted.update(key for key, value in ratios.items() if value > plain.get(key, 0.0) + 1e-9)
     return ratios
 
 
@@ -95,14 +103,16 @@ class Activity:
     works: dict = field(default_factory=lambda: defaultdict(list))
     ratios: dict = field(default_factory=dict)
     solved: dict = field(default_factory=dict)
+    lifted: set = field(default_factory=set)   # (profile, problem) counting more by points given back
+    restored: bool = True
 
 
-def load_activity(enrollments, blocks, honest=True):
+def load_activity(enrollments, blocks, honest=True, restored=True):
     """Four queries for any number of learners and practice problems: a page with a list of learners
     or a course with hundreds of problems must not ask the database about each of them separately."""
     enrollments = list(enrollments)
     ids = [e.id for e in enrollments]
-    activity = Activity()
+    activity = Activity(restored=restored)
     for mark in CourseProgress.objects.filter(enrollment_id__in=ids):
         activity.marks[mark.enrollment_id].append(mark)
     for attempt in CourseAttempt.objects.filter(enrollment_id__in=ids):
@@ -111,7 +121,8 @@ def load_activity(enrollments, blocks, honest=True):
         activity.works[work.enrollment_id].append(work)
     problem_ids = {block.problem_id for items in blocks.values() for block in items
                    if block.type == CourseBlock.PROBLEM and block.problem_id}
-    activity.ratios = problem_ratios([e.profile_id for e in enrollments], problem_ids, honest, activity.solved)
+    activity.ratios = problem_ratios([e.profile_id for e in enrollments], problem_ids, honest, activity.solved,
+                                     restored, activity.lifted)
     return activity
 
 
@@ -138,6 +149,7 @@ class Progress:
     score_percent: int = None
     finished: bool = False
     counted: list = field(default_factory=list)
+    restored: bool = False   # some points come from judge/utils/give_back.py
 
 
 def lesson_is_open(lesson, now=None):
@@ -159,14 +171,14 @@ def enough_lessons(course, complete, counted):
     return 100 * sum(1 for lesson in counted if complete[lesson.id]) >= need * len(counted)
 
 
-def build_progress(enrollment, lessons=None, blocks=None, activity=None):
+def build_progress(enrollment, lessons=None, blocks=None, activity=None, restored=True):
     course = enrollment.course
     if lessons is None:
         lessons = ordered_lessons(course)
     if blocks is None:
         blocks = blocks_by_lesson(course)
     if activity is None:
-        activity = load_activity([enrollment], blocks)
+        activity = load_activity([enrollment], blocks, restored=restored)
     data = Progress(enrollment=enrollment, lessons=lessons, blocks=blocks)
     marks = {p.lesson_id: p for p in activity.marks.get(enrollment.id, ())}
     data.progress = marks
@@ -194,12 +206,19 @@ def build_progress(enrollment, lessons=None, blocks=None, activity=None):
                 work = works.get(block.id)
                 state.work = work
                 if work and work.status == CourseWork.GRADED:
-                    state.score = min(work.grade or 0, state.maximum)
+                    grade = work.grade
+                    if (work.signals or {}).get('restored_from') is not None:
+                        if activity.restored:
+                            data.restored = True
+                        else:
+                            grade = give_back.earned(work)
+                    state.score = min(grade or 0, state.maximum)
                     need = int(block_setting(block, 'pass_percent', 0))
                     state.done = state.maximum == 0 or 100 * state.score >= need * state.maximum - 1e-6
             else:
                 key = (enrollment.profile_id, block.problem_id)
                 ratio = activity.ratios.get(key, 0.0)
+                data.restored = data.restored or key in activity.lifted
                 state.score = round(ratio * state.maximum, 2)
                 need = int(block_setting(block, 'pass_percent', 100))
                 state.done = block.problem_id is not None and max(ratio, activity.solved.get(key, 0.0)) * 100 >= need
@@ -384,10 +403,16 @@ def refresh(enrollment, progress=None):
     """Stores finished lessons and the course result (and the certificate number) after any change."""
     progress = progress or build_progress(enrollment)
     now = timezone.now()
+    # Points given back for old work (judge/utils/give_back.py) count in the score, not toward finishing the course
+    # and its certificate: those are judged by the points earned.
+    judged = progress
+    if progress.restored and enrollment.completed_at is None:
+        judged = build_progress(enrollment, progress.lessons, progress.blocks, restored=False)
+        progress.finished = progress.finished and judged.finished
     if progress.finished and enrollment.completed_at is None and enrollment.course.kind:
         # A subject with marks is not finished while the final mark is below the one the teacher set.
         from judge.utils import gradebook
-        year = gradebook.for_enrollment(enrollment, progress).year
+        year = gradebook.for_enrollment(enrollment, judged).year
         progress.finished = year is None or year.mark >= gradebook.config(enrollment.course)['min_mark']
         # Nor while a work still waits for its mark: the certificate would be printed without it.
         progress.finished = progress.finished and not pending_works().filter(enrollment=enrollment).exists()
@@ -405,10 +430,10 @@ def refresh(enrollment, progress=None):
         from judge.utils import gradebook
         cfg = gradebook.config(enrollment.course)
         if cfg['by_period']:
-            done = gradebook.passed_periods(enrollment, progress)
+            done = gradebook.passed_periods(enrollment, judged)
             # Every quarter passed (some perhaps by the teacher's mark) finishes the course as well.
             if done and done == gradebook.taught_periods(progress.lessons, cfg):
-                year = gradebook.for_enrollment(enrollment, progress).year
+                year = gradebook.for_enrollment(enrollment, judged).year
                 progress.finished = year is None or year.mark >= cfg['min_mark']
     if progress.finished and enrollment.completed_at is None:
         enrollment.completed_at = now

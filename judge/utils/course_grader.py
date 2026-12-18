@@ -21,7 +21,7 @@ from django.db import close_old_connections, connection
 from django.utils import timezone
 
 from judge.models import CourseWork
-from judge.utils import ai_suspicion, course_logic as logic, course_revoke, quiz_ai, work_checks
+from judge.utils import ai_suspicion, course_logic as logic, course_revoke, give_back, quiz_ai, work_checks
 
 logger = logging.getLogger('judge.course_grader')
 
@@ -202,6 +202,10 @@ def recheck(work_id):
         fields = evaluate(work)
     if fields is None or is_replaced(work):
         return None
+    # Old work keeps 70% of the points it had (judge/utils/give_back.py).
+    kept = give_back.lifted(work, fields['grade'], work.grade, logic.block_max(work.block), fields.get('signals'))
+    if kept is not None:
+        fields['grade'], fields['signals'] = kept
     stored = CourseWork.objects.filter(id=work.id, status=CourseWork.GRADED, checked_by_ai=False, graded_by=None) \
         .update(**fields)
     if not stored:
