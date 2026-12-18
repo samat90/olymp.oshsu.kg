@@ -335,14 +335,15 @@ tidy_fresh() { # backup root with the daily set, deploy backups, settings copies
     echo keep > "$R/20261126-premaint/database.dump"
 }
 run_tidy() {
-    OLYMP_BACKUP_ROOT=$R OLYMP_TIDY_SUDO='' OLYMP_JUDGE='' OLYMP_PY=/nonexistent "$@" bash "$TIDY" > "$W/log" 2>&1
+    OLYMP_BACKUP_ROOT=$R OLYMP_BACKUPS_FALLBACK=$W/home-backups OLYMP_TIDY_SUDO='' OLYMP_JUDGE='' \
+        OLYMP_PY=/nonexistent "$@" bash "$TIDY" > "$W/log" 2>&1
 }
 left() { find "$R" -mindepth 1 -maxdepth 2 -printf '%P\n' | sort | tr '\n' ' '; }
 
 echo "tidy: only the daily set stays"
 tidy_fresh
 check "exit status 0" run_tidy
-check_is "left" "$(left)" "daily daily/db-20261104-0330.dump daily/problems-20261104-0330.tgz "
+check_is "left" "$(left)" "daily daily/db-20261104-0330.dump daily/problems-20261104-0330.tgz deploy "
 check "freed size in the log" grep -q 'freed [1-9][0-9]* KB here' "$W/log"
 
 echo "tidy: dry run removes nothing"
@@ -357,6 +358,16 @@ tidy_fresh
 rm -f "$R/daily/db-20261104-0330.dump"
 check "exit status 0" run_tidy
 check_is "left" "$(left)" "daily daily/problems-20261104-0330.tgz deploy deploy/20261104-100000 "
+
+echo "tidy: backups kept in admin's home go too, the deploy folder stays"
+tidy_fresh
+mkdir -p "$W/home-backups/20261105-100000"
+echo x > "$W/home-backups/20261105-100000/database.dump"
+check "exit status 0" run_tidy
+check_is "left" "$(left)" "daily daily/db-20261104-0330.dump daily/problems-20261104-0330.tgz deploy "
+check_is "home" "$(find "$W/home-backups" -mindepth 1 | wc -l)" "0"
+check "logged with the full path" grep -q "removed $W/home-backups/20261105-100000" "$W/log"
+rm -rf "$W/home-backups"
 
 echo "tidy: no daily folder removes nothing"
 tidy_fresh

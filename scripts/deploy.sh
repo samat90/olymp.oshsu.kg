@@ -30,7 +30,19 @@ banner $(( $(date +%s) + ${OLYMP_DEPLOY_SECONDS:-300} ))
 trap 'banner 0' EXIT
 
 log "Deploying $REF"
-mkdir -p "$BACKUP"
+# The folder of the deploy backups may be gone (removed with every other copy by an older tidy_backups.sh) and
+# /var/backups/olymp belongs to root: made again for admin with sudo, or kept in admin's home.
+if ! mkdir -p "$BACKUP" 2>/dev/null; then
+    if sudo -n install -d -o "$(id -un)" -g "$(id -gn)" "$BACKUP_ROOT" 2>/dev/null && mkdir -p "$BACKUP" 2>/dev/null; then
+        log "Backup folder $BACKUP_ROOT made again"
+    else
+        log "Backup folder $BACKUP_ROOT cannot be made"
+        BACKUP_ROOT=${OLYMP_BACKUPS_FALLBACK:-$HOME/olymp-deploy-backups}
+        BACKUP=$BACKUP_ROOT/$STAMP
+        mkdir -p "$BACKUP"
+        log "Backup in $BACKUP"
+    fi
+fi
 
 log "Backup: database"
 sudo -u postgres pg_dump -Fc olymp_oshsu > "$BACKUP/database.dump"

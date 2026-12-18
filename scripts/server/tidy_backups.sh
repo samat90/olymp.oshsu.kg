@@ -22,6 +22,7 @@ SSH=${OLYMP_JUDGE_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKe
 JUDGE_DIRS=${OLYMP_JUDGE_BACKUP_DIRS:-/home/admin/judge-backup /home/admin/olymp-runner/backup /home/admin/olymp-backups}
 SUDO=${OLYMP_TIDY_SUDO-sudo -n}
 DRY=${OLYMP_TIDY_DRY_RUN:-0}
+FALLBACK=${OLYMP_BACKUPS_FALLBACK:-$HOME/olymp-deploy-backups}
 
 log() { echo "[$(date +%H:%M:%S)] backups: $*"; }
 size_kb() { $SUDO du -sk "$@" 2>/dev/null | awk '{s += $1} END {print s + 0}'; }
@@ -32,27 +33,35 @@ if ! $SUDO test -d "$daily"; then
     exit 1
 fi
 dumps=$($SUDO find "$daily" -maxdepth 1 -name 'db-[0-9]*-[0-9]*.dump' -size +0 2>/dev/null | wc -l)
-newest_deploy=$($SUDO find "$ROOT/deploy" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*-[0-9]*' 2>/dev/null | sort | tail -n 1)
 
 removed=()
 freed=0
 while IFS= read -r path; do
     [ -n "$path" ] || continue
-    if [ "$dumps" = 0 ] && [ "$path" = "$ROOT/deploy" ]; then
-        # No daily dump yet: only the older deploy backups go, the newest one is the copy.
-        while IFS= read -r dir; do
-            if [ -z "$dir" ] || [ "$dir" = "$newest_deploy" ]; then continue; fi
-            kb=$(size_kb "$dir"); freed=$((freed + kb)); removed+=("deploy/${dir##*/}")
-            [ "$DRY" = 1 ] || $SUDO rm -rf -- "$dir"
-        done < <($SUDO find "$ROOT/deploy" -mindepth 1 -maxdepth 1 2>/dev/null)
-        log "no database dump in $daily yet, the deploy backup ${newest_deploy##*/} is kept"
-        continue
-    fi
     kb=$(size_kb "$path"); freed=$((freed + kb)); removed+=("${path#"$ROOT"/}")
     [ "$DRY" = 1 ] || $SUDO rm -rf -- "$path"
-done < <($SUDO find "$ROOT" -mindepth 1 -maxdepth 1 ! -name daily 2>/dev/null | sort)
+done < <($SUDO find "$ROOT" -mindepth 1 -maxdepth 1 ! -name daily ! -name deploy 2>/dev/null | sort)
+# The deploy folder itself stays (admin makes its backups there; /var/backups/olymp belongs to root), and so do
+# the backups admin keeps in its home when that folder cannot be made (scripts/deploy.sh), except the newest one
+# while the daily set has no database dump.
+for dir_root in "$ROOT/deploy" "$FALLBACK"; do
+    [ -d "$dir_root" ] || $SUDO test -d "$dir_root" || continue
+    newest=$($SUDO find "$dir_root" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*-[0-9]*' 2>/dev/null | sort | tail -n 1)
+    while IFS= read -r dir; do
+        [ -n "$dir" ] || continue
+        if [ "$dumps" = 0 ] && [ "$dir" = "$newest" ]; then
+            log "no database dump in $daily yet, the deploy backup ${newest##*/} is kept"
+            continue
+        fi
+        kb=$(size_kb "$dir"); freed=$((freed + kb)); removed+=("${dir#"$ROOT"/}")
+        [ "$DRY" = 1 ] || $SUDO rm -rf -- "$dir"
+    done < <($SUDO find "$dir_root" -mindepth 1 -maxdepth 1 2>/dev/null | sort)
+done
 
-for item in "${removed[@]}"; do log "$([ "$DRY" = 1 ] && echo 'would remove' || echo removed) $ROOT/$item"; done
+for item in "${removed[@]}"; do
+    case $item in /*) ;; *) item=$ROOT/$item ;; esac
+    log "$([ "$DRY" = 1 ] && echo 'would remove' || echo removed) $item"
+done
 
 judge_freed=""
 if [ -n "$JUDGE" ] && $SSH "$JUDGE" true 2>/dev/null; then

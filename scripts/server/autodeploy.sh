@@ -433,7 +433,9 @@ if [ "$rc" = 0 ]; then
 else
     # What went wrong, for the history: the last lines of the deploy output (a failed migration says so).
     err=$(tail -n 12 "$STATE/deploy-last.log" | tr -d '\r' | tr '\n' '|')
-    backup=$(ls -1d "$BACKUP_ROOT"/*/ | tail -1)
+    # The newest backup by its stamp; deploy.sh keeps it in admin's home when $BACKUP_ROOT cannot be made.
+    backup=$(ls -1d "$BACKUP_ROOT"/*/ "${OLYMP_BACKUPS_FALLBACK:-$HOME/olymp-deploy-backups}"/*/ 2>/dev/null |
+        awk -F/ '{print $(NF-1) " " $0}' | sort | tail -n 1 | cut -d' ' -f2-)
     if grep -q "MIGRATION FAILED" "$STATE/deploy-last.log"; then
         notify "миграции $short не применились, возвращаю прежний код из $backup (упавшая миграция откатилась транзакцией, ранее применённые остались; базу целиком не трогаю)"
     else
