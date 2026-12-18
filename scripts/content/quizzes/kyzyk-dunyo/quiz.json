@@ -1,0 +1,557 @@
+{
+ "key": "kyzyk-dunyo",
+ "title": "Кызыктуу дүйнө жана табышмактар",
+ "subject": "Разное",
+ "theme": "night",
+ "description": "22 суроо: дүйнө тууралуу таң калыштуу фактылар, «чынбы же жалганбы» жана логикалык табышмактар. Ар бир жооптон кийин кыска түшүндүрмө.",
+ "cover": "cover.png",
+ "questions": [
+  {
+   "type": "single",
+   "text": "Баштоо үчүн, упайсыз: осьминогдун канча жүрөгү бар?",
+   "time_limit": 20,
+   "weight": 0,
+   "explanation": "Үч жүрөгү бар: экөө бакалоорлоруна, бирөө бүт денесине кан айдайт. Каны көгүш түстө болот.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Бир",
+     "is_correct": false
+    },
+    {
+     "text": "Үч",
+     "is_correct": true
+    },
+    {
+     "text": "Эки",
+     "is_correct": false
+    },
+    {
+     "text": "Сегиз",
+     "is_correct": false
+    }
+   ],
+   "image": "q01.png"
+  },
+  {
+   "type": "single",
+   "text": "Чынбы же жалганбы? Ай Жерден жыл сайын болжол менен 4 см алыстап баратат.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "Чын. Ай жылына орто эсеп менен 3,8 см алыстайт. Муну Айда калтырылган күзгүлөргө лазер жиберип өлчөшөт.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Чын",
+     "is_correct": true
+    },
+    {
+     "text": "Жалган",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Жөө жарышта сен экинчи орундагы күлүктү озуп өттүң. Азыр кайсы орундасың?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Экинчи. Экинчини озуп өтсөң, анын ордун ээлейсиң, биринчи дагы эле алдыда.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Экинчи",
+     "is_correct": true
+    },
+    {
+     "text": "Акыркы",
+     "is_correct": false
+    },
+    {
+     "text": "Үчүнчү",
+     "is_correct": false
+    },
+    {
+     "text": "Биринчи",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Күндүн жарыгы Жерге болжол менен канча убакытта жетет?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Болжол менен 8 мүнөт 20 секундда. Демек, биз Күндү 8 мүнөт мурунку абалында көрөбүз.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "8 күндө",
+     "is_correct": false
+    },
+    {
+     "text": "8 мүнөттө",
+     "is_correct": true
+    },
+    {
+     "text": "8 саатта",
+     "is_correct": false
+    },
+    {
+     "text": "8 секундда",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "text",
+   "text": "Көлдөгү лотостун жалбырактары күн сайын эки эсе көбөйөт жана 48 күндө бүт көлдү каптайт. Көлдүн жарымын канча күндө каптайт? Санды жазыңыз.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "47 күндө: акыркы күнү жалбырактар дагы эки эсе көбөйүп, жарым көл толук көлгө айланат.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "answers": [
+     "47"
+    ],
+    "tolerance": 0
+   },
+   "options": [],
+   "image": "q05.png"
+  },
+  {
+   "type": "single",
+   "text": "Чынбы же жалганбы? Жирафтын моюнунда адамдыкындай эле 7 омуртка бар.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "Чын. Дээрлик бардык сүт эмүүчүлөрдүн моюнунда 7 омуртка бар, жирафтыкы жөн гана абдан узун.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Чын",
+     "is_correct": true
+    },
+    {
+     "text": "Жалган",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Бөлмөнүн төрт бурчунун ар биринде бирден мышык отурат. Ар бир мышыктын алдында 3 мышык отурат. Бөлмөдө баары канча мышык бар?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Төртөө гана: ар бир мышык калган үчөөнү көрүп отурат.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "16",
+     "is_correct": false
+    },
+    {
+     "text": "8",
+     "is_correct": false
+    },
+    {
+     "text": "12",
+     "is_correct": false
+    },
+    {
+     "text": "4",
+     "is_correct": true
+    }
+   ],
+   "image": "q07.png"
+  },
+  {
+   "type": "single",
+   "text": "Кайсы жаныбар мээсинин жарымы менен уктап, бир көзүн ачык калтыра алат?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Дельфин дем алуу үчүн суунун бетине чыгып турушу керек, ошондуктан уктаганда мээсинин жарымы ойгоо калат.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Пил",
+     "is_correct": false
+    },
+    {
+     "text": "Дельфин",
+     "is_correct": true
+    },
+    {
+     "text": "Жылкы",
+     "is_correct": false
+    },
+    {
+     "text": "Мышык",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "text",
+   "text": "Катарды улантыңыз: 1, 1, 2, 3, 5, 8, …",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "13. Ар бир сан мурунку экөөнүн суммасы: 5 + 8 = 13. Бул Фибоначчинин катары.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "answers": [
+     "13"
+    ],
+    "tolerance": 0
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Чынбы же жалганбы? Улуу Кытай сепили космостон жөнөкөй көз менен көрүнөт.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "Жалган. Сепил узун болгону менен тар, түсү да айланасындагы жерге окшош. Орбитадан аны жөнөкөй көз менен көрүү дээрлик мүмкүн эмес, муну космонавттар да айтышкан.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Чын",
+     "is_correct": false
+    },
+    {
+     "text": "Жалган",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Тыныгуу, упайсыз. Табышмак: тиши бар, бирок тиштебейт. Бул эмне?",
+   "time_limit": 20,
+   "weight": 0,
+   "explanation": "",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Китеп",
+     "is_correct": false
+    },
+    {
+     "text": "Ит",
+     "is_correct": false
+    },
+    {
+     "text": "Тарак",
+     "is_correct": true
+    },
+    {
+     "text": "Кашык",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Адамдын денесиндеги эң кичинекей сөөк кайда жайгашкан?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Кулакта: үзөңгү сөөкчөсүнүн узундугу болгону 3 мм чамасында.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Колдун манжасында",
+     "is_correct": false
+    },
+    {
+     "text": "Буттун манжасында",
+     "is_correct": false
+    },
+    {
+     "text": "Кулакта",
+     "is_correct": true
+    },
+    {
+     "text": "Мурунда",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Бир киши сүрөттү көрсөтүп: «Менин бир туугандарым жок, бирок бул кишинин атасы — менин атамдын уулу» дейт. Сүрөттө ким?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Бир тууганы жок болгондуктан, «атамдын уулу» — ал өзү. Демек, сүрөттөгү кишинин атасы ушул киши, сүрөттө анын уулу.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Анын уулу",
+     "is_correct": true
+    },
+    {
+     "text": "Анын атасы",
+     "is_correct": false
+    },
+    {
+     "text": "Өзү",
+     "is_correct": false
+    },
+    {
+     "text": "Анын небереси",
+     "is_correct": false
+    }
+   ],
+   "image": "q13.png"
+  },
+  {
+   "type": "single",
+   "text": "Чынбы же жалганбы? Пингвиндер Түндүк уюлда да жашашат.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "Жалган. Пингвиндер негизинен Түштүк жарым шарда жашайт, Түндүк уюлда алар жок. Ал жакта ак аюулар бар.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Чын",
+     "is_correct": false
+    },
+    {
+     "text": "Жалган",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "word",
+   "text": "Табышмак: күндүз уктайт, түндө учат, караңгыда үн менен «көрөт». Тамгалардан сөз кураңыз.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "Жарганат караңгыда үн чыгарып, кайтып келген жаңырыкты угуп жол табат.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "word": "ЖАРГАНАТ"
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "order",
+   "text": "Планеталарды кичинесинен чоңуна карай тизиңиз.",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "Меркурий эң кичинекей, Юпитер эң чоң: анын ичине миңден ашык Жер батмак.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Меркурий",
+     "is_correct": false
+    },
+    {
+     "text": "Марс",
+     "is_correct": false
+    },
+    {
+     "text": "Жер",
+     "is_correct": false
+    },
+    {
+     "text": "Юпитер",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Канчалык көп таштасаң, артыңда ошончолук көп из калат. Бул эмне?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Кадам: канча көп кадам ташталса, артта ошончо из калат.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Убакыт",
+     "is_correct": false
+    },
+    {
+     "text": "Сөз",
+     "is_correct": false
+    },
+    {
+     "text": "Акча",
+     "is_correct": false
+    },
+    {
+     "text": "Кадам",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Чоң кишинин денесинде канча сөөк бар?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "206. Ымыркай 300гө жакын сөөк менен төрөлөт, кийин алардын айрымдары биригип кетет.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "106",
+     "is_correct": false
+    },
+    {
+     "text": "406",
+     "is_correct": false
+    },
+    {
+     "text": "306",
+     "is_correct": false
+    },
+    {
+     "text": "206",
+     "is_correct": true
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "text",
+   "text": "Катарды улантыңыз: 2, 6, 12, 20, 30, …",
+   "time_limit": 30,
+   "weight": 1,
+   "explanation": "42. Айырмалары 4, 6, 8, 10, кийинкиси 12: 30 + 12 = 42.",
+   "code": "",
+   "code_language": "",
+   "data": {
+    "answers": [
+     "42"
+    ],
+    "tolerance": 0
+   },
+   "options": [],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Кайсы куш артка карай уча алат?",
+   "time_limit": 20,
+   "weight": 1,
+   "explanation": "Колибри канаттарын секундасына ондогон жолу кагып, абада бир жерде туруп да, артка да уча алат.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Таранчы",
+     "is_correct": false
+    },
+    {
+     "text": "Бүркүт",
+     "is_correct": false
+    },
+    {
+     "text": "Колибри",
+     "is_correct": true
+    },
+    {
+     "text": "Үкү",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Чынбы же жалганбы? Венера Күнгө эң жакын турган Меркурийден да ысык.",
+   "time_limit": 15,
+   "weight": 1,
+   "explanation": "Чын. Венеранын калың атмосферасы жылуулукту кармап турат, анын бетинде 460 °C чамасында.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Чын",
+     "is_correct": true
+    },
+    {
+     "text": "Жалган",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  },
+  {
+   "type": "single",
+   "text": "Финал, эки эсе упай! Айгеримдин апасынын төрт баласы бар. Үчөөнүн аты: Дүйшөн, Шейшен, Шаршен. Төртүнчүсүнүн аты эмне?",
+   "time_limit": 20,
+   "weight": 2,
+   "explanation": "Айгерим: ал суроонун башында эле айтылган, ал да ошол апанын баласы.",
+   "code": "",
+   "code_language": "",
+   "data": {},
+   "options": [
+    {
+     "text": "Айгерим",
+     "is_correct": true
+    },
+    {
+     "text": "Бейшен",
+     "is_correct": false
+    },
+    {
+     "text": "Ишен",
+     "is_correct": false
+    },
+    {
+     "text": "Жумагүл",
+     "is_correct": false
+    }
+   ],
+   "image": null
+  }
+ ]
+}
