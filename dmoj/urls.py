@@ -258,6 +258,7 @@ urlpatterns = [
         path('<str:key>/students.xlsx', course_editor.students_xlsx, name='course_students_xlsx'),
         path('<str:key>/grading/', course_editor.grading, name='course_grading'),
         path('<str:key>/grading/<int:work_id>/', course_editor.grade, name='course_grade'),
+        path('<str:key>/grading/code/<int:check_id>/', course_editor.clear_solution, name='course_clear_solution'),
         path('<str:key>/copy/', course_editor.copy_course, name='course_copy'),
         path('<str:key>/delete/', course_editor.delete_course, name='course_delete'),
     ])),

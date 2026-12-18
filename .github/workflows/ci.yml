@@ -60,6 +60,8 @@ jobs:
         run: node scripts/dev/test_touch_edit.js
       - name: How a written answer is entered (paste, typing time, leaving the page)
         run: node scripts/dev/test_answer_signals.js
+      - name: How code gets into the solve page editor (typed, pasted)
+        run: node scripts/dev/test_typing.js
       - name: Fair play rules window before joining a contest
         run: node scripts/dev/test_contest_rules.js
       - name: Note to the participant when a leave or a paste is recorded

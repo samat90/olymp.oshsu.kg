@@ -146,6 +146,15 @@ def evaluate(profile, notify=True):
     return granted
 
 
+def recount(profile):
+    """After a course result was taken back: the course achievements no longer earned go, the experience follows."""
+    values = metrics(profile)
+    gone = [item.key for item in ACHIEVEMENTS if item.metric == 'courses' and values['courses'] < item.threshold]
+    UserAchievement.objects.filter(profile=profile, key__in=gone).delete()
+    evaluate(profile, notify=False)
+    forget(profile.id)
+
+
 def ensure_fresh(profile):
     """Evaluates a user who opens a page, at most once in ten minutes."""
     if not cache.add('ach:fresh:%d' % profile.id, 1, FRESH_SECONDS):

@@ -4,6 +4,7 @@
  *     var signals = AnswerSignals.watch(textarea);       // one field on a page: {pasted, typed, active, hidden}
  *
  *     var tracker = new AnswerSignals.Tracker({skipPaste: fn});   // fn() true: a paste is blocked, not counted
+ *     AnswerSignals.watch(textarea, {spent: true});      // also `spent`: ms from the first change to the last
  *     tracker.attach(field);    // again for a new field of the same answer (a question drawn again)
  *     tracker.left();           // the page was hidden while this answer was open
  *     tracker.signals
@@ -30,6 +31,14 @@
         return this.opts.now ? this.opts.now() : Date.now();
     };
 
+    // How long the answer was being written: from its first change to its last one.
+    Tracker.prototype.touch = function () {
+        if (!this.opts.spent) return;
+        var t = this.now();
+        if (!this.first) this.first = t;
+        this.signals.spent = t - this.first;
+    };
+
     Tracker.prototype.attach = function (field) {
         var self = this;
         field.addEventListener('focus', function () { self.started = true; });
@@ -38,9 +47,11 @@
             var data = e.clipboardData && e.clipboardData.getData ? e.clipboardData.getData('text') : '';
             self.signals.pasted += squeezed(data);
             self.started = true;
+            self.touch();
         });
         field.addEventListener('input', function (e) {
             self.started = true;
+            self.touch();
             var type = e.inputType || '';
             if ((type === 'insertText' && e.data && e.data.length === 1) || type === 'insertLineBreak') {
                 var t = self.now();

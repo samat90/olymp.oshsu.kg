@@ -38,7 +38,7 @@
                 var area = form.querySelector('textarea[name=text]');
                 var out = form.querySelector('input[name=signals]');
                 if (!area || !out) return;
-                var signals = window.AnswerSignals.watch(area);
+                var signals = window.AnswerSignals.watch(area, {spent: true});
                 form.addEventListener('submit', function () { out.value = JSON.stringify(signals); });
             })(forms[f]);
         }

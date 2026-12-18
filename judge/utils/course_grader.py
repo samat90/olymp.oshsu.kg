@@ -4,9 +4,9 @@ The result is an ordinary grade the teacher can change at any time; nobody sees 
 stored. A work stays waiting for the teacher when there are no keys, the model does not answer, or the answer cannot
 be read.
 
-The model also says how likely the answer was generated; with the signals of the answer form this gives the level
-of judge/utils/ai_suspicion.py, which caps the grade silently. At the highest level the work keeps waiting for the
-teacher with the capped grade as a suggestion. The level, the estimate and the former grade are for the teacher only.
+The model also says how likely the answer was generated; with the signals of the answer form, the time it was handed
+in and the works of other learners this gives the level of judge/utils/work_checks.py, which caps the grade silently.
+Nothing waits for the teacher: the level, the reasons and the former grade are for the teacher only.
 """
 import io
 import logging
@@ -21,7 +21,7 @@ from django.db import close_old_connections, connection
 from django.utils import timezone
 
 from judge.models import CourseWork
-from judge.utils import ai_suspicion, course_logic as logic, quiz_ai
+from judge.utils import ai_suspicion, course_logic as logic, course_revoke, quiz_ai, work_checks
 
 logger = logging.getLogger('judge.course_grader')
 
@@ -154,12 +154,10 @@ def evaluate(work):
         return None
     maximum = logic.block_max(work.block)
     grade = round(percent * maximum / 100, 1)
-    level = ai_suspicion.level_of(suspicion, work.signals, ai_suspicion.text_length(answer))
-    lower = ai_suspicion.capped(grade, maximum, level)
-    status = CourseWork.PENDING if ai_suspicion.needs_teacher(level) else CourseWork.GRADED
-    return {'status': status, 'grade': lower, 'comment': '', 'checked_by_ai': True,
-            'graded_at': timezone.now() if status == CourseWork.GRADED else None, 'ai_probability': suspicion,
-            'ai_original_grade': grade if lower < grade else None, 'ai_level': level}
+    lower, original, level, signals = work_checks.judge(work, suspicion, answer, grade, maximum)
+    return {'status': CourseWork.GRADED, 'grade': lower, 'comment': '', 'checked_by_ai': True,
+            'graded_at': timezone.now(), 'ai_probability': suspicion, 'ai_original_grade': original,
+            'ai_level': level, 'signals': signals}
 
 
 def check(work_id):
@@ -177,6 +175,7 @@ def check(work_id):
         return False
     if stored:
         logic.refresh(work.enrollment)
+        course_revoke.recheck(work.enrollment)
     return bool(stored)
 
 

@@ -114,29 +114,30 @@ class ScaleTests(PenaltyBase):
     def test_no_signs_keep_the_grade(self):
         self.assertEqual(self.stored(self.submit(self.reply(30), signals=HAND)), (CourseWork.GRADED, 10.0, None, 0))
 
-    def test_style_alone_is_slight_at_most(self):
-        self.assertEqual(self.stored(self.submit(self.reply(95), signals={})), (CourseWork.GRADED, 7.0, 10.0, 1))
+    def test_style_alone_keeps_half(self):
+        self.assertEqual(self.stored(self.submit(self.reply(95), signals={})), (CourseWork.GRADED, 5.0, 10.0, 1))
         CourseWork.objects.all().delete()
-        self.assertEqual(self.stored(self.submit(self.reply(95), signals=HAND)), (CourseWork.GRADED, 7.0, 10.0, 1))
+        self.assertEqual(self.stored(self.submit(self.reply(95), signals=HAND)), (CourseWork.GRADED, 5.0, 10.0, 1))
 
-    def test_strong_suspicion_caps_at_forty(self):
-        self.assertEqual(self.stored(self.submit(self.reply(70))), (CourseWork.GRADED, 4.0, 10.0, 2))
+    def test_typed_by_hand_but_suspicious_keeps_half(self):
+        self.assertEqual(self.stored(self.submit(self.reply(95), signals=dict(HAND, hidden=4))),
+                         (CourseWork.GRADED, 5.0, 10.0, 2))
 
-    def test_almost_certain_waits_for_the_teacher(self):
+    def test_almost_certain_is_zero_at_once(self):
         work = self.submit()
-        self.assertEqual(self.stored(work), (CourseWork.PENDING, 2.0, 10.0, 3))
-        self.assertIsNone(work.graded_at)
-        state = logic.build_progress(self.enrollment).states[self.task.id]
-        self.assertEqual((state.score, state.done), (0, False))
+        self.assertEqual(self.stored(work), (CourseWork.GRADED, 0.0, 10.0, 3))
+        self.assertIsNotNone(work.graded_at)
+        self.assertEqual(logic.build_progress(self.enrollment).states[self.task.id].score, 0)
 
-    def test_a_low_grade_stays_as_it_is(self):
-        self.assertEqual(self.stored(self.submit(self.reply(70, percent=30))), (CourseWork.GRADED, 3.0, None, 2))
+    def test_a_low_grade_under_the_cap_stays(self):
+        self.assertEqual(self.stored(self.submit(self.reply(95, percent=30), signals=dict(HAND, hidden=4))),
+                         (CourseWork.GRADED, 3.0, None, 2))
 
-    def test_a_plain_text_answer_is_capped_too(self):
+    def test_a_pasted_plain_text_answer_is_zeroed(self):
         text = 'Фотосинтез — это процесс, при котором растения превращают свет, воду и углекислый газ в сахар.'
         signals = dict(COPY, pasted=len(text))
         self.assertEqual(self.stored(self.submit(self.reply(70), text=text, signals=signals)),
-                         (CourseWork.GRADED, 4.0, 10.0, 2))
+                         (CourseWork.GRADED, 0.0, 10.0, 3))
 
     def test_own_work_typed_by_hand_keeps_its_grade(self):
         texts = (
@@ -158,14 +159,15 @@ class ScaleTests(PenaltyBase):
     def test_a_short_answer_is_never_suspicious(self):
         self.assertEqual(self.stored(self.submit(text='13')), (CourseWork.GRADED, 10.0, None, 0))
 
-    def test_the_page_alone_is_slight_at_most(self):
+    def test_a_pasted_answer_is_zeroed(self):
         work = self.submit(self.reply(0))
-        self.assertEqual(self.stored(work), (CourseWork.GRADED, 7.0, 10.0, 1))
-        self.assertEqual(work.signals, COPY)
+        self.assertEqual(self.stored(work), (CourseWork.GRADED, 0.0, 10.0, 3))
+        self.assertEqual({key: work.signals[key] for key in COPY}, COPY)
+        self.assertEqual(work.signals['why'], ['paste', 'hidden'])
 
-    def test_pasting_alone_changes_nothing(self):
+    def test_pasting_alone_is_enough(self):
         work = self.submit(self.reply(0), signals={'pasted': len(ANSWER)})
-        self.assertEqual(self.stored(work), (CourseWork.GRADED, 10.0, None, 0))
+        self.assertEqual(self.stored(work), (CourseWork.GRADED, 0.0, 10.0, 3))
 
     def test_broken_signals_are_dropped(self):
         work = self.submit(self.reply(0), signals={'pasted': 'много', 'hidden': -5, 'x': 1})
@@ -197,7 +199,7 @@ class ScaleTests(PenaltyBase):
         work = self.submit(self.reply(70))
         self.login(self.student).post(self.url('course_grade', work.id), {'result': 'grade', 'grade': '10'})
         work.refresh_from_db()
-        self.assertEqual(work.grade, 4.0)
+        self.assertEqual(work.grade, 0.0)
 
     def test_a_marks_course_follows_the_capped_grade(self):
         self.submit(self.reply(70))
@@ -218,24 +220,28 @@ class PenaltyPageTests(PenaltyBase):
         self.assertContains(page, 'Оценено')
         self.assertQuiet(page)
 
-    def test_the_learner_sees_a_waiting_work_only(self):
+    def test_the_learner_sees_a_zeroed_work_as_graded_only(self):
         self.submit()
         page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
-        self.assertContains(page, 'Ждёт проверки')
+        self.assertContains(page, 'Оценено')
+        self.assertNotContains(page, 'Ждёт проверки')
         self.assertQuiet(page)
 
     def test_the_teacher_sees_the_level(self):
         self.submit(self.reply(70))
         client = self.login(self.teacher)
         page = client.get(self.url('course_grading') + '?show=all')
-        self.assertContains(page, 'data-ai-level="2"')
+        self.assertContains(page, 'data-ai-level="3"')
         self.assertContains(page, 'data-ai-before="10.0"')
 
-    def test_a_work_that_waits_is_in_the_teachers_queue_with_the_suggestion(self):
+    def test_a_zeroed_work_waits_for_nobody_and_shows_on_the_suspicious_list(self):
         self.submit()
-        page = self.login(self.teacher).get(self.url('course_grading'))
+        client = self.login(self.teacher)
+        self.assertContains(client.get(self.url('course_grading')), 'Работ на проверку нет.')
+        page = client.get(self.url('course_grading') + '?show=suspect')
         self.assertContains(page, 'data-ai-level="3"')
-        self.assertContains(page, 'value="2.0"')
+        self.assertContains(page, 'value="0.0"')
+        self.assertContains(page, 'Вставка · Уходил со страницы · Стиль ИИ: 90%')
 
     def test_the_grade_of_the_teacher_removes_the_mark(self):
         self.grade(self.submit(self.reply(70)), result='grade', grade='9')
@@ -277,7 +283,7 @@ class EveryCourseTests(PenaltyBase):
 
     def test_a_course_that_counted_unchecked_is_checked_too(self):
         Course.objects.filter(id=self.course.id).update(kind='', auto_mode=True)
-        self.assertEqual(self.stored(self.submit(self.reply(70))), (CourseWork.GRADED, 4.0, 10.0, 2))
+        self.assertEqual(self.stored(self.submit(self.reply(70))), (CourseWork.GRADED, 0.0, 10.0, 3))
 
 
 class ConnectionTests(SimpleTestCase):

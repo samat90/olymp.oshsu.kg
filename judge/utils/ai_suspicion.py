@@ -17,7 +17,8 @@ The learner is never told: the grade is lowered silently, and only the teacher s
 grade always stands.
 
 Signals from the page (all optional, sent by the answer form): `pasted` characters, `typed` characters, `active`
-milliseconds of typing with the page visible, `hidden` times the page was left.
+milliseconds of typing with the page visible, `hidden` times the page was left, `spent` milliseconds from
+the first touch of the field to its last change.
 """
 import json
 import math
@@ -58,7 +59,7 @@ def clean_signals(raw):
     if not isinstance(raw, dict):
         return {}
     signals = {}
-    for name in ('pasted', 'typed', 'active', 'hidden'):
+    for name in ('pasted', 'typed', 'active', 'hidden', 'spent'):
         value = raw.get(name)
         if isinstance(value, bool):
             continue

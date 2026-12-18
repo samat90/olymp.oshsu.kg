@@ -198,6 +198,7 @@
             if (opts.onChange) {
                 editor.onDidChangeModelContent(function () { opts.onChange(editor.getValue()); });
             }
+            if (opts.onEdit) editor.onDidChangeModelContent(function (e) { opts.onEdit(e); });
             if (opts.onExternalPaste) watchPaste(editor, el, opts.onExternalPaste);
             if (touchEdit) {
                 var touch = touchEdit.attach(editor, {

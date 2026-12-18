@@ -43,6 +43,7 @@ from judge.utils.problems import contest_attempted_ids, contest_completed_ids, h
 from judge.utils.strings import safe_float_or_none, safe_int_or_none
 from judge.utils.tickets import own_ticket_filter
 from judge.utils.runner import runner_enabled
+from judge.utils import solution_checks
 from judge.utils.views import QueryStringSortMixin, SingleObjectFormView, TitleMixin, add_file_response, generic_message
 from judge.views.teacher_problems import teacher_record_of
 from judge.views.workspace import editor_language_info
@@ -158,6 +159,8 @@ class ProblemDetail(ProblemMixin, SolvedProblemMixin, CommentedDetailView):
         context = super(ProblemDetail, self).get_context_data(**kwargs)
         user = self.request.user
         authed = user.is_authenticated
+        if authed:
+            solution_checks.opened(user.profile, self.object)
         context['has_submissions'] = authed and Submission.objects.filter(user=user.profile,
                                                                           problem=self.object).exists()
         contest_problem = (None if not authed or user.profile.current_contest is None else
@@ -847,12 +850,17 @@ class ProblemSubmit(LoginRequiredMixin, ProblemMixin, TitleMixin, SingleObjectFo
 
         # Save a query.
         self.new_submission.source = source
+        try:
+            solution_checks.record(self.new_submission, source.source, self.request.POST.get('signals'))
+        except Exception:
+            user_logger.exception('Solution check failed for submission %d', self.new_submission.id)
         self.new_submission.judge(force_judge=True, judge_id=form.cleaned_data['judge'])
 
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        solution_checks.opened(self.request.profile, self.object)
         context['langs'] = Language.objects.all()
         context['no_judges'] = not context['form'].fields['language'].queryset
         context['submission_limit'] = self.contest_problem and self.contest_problem.max_submissions

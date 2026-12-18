@@ -7,12 +7,12 @@ from dataclasses import dataclass, field
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.db.models import Exists, F, Max, OuterRef
+from django.db.models import Case, Exists, F, IntegerField, Max, OuterRef, Q, Value, When
 from django.utils import timezone
 
 from judge.models import CourseAttempt, CourseBlock, CourseEnrollment, CourseLesson, CourseProgress, CourseQuestion, \
     CourseWork, Submission
-from judge.utils import achievements, course_rules
+from judge.utils import achievements, course_rules, work_checks
 
 CERT_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
@@ -53,15 +53,38 @@ def problem_ratio(profile, problem_id):
     return problem_ratios([profile.id], [problem_id]).get((profile.id, problem_id), 0.0)
 
 
-def problem_ratios(profile_ids, problem_ids):
-    """problem_ratio for many users and problems with one query: {(profile id, problem id): share}."""
+def problem_ratios(profile_ids, problem_ids, honest=True, solved=None):
+    """problem_ratio for many users and problems with one query: {(profile id, problem id): share}.
+
+    With `honest`, solutions held by judge/utils/solution_checks.py count only up to the cap of their level
+    (work_checks caps: copied code counts nothing, code typed by hand that looks suspicious counts half), unless a
+    teacher cleared them. `solved`, when given, gets the share of the tests passed whatever the checks say: a problem
+    solved with retyped code is still solved."""
     if not profile_ids or not problem_ids:
         return {}
-    solved = Submission.objects.filter(user_id__in=profile_ids, problem_id__in=problem_ids, status='D',
-                                       case_total__gt=0)
-    rows = solved.annotate(ratio=F('case_points') / F('case_total')) \
-        .values('user_id', 'problem_id').annotate(m=Max('ratio')).order_by()
-    return {(row['user_id'], row['problem_id']): float(row['m'] or 0) for row in rows}
+    rows = Submission.objects.filter(user_id__in=profile_ids, problem_id__in=problem_ids, status='D',
+                                     case_total__gt=0)
+    if not honest:
+        rows = rows.annotate(ratio=F('case_points') / F('case_total')) \
+            .values('user_id', 'problem_id').annotate(m=Max('ratio')).order_by()
+        return {(row['user_id'], row['problem_id']): float(row['m'] or 0) for row in rows}
+    rows = rows.annotate(ratio=F('case_points') / F('case_total'), held=Case(
+        When(Q(cheat_check__isnull=True) | Q(cheat_check__cleared=True), then=Value(0)),
+        default=F('cheat_check__level'), output_field=IntegerField())) \
+        .values('user_id', 'problem_id', 'held').annotate(m=Max('ratio')).order_by()
+    ratios, caps = {}, None
+    for row in rows:
+        key, share, level = (row['user_id'], row['problem_id']), float(row['m'] or 0), row['held'] or 0
+        if level:
+            if caps is None:
+                caps = work_checks.config()['caps']
+            counted = min(share, caps.get(level, 0) / 100)
+        else:
+            counted = share
+        ratios[key] = max(ratios.get(key, 0.0), counted)
+        if solved is not None and level < work_checks.CERTAIN:
+            solved[key] = max(solved.get(key, 0.0), share)
+    return ratios
 
 
 @dataclass
@@ -71,9 +94,10 @@ class Activity:
     attempts: dict = field(default_factory=lambda: defaultdict(list))
     works: dict = field(default_factory=lambda: defaultdict(list))
     ratios: dict = field(default_factory=dict)
+    solved: dict = field(default_factory=dict)
 
 
-def load_activity(enrollments, blocks):
+def load_activity(enrollments, blocks, honest=True):
     """Four queries for any number of learners and practice problems: a page with a list of learners
     or a course with hundreds of problems must not ask the database about each of them separately."""
     enrollments = list(enrollments)
@@ -87,7 +111,7 @@ def load_activity(enrollments, blocks):
         activity.works[work.enrollment_id].append(work)
     problem_ids = {block.problem_id for items in blocks.values() for block in items
                    if block.type == CourseBlock.PROBLEM and block.problem_id}
-    activity.ratios = problem_ratios([e.profile_id for e in enrollments], problem_ids)
+    activity.ratios = problem_ratios([e.profile_id for e in enrollments], problem_ids, honest, activity.solved)
     return activity
 
 
@@ -174,10 +198,11 @@ def build_progress(enrollment, lessons=None, blocks=None, activity=None):
                     need = int(block_setting(block, 'pass_percent', 0))
                     state.done = state.maximum == 0 or 100 * state.score >= need * state.maximum - 1e-6
             else:
-                ratio = activity.ratios.get((enrollment.profile_id, block.problem_id), 0.0)
+                key = (enrollment.profile_id, block.problem_id)
+                ratio = activity.ratios.get(key, 0.0)
                 state.score = round(ratio * state.maximum, 2)
                 need = int(block_setting(block, 'pass_percent', 100))
-                state.done = block.problem_id is not None and ratio * 100 >= need
+                state.done = block.problem_id is not None and max(ratio, activity.solved.get(key, 0.0)) * 100 >= need
             data.states[block.id] = state
     for lesson in lessons:
         mark = marks.get(lesson.id)
@@ -224,18 +249,27 @@ def pending_works():
     return latest_works().filter(status=CourseWork.PENDING)
 
 
-def autograde(work, block=None):
-    """Automatic mode: an assignment counts as soon as it is handed in (full points, no teacher in the loop)."""
+def autograde(work, block=None, cfg=None):
+    """Automatic mode: an assignment counts as soon as it is handed in (no teacher in the loop): full points, unless
+    judge/utils/work_checks.py finds it copied."""
+    from judge.utils import course_grader, work_checks
     block = block or work.block
-    work.status, work.grade, work.graded_at = work.GRADED, block_max(block), timezone.now()
-    work.save(update_fields=['status', 'grade', 'graded_at'])
+    work.block = block
+    maximum = block_max(block)
+    grade, original, level, signals = work_checks.judge(work, None, course_grader.answer_text(work), maximum,
+                                                        maximum, cfg)
+    work.status, work.grade, work.graded_at = work.GRADED, grade, timezone.now()
+    work.ai_original_grade, work.ai_level, work.signals = original, level, signals
+    work.save(update_fields=['status', 'grade', 'graded_at', 'ai_original_grade', 'ai_level', 'signals'])
 
 
 def autograde_pending(course):
     """Counts the works that were waiting for a teacher when a course went automatic; returns how many."""
+    from judge.utils import work_checks
     works = list(pending_works().filter(block__lesson__course=course).select_related('block', 'enrollment'))
+    cfg = work_checks.config()
     for work in works:
-        autograde(work)
+        autograde(work, cfg=cfg)
     for enrollment in {w.enrollment_id: w.enrollment for w in works}.values():
         refresh(enrollment)
     return len(works)

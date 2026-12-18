@@ -315,6 +315,8 @@ class CourseEnrollment(models.Model):
     certificate_code = models.CharField(verbose_name=_('certificate'), max_length=16, unique=True, null=True,
                                         blank=True)
     certificate_result = models.JSONField(verbose_name=_('marks on the certificate'), null=True, blank=True)
+    # Certificates taken back after the grades of copied work were lowered (judge/utils/course_revoke.py).
+    revoked_certificates = models.JSONField(verbose_name=_('revoked certificates'), default=list, blank=True)
     last_lesson = models.ForeignKey(CourseLesson, verbose_name=_('last lesson'), null=True, blank=True,
                                     on_delete=SET_NULL, related_name='+')
 
@@ -384,15 +386,43 @@ class CourseWork(models.Model):
     ai_probability = models.PositiveSmallIntegerField(verbose_name=_('looks AI-written, %'), null=True, blank=True)
     # Set while the grade is reduced for an AI-like answer: the grade the work had before.
     ai_original_grade = models.FloatField(verbose_name=_('grade before the AI penalty'), null=True, blank=True)
-    # judge/utils/ai_suspicion.py: 0 none, 1 slight, 2 strong, 3 almost certain (waits for the teacher).
+    # judge/utils/work_checks.py: 0 none, 1 slight, 2 strong, 3 almost certain.
     ai_level = models.PositiveSmallIntegerField(verbose_name=_('AI suspicion level'), default=0)
-    # How the answer was entered on the page: pasted and typed characters, typing time, leaving the page.
+    # How the answer was entered on the page (pasted and typed characters, typing time, leaving the page) and why
+    # it looks copied (judge/utils/work_checks.py).
     signals = models.JSONField(verbose_name=_('input signals'), default=dict, blank=True)
 
     class Meta:
         verbose_name = _('assignment submission')
         verbose_name_plural = _('assignment submissions')
         ordering = ['-submitted']
+
+
+class ProblemOpen(models.Model):
+    """When a learner first opened a problem: the time from here to an accepted solution is checked."""
+    profile = models.ForeignKey(Profile, verbose_name=_('user'), on_delete=CASCADE, related_name='+')
+    problem = models.ForeignKey('Problem', verbose_name=_('problem'), on_delete=CASCADE, related_name='+')
+    opened = models.DateTimeField(verbose_name=_('opened'), auto_now_add=True)
+
+    class Meta:
+        unique_together = ('profile', 'problem')
+
+
+class SolutionCheck(models.Model):
+    """Why a solution of a course problem does not count toward the course (judge/utils/solution_checks.py).
+
+    The solution keeps its result on the problem itself. `signals` is how the code was entered in the editor
+    (None for solutions sent before the editor recorded it), `level` 0 counts, 1..3 does not count until
+    a teacher clears it.
+    """
+    submission = models.OneToOneField('Submission', verbose_name=_('submission'), on_delete=CASCADE,
+                                      related_name='cheat_check')
+    signals = models.JSONField(verbose_name=_('input signals'), null=True, blank=True)
+    level = models.PositiveSmallIntegerField(verbose_name=_('suspicion level'), default=0, db_index=True)
+    why = models.JSONField(verbose_name=_('reasons'), default=dict, blank=True)
+    cleared = models.BooleanField(verbose_name=_('cleared by a teacher'), default=False)
+    cleared_by = models.ForeignKey(Profile, verbose_name=_('cleared by'), null=True, blank=True,
+                                   on_delete=SET_NULL, related_name='+')
 
 
 class CourseComment(models.Model):

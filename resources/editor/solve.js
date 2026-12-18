@@ -39,6 +39,11 @@ document.addEventListener('DOMContentLoaded', function () {
         return saved;
     }
 
+    /* How the code got into the editor, for course problems (judge/utils/solution_checks.py): characters typed,
+     * characters pasted from outside the page, own code the editor started with, time since the first change.
+     * Kept with the draft so that a reload does not lose it. */
+    var typing = window.OlympTyping.create(function (langId) { return 'typing:' + draftKey(langId); });
+
     var statusTimer = null;
     function setStatus(text) {
         if (!status) return;
@@ -127,12 +132,15 @@ document.addEventListener('DOMContentLoaded', function () {
         if (submitting) { e.preventDefault(); return; }
         submitting = true;
         $('#id_source').value = code;
+        var signals = $('#id_signals');
+        if (signals) signals.value = JSON.stringify(file ? {file: 1} : typing.signals(currentLang, code));
         var btn = $('#oe-submit-btn');
         if (btn) btn.disabled = true;
     });
 
     /* ---- editor ---- */
     var initial = data.initialSource !== null ? data.initialSource : (select ? sourceFor(select.value) : '');
+    if (currentLang) typing.start(currentLang, initial, data.initialSource !== null);
     var lang0 = select ? languages[String(select.value)] : null;
     if (lang0 && lang0.file) {
         pane.show(initial);
@@ -146,7 +154,11 @@ document.addEventListener('DOMContentLoaded', function () {
         onSubmit: function () { if (form.requestSubmit) form.requestSubmit(); else form.submit(); },
         onSave: function () { storageSet(draftKey(currentLang), editor.getValue()); setStatus(E.T.saved); },
         onChange: function (value) { if (currentLang) storageSet(draftKey(currentLang), value); },
-        onExternalPaste: window.OlympAnticheat ? window.OlympAnticheat.onPaste : null
+        onEdit: function (e) { if (currentLang) typing.edit(currentLang, e, editor ? editor.getValue() : ''); },
+        onExternalPaste: function (text, undo) {
+            if (currentLang) typing.paste(currentLang, text);
+            if (window.OlympAnticheat) window.OlympAnticheat.onPaste(text, undo);
+        }
     }).then(function (ed) {
         editor = ed;
         var loading = document.querySelector('.oe-editor-loading');
@@ -160,6 +172,7 @@ document.addEventListener('DOMContentLoaded', function () {
         select.addEventListener('change', function () {
             var lang = languages[String(select.value)];
             var oldLang = languages[String(currentLang)];
+            var oldId = currentLang;
             if (lang && lang.file) {
                 currentLang = select.value;
                 pane.show(sourceFor(select.value));
@@ -172,7 +185,12 @@ document.addEventListener('DOMContentLoaded', function () {
             var keep = oldLang && !oldLang.file && lang && oldLang.ace === lang.ace && old.trim();
             currentLang = select.value;
             editor.setLanguage(lang ? lang.ace : 'text');
-            if (!keep) editor.setValue(sourceFor(select.value));
+            if (keep) typing.carry(oldId, currentLang);
+            else {
+                var next = sourceFor(select.value);
+                typing.start(currentLang, next, false);
+                editor.setValue(next);
+            }
             storageSet(draftKey(currentLang), editor.getValue());
         });
     }

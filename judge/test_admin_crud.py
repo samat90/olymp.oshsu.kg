@@ -26,6 +26,8 @@ ELSEWHERE = {
     'social_django.code': 'temporary sign-in records',
     'social_django.partial': 'temporary sign-in records',
     'registration.supervisedregistrationprofile': 'not used by this site',
+    'judge.solutioncheck': 'the grading page of the course (solutions of problems)',
+    'judge.problemopen': 'written by the problem page, read by the copy checks',
 }
 
 

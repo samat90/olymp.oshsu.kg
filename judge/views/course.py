@@ -17,8 +17,8 @@ from django.views.decorators.http import require_POST
 
 from judge.models import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
     CourseReview, CourseWork, MiscConfig
-from judge.utils import ai_suspicion, course_classes, course_grader, course_logic as logic, course_rules, feedback, \
-    gradebook
+from judge.utils import ai_suspicion, course_classes, course_grader, course_logic as logic, course_revoke, \
+    course_rules, feedback, gradebook
 from judge.utils.seo import plain_description
 
 CATALOG_PAGE = 24
@@ -642,7 +642,14 @@ def certificate_enrollment(request, code):
 
 def certificate_page(request, code):
     from judge.views.course_journal import certificate_summary, parts_title
-    enrollment = certificate_enrollment(request, code)
+    try:
+        enrollment = certificate_enrollment(request, code)
+    except Http404:
+        taken = course_revoke.revoked_holder(code)
+        if taken is None:
+            raise
+        return render(request, 'courses/certificate_revoked.html', {
+            'title': _('Сертификат отозван'), 'code': code.upper(), 'course': taken.course}, status=410)
     is_owner = request.user.is_authenticated and request.profile.id == enrollment.profile_id
     name = logic.holder_name(enrollment)
     locked = bool(enrollment.certificate_name)

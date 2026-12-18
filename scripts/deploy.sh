@@ -97,6 +97,9 @@ log "Ready-made quizzes (adds only the missing ones)"
 log "Ready-made courses (adds only the missing ones)"
 "$PY" manage.py load_courses || log "Courses were not added (see above); the site is not affected."
 
+log "Course works and solutions by the copy checks (first time only)"
+"$PY" manage.py course_recheck --once || log "Course works were not rechecked (see above); the site is not affected."
+
 log "Ready-made card decks (adds only the missing ones)"
 "$PY" manage.py load_decks || log "Card decks were not added (see above); the site is not affected."
 

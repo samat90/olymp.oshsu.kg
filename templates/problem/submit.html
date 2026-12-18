@@ -32,6 +32,7 @@
     <script src="{{ static('editor/touch-edit.js') }}?v={{ STATIC_VERSION }}"></script>
     <script src="{{ static('editor/olymp-editor.js') }}?v={{ STATIC_VERSION }}"></script>
     <script src="{{ static('editor/console.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('editor/typing.js') }}?v={{ STATIC_VERSION }}"></script>
     <script src="{{ static('editor/solve.js') }}?v={{ STATIC_VERSION }}"></script>
     <script src="{{ static('submit-wait.js') }}?v={{ STATIC_VERSION }}"></script>
 {% endblock %}
@@ -131,6 +132,7 @@
             </section>
         </div>
         <textarea name="source" id="id_source" hidden></textarea>
+        <input type="hidden" name="signals" id="id_signals">
         {{ form.judge }}
     </form>
 {% endblock %}

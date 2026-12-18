@@ -15603,3 +15603,90 @@ msgstr "Time zone"
 
 msgid "Регистрация"
 msgstr "Joined"
+
+msgid "Вставка"
+msgstr "Pasted"
+
+msgid "Код вставлен"
+msgstr "Code pasted"
+
+msgid "Набран не в редакторе сайта"
+msgstr "Not typed in the site editor"
+
+msgid "Написано слишком быстро"
+msgstr "Written too fast"
+
+msgid "Подозрение: сильное"
+msgstr "Suspicion: strong"
+
+msgid "Подозрение: слабое"
+msgstr "Suspicion: weak"
+
+msgid "Почти наверняка списано"
+msgstr "Almost certainly copied"
+
+msgid "Признаки сгенерированного кода"
+msgstr "Signs of generated code"
+
+msgid "Признаки сгенерированного текста"
+msgstr "Signs of generated text"
+
+msgid "Резко лучше прежних работ"
+msgstr "Much better than earlier work"
+
+msgid "Решено слишком быстро"
+msgstr "Solved too fast"
+
+msgid "Сертификат отозван"
+msgstr "Certificate revoked"
+
+msgid "Слишком быстрый набор"
+msgstr "Typed too fast"
+
+msgid "Совпадает с работой другого"
+msgstr "Matches another learner's work"
+
+msgid "Совпадает с решением другого"
+msgstr "Matches another learner's solution"
+
+msgid "Сразу после другой задачи"
+msgstr "Right after another problem"
+
+msgid "Сразу после прошлой работы"
+msgstr "Right after the previous work"
+
+msgid "Стиль ИИ"
+msgstr "AI style"
+
+msgid "Уходил со страницы"
+msgstr "Left the page"
+
+msgid "нужно от %(n)s с"
+msgstr "needs %(n)s s or more"
+
+msgid "Засчитать"
+msgstr "Count"
+
+msgid "Не засчитано в курс"
+msgstr "Not counted in the course"
+
+msgid "Не засчитывать"
+msgstr "Don't count"
+
+msgid "Подозрительные"
+msgstr "Suspicious"
+
+msgid "Решений нет."
+msgstr "No solutions."
+
+msgid "Решения задач"
+msgstr "Problem solutions"
+
+msgid "Засчитано частично"
+msgstr "Partly counted"
+
+msgid "Засчитать полностью"
+msgstr "Count fully"
+
+msgid "Засчитать частично"
+msgstr "Count partly"

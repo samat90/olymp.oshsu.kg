@@ -16,11 +16,11 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from judge.models import Course, CourseBlock, CourseLesson, CourseMaterial, CourseModule, \
-    CourseOption, CourseQuestion, CourseWork, Problem
+from judge.models import Course, CourseBlock, CourseEnrollment, CourseLesson, CourseMaterial, CourseModule, \
+    CourseOption, CourseQuestion, CourseWork, Problem, SolutionCheck, Submission
 from judge.models.course import new_key, youtube_id
-from judge.utils import ai_suspicion, course_classes, course_grader, course_logic as logic, course_rules, feedback, \
-    gradebook
+from judge.utils import course_classes, course_grader, course_logic as logic, course_revoke, course_rules, \
+    feedback, gradebook, solution_checks, work_checks
 from judge.utils import quiz_images as images
 from judge.utils.excel import safe_cell
 from judge.views.course import can_teach, get_course, get_led_course, guard_write, message, section_closed
@@ -583,21 +583,55 @@ def students_xlsx(request, key):
     return response
 
 
+def held_solutions(request, course):
+    """Solutions of the course's problems held back by judge/utils/solution_checks.py, newest first."""
+    problems = CourseBlock.objects.filter(lesson__course=course, type=CourseBlock.PROBLEM, problem__isnull=False) \
+        .values('problem_id')
+    learners = course_classes.visible_enrollments(course, request.user).values('profile_id')
+    return SolutionCheck.objects.filter(level__gt=0, submission__problem_id__in=problems,
+                                        submission__user_id__in=learners) \
+        .select_related('submission__problem', 'submission__user__user', 'submission__source') \
+        .order_by('-submission__date', '-id')
+
+
 @login_required
 def grading(request, key):
     course = get_led_course(request, key)
+    show = request.GET.get('show')
+    if show == 'code':
+        page = Paginator(held_solutions(request, course), GRADE_PAGE).get_page(request.GET.get('page'))
+        others = {(c.why or {}).get('similar_to') for c in page.object_list} - {None}
+        names = {sub.id: logic.student_name(sub.user.user) for sub in Submission.objects.filter(
+            id__in=[i for i in others if isinstance(i, int)]).select_related('user__user')}
+        for check in page.object_list:
+            check.reasons = solution_checks.reasons(check, names)
+        return render(request, 'courses/grading.html', {
+            'title': _('Проверка работ: %s') % course.title, 'course': course, 'page': page, 'show': show,
+            'disabled': section_closed(), 'ai_available': course_grader.is_available(),
+            'can_edit': course.can_edit(request.user),
+        })
     works = logic.latest_works().filter(block__lesson__course=course) \
         .select_related('enrollment__profile__user', 'block__lesson')
     if not course.sees_all_classes(request.user):
         works = works.filter(enrollment__in=course_classes.visible_enrollments(course, request.user))
-    show = request.GET.get('show')
-    works = works.filter(status=CourseWork.PENDING) if show != 'all' else works
-    works = works.order_by('submitted' if show != 'all' else '-submitted', 'id')
+    if show == 'suspect':
+        works = works.filter(ai_level__gt=0, graded_by=None).order_by('-submitted', 'id')
+    elif show == 'all':
+        works = works.order_by('-submitted', 'id')
+    else:
+        works = works.filter(status=CourseWork.PENDING).order_by('submitted', 'id')
     page = Paginator(works, GRADE_PAGE).get_page(request.GET.get('page'))
+    # Whose work a copied answer matches: one query for the page.
+    others = {(w.signals or {}).get('similar_to') for w in page.object_list} - {None}
+    names = {w.id: logic.student_name(w.enrollment.profile.user) for w in CourseWork.objects.filter(
+        id__in=[i for i in others if isinstance(i, int)]).select_related('enrollment__profile__user')}
+    for work in page.object_list:
+        work.reasons = work_checks.reasons(work, names) if work.ai_level and work.graded_by_id is None else []
     return render(request, 'courses/grading.html', {
-        'title': _('Проверка работ: %s') % course.title, 'course': course, 'page': page, 'show': show or 'new',
+        'title': _('Проверка работ: %s') % course.title, 'course': course, 'page': page,
+        'show': show if show in ('all', 'suspect') else 'new',
         'disabled': section_closed(), 'ai_available': course_grader.is_available(),
-        'ai_levels': ai_suspicion.LABELS, 'can_edit': course.can_edit(request.user),
+        'ai_levels': work_checks.LABELS, 'can_edit': course.can_edit(request.user),
     })
 
 
@@ -633,6 +667,29 @@ def grade(request, key, work_id):
     gradebook.keep_certificate_marks(work.enrollment)
     feedback.saved(request)
     return done
+
+
+@login_required
+@require_POST
+def clear_solution(request, key, check_id):
+    """A teacher counts a held-back solution toward the course after all, or holds it back again."""
+    course = get_led_course(request, key)
+    blocked = guard_write(request)
+    if blocked:
+        return blocked
+    check = get_object_or_404(held_solutions(request, course), id=check_id)
+    check.cleared = request.POST.get('result') != 'hold'
+    check.cleared_by = request.profile if check.cleared else None
+    check.save(update_fields=['cleared', 'cleared_by'])
+    enrollment = CourseEnrollment.objects.filter(course=course, profile_id=check.submission.user_id) \
+        .select_related('course', 'profile').first()
+    if enrollment is not None:
+        logic.refresh(enrollment)
+        if not check.cleared:
+            course_revoke.recheck(enrollment)
+    feedback.saved(request)
+    back = request.POST.get('back')
+    return redirect(back if is_local(back) else reverse('course_grading', args=[key]) + '?show=code')
 
 
 # ---------------------------------------------------------------- copy and delete

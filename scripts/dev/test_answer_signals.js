@@ -110,3 +110,23 @@ test('a question drawn again keeps counting into the same answer', () => {
     second.fire('paste', {clipboardData: {getData: () => 'de'}});
     assert.strictEqual(tracker.signals.pasted, 5);
 });
+
+test('the writing time runs from the first change to the last when asked for', () => {
+    const el = field();
+    const c = clock();
+    const tracker = new AnswerSignals.Tracker({now: c.now, spent: true}).attach(el);
+    assert.strictEqual(tracker.signals.spent, undefined);
+    type(el, c, 'ab', 1000);
+    c.t += 30000;
+    el.fire('paste', {clipboardData: {getData: () => 'cd'}});
+    el.fire('input', {inputType: 'insertFromPaste'});
+    assert.strictEqual(tracker.signals.spent, 31000);
+});
+
+test('without the option there is no writing time', () => {
+    const el = field();
+    const c = clock();
+    const tracker = new AnswerSignals.Tracker({now: c.now}).attach(el);
+    type(el, c, 'ab', 1000);
+    assert.strictEqual(tracker.signals.spent, undefined);
+});

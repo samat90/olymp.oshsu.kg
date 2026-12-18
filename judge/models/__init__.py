@@ -6,7 +6,8 @@ from judge.models.comment import Comment, CommentLock, CommentVote
 from judge.models.contest import Contest, ContestCheatEvent, ContestMoss, ContestParticipation, ContestProblem, \
     ContestQuestion, ContestSubmission, ContestTag, Rating
 from judge.models.course import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
-    CourseMark, CourseMaterial, CourseModule, CourseOption, CourseProgress, CourseQuestion, CourseReview, CourseWork
+    CourseMark, CourseMaterial, CourseModule, CourseOption, CourseProgress, CourseQuestion, CourseReview, CourseWork, \
+    ProblemOpen, SolutionCheck
 from judge.models.course_ai import AIUsage, CourseAIJob
 from judge.models.games import PyLandProgress, PyLandProject
 from judge.models.hints import HintView, ProblemHint
