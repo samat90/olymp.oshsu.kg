@@ -263,6 +263,28 @@ class SolutionCheckTests(CourseBase):
         self.assertEqual(self.login(self.other_teacher).post(clear, {'result': 'clear'}).status_code, 404)
         self.assertFalse(SolutionCheck.objects.get(id=submission.cheat_check.id).cleared)
 
+    def test_the_learner_sees_a_short_reason_only(self, judge):
+        lesson_url = reverse('course_lesson', args=[self.course.key, self.lesson.id])
+        honest = self.submit(typed(spent=10 ** 6))
+        self.accept(honest)
+        self.assertNotContains(self.client.get(lesson_url), 'data-cheat-label')
+        Submission.objects.all().delete()
+        pasted = self.submit({'typed': 2, 'pasted': sc.length(CODE), 'base': 0})
+        self.accept(pasted)
+        page = self.client.get(lesson_url)
+        self.assertContains(page, 'Код вставлен, а не набран')
+        self.assertNotContains(page, 'Код вставлен<')
+        SolutionCheck.objects.filter(submission=pasted).update(level=1, why={'why': ['quick'], 'need': 40})
+        page = self.client.get(lesson_url)
+        self.assertContains(page, 'Сдано слишком быстро для такого объёма')
+        self.assertNotContains(page, '40 с')
+        SolutionCheck.objects.filter(submission=pasted).update(level=3, why={'why': ['similar']})
+        self.assertContains(self.client.get(lesson_url), 'Совпадает с работой другого студента')
+        SolutionCheck.objects.filter(submission=pasted).update(level=1, why={'why': ['look']})
+        self.assertContains(self.client.get(lesson_url), 'Похоже на сгенерированный код')
+        SolutionCheck.objects.filter(submission=pasted).update(cleared=True)
+        self.assertNotContains(self.client.get(lesson_url), 'data-cheat-label')
+
     def test_no_held_solutions(self, judge):
         page = self.login(self.teacher).get(reverse('course_grading', args=[self.course.key]) + '?show=code')
         self.assertContains(page, 'Решений нет.')

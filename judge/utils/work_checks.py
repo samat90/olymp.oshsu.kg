@@ -51,6 +51,35 @@ REASONS = {
     'jump': _('Резко лучше прежних работ'),
 }
 ORDER = list(REASONS)
+# What the learner is told, one short line with no details (exact reasons would teach how to get round them).
+LEARNER = {
+    'pasted': _('Код вставлен, а не набран'),
+    'similar': _('Совпадает с работой другого студента'),
+    'generated': _('Похоже на сгенерированный код'),
+    'quick': _('Сдано слишком быстро для такого объёма'),
+}
+QUICK = ('quick', 'rush', 'typing')
+
+
+def learner_key(level, why):
+    """Which LEARNER line fits a verdict; None when nothing was taken off."""
+    if not level:
+        return None
+    why = set(why or ())
+    if level >= CERTAIN:
+        if 'similar' in why and 'paste' not in why and 'editor' not in why:
+            return 'similar'
+        return 'pasted'
+    return 'quick' if why & set(QUICK) else 'generated'
+
+
+def learner_label(work):
+    """The line shown to the learner under a graded work whose points the checks lowered."""
+    if work.status != 'graded' or work.graded_by_id or not work.ai_level:
+        return None
+    key = learner_key(work.ai_level, (work.signals or {}).get('why'))
+    return LEARNER[key] if key else None
+
 
 SIMILAR_MIN_SHINGLES = 15
 SIMILAR_LOOK_BACK = 300

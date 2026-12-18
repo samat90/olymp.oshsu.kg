@@ -15690,3 +15690,15 @@ msgstr "Count fully"
 
 msgid "Засчитать частично"
 msgstr "Count partly"
+
+msgid "Код вставлен, а не набран"
+msgstr "Code pasted, not typed"
+
+msgid "Совпадает с работой другого студента"
+msgstr "Matches another student's work"
+
+msgid "Похоже на сгенерированный код"
+msgstr "Looks like generated code"
+
+msgid "Сдано слишком быстро для такого объёма"
+msgstr "Submitted too fast for its size"

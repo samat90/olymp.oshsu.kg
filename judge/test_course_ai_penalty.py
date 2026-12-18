@@ -214,11 +214,30 @@ class PenaltyPageTests(PenaltyBase):
         for text in self.HIDDEN:
             self.assertNotContains(page, text)
 
-    def test_the_learner_sees_no_trace_of_the_check(self):
+    def test_the_learner_sees_only_a_short_reason(self):
         self.submit(self.reply(70))
         page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
         self.assertContains(page, 'Оценено')
+        self.assertContains(page, 'Код вставлен, а не набран')
         self.assertQuiet(page)
+        for detail in ('Вставка', 'Уходил со страницы', 'Стиль ИИ', '90%'):
+            self.assertNotContains(page, detail)
+
+    def test_the_short_reasons(self):
+        CourseWork.objects.all().delete()
+        self.submit(self.reply(95), signals=HAND)
+        page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
+        self.assertContains(page, 'Похоже на сгенерированный код')
+        self.assertNotContains(page, 'Код вставлен, а не набран')
+
+    def test_no_reason_for_an_honest_work_or_a_grade_of_the_teacher(self):
+        work = self.submit(self.reply(30), signals=HAND)
+        page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
+        self.assertNotContains(page, 'data-cheat-label')
+        CourseWork.objects.filter(id=work.id).delete()
+        self.grade(self.submit(), result='grade', grade='9')
+        page = self.login(self.student).get(self.url('course_lesson', self.lesson.id))
+        self.assertNotContains(page, 'data-cheat-label')
 
     def test_the_learner_sees_a_zeroed_work_as_graded_only(self):
         self.submit()

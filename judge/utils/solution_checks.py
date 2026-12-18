@@ -251,3 +251,22 @@ def reasons(check, names=None):
             label = '%s (%s)' % (label, _('нужно от %(n)s с') % {'n': why['need']})
         out.append(label)
     return out
+
+
+def learner_label(profile_id, problem_id):
+    """The line shown to the learner under a course problem when the course counts the best result less than the
+    problem itself; None otherwise."""
+    from judge.models import Submission
+    rows = Submission.objects.filter(user_id=profile_id, problem_id=problem_id, status='D', case_total__gt=0) \
+        .values_list('case_points', 'case_total', 'cheat_check__level', 'cheat_check__cleared', 'cheat_check__why')
+    best_clean, best_held = 0.0, None
+    for points, total, level, cleared, why in rows:
+        ratio = (points or 0) / total
+        if not level or cleared:
+            best_clean = max(best_clean, ratio)
+        elif best_held is None or ratio > best_held[0] or (ratio == best_held[0] and level < best_held[1]):
+            best_held = (ratio, level, (why or {}).get('why'))
+    if best_held is None or best_held[0] <= best_clean:
+        return None
+    key = work_checks.learner_key(best_held[1], best_held[2])
+    return work_checks.LEARNER[key] if key else None

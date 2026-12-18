@@ -152,6 +152,7 @@
                                     {% else %}<span class="co-tag co-tag-warn">{{ _('Ждёт проверки') }}</span>{% endif %}
                                     <span class="co-small co-muted">{{ work.submitted|date('d.m.Y H:i') }}</span>
                                 </div>
+                                {% if item.cheat_label %}<div class="co-small co-error" data-cheat-label>{{ item.cheat_label }}</div>{% endif %}
                                 {% if work.text %}<div class="co-work-text">{{ work.text }}</div>{% endif %}
                                 {% if work.file %}<a class="co-btn co-btn-sm" href="{{ url('course_work_file', course.key, work.id) }}"><i class="fa fa-paperclip"></i> {{ work.file_name or _('Файл') }}</a>{% endif %}
                                 {% if work.comment and not work.checked_by_ai %}<div class="co-explain"><b>{{ _('Комментарий преподавателя') }}:</b> {{ work.comment }}</div>{% endif %}
@@ -178,6 +179,7 @@
                                     {% if item.state.done %}<span class="co-tag co-tag-ok">{{ _('Решено') }}</span>{% else %}<span class="co-tag">{{ _('Нужно набрать') }} {{ item.pass_percent }}%</span>{% endif %}
                                 {% endif %}
                             </div>
+                            {% if item.cheat_label %}<div class="co-small co-error" data-cheat-label>{{ item.cheat_label }}</div>{% endif %}
                         {% else %}<div class="co-muted">{{ _('Задача не выбрана.') }}</div>{% endif %}
                     </section>
                 {% endif %}

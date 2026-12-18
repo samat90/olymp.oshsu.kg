@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 from judge.models import Course, CourseAttempt, CourseBlock, CourseComment, CourseEnrollment, CourseLesson, \
     CourseReview, CourseWork, MiscConfig
 from judge.utils import ai_suspicion, course_classes, course_grader, course_logic as logic, course_revoke, \
-    course_rules, feedback, gradebook
+    course_rules, feedback, gradebook, solution_checks, work_checks
 from judge.utils.seo import plain_description
 
 CATALOG_PAGE = 24
@@ -332,9 +332,12 @@ def lesson_blocks(request, course, lesson, lessons_blocks, progress, enrollment,
             item['allow_text'] = bool(logic.block_setting(block, 'allow_text', True))
             item['allow_file'] = bool(logic.block_setting(block, 'allow_file', True))
             item['work'] = item['state'].work if item['state'] else None
+            item['cheat_label'] = work_checks.learner_label(item['work']) if item['work'] else None
         elif block.type == CourseBlock.PROBLEM and block.problem_id:
             item['problem'] = block.problem
             item['pass_percent'] = int(logic.block_setting(block, 'pass_percent', 100))
+            item['cheat_label'] = solution_checks.learner_label(enrollment.profile_id, block.problem_id) \
+                if enrollment else None
         items.append(item)
     return items
 
