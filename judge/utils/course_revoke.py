@@ -1,10 +1,11 @@
 """Taking back a course result when the grades of written work were lowered after the course was finished, or
 solutions of its problems stopped counting (judge/utils/solution_checks.py).
 
-Only these checks decide here: a learner keeps the certificate when the course would not be finished even with
-full points for every assignment and every held-back solution counted (lessons added later, a mark of the teacher
-and so on are not this module's business). A taken certificate is kept in `revoked_certificates`, and its number
-shows as revoked.
+A regular course needs its pass mark (60% unless the author set another): a learner below it loses the certificate
+once the required lessons are done. Otherwise only these checks decide here: a learner keeps the certificate when
+the course would not be finished even with full points for every assignment and every held-back solution counted
+(lessons added later, a mark of the teacher and so on are not this module's business). A taken certificate is kept in
+`revoked_certificates`, and its number shows as revoked.
 """
 from django.db import transaction
 from django.utils import timezone
@@ -30,6 +31,13 @@ def qualifies(enrollment, progress):
             if not finished and done and done == gradebook.taught_periods(progress.lessons, cfg):
                 finished = year_ok
     return finished, done
+
+
+def below_pass(course, progress):
+    """A regular course with all the lessons it asks for done, and a score below its pass mark."""
+    return not course.kind and progress.score_percent is not None and \
+        progress.score_percent < course.pass_percent and bool(progress.counted) and \
+        logic.enough_lessons(course, progress.complete, progress.counted)
 
 
 def progress_with_full_works(enrollment, lessons, blocks):
@@ -58,7 +66,7 @@ def recheck(enrollment):
             gradebook.keep_certificate_marks(enrollment)
         return KEPT
     full_finished, full_done = qualifies(enrollment, progress_with_full_works(enrollment, lessons, blocks))
-    if not full_finished and set(full_done) <= set(done):
+    if not full_finished and set(full_done) <= set(done) and not below_pass(course, progress):
         return KEPT   # not the grades of the assignments: leave it to the teacher
     now = timezone.now()
     stored = dict(enrollment.certificate_result or {})

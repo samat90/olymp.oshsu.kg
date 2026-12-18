@@ -204,7 +204,7 @@ class Command(BaseCommand):
             subject=meta.get('subject', ''),
             language=meta.get('language', 'ru'), description=meta.get('description', ''), access=Course.PUBLIC,
             status=Course.PUBLISHED, sequential=meta.get('sequential', False),
-            pass_percent=meta.get('pass_percent', 0), certificate=True, reviews_on=True,
+            pass_percent=meta.get('pass_percent', 0 if meta.get('kind') else 60), certificate=True, reviews_on=True,
             auto_mode=meta.get('auto_mode', True), kind=meta.get('kind', ''), grading=meta.get('grading', {}),
             ai_check=meta.get('ai_check', True))
         lang = meta.get('lang', 'python')

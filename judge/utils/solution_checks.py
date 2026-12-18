@@ -143,7 +143,8 @@ def assess(facts, cfg=None):
             took = (facts.submitted - facts.opened).total_seconds()
             if 0 <= took < need:
                 reasons.append('quick')
-        if facts.previous is not None and not typed_long_enough:
+        # Without the editor's numbers (old solutions) the code may have been typed long before it was sent.
+        if facts.previous is not None and signals is not None and not typed_long_enough:
             gap = (facts.submitted - facts.previous).total_seconds()
             if 0 <= gap < need:
                 reasons.append('rush')

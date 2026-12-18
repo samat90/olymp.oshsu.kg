@@ -2,15 +2,17 @@
 taking back certificates that are no longer earned."""
 import json
 from datetime import timedelta
+from importlib import import_module
 from io import StringIO
 from unittest import mock
 
+from django.apps import apps as django_apps
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
 
-from judge.models import (CourseBlock, CourseEnrollment, CourseWork, Judge, Language, MiscConfig, ProblemOpen,
+from judge.models import (Course, CourseBlock, CourseEnrollment, CourseWork, Judge, Language, MiscConfig, ProblemOpen,
                           SolutionCheck, Submission, SubmissionSource, UserAchievement)
 from judge.models.tests.util import create_problem
 from judge.test_attempt_reset import opened
@@ -99,8 +101,14 @@ class SolutionVerdictTests(TestCase):
         self.assertEqual(level, 0)
 
     def test_quick_and_right_after_another_problem(self):
-        level, why = self.assess(opened=NOW - timedelta(seconds=5), previous=NOW - timedelta(seconds=3))
+        level, why = self.assess(signals=typed(), opened=NOW - timedelta(seconds=5),
+                                 previous=NOW - timedelta(seconds=3))
         self.assertEqual((level, why['why'], why['gap']), (2, ['quick', 'rush'], 3))
+
+    def test_old_solutions_sent_one_after_another_count(self):
+        # Without the editor's numbers the code may have been typed long before it was sent.
+        level, why = self.assess(signals=None, previous=NOW - timedelta(seconds=3))
+        self.assertEqual((level, why['why']), (0, []))
 
     def test_same_code_as_another_learner(self):
         level, why = self.assess(COPY, others=[(41, OTHER_CODE), (42, CODE)])
@@ -363,7 +371,7 @@ class RevokeTests(CourseBase):
         self.assertEqual(SolutionCheck.objects.get(submission__user=self.student2.profile).level, 0)
         self.enrollment.refresh_from_db()
         self.assertIsNone(self.enrollment.certificate_code)
-        summary = json.loads(MiscConfig.objects.get(key='course_recheck_v1').value)
+        summary = json.loads(MiscConfig.objects.get(key='course_recheck_v2').value)
         self.assertEqual((summary['total']['held'], summary['total']['revoked']), (1, 1))
         course = summary['courses']['Курс']
         self.assertEqual((course['before']['certificates'], course['after']['certificates']), (1, 0))
@@ -375,6 +383,13 @@ class RevokeTests(CourseBase):
         self.assertIn('held back: 1', again)
         self.assertIn('certificates revoked: 0', again)
         self.assertEqual(SolutionCheck.objects.count(), 2)
+
+    def test_recount_gives_back_old_solutions_halved_for_the_time_between_them(self):
+        mine = self.solve(signals=None, level=1, why={'why': ['rush'], 'gap': 3})
+        self.assertIn('raised: 1, learners affected: 1, learners with points given back: 1', self.run_again())
+        check = SolutionCheck.objects.get(submission=mine)
+        self.assertEqual((check.level, check.why['why']), (0, []))
+        self.finish()
 
     def test_recount_keeps_a_solution_a_teacher_cleared(self):
         self.solve(self.student2, date=timezone.now() - timedelta(days=2))
@@ -439,6 +454,18 @@ class WorkRecountTests(CourseBase):
         page = self.login(self.teacher).get(reverse('course_grading', args=[self.course.key]) + '?show=suspect')
         self.assertContains(page, 'Совпадает с работой другого')
 
+    def test_old_works_handed_in_one_after_another_keep_their_points(self):
+        earlier = timezone.now() - timedelta(days=3)
+        other_task = add_block(self.task.lesson, CourseBlock.ASSIGNMENT, points=10, text='Что такое программа?')
+        CourseWork.objects.filter(id=CourseWork.objects.create(
+            enrollment=self.enrollment, block=other_task, text=ESSAY.replace('Алгоритм', 'Программа'),
+            status=CourseWork.GRADED, grade=10).id).update(submitted=earlier)
+        halved = self.work(self.enrollment, ESSAY, earlier + timedelta(seconds=20), grade=5.0,
+                           ai_original_grade=10, ai_level=2, signals={'why': ['rush']})
+        call_command('course_recheck', stdout=StringIO())
+        halved.refresh_from_db()
+        self.assertEqual((halved.grade, halved.ai_level), (10, 0))
+
     def test_a_work_graded_by_the_teacher_stays(self):
         earlier = timezone.now() - timedelta(days=3)
         self.work(self.other, ESSAY, earlier)
@@ -446,3 +473,92 @@ class WorkRecountTests(CourseBase):
         call_command('course_recheck', stdout=StringIO())
         mine.refresh_from_db()
         self.assertEqual(mine.grade, 10)
+
+
+class PassMarkTests(CourseBase):
+    """A regular course: every required lesson and at least 60% of the points; school subjects keep their rules."""
+
+    def setUp(self):
+        super().setUp()
+        self.course = make_course(self.teacher, title='Курс', certificate=True, pass_percent=0)
+        lesson = add_lesson(self.course)
+        self.task = add_block(lesson, CourseBlock.ASSIGNMENT, points=10, text='Что такое алгоритм?')
+        self.enrollment = opened(self.enroll(self.course))
+
+    def graded(self, grade):
+        CourseWork.objects.create(enrollment=self.enrollment, block=self.task, text=ESSAY, status=CourseWork.GRADED,
+                                  grade=grade, graded_by=self.teacher.profile)
+        logic.refresh(self.enrollment)
+        self.enrollment.refresh_from_db()
+        return self.enrollment.certificate_code
+
+    def test_new_regular_courses_need_60_percent(self):
+        self.assertEqual(make_course(self.teacher).pass_percent, 60)
+        self.login(self.teacher).post(reverse('course_new'), {'title': 'Python', 'instructor_name': 'Учитель'})
+        self.assertEqual(Course.objects.get(title='Python').pass_percent, 60)
+        self.login(self.teacher).post(reverse('course_new'), {'title': 'Алгебра 9', 'kind': 'school',
+                                                              'instructor_name': 'Учитель'})
+        self.assertEqual(Course.objects.get(title='Алгебра 9').pass_percent, 0)
+
+    def test_a_course_that_becomes_a_subject_passes_by_marks(self):
+        Course.objects.filter(id=self.course.id).update(pass_percent=60)
+        grading = {'action': 'save', 'section': 'grading', 'show': 'five', 'method': 'marks', 'periods': '4'}
+        self.login(self.teacher).post(reverse('course_system', args=[self.course.key]), dict(grading, kind='school'))
+        self.course.refresh_from_db()
+        self.assertEqual((self.course.kind, self.course.pass_percent), (Course.SCHOOL, 0))
+        self.login(self.teacher).post(reverse('course_system', args=[self.course.key]), dict(grading, kind=''))
+        self.course.refresh_from_db()
+        self.assertEqual((self.course.kind, self.course.pass_percent), ('', 60))
+
+    def test_an_empty_pass_mark_in_the_settings_means_60(self):
+        self.login(self.teacher).post(reverse('course_system', args=[self.course.key]),
+                                      {'action': 'save', 'section': 'certificate', 'certificate': 'on',
+                                       'pass_percent': ''})
+        self.course.refresh_from_db()
+        self.assertEqual(self.course.pass_percent, 60)
+
+    def test_below_the_pass_mark_there_is_no_certificate(self):
+        Course.objects.filter(id=self.course.id).update(pass_percent=60)
+        self.enrollment = CourseEnrollment.objects.get(id=self.enrollment.id)
+        self.assertIsNone(self.graded(5))
+        self.assertFalse(logic.build_progress(self.enrollment).finished)
+
+    def test_the_migration_sets_60_percent_for_regular_courses_only(self):
+        migration = import_module('judge.migrations.0256_course_pass_mark')
+        Course.objects.filter(id=self.course.id).update(grading={'need_lessons': 70, 'cert': 'percent'})
+        school = make_course(self.teacher, kind=Course.SCHOOL, pass_percent=0, grading={'need_lessons': 80})
+        migration.pass_mark(django_apps, None)
+        self.course.refresh_from_db()
+        school.refresh_from_db()
+        self.assertEqual((self.course.pass_percent, self.course.grading), (60, {'cert': 'percent'}))
+        self.assertEqual((school.pass_percent, school.grading), (0, {'need_lessons': 80}))
+
+    def test_recount_takes_back_certificates_below_the_pass_mark(self):
+        code = self.graded(5)
+        self.assertTrue(code)
+        Course.objects.filter(id=self.course.id).update(pass_percent=60)
+        out = StringIO()
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command('course_recheck', '--once', stdout=out)
+        self.assertIn('certificates revoked: 1', out.getvalue())
+        self.enrollment.refresh_from_db()
+        self.assertIsNone(self.enrollment.certificate_code)
+        self.assertEqual(self.enrollment.revoked_certificates[0]['code'], code)
+        self.assertEqual(CourseWork.objects.get().grade, 5)   # the teacher's grade stays
+        course = json.loads(MiscConfig.objects.get(key='course_recheck_v2').value)['courses']['Курс']
+        self.assertEqual((course['before']['certificates'], course['after']['certificates']), (1, 0))
+        self.assertEqual((course['before']['below_pass'], course['before']['pass_percent']), (1, 60))
+
+    def test_at_the_pass_mark_the_certificate_stays(self):
+        code = self.graded(6)
+        Course.objects.filter(id=self.course.id).update(pass_percent=60)
+        call_command('course_recheck', stdout=StringIO())
+        self.enrollment.refresh_from_db()
+        self.assertEqual(self.enrollment.certificate_code, code)
+
+    def test_school_subjects_ignore_the_regular_pass_mark(self):
+        Course.objects.filter(id=self.course.id).update(kind=Course.SCHOOL, pass_percent=60)
+        self.course.refresh_from_db()
+        progress = logic.build_progress(self.enrollment)
+        progress.score_percent = 50
+        self.assertFalse(course_revoke.below_pass(self.course, progress))

@@ -136,7 +136,7 @@ def new_course(request):
         kind = kind if kind in dict(Course.KINDS) else ''
         course = Course.objects.create(
             author=request.profile, title=title, subject=request.POST.get('subject', '').strip()[:60],
-            instructor_name=instructor, kind=kind, auto_mode=not kind,
+            instructor_name=instructor, kind=kind, auto_mode=not kind, pass_percent=0 if kind else 60,
             language=language if language in dict(Course.LANGUAGES) else 'ru', key=new_key())
         # A subject with marks goes to its marking settings first.
         if kind:

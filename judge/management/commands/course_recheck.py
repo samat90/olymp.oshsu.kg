@@ -9,7 +9,7 @@ from django.utils import timezone
 from judge.models import Course, CourseBlock, CourseEnrollment, CourseWork, MiscConfig, SolutionCheck, Submission
 from judge.utils import course_grader, course_logic as logic, course_revoke, gradebook, solution_checks, work_checks
 
-DONE_KEY = 'course_recheck_v1'
+DONE_KEY = 'course_recheck_v2'   # v2: the pass mark of 60% for regular courses
 
 
 class Command(BaseCommand):
@@ -35,9 +35,10 @@ class Command(BaseCommand):
         per_course = {}
         for course in courses.order_by('id'):
             self.reasons = {'zeroed_by': Counter(), 'held_by': Counter()}
+            self.given_back = set()   # learners whose points went up
             before = self.snapshot(course)
             counts = self.recheck_course(course, cfg)
-            if counts['works'] or counts['solutions']:
+            if before is not None:
                 after = self.snapshot(course)
                 per_course[course.title[:60]] = dict(counts, before=before, after=after,
                                                      **{k: dict(v) for k, v in self.reasons.items()})
@@ -50,11 +51,13 @@ class Command(BaseCommand):
             value = json.dumps(summary, ensure_ascii=False)
             MiscConfig.objects.update_or_create(key=DONE_KEY, defaults={'value': value})
         self.stdout.write('Works judged: %(works)d, lowered: %(lowered)d, zeroed: %(zeroed)d, solutions judged: '
-                          '%(solutions)d, held back: %(held)d, halved: %(halved)d, learners affected: %(learners)d, '
+                          '%(solutions)d, held back: %(held)d, halved: %(halved)d, raised: %(raised)d, '
+                          'learners affected: %(learners)d, learners with points given back: %(given_back)d, '
                           'certificates '
                           'revoked: %(revoked)d, partly revoked: %(partial)d, courses unfinished: %(unfinished)d' % {
                               k: totals.get(k, 0) for k in ('works', 'lowered', 'zeroed', 'solutions', 'held', 'halved',
-                                                            'learners', 'revoked', 'partial', 'unfinished')})
+                                                            'raised', 'learners', 'given_back', 'revoked',
+                                                            'partial', 'unfinished')})
 
     def recheck_course(self, course, cfg):
         counts = Counter()
@@ -96,18 +99,23 @@ class Command(BaseCommand):
                 if grade == 0:
                     counts['zeroed'] += 1
                     self.reasons['zeroed_by'].update(signals.get('why') or ['grade'])
+            if grade is not None and before is not None and grade > before:
+                counts['raised'] += 1
+                self.given_back.add(work.enrollment_id)
             if grade != before or work.status != CourseWork.GRADED:
                 affected.add(work.enrollment_id)
         affected |= self.recheck_solutions(course, counts)
         counts['learners'] = len(affected)
+        counts['given_back'] = len(self.given_back)
         # Certificates of learners whose assignments are below full points: they may no longer be earned (a grade
         # lowered here, or by the stricter check of the model).
         machine = set(logic.latest_works().filter(block__lesson__course=course, graded_by=None,
                                                   status=CourseWork.GRADED)
                       .values_list('enrollment_id', flat=True).distinct())
         holders = CourseEnrollment.objects.filter(course=course).filter(
-            Q(completed_at__isnull=False) | Q(certificate_code__isnull=False)).filter(
-            Q(id__in=machine) | Q(id__in=affected))
+            Q(completed_at__isnull=False) | Q(certificate_code__isnull=False))
+        if course.kind:
+            holders = holders.filter(Q(id__in=machine) | Q(id__in=affected))
         for enrollment in CourseEnrollment.objects.filter(id__in=affected).select_related('course', 'profile'):
             logic.refresh(enrollment)
         for enrollment in holders.select_related('course', 'profile'):
@@ -159,6 +167,9 @@ class Command(BaseCommand):
                             counts['halved'] += 1
                         if level != was:
                             affected.add(enrollments[user_id])
+                        if level < was:
+                            counts['raised'] += 1
+                            self.given_back.add(enrollments[user_id])
                 earlier.append((sub_id, user_id, solution_checks.shingles(code)))
         return affected
 
@@ -171,7 +182,7 @@ class Command(BaseCommand):
         lessons, blocks = logic.ordered_lessons(course), logic.blocks_by_lesson(course)
         activity = logic.load_activity(enrollments, blocks)
         book = gradebook.config(course)
-        scores, marks = [], Counter()
+        scores, marks, below = [], Counter(), 0
         for enrollment in enrollments:
             active = activity.attempts.get(enrollment.id) or activity.works.get(enrollment.id) or \
                 any(key[0] == enrollment.profile_id for key in activity.ratios)
@@ -181,16 +192,19 @@ class Command(BaseCommand):
             if progress.score_percent is None:
                 continue
             scores.append(progress.score_percent)
+            below += not course.kind and progress.score_percent < course.pass_percent
             marks[str(gradebook.mark_of(progress.score_percent, book))] += 1
         return {'learners': len(scores), 'average': round(sum(scores) / len(scores), 1) if scores else None,
                 'marks': dict(sorted(marks.items(), reverse=True)),
-                'certificates': sum(1 for e in enrollments if e.certificate_code)}
+                'certificates': sum(1 for e in enrollments if e.certificate_code),
+                'below_pass': below, 'pass_percent': 0 if course.kind else course.pass_percent}
 
     @staticmethod
     def line(stats):
         if not stats:
             return '-'
-        return 'learners %(learners)s, average %(average)s%%, marks %(marks)s, certificates %(certificates)s' % stats
+        return ('learners %(learners)s, average %(average)s%%, marks %(marks)s, certificates %(certificates)s, '
+                'below %(pass_percent)s%%: %(below_pass)s' % stats)
 
     @staticmethod
     def previous(timeline, date, problem_id):

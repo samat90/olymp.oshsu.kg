@@ -303,7 +303,8 @@ def assess(work, probability, answer, cfg=None, task_text=None, history=None):
     history = history or History()
     gap = gap_seconds(work, history) if need else None
     typed_long_enough = spent is not None and 'paste' not in why and spent / 1000 >= need
-    if need and gap is not None and gap < need and not typed_long_enough:
+    # Without the page's numbers (old works) the answer may have been written long before it was handed in.
+    if need and gap is not None and gap < need and spent is not None and not typed_long_enough:
         why.append('rush')
     if task_text is None:
         task_text = work.block.text or ''

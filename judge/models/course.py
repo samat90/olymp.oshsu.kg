@@ -90,7 +90,7 @@ class Course(models.Model):
     is_hidden = models.BooleanField(verbose_name=_('hidden by admin'), default=False)
     is_deleted = models.BooleanField(verbose_name=_('deleted by the author'), default=False)
     sequential = models.BooleanField(verbose_name=_('lessons open one after another'), default=False)
-    pass_percent = models.PositiveSmallIntegerField(verbose_name=_('pass mark, %'), default=0,
+    pass_percent = models.PositiveSmallIntegerField(verbose_name=_('pass mark, %'), default=60,
                                                     validators=[MaxValueValidator(100)])
     certificate = models.BooleanField(verbose_name=_('certificate'), default=True)
     reviews_on = models.BooleanField(verbose_name=_('reviews'), default=True)

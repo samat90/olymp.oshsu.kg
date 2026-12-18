@@ -130,8 +130,13 @@ def save_grading(request, course):
     if course.ai_check and course_grader.is_available():
         course.auto_mode = False
     course.grading = merge_grading(course, kind, changes)
+    # The pass mark of a regular course is 60%; a subject passes by its marks.
+    if kind and not course.kind and course.pass_percent == 60:
+        course.pass_percent = 0
+    elif course.kind and not kind and course.pass_percent == 0:
+        course.pass_percent = 60
     course.kind = kind
-    course.save(update_fields=['kind', 'grading', 'ai_check', 'auto_mode', 'updated'])
+    course.save(update_fields=['kind', 'grading', 'ai_check', 'auto_mode', 'pass_percent', 'updated'])
     if course.auto_mode and not was_auto:
         logic.autograde_pending(course)
 
@@ -139,7 +144,7 @@ def save_grading(request, course):
 def save_certificate(request, course):
     post = request.POST
     course.certificate = checked(request, 'certificate')
-    course.pass_percent = number(post.get('pass_percent'), 0, 100, 0)
+    course.pass_percent = number(post.get('pass_percent'), 0, 100, 0 if course.kind else 60)
     course.grading = merge_grading(course, course.kind, {key: post.get(key, '') for key in CERTIFICATE_KEYS})
     course.save(update_fields=['certificate', 'pass_percent', 'grading', 'updated'])
 
