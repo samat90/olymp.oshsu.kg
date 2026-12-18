@@ -112,6 +112,7 @@ log "Ready-made courses (adds only the missing ones)"
 log "Course works and solutions by the copy checks (first time only)"
 "$PY" manage.py course_recheck --once || log "Course works were not rechecked (see above); the site is not affected."
 "$PY" manage.py course_give_back --once || log "Points of old course work were not given back (see above); the site is not affected."
+"$PY" manage.py course_restore_old --once || log "Old course results were not given back (see above); the site is not affected."
 
 log "Ready-made card decks (adds only the missing ones)"
 "$PY" manage.py load_decks || log "Card decks were not added (see above); the site is not affected."

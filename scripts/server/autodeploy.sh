@@ -325,9 +325,6 @@ if [ "$new" = "$current" ]; then
     # the tests are generated on the judge machine).
     # Files of the judge machine (executors, its systemd units) that waited for a quiet moment.
     bash "$APP/scripts/server/sync_judge.sh" 2>&1 | grep -v "no SSH access" || true
-    # Course works counted with full points before the automatic check: graded by the current rules, a few at a
-    # time, until none is left (then the command returns at once).
-    (cd "$APP" && timeout 600 venv/bin/python manage.py recheck_old_works --limit 40 --seconds 240) || true
     # Every problemsets/monthly* folder (the problems of the monthly olympiads) is added by default.
     monthly_sets=$(cd "$APP/problemsets" 2>/dev/null && find . -maxdepth 1 -type d -name 'monthly*' | sed 's|^\./||' | sort | tr '\n' ' ')
     sets=${OLYMP_PROBLEMSETS:-olymp2026 train2026 fun2026 hard2026 graph2026 $monthly_sets}

@@ -5,7 +5,7 @@ whatever it said. Such works, never graded by a teacher, are sent to the model (
 course results, certificates and achievements are then counted again from the real grades.
 
 Safe to run again and again: a checked work no longer matches, and one the model could not check stays as it was
-for the next run. scripts/server/autodeploy.sh runs it in the quiet time between deploys until nothing is left.
+for the next run. It is no longer run by itself: old works keep the grades they had (judge/utils/course_restore.py).
 What was done so far is kept in MiscConfig 'old_works_recheck'.
 """
 import json
@@ -55,6 +55,10 @@ class Command(BaseCommand):
         parser.add_argument('--seconds', type=int, default=240, help='no new checks start after this time')
 
     def handle(self, *args, **options):
+        # Old works keep the grades they had (18.12.2026, judge/utils/course_restore.py).
+        if MiscConfig.objects.filter(key='course_restore_old').exists():
+            self.stdout.write('Old works keep their grades.')
+            return
         left = course_grader.unchecked_old_works()
         if not left.exists():
             return

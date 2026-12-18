@@ -409,6 +409,8 @@ def refresh(enrollment, progress=None):
     if progress.restored and enrollment.completed_at is None:
         judged = build_progress(enrollment, progress.lessons, progress.blocks, restored=False)
         progress.finished = progress.finished and judged.finished
+    if enrollment.certificate_withheld and enrollment.completed_at is None:
+        progress.finished = False
     if progress.finished and enrollment.completed_at is None and enrollment.course.kind:
         # A subject with marks is not finished while the final mark is below the one the teacher set.
         from judge.utils import gradebook
@@ -426,7 +428,7 @@ def refresh(enrollment, progress=None):
         elif not done_now and mark.completed_at is not None:
             CourseProgress.objects.filter(id=mark.id).update(completed_at=None)
     done = []
-    if enrollment.completed_at is None and enrollment.course.kind:
+    if enrollment.completed_at is None and enrollment.course.kind and not enrollment.certificate_withheld:
         from judge.utils import gradebook
         cfg = gradebook.config(enrollment.course)
         if cfg['by_period']:

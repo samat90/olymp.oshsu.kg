@@ -317,6 +317,9 @@ class CourseEnrollment(models.Model):
     certificate_result = models.JSONField(verbose_name=_('marks on the certificate'), null=True, blank=True)
     # Certificates taken back after the grades of copied work were lowered (judge/utils/course_revoke.py).
     revoked_certificates = models.JSONField(verbose_name=_('revoked certificates'), default=list, blank=True)
+    # Points of old work were given back after the recount of 18.12.2026 (judge/utils/course_restore.py), the
+    # certificate taken back that day is not: the course is not finished and no certificate is issued while set.
+    certificate_withheld = models.BooleanField(verbose_name=_('certificate withheld'), default=False)
     last_lesson = models.ForeignKey(CourseLesson, verbose_name=_('last lesson'), null=True, blank=True,
                                     on_delete=SET_NULL, related_name='+')
 
