@@ -369,9 +369,19 @@ def instructor_name(course):
     return course.instructor_name.strip() or full_name(course.author.user) or course.author.user.username
 
 
+def has_full_name(user):
+    """Surname and name both filled in the profile: only then they go on a certificate."""
+    surname, name, _patronymic = split_name(user)
+    return bool(surname and name)
+
+
 def holder_name(enrollment):
-    """The name on the certificate: the fixed one, or the profile's until it is fixed."""
-    return enrollment.certificate_name or full_name(enrollment.profile.user)
+    """The name on the certificate: the fixed one, or the profile's until it is fixed ('' while the profile has
+    no surname and name: the owner fills them in before the certificate is shown)."""
+    if enrollment.certificate_name:
+        return enrollment.certificate_name
+    user = enrollment.profile.user
+    return full_name(user) if has_full_name(user) else ''
 
 
 def certificate_date(enrollment):

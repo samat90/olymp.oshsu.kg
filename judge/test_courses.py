@@ -863,8 +863,8 @@ class AutoModeTests(CourseBase):
 
 
 class CertificateTests(CourseBase):
-    def finished(self):
-        course = make_course(self.teacher, title='Сертифицируемый курс')
+    def finished(self, title='Сертифицируемый курс'):
+        course = make_course(self.teacher, title=title)
         add_lesson(course, mark_required=False)
         enrollment = self.enroll(course)
         self.login(self.student).get(reverse('course_lesson', args=[course.key, course.lessons.get().id]))
@@ -924,6 +924,21 @@ class CertificateTests(CourseBase):
         # Nobody else gets a PDF with a login instead of a name, and nobody else sees the form.
         self.assertEqual(Client().get(reverse('course_certificate_pdf', args=[code])).status_code, 404)
         self.assertNotContains(Client().get(reverse('course_certificate', args=[code])), 'name="surname"')
+
+    def test_name_only_half_filled_asks_for_the_rest(self):
+        self.student.first_name, self.student.last_name = 'Пётр', ''
+        self.student.save()
+        enrollment = self.finished()
+        self.assertEqual(enrollment.certificate_name, '')
+        code = enrollment.certificate_code
+        page = self.login(self.student).get(reverse('course_certificate', args=[code]))
+        self.assertContains(page, 'name="surname"')
+        self.assertContains(page, 'value="Пётр"')
+        self.assertEqual(Client().get(reverse('course_certificate_pdf', args=[code])).status_code, 404)
+        self.student.last_name = 'Иванов'
+        self.student.save()
+        later = self.finished(title='Второй')
+        self.assertEqual(later.certificate_name, 'Иванов Пётр')
 
     def test_saving_the_name(self):
         enrollment = self.finished()
