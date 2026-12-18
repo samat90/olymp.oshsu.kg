@@ -159,7 +159,7 @@ ssh admin@10.10.8.226 'sudo bash /var/www/olymp.oshsu.kg/scripts/server/status.s
 ### Ежедневная копия
 
 `/usr/local/bin/olymp-backup.sh` (в git: `server-config/web/usr/local/bin/olymp-backup.sh`, ставится обычным
-выкатом), cron `/etc/cron.d/olymp-backup` в 03:30 UTC (09:30 по Бишкеку), лог `/var/log/olymp-backup.log`.
+выкатом), cron `/etc/cron.d/olymp-backup` каждую ночь в 21:00 UTC (03:00 по Бишкеку), лог `/var/log/olymp-backup.log`.
 Копия лежит в `/var/backups/olymp/daily`:
 
 | Файл | Что внутри | Проверка до удаления прежней копии |
@@ -168,6 +168,7 @@ ssh admin@10.10.8.226 'sudo bash /var/www/olymp.oshsu.kg/scripts/server/status.s
 | `problems-ГГГГММДД-ЧЧММ.tgz` | `problems/` (тесты задач) | архив читается целиком, файлов не меньше, чем в папке, папка не пустая |
 | `media-ГГГГММДД-ЧЧММ.tgz` | `media/` (загруженные через сайт файлы: аватары, картинки викторин, курсов и редактора, работы учеников) | как для задач; пока файлов нет и прежней копии нет, это не ошибка |
 | `redis-ГГГГММДД-ЧЧММ.rdb` | Redis (статистика посещений есть только там) | `redis-cli save` ответил OK, `redis-check-rdb` |
+| `settings-ГГГГММДД-ЧЧММ.tgz` | `dmoj/local_settings.py` и `dmoj/site_secrets.json` (секретов нет в git) | архив читается |
 
 Новая копия пишется в файл `*.part` и получает своё имя только после проверки; прежняя копия того же вида
 удаляется, когда новая записана на диск (`sync`). Если копия не создалась или не прошла проверку, прежняя
@@ -193,11 +194,12 @@ ssh admin@10.10.8.226 'sudo bash /var/www/olymp.oshsu.kg/scripts/server/status.s
 
 ### Копия перед выкатом
 
-`scripts/deploy.sh` перед каждым выкатом пишет в `/var/backups/olymp/deploy/<дата-время>` дамп базы и архив кода
-(с `local_settings.py`). Когда сайт после выката отвечает, `scripts/server/prune_deploy_backups.sh` проверяет новую
-копию и только потом удаляет более старые папки с именем вида `ГГГГММДД-ЧЧММСС`. Если новый дамп базы меньше
-половины прежнего, прежняя копия тоже остаётся. Если выкат не удался или копия не
-прошла проверку, не удаляется ничего.
+`scripts/deploy.sh` перед каждым выкатом пишет в `/var/backups/olymp/deploy/<дата-время>` дамп базы и архив кода.
+Если выкат не удался, по ней откатывается код. Когда сайт после выката отвечает, `scripts/server/tidy_backups.sh`
+удаляет её и всё остальное в `/var/backups/olymp`, кроме `daily/`, а на судье — копии заменённых файлов
+(`judge-backup`, `olymp-runner/backup`, `olymp-backups`). На сервере остаётся один комплект — ежедневный. Если в
+`daily/` ещё нет дампа базы, копия выката остаётся. Что удалено и что осталось — в админке, «MiscConfig»,
+ключ `server_backups`.
 
 ### Восстановление
 

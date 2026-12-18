@@ -139,41 +139,76 @@ def is_replaced(work):
     return CourseWork.objects.filter(enrollment=work.enrollment, block=work.block, id__gt=work.id).exists()
 
 
+def evaluate(work):
+    """Asks the model about a work: the fields to store, or None when it cannot be checked now."""
+    if work.file and not file_text(work).strip():
+        return None   # the answer may be in a file the model cannot read
+    answer = answer_text(work)
+    if not answer:
+        return None
+    try:
+        percent, suspicion = quiz_ai.ask(build_prompt(work, answer), time.monotonic() + REQUEST_SECONDS,
+                                         system=SYSTEM, parse=parse)
+    except quiz_ai.AIError:
+        logger.warning('work %s was not checked', work.id, exc_info=True)
+        return None
+    maximum = logic.block_max(work.block)
+    grade = round(percent * maximum / 100, 1)
+    level = ai_suspicion.level_of(suspicion, work.signals, ai_suspicion.text_length(answer))
+    lower = ai_suspicion.capped(grade, maximum, level)
+    status = CourseWork.PENDING if ai_suspicion.needs_teacher(level) else CourseWork.GRADED
+    return {'status': status, 'grade': lower, 'comment': '', 'checked_by_ai': True,
+            'graded_at': timezone.now() if status == CourseWork.GRADED else None, 'ai_probability': suspicion,
+            'ai_original_grade': grade if lower < grade else None, 'ai_level': level}
+
+
 def check(work_id):
     """Grades a waiting work; returns True when a grade was stored."""
     work = CourseWork.objects.select_related('block__lesson__course', 'enrollment__course').filter(
         id=work_id, status=CourseWork.PENDING).first()
     if work is None or not is_available() or is_replaced(work):
         return False
-    if work.file and not file_text(work).strip():
-        return False   # the answer may be in a file the model cannot read
-    answer = answer_text(work)
-    if not answer:
-        return False
-    try:
-        percent, suspicion = quiz_ai.ask(build_prompt(work, answer), time.monotonic() + REQUEST_SECONDS,
-                                         system=SYSTEM, parse=parse)
-    except quiz_ai.AIError:
-        logger.warning('work %s was not checked', work_id, exc_info=True)
-        return False
-    maximum = logic.block_max(work.block)
-    grade = round(percent * maximum / 100, 1)
-    level = ai_suspicion.level_of(suspicion, work.signals, ai_suspicion.text_length(answer))
-    lower = ai_suspicion.capped(grade, maximum, level)
-    original = grade if lower < grade else None
-    status = CourseWork.PENDING if ai_suspicion.needs_teacher(level) else CourseWork.GRADED
+    fields = evaluate(work)
     # Only while it still waits: a teacher may have graded it, or the learner sent a newer version.
-    if is_replaced(work):
+    if fields is None or is_replaced(work):
         return False
-    stored = CourseWork.objects.filter(id=work.id, status=CourseWork.PENDING).update(
-        status=status, grade=lower, comment='', checked_by_ai=True,
-        graded_at=timezone.now() if status == CourseWork.GRADED else None,
-        ai_probability=suspicion, ai_original_grade=original, ai_level=level)
-    if status == CourseWork.PENDING:
+    stored = CourseWork.objects.filter(id=work.id, status=CourseWork.PENDING).update(**fields)
+    if fields['status'] == CourseWork.PENDING:
         return False
     if stored:
         logic.refresh(work.enrollment)
     return bool(stored)
+
+
+def unchecked_old_works():
+    """Works counted with full points when they were handed in, before the model checked them: the newest
+    version of an answer typed on the page that neither the model nor a teacher has graded. Files the teacher
+    checks himself, and a course where the teacher turned the model off keeps counting by itself."""
+    return logic.latest_works().filter(status=CourseWork.GRADED, checked_by_ai=False, graded_by=None, file='',
+                                       block__lesson__course__ai_check=True)
+
+
+def recheck(work_id):
+    """Grades such a work by the current rules. Returns the new fields, or None when it was not checked (it stays
+    as it was and is tried again by the next run)."""
+    work = unchecked_old_works().select_related('block__lesson__course', 'enrollment__course') \
+        .filter(id=work_id).first()
+    if work is None or not is_available():
+        return None
+    if not answer_text(work):
+        # Nothing was written at all: zero, the model has nothing to read.
+        fields = {'status': CourseWork.GRADED, 'grade': 0.0, 'comment': '', 'checked_by_ai': True,
+                  'graded_at': timezone.now(), 'ai_probability': None, 'ai_original_grade': None, 'ai_level': 0}
+    else:
+        fields = evaluate(work)
+    if fields is None or is_replaced(work):
+        return None
+    stored = CourseWork.objects.filter(id=work.id, status=CourseWork.GRADED, checked_by_ai=False, graded_by=None) \
+        .update(**fields)
+    if not stored:
+        return None
+    fields['old_grade'] = work.grade
+    return fields
 
 
 def _run(work_id):

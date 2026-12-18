@@ -4,8 +4,8 @@
 #   scripts/deploy.sh [ref]          # default ref: main
 #
 # Called by the git hook in /home/admin/olymp.git (see docs/DEPLOY-2026-10.md),
-# or by hand. Every run first makes a backup; scripts/rollback.sh restores it. After a successful deploy
-# only the newest backup is kept.
+# or by hand. Every run first makes a backup; scripts/rollback.sh restores it when the deploy fails. After a
+# successful deploy it is removed (scripts/server/tidy_backups.sh): the one backup on the server is the daily set.
 set -euo pipefail
 
 APP=${OLYMP_APP:-/var/www/olymp.oshsu.kg}
@@ -143,12 +143,12 @@ for i in $(seq 1 30); do
         # What the old workers counted until the restart, and the statistics of the Redis backups (once).
         "$PY" manage.py visit_stats_rescue --move || log "The latest visits were not moved (see above)."
         bash scripts/server/restore_visit_stats.sh || log "The earlier visit statistics were not restored (see above)."
-        # Older deploy backups go only now, when the site works and the new backup passes its check.
-        bash scripts/server/prune_deploy_backups.sh "$BACKUP_ROOT" "$BACKUP" || log "The older deploy backups were kept (see above)."
         # Server settings kept in git (systemd units, cron, logrotate, nginx): installed when they changed.
         bash scripts/server/sync_system.sh || log "Some server settings were not updated (see above); the site is not affected."
         bash scripts/server/sync_runner.sh || log "The code runner on the judge was not updated (see above)."
         bash scripts/server/sync_judge.sh || log "The judge machine was not updated (see above); grading goes on with the old files."
+        # The site works on the new code: the backup of this deploy and every other copy go, the daily set stays.
+        bash scripts/server/tidy_backups.sh || log "The extra backups were kept (see above)."
         # New problem sets are added by scripts/server/autodeploy.sh in the quiet runs after the deploy,
         # so a long test generation never holds back the next update.
         "$PY" manage.py security_report || true

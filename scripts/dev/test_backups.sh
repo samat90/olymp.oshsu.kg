@@ -1,6 +1,7 @@
 #!/bin/bash
 # Tests of the backup rotation: the daily backup (server-config/web/usr/local/bin/olymp-backup.sh) and
-# the deploy backups (scripts/server/prune_deploy_backups.sh). Everything happens in a temporary folder;
+# the deploy backups (scripts/server/prune_deploy_backups.sh) and the removal of every copy but the daily set
+# after a deploy (scripts/server/tidy_backups.sh). Everything happens in a temporary folder;
 # pg_dump, pg_restore, redis-cli and sudo are replaced by stubs. Needs GNU tools (Linux, as on the server).
 #
 #   bash scripts/dev/test_backups.sh
@@ -9,6 +10,7 @@ set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 DAILY=$ROOT/server-config/web/usr/local/bin/olymp-backup.sh
 PRUNE=$ROOT/scripts/server/prune_deploy_backups.sh
+TIDY=$ROOT/scripts/server/tidy_backups.sh
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/bin"
@@ -306,6 +308,62 @@ deploy_fresh
 check "exit status 0" bash "$PRUNE" "$B" "$B/20261103-100000"
 check_is "folders" "$(dirs)" "20261026-predeploy 20261102-100000 20261103-100000 20261104-100000-manual 20261105-100000 "
 check "dry run with the same rule" env OLYMP_PRUNE_DRY_RUN=1 bash "$PRUNE" "$B" "$B/20261103-100000"
+
+echo "daily: the site's secrets are copied, the older copy goes"
+fresh
+mkdir -p "$W/app/dmoj"
+echo "SECRET_KEY = 'x'" > "$W/app/dmoj/local_settings.py"
+echo old > "$D/settings-20261103-0330.tgz"
+check "exit status 0" run_daily 20261104-0330
+check_is "one settings copy" "$(find "$D" -name 'settings-*' -printf '%f\n')" "settings-20261104-0330.tgz"
+check "it holds local_settings.py" bash -c "tar -tzf '$D/settings-20261104-0330.tgz' | grep -qx dmoj/local_settings.py"
+
+echo "daily: the night schedule is 03:00 in Bishkek (21:00 UTC)"
+check "cron line" grep -qx '0 21 \* \* \* root /usr/local/bin/olymp-backup.sh >> /var/log/olymp-backup.log 2>&1' \
+    "$ROOT/server-config/web/etc/cron.d/olymp-backup"
+
+tidy_fresh() { # backup root with the daily set, deploy backups, settings copies and a copy made by hand
+    rm -rf "$W/olymp"
+    R=$W/olymp
+    mkdir -p "$R/daily" "$R/deploy/20261103-100000" "$R/deploy/20261104-100000" "$R/system/20261104-100001/etc" \
+        "$R/20261126-premaint"
+    { printf 'PGDMP'; head -c 5000 /dev/zero; } > "$R/daily/db-20261104-0330.dump"
+    echo set > "$R/daily/problems-20261104-0330.tgz"
+    head -c 30000 /dev/zero > "$R/deploy/20261103-100000/database.dump"
+    head -c 30000 /dev/zero > "$R/deploy/20261104-100000/database.dump"
+    echo old > "$R/system/20261104-100001/etc/x"
+    echo keep > "$R/20261126-premaint/database.dump"
+}
+run_tidy() {
+    OLYMP_BACKUP_ROOT=$R OLYMP_TIDY_SUDO='' OLYMP_JUDGE='' OLYMP_PY=/nonexistent "$@" bash "$TIDY" > "$W/log" 2>&1
+}
+left() { find "$R" -mindepth 1 -maxdepth 2 -printf '%P\n' | sort | tr '\n' ' '; }
+
+echo "tidy: only the daily set stays"
+tidy_fresh
+check "exit status 0" run_tidy
+check_is "left" "$(left)" "daily daily/db-20261104-0330.dump daily/problems-20261104-0330.tgz "
+check "freed size in the log" grep -q 'freed [1-9][0-9]* KB here' "$W/log"
+
+echo "tidy: dry run removes nothing"
+tidy_fresh
+before=$(left)
+check "exit status 0" run_tidy env OLYMP_TIDY_DRY_RUN=1
+check_is "left" "$(left)" "$before"
+check "would remove in the log" grep -q 'would remove .*/deploy' "$W/log"
+
+echo "tidy: without a daily database dump the newest deploy backup stays"
+tidy_fresh
+rm -f "$R/daily/db-20261104-0330.dump"
+check "exit status 0" run_tidy
+check_is "left" "$(left)" "daily daily/problems-20261104-0330.tgz deploy deploy/20261104-100000 "
+
+echo "tidy: no daily folder removes nothing"
+tidy_fresh
+rm -rf "$R/daily"
+before=$(left)
+run_tidy; check_is "exit status" "$?" 1
+check_is "left" "$(left)" "$before"
 
 echo
 if [ "$failures" = 0 ]; then echo "All backup tests passed."; else echo "$failures check(s) failed."; exit 1; fi

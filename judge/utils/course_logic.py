@@ -285,7 +285,10 @@ def is_valid_certificate_code(code):
 
 
 def last_certificate_number():
-    top = 0
+    # Numbers of certificates taken back (judge.utils.attempt_reset) are not given out again.
+    from judge.models import MiscConfig
+    stored = MiscConfig.objects.filter(key='course_certificate_top').values_list('value', flat=True).first()
+    top = int(stored) if stored and stored.isdigit() else 0
     codes = CourseEnrollment.objects.filter(certificate_code__startswith='OL')
     for code in codes.values_list('certificate_code', flat=True):
         match = CERT_RE.match(code)

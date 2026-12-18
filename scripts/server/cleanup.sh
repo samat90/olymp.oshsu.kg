@@ -84,7 +84,7 @@ if [ "$ROLE" = web ]; then
         OLYMP_PRUNE_DRY_RUN=$((1 - APPLY)) bash "$(dirname "$0")/prune_deploy_backups.sh" \
             /var/backups/olymp/deploy "$newest" 2>&1 | sed 's/^/  /'
     fi
-    say "  kept as is: /var/backups/olymp/daily ($(human "$(size_kb /var/backups/olymp/daily)")), /var/backups/olymp/20261021-preolymp, /var/backups/olymp/20261126-premaint, /var/backups/olymp/system"
+    say "  kept as is: /var/backups/olymp/daily ($(human "$(size_kb /var/backups/olymp/daily)")); every other copy goes after each deploy (tidy_backups.sh)"
 
     say "== Git repository of the deploy"
     mapfile -t tmp_packs < <(collect /home/admin/olymp.git/objects -name 'tmp_*' -mmin +120)

@@ -1,6 +1,7 @@
 #!/bin/bash
-# Daily backup of olymp.oshsu.kg: the database, the problem data, the files uploaded through the site (media/)
-# and Redis (visit statistics live only there).
+# Daily backup of olymp.oshsu.kg, every night at 03:00 in Bishkek: the database, the problem data, the files
+# uploaded through the site (media/), Redis (visit statistics live only there) and the site's secrets that are
+# not in git (dmoj/local_settings.py, dmoj/site_secrets.json).
 # Only the latest good copy of each kind stays on the server (Samat's rule, 17.12.2026: one backup, made every
 # day, the old one removed). OLYMP_KEEP_DB=N keeps the newest N database dumps instead of one.
 #
@@ -8,8 +9,8 @@
 # only when it is on the disk are the older copies of that kind removed. When a new copy has lost much of
 # its content (see "shrunk" below), the last good one stays beside it. When making or checking a copy
 # fails, the older one stays, the log gets an "ERROR:" line and the script exits with 1. Only files named exactly
-# db-YYYYMMDD-HHMM.dump, problems-YYYYMMDD-HHMM.tgz, media-YYYYMMDD-HHMM.tgz and redis-YYYYMMDD-HHMM.rdb
-# are ever removed; copies
+# db-YYYYMMDD-HHMM.dump, problems-YYYYMMDD-HHMM.tgz, media-YYYYMMDD-HHMM.tgz, redis-YYYYMMDD-HHMM.rdb and
+# settings-YYYYMMDD-HHMM.tgz are ever removed; copies
 # made by hand live in other folders or under other names.
 #
 # Nothing here repeats what is in git or can be rebuilt (code, static files, packages, caches): the copy is
@@ -203,18 +204,38 @@ backup_redis() {
     prune redis rdb "$new"
 }
 
+# backup_settings: the secrets of the site, which are in no other copy since deploy backups are removed.
+backup_settings() {
+    local new=$D/settings-$T.tgz part=$D/settings-$T.tgz.part files=() f
+    for f in dmoj/local_settings.py dmoj/site_secrets.json; do
+        [ -f "$APP/$f" ] && files+=("$f")
+    done
+    if [ ${#files[@]} = 0 ]; then
+        log "settings: no dmoj/local_settings.py in $APP, nothing to copy"; return
+    fi
+    if ! tar -czf "$part" -C "$APP" "${files[@]}" || ! tar -tzf "$part" > /dev/null; then
+        rm -f "$part"; error "settings: the archive failed, the older copy is kept"; return
+    fi
+    if ! mv -f "$part" "$new" || ! on_disk; then
+        rm -f "$part"; error "settings: could not save ${new##*/}, the older copy is kept"; return
+    fi
+    log "settings: ${new##*/}, ${#files[@]} file(s), checked"
+    prune settings tgz "$new"
+}
+
 mkdir -p "$D" || exit 1
 if command -v flock > /dev/null; then
     exec 9< "$D"
     flock -n 9 || { log "another backup is running"; exit 1; }
 fi
-rm -f -- "$D"/db-*.dump.part "$D"/{problems,media}-*.tgz.part{,.link} "$D"/redis-*.rdb.part   # interrupted runs
+rm -f -- "$D"/db-*.dump.part "$D"/{problems,media}-*.tgz.part{,.link} "$D"/redis-*.rdb.part "$D"/settings-*.tgz.part   # interrupted runs
 
 # Independent of each other: a problem with one kind does not stop the others.
 backup_database
 backup_folder problems
 backup_folder media may-be-empty
 backup_redis
+backup_settings
 
 if [ "$status" = 0 ]; then log "done"; else log "finished with errors"; fi
 exit "$status"
