@@ -113,7 +113,7 @@
                                 <div class="co-q{% if review %}{% if t.last.results[q.id] %} co-right{% else %} co-wrong{% endif %}{% endif %}" id="question-{{ q.id }}">
                                     <div class="co-q-text">{{ loop.index }}. {{ q.text|markdown('comment', MATH_ENGINE, strip_paragraphs=True) }}</div>
                                     {% if q.type == 'single' or q.type == 'multi' %}
-                                        {% for o in q.options.all() %}
+                                        {% for o in q.shown_options %}
                                             {% set given = t.last.answers.get(q.id|string) if t.last else none %}
                                             {% set chosen = (given == o.id) if q.type == 'single' else (given is not none and o.id in given) %}
                                             <label class="co-opt{% if reveal and o.is_correct %} co-key{% endif %}">

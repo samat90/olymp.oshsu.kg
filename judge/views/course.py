@@ -300,7 +300,7 @@ def learn(request, key):
 
 def test_context(request, block, rules, state, enrollment, last_attempt_id):
     """Questions without answers for the form, plus the review of the last attempt."""
-    questions = logic.test_questions(block, rules['shuffle'])
+    questions = logic.test_questions(block, rules['shuffle'], enrollment.id if enrollment else 0)
     limit = rules['attempts']
     info = {'questions': questions, 'limit': limit, 'used': state.attempts if state else 0, 'last': None,
             'show': rules['show_answers'], 'pass_percent': rules['pass_percent'], 'wait': 0}

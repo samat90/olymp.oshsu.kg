@@ -35,7 +35,7 @@
 {% block body %}
 {% set labels = {
     'attempts': _('Число попыток'), 'pause': _('Перерыв между попытками, мин'), 'pass_percent': _('Проходной балл теста, из 100'),
-    'shuffle': _('Перемешивать вопросы'), 'show_answers': _('Показывать верные ответы'), 'late': _('Принимать работы после срока')} %}
+    'shuffle': _('Перемешивать вопросы и варианты'), 'show_answers': _('Показывать верные ответы'), 'late': _('Принимать работы после срока')} %}
 <div class="co">
     <a class="co-back" href="{{ url('course_edit', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
     <h1 class="co-h1" style="margin-bottom:14px">{{ _('Настройки курса') }}</h1>

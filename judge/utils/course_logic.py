@@ -475,9 +475,16 @@ def grade_test(block, answers):
     return score, total, results
 
 
-def test_questions(block, shuffle=False):
+def test_questions(block, shuffle=False, seed=0):
+    """The questions of a test; `shown_options` is the order of a question's options on the page. With the
+    shuffle rule the questions and the options go in an order of their own for every learner (`seed`), the same on
+    every visit; the answers keep pointing at option ids."""
+    from judge.utils.option_order import shuffled
     questions = list(block.questions.all().prefetch_related('options'))
+    for question in questions:
+        question.shown_options = list(question.options.all())
+        if shuffle:
+            question.shown_options = shuffled(question.shown_options, '%s:%d' % (seed, question.id))
     if shuffle:
-        import random
-        random.shuffle(questions)
+        questions = shuffled(questions, '%s:%d' % (seed, block.id))
     return questions

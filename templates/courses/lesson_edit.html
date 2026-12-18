@@ -88,7 +88,7 @@
                         <div class="co-field"><label>{{ _('Число попыток') }}</label><input class="co-input" type="number" min="0" max="100" name="attempts" value="{{ cfg.own.get('attempts', '') }}" placeholder="{{ above.attempts or _('без ограничений') }}"></div>
                         <div class="co-field"><label>{{ _('Перерыв между попытками, мин') }}</label><input class="co-input" type="number" min="0" max="10080" name="pause" value="{{ cfg.own.get('pause', '') }}" placeholder="{{ above.pause or _('без перерыва') }}"></div>
                         <div class="co-field"><label>{{ _('Проходной балл теста, из 100') }}</label><input class="co-input" type="number" min="0" max="100" name="pass_percent" value="{{ cfg.own.get('pass_percent', '') }}" placeholder="{{ above.pass_percent or _('любой') }}"></div>
-                        {% for key, label in (('shuffle', _('Перемешивать вопросы')), ('show_answers', _('Показывать верные ответы'))) %}
+                        {% for key, label in (('shuffle', _('Перемешивать вопросы и варианты')), ('show_answers', _('Показывать верные ответы'))) %}
                             <div class="co-field"><label>{{ label }}</label><select class="co-select" name="{{ key }}">
                                 <option value="">{{ _('Как в уроке') }}: {% if above[key] %}{{ _('Да') }}{% else %}{{ _('Нет') }}{% endif %}</option>
                                 <option value="1" {% if cfg.own.get(key) == 1 %}selected{% endif %}>{{ _('Да') }}</option>

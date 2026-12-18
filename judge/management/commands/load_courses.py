@@ -25,6 +25,7 @@ from judge.models import Course, CourseBlock, CourseLesson, CourseModule, Course
     Problem, Profile
 from judge.models.course import youtube_id
 from judge.utils.course_logic import full_name
+from judge.utils.option_order import block_orders
 
 DEFAULT_DIR = os.path.join(settings.BASE_DIR, 'scripts', 'content', 'courses')
 FILES_DIR = os.path.join(settings.BASE_DIR, 'scripts', 'content')   # sources of file blocks: textbooks/...
@@ -91,6 +92,28 @@ def question_text(q, lang='python'):
     if q.get('code'):
         return '%s\n\n```%s\n%s\n```' % (q['text'], lang, q['code'].rstrip('\n'))
     return q['text']
+
+
+def test_orders(specs, lang):
+    """New option orders for the questions of one test (see judge.utils.option_order)."""
+    items = []
+    for q in specs:
+        answers = q['answer'] if isinstance(q['answer'], list) else [q['answer']]
+        items.append((q.get('type', CourseQuestion.SINGLE), question_text(q, lang), [str(t) for t in q['options']],
+                      set(answers)))
+    return block_orders(items)
+
+
+def option_rows(q, order):
+    """(order, text, correct) of the options. Choices go in the test's mixed order, so the right one is not always
+    first in the file's order; accepted answers of number and text questions keep their order."""
+    kind = q.get('type', CourseQuestion.SINGLE)
+    answers = q['answer'] if isinstance(q['answer'], list) else [q['answer']]
+    rows = [(str(t), kind in (CourseQuestion.NUMBER, CourseQuestion.TEXT) or i in answers)
+            for i, t in enumerate(q['options'])]
+    if order:
+        rows = [rows[i] for i in order]
+    return [(n, t, correct) for n, (t, correct) in enumerate(rows)]
 
 
 def validate(meta, modules):
@@ -226,23 +249,20 @@ class Command(BaseCommand):
             block.file.name = stored_file(spec['path'])
         block.save()
         if kind == 'test':
+            orders = test_orders(spec['questions'], lang)
             for qi, q in enumerate(spec['questions']):
-                self.add_question(block, qi, q, lang)
+                self.add_question(block, qi, q, lang, orders[qi])
 
-    def add_question(self, block, order, q, lang):
+    def add_question(self, block, order, q, lang, option_order):
         kind = q.get('type', CourseQuestion.SINGLE)
         question = CourseQuestion.objects.create(
             block=block, order=order, type=kind, text=question_text(q, lang), explanation=q.get('expl', ''),
             points=q.get('points', 1))
-        self.add_options(question, q)
+        self.add_options(question, q, option_order)
 
-    def add_options(self, question, q):
-        kind = q.get('type', CourseQuestion.SINGLE)
-        answers = q['answer'] if isinstance(q['answer'], list) else [q['answer']]
-        rows = []
-        for i, text in enumerate(q['options']):
-            correct = kind in (CourseQuestion.NUMBER, CourseQuestion.TEXT) or i in answers
-            rows.append(CourseOption(question=question, order=i, text=str(text), is_correct=correct))
+    def add_options(self, question, q, option_order):
+        rows = [CourseOption(question=question, order=order, text=text, is_correct=correct)
+                for order, text, correct in option_rows(q, option_order)]
         CourseOption.objects.bulk_create(rows)
 
     # ------------------------------------------------------------ refresh
@@ -325,11 +345,9 @@ class Command(BaseCommand):
         block.save(update_fields=['problem', 'title'])
         return 1
 
-    def same_question(self, question, q, lang):
+    def same_question(self, question, q, lang, option_order):
         kind = q.get('type', CourseQuestion.SINGLE)
-        answers = q['answer'] if isinstance(q['answer'], list) else [q['answer']]
-        wanted = [(i, str(text), kind in (CourseQuestion.NUMBER, CourseQuestion.TEXT) or i in answers)
-                  for i, text in enumerate(q['options'])]
+        wanted = option_rows(q, option_order)
         have = list(question.options.order_by('order', 'id').values_list('order', 'text', 'is_correct'))
         same = (question.type, question.text, question.explanation, question.points) == \
             (kind, question_text(q, lang), q.get('expl', ''), q.get('points', 1))
@@ -338,13 +356,14 @@ class Command(BaseCommand):
     def refresh_questions(self, block, specs, lang):
         changed = 0
         questions = list(block.questions.order_by('order', 'id'))
+        orders = test_orders(specs, lang)
         for qi, q in enumerate(specs):
             question = questions[qi] if qi < len(questions) else None
             if question is None:
-                self.add_question(block, qi, q, lang)
+                self.add_question(block, qi, q, lang, orders[qi])
                 changed += 1
                 continue
-            if self.same_question(question, q, lang):
+            if self.same_question(question, q, lang, orders[qi]):
                 continue  # unchanged: keep the options, so earlier attempts still point at them
             question.type = q.get('type', CourseQuestion.SINGLE)
             question.text = question_text(q, lang)
@@ -352,6 +371,6 @@ class Command(BaseCommand):
             question.points = q.get('points', 1)
             question.save()
             question.options.all().delete()
-            self.add_options(question, q)
+            self.add_options(question, q, orders[qi])
             changed += 1
         return changed

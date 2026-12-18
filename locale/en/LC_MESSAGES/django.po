@@ -8624,6 +8624,9 @@ msgstr "Pass from (percent; 0 = any result)"
 msgid "Перемешивать вопросы"
 msgstr "Shuffle the questions"
 
+msgid "Перемешивать вопросы и варианты"
+msgstr "Shuffle the questions and options"
+
 msgid "Показывать верные ответы после попытки"
 msgstr "Show correct answers after an attempt"
 
