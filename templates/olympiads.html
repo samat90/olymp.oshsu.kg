@@ -63,7 +63,7 @@
         <ul class="st-list ol-past">
             {% for item in past %}
                 <li>
-                    <a href="{{ url('contest_ranking', item.contest.key) }}">{{ item.contest.name }}</a>
+                    <a href="{{ url('contest_view', item.contest.key) }}">{{ item.contest.name }}</a>
                     {% if item.winners %}
                         <span class="ol-winners">
                             {% for participation in item.winners %}

@@ -35,7 +35,9 @@ def olympiads_page(request):
     trainings = sorted(visible.filter(tags__name=olympiads.TRAINING_TAG, start_time__lte=now, end_time__gt=now)
                        .annotate(problem_count=Count('contest_problems', distinct=True)),
                        key=lambda contest: olympiads.training_order(contest.key))
-    past = list(visible.filter(tags__name=olympiads.MONTHLY_TAG, end_time__lte=now).order_by('-start_time')[:12])
+    # Every finished olympiad, not only the monthly ones (StudExpo, Неделя науки); trainings never end.
+    past = list(visible.filter(end_time__lte=now).exclude(tags__name=olympiads.TRAINING_TAG)
+                .order_by('-start_time')[:12])
     winners = {}
     for participation in (ContestParticipation.objects
                           .filter(contest__in=past, virtual=ContestParticipation.LIVE, is_disqualified=False)

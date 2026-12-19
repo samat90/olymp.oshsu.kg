@@ -10,7 +10,9 @@
 .ol-card { padding: 14px 16px; }
 .ol-card p { margin: 6px 0 0; }
 .ol-card-name { font-weight: 700; }
-.ol-winners { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 0 8px; }
+.st ul.ol-past > li { flex-wrap: wrap; gap: 6px 10px; }
+.st ul.ol-past > li > a { flex: 1 1 220px; min-width: 0; overflow-wrap: break-word; }
+.ol-winners { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .ol-place { padding: 1px 8px; border-radius: 999px; background: var(--ui-border, #e1e6ed); font-size: 13px; font-weight: 600; }
 .ol-place-1 { background: #f5d36b; color: #3d2f00; }
 .ol-place-2 { background: #d5dbe3; color: #1b2430; }
@@ -19,4 +21,5 @@
     .ol-next { padding: 16px; }
     .ol-next-name { font-size: 19px; }
     .ol-countdown { font-size: 22px; }
+    .st ul.ol-past > li > a { flex-basis: 100%; }
 }
