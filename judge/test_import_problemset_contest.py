@@ -249,3 +249,51 @@ class GraphSetTest(TestCase):
         script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'scripts', 'server',
                               'autodeploy.sh')
         self.assertIn(' graph2026 ', open(script, encoding='utf-8').read())
+
+
+class NumGraphSetTest(TestCase):
+    """problemsets/numgraph2026: hard problems on graphs and number theory, statements in Russian, Kyrgyz and English."""
+
+    def test_manifests(self):
+        base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'problemsets')
+        root = os.path.join(base, 'numgraph2026')
+        folders = sorted(f for f in os.listdir(root) if os.path.exists(os.path.join(root, f, 'problem.json')))
+        self.assertEqual(folders, ['checkpoints', 'gcdtable', 'lcmsum', 'stages'])
+        others = set()
+        for name in os.listdir(base):
+            if name == 'numgraph2026' or not os.path.isdir(os.path.join(base, name)):
+                continue
+            for folder in os.listdir(os.path.join(base, name)):
+                path = os.path.join(base, name, folder, 'problem.json')
+                if os.path.exists(path):
+                    others.add(json.load(open(path, encoding='utf-8'))['name'])
+            names = os.path.join(base, name, 'names.txt')
+            if os.path.exists(names):
+                others.update(line.rstrip('\n').split('\t')[-1] for line in open(names, encoding='utf-8') if line.strip())
+        difficulties, topics = [], set()
+        for folder in folders:
+            meta = json.load(open(os.path.join(root, folder, 'problem.json'), encoding='utf-8'))
+            for needed in ('statement.md', 'statement.ky.md', 'statement.en.md', 'editorial.md', 'sol.cpp', 'gen.py',
+                           'brute.py'):
+                self.assertTrue(os.path.exists(os.path.join(root, folder, needed)), '%s: %s' % (folder, needed))
+            self.assertTrue(meta['name_ky'] and meta['name_en'], folder)
+            self.assertNotIn(meta['name'], others, folder)
+            self.assertNotIn('contest', meta, folder)
+            self.assertGreaterEqual(meta['difficulty'], 70, folder)
+            self.assertEqual(100 % len(meta['tests']), 0, folder)
+            topics.update(meta['types'])
+            difficulties.append(meta['difficulty'])
+            samples = sorted(os.listdir(os.path.join(root, folder, 'samples')))
+            for language in ('', '.ky', '.en'):
+                text = open(os.path.join(root, folder, 'statement%s.md' % language), encoding='utf-8').read()
+                for sample in samples:
+                    if sample.endswith('.in'):
+                        self.assertIn('{{sample %s}}' % sample[:-3], text, '%s%s' % (folder, language))
+        self.assertEqual(len(set(difficulties)), 4)
+        self.assertIn('Графы', topics)
+        self.assertIn('Теория чисел', topics)
+
+    def test_in_auto_deploy(self):
+        script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'scripts', 'server',
+                              'autodeploy.sh')
+        self.assertIn(' numgraph2026 ', open(script, encoding='utf-8').read())

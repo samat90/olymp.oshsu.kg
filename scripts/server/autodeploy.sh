@@ -327,7 +327,7 @@ if [ "$new" = "$current" ]; then
     bash "$APP/scripts/server/sync_judge.sh" 2>&1 | grep -v "no SSH access" || true
     # Every problemsets/monthly* folder (the problems of the monthly olympiads) is added by default.
     monthly_sets=$(cd "$APP/problemsets" 2>/dev/null && find . -maxdepth 1 -type d -name 'monthly*' | sed 's|^\./||' | sort | tr '\n' ' ')
-    sets=${OLYMP_PROBLEMSETS:-olymp2026 train2026 fun2026 hard2026 graph2026 $monthly_sets}
+    sets=${OLYMP_PROBLEMSETS:-olymp2026 train2026 fun2026 hard2026 graph2026 numgraph2026 $monthly_sets}
     pending=0
     for set in $sets; do
         [ -d "$APP/problemsets/$set" ] && [ ! -f "/home/admin/problemsets/$set.done" ] && pending=1
