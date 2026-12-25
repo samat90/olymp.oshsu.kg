@@ -10,7 +10,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
 
-from judge.models import Contest, ContestProblem, Problem, Solution, problem_data_storage
+from judge.models import Contest, ContestProblem, Problem, ProblemType, Solution, problem_data_storage
 from judge.models.tests.util import create_user, needs_files
 
 
@@ -107,6 +107,16 @@ class ImportIntoContestTest(TestCase):
         self.assertEqual(Problem.objects.filter(name='Задача a').count(), 1)
         self.assertEqual(ContestProblem.objects.filter(contest=self.contest).count(), 1)
         self.assertEqual(Solution.objects.count(), 1)
+
+    def test_topics_found_by_full_name_and_long_names_fit(self):
+        ProblemType.objects.update_or_create(name='DP', defaults={'full_name': 'Динамическое программирование'})
+        write_problem(self.build, 'dp', types=['Динамическое программирование', 'Очень длинное название темы'])
+        self.run_import()
+        problem = Problem.objects.get(name='Задача dp')
+        self.assertEqual(sorted(problem.types.values_list('name', flat=True)), ['DP', 'Очень длинное назван'])
+        self.assertEqual(problem.types.get(name='Очень длинное назван').full_name, 'Очень длинное название темы')
+        self.run_import()
+        self.assertEqual(ProblemType.objects.filter(full_name='Очень длинное название темы').count(), 1)
 
 
 @needs_files('problemsets/monthly202612')

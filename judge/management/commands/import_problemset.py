@@ -34,6 +34,15 @@ GROUP_FULL_NAME = 'Задачи соревнований'
 IMAGE_DIR = os.path.join('problems', 'kg2026')  # inside MEDIA_ROOT; statements link to /media/problems/kg2026/
 
 
+def problem_type(title):
+    """The topic called `title` by its short or full name ('DP' is 'Динамическое программирование'), else a new one."""
+    found = ProblemType.objects.filter(name=title).first() or ProblemType.objects.filter(full_name=title).first()
+    if found is None:
+        name_length = ProblemType._meta.get_field('name').max_length
+        found = ProblemType.objects.create(name=title[:name_length], full_name=title)
+    return found
+
+
 class Command(BaseCommand):
     help = 'add the problems of a built problem set (never changes or deletes existing problems)'
 
@@ -156,8 +165,7 @@ class Command(BaseCommand):
             problem.allowed_languages.set(problem_languages())
             types = []
             for type_name in manifest.get('types', []):
-                ptype, _ = ProblemType.objects.get_or_create(name=type_name, defaults={'full_name': type_name})
-                types.append(ptype)
+                types.append(problem_type(type_name))
             problem.types.set(types)
             if author is not None:
                 problem.authors.add(author)
