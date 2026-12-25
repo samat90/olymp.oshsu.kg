@@ -1,0 +1,7 @@
+{% macro status(cell, homework, now=none) %}
+    {% if cell.complete %}<span class="st-tag st-tag-ok"><i class="fa fa-check" aria-hidden="true"></i> {{ _('Выполнено') }}</span>
+    {% elif homework.due and now and homework.due < now %}<span class="st-tag st-tag-bad">{{ _('Срок прошёл') }}</span>
+    {% else %}<span class="st-tag">{{ cell.done }} / {{ cell.count }}</span>{% endif %}
+    {% if cell.late %}<span class="st-tag st-tag-warn">{{ _('С опозданием') }}</span>{% endif %}
+    {% if cell.grade is not none %}<b>{{ cell.grade }}</b>{% endif %}
+{% endmacro %}

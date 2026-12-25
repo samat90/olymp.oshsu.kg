@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 170" width="480" height="170" font-family="sans-serif">
+<rect width="480" height="170" fill="#ffffff"/>
+<g stroke="#2563a8" stroke-width="2" fill="#ffffff">
+<rect x="30" y="50" width="70" height="46"/><rect x="310" y="50" width="70" height="46"/><rect x="380" y="50" width="70" height="46"/>
+</g>
+<g stroke="#2563a8" stroke-width="2" fill="#ffe29a">
+<rect x="100" y="50" width="70" height="46"/><rect x="170" y="50" width="70" height="46"/><rect x="240" y="50" width="70" height="46"/>
+</g>
+<g font-size="20" fill="#111" text-anchor="middle">
+<text x="65" y="80">10</text><text x="135" y="80">20</text><text x="205" y="80">30</text><text x="275" y="80">40</text><text x="345" y="80">50</text><text x="415" y="80">60</text>
+</g>
+<g font-size="15" fill="#111" text-anchor="middle">
+<text x="65" y="116">0</text><text x="135" y="116">1</text><text x="205" y="116">2</text><text x="275" y="116">3</text><text x="345" y="116">4</text><text x="415" y="116">5</text>
+</g>
+<path d="M100 40 L100 30 L310 30 L310 40" fill="none" stroke="#b0480f" stroke-width="2"/>
+<text x="205" y="22" font-size="16" fill="#b0480f" text-anchor="middle">a[1:4] → [20, 30, 40]</text>
+<text x="240" y="150" font-size="14" fill="#444" text-anchor="middle">индекс 1 входит в срез, индекс 4 — не входит</text>
+</svg>

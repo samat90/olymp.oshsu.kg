@@ -1,0 +1,898 @@
+/* OshSU Olymp: visual refresh on top of the DMOJ styles.
+ * Loaded after style.css / dark style; plain CSS so it needs no build step. */
+
+:root {
+    --ui-bg: #f5f7fa;
+    --ui-surface: #ffffff;
+    --ui-surface-2: #f0f3f7;
+    --ui-border: #e1e6ed;
+    --ui-text: #1b2430;
+    --ui-muted: #667085;
+    --ui-primary: #1e3a5f;
+    --ui-primary-2: #2a4f82;
+    --ui-accent: #4c8dff;
+    --ui-radius: 12px;
+    --ui-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .06);
+}
+
+html[data-theme="dark"] {
+    --ui-bg: #16181c;
+    --ui-surface: #1f2227;
+    --ui-surface-2: #262a30;
+    --ui-border: #33383f;
+    --ui-text: #e3e6ea;
+    --ui-muted: #9aa3ae;
+    --ui-primary: #3d6aa3;
+    --ui-primary-2: #4b7cbb;
+    --ui-shadow: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"], html:not([data-theme]) {
+        --ui-bg: #16181c;
+        --ui-surface: #1f2227;
+        --ui-surface-2: #262a30;
+        --ui-border: #33383f;
+        --ui-text: #e3e6ea;
+        --ui-muted: #9aa3ae;
+        --ui-primary: #3d6aa3;
+        --ui-primary-2: #4b7cbb;
+        --ui-shadow: none;
+    }
+}
+
+body { background: var(--ui-bg); }
+
+/* ---------- navigation ---------- */
+
+nav ul li { text-transform: none; }
+nav ul li a, nav ul li button { font-weight: 500; letter-spacing: .01em; }
+#nav-list > li > a { border-radius: 8px; margin: 4px 1px !important; padding: 9px 11px !important; height: auto; }
+#nav-list > li > a.active { box-shadow: inset 0 -2px 0 var(--ui-accent); background: rgba(255, 255, 255, .08); }
+#nav-list > li > a:hover { background: rgba(255, 255, 255, .1); }
+/* With Compiler and Typing the menu is long: on narrower screens it gets tighter
+   and the greeting shows only the avatar, so nothing overlaps. */
+@media (min-width: 800px) and (max-width: 1440px) {
+    #nav-list > li > a { padding: 9px 8px !important; font-size: 14px; }
+    #user-links > ul > li > a > span > span { display: none; }
+}
+/* Kyrgyz menu items are longer: tighten them more so «Биз жөнүндө» does not run under the avatar. */
+@media (min-width: 800px) and (max-width: 1500px) {
+    html[lang="ky"] #nav-list > li > a { padding: 9px 6px !important; font-size: 13px; }
+}
+/* With "Games" there are ten items: above the hamburger breakpoint the menu gives up the greeting,
+   then the logo text, then spacing, so that no item runs under the buttons on the right. */
+@media (min-width: 1151px) and (max-width: 1700px) {
+    #user-links > ul > li > a > span > span { display: none; }
+}
+@media (min-width: 1151px) and (max-width: 1600px) {
+    #nav-list > li > a { padding: 9px 7px !important; font-size: 14px; }
+    html[lang="ky"] #nav-list > li > a { padding: 9px 5px !important; font-size: 13px; }
+}
+@media (min-width: 1151px) and (max-width: 1500px) {
+    #nav-list .brand-wordmark { display: none; }
+}
+@media (min-width: 1151px) and (max-width: 1300px) {
+    #nav-list > li > a { padding: 9px 5px !important; font-size: 13px; }
+    html[lang="ky"] #nav-list > li > a { padding: 9px 3px !important; font-size: 12.5px; }
+    #nav-list .nav-divider { display: none; }
+}
+@media (min-width: 1151px) and (max-width: 1200px) {
+    #nav-list > li > a { padding: 9px 4px !important; }
+    html[lang="ky"] #nav-list > li > a { padding: 9px 3px !important; font-size: 12px; }
+}
+#nav-list > li.home-nav-element > a { margin: 0 !important; padding: 0 !important; height: 44px; }
+#nav-shadow { display: none; }
+#nav-container { box-shadow: 0 1px 0 rgba(255, 255, 255, .06), 0 2px 10px rgba(0, 0, 0, .12); }
+
+/* ---------- page titles ---------- */
+
+/* One page title for every section: list pages (tab bar title), study pages and catalogs. */
+#content > h2, .tabs h2, .page-title {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+    color: var(--ui-text);
+}
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin: 4px 0 18px;
+}
+h1.page-title { margin: 4px 0 18px; }
+.page-head h1.page-title, .page-head .page-title { margin: 0; }
+.page-sub { margin: 6px 0 0; color: var(--ui-muted); font-size: 15px; line-height: 1.5; }
+.page-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 700px) {
+    #content > h2, .tabs h2, .page-title { font-size: 23px; }
+}
+
+#content > hr { border: 0; border-top: 1px solid var(--ui-border); }
+
+/* ---------- tabs ---------- */
+
+.tabs { border-bottom-color: var(--ui-border); }
+.tabs > ul > li > a, .tabs > ul > li > span {
+    border: 0 !important;
+    border-radius: 8px 8px 0 0;
+    color: var(--ui-muted);
+    font-weight: 500;
+}
+.tabs > ul > li > a:hover { background: var(--ui-surface-2); color: var(--ui-text); }
+.tabs > ul > li.active > a, .tabs > ul > li.active > span {
+    background: transparent !important;
+    color: var(--ui-text) !important;
+    box-shadow: inset 0 -2px 0 var(--ui-accent);
+}
+.tabs .tab.active .tab-icon { color: var(--ui-accent); }
+
+/* ---------- cards and side boxes ---------- */
+
+.sidebox { padding: 0 !important; padding-bottom: 1.2em !important; }
+.sidebox h3 {
+    margin: 0;
+    padding: 12px 14px;
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    font-size: 1.05em;
+    font-weight: 700;
+    border: 1px solid var(--ui-border);
+    border-bottom: 0;
+    border-radius: var(--ui-radius) var(--ui-radius) 0 0;
+}
+.sidebox h3 .fa { color: var(--ui-accent); }
+.sidebox-content {
+    margin: 0;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-top: 1px solid var(--ui-border);
+    border-radius: 0 0 var(--ui-radius) var(--ui-radius);
+    box-shadow: var(--ui-shadow);
+}
+
+.blog-content .post, #common-content .content-description.screen {
+    border-radius: var(--ui-radius);
+}
+
+/* ---------- tables ---------- */
+
+.table {
+    border-radius: var(--ui-radius);
+    overflow: hidden;
+    box-shadow: var(--ui-shadow);
+}
+.table th {
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--ui-muted);
+    font-weight: 600;
+}
+.table tbody tr:hover > td { background-color: rgba(42, 79, 130, .04); }
+
+/* ---------- buttons and inputs ---------- */
+
+.button, button, input[type=submit] { border-radius: 8px; }
+input[type=text], input[type=password], input[type=email], input[type=number], input[type=search], select, textarea {
+    border-radius: 8px;
+}
+
+/* Contest list: the join button used to be cut off. */
+input.participate-button { width: auto !important; min-width: 9em; white-space: nowrap; padding: 8px 14px !important; }
+
+/* ---------- problem page ---------- */
+
+.info-float .solve-button { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;
+    box-sizing: border-box; width: 100%; }
+.info-float .solve-button .fa { font-size: .95em; color: inherit !important; }
+.problem-title h2 { font-weight: 700; }
+.info-float .submit-button { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;
+    box-sizing: border-box; width: 100%; margin-bottom: 8px; }
+.info-float .submit-button .fa { font-size: .95em; color: inherit !important; }
+.info-float .submit-button + .solve-button { background: transparent !important; color: inherit !important;
+    border: 1px solid currentColor !important; opacity: .9; }
+
+/* ---------- submissions: my rows ---------- */
+
+.submissions-list-table tr.submission-mine > td { background: rgba(76, 141, 255, .12); }
+.submissions-list-table tr.submission-mine > td:first-child { box-shadow: inset 3px 0 0 #4c8dff; }
+.submissions-list-table tr.submission-just-sent > td { background: rgba(76, 141, 255, .26); }
+
+/* ---------- quick submit ---------- */
+
+.quick-submit { max-width: 900px; }
+.quick-submit .qs-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.quick-submit select { min-width: 220px; height: 36px; }
+.quick-submit textarea { width: 100%; box-sizing: border-box; min-height: 420px; padding: 10px 12px; resize: vertical;
+    font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace; font-size: 14px; line-height: 1.45; tab-size: 4; }
+.quick-submit .qs-actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 799px) {
+    #nav-list > li > a { margin: 0 !important; border-radius: 0; }
+}
+
+/* ---------- pagination: our own look, not the DMOJ grey bar ---------- */
+
+.bottom-pagination-bar { background: none !important; border: 0 !important; }
+ul.pagination { display: flex; flex-wrap: wrap; gap: 6px; background: none !important; border: 0 !important;
+    box-shadow: none !important; padding: 0; margin: 0; }
+ul.pagination > li > a, ul.pagination > li > span {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 38px;
+    padding: 0 10px; box-sizing: border-box; border-radius: 10px !important; border: 1px solid var(--ui-border) !important;
+    background: var(--ui-surface) !important; color: var(--ui-text) !important; font-weight: 600;
+    text-decoration: none; box-shadow: var(--ui-shadow); transition: background .15s, border-color .15s; }
+ul.pagination > li > a:hover { border-color: var(--ui-primary-2) !important; color: var(--ui-primary-2) !important; }
+ul.pagination > .active-page > a, ul.pagination > .active-page > span {
+    background: var(--ui-primary) !important; border-color: var(--ui-primary) !important; color: #fff !important; }
+ul.pagination > .disabled-page > a, ul.pagination > .disabled-page > span { opacity: .45; box-shadow: none; }
+
+/* ---------- home: section tiles ---------- */
+
+.oshsu-hero::before { background: radial-gradient(circle, rgba(120, 170, 255, .25) 0%, transparent 70%) !important; }
+.hero-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+.hero-tile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18); color: #fff !important;
+    text-decoration: none !important; transition: transform .15s, background .15s, border-color .15s; }
+.hero-tile:hover { transform: translateY(-2px); background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .45); }
+.hero-tile .tile-icon { flex: none; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-size: 20px; color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); }
+.hero-tile .tile-text { display: flex; flex-direction: column; min-width: 0; }
+.hero-tile b { font-size: 16px; line-height: 1.2; }
+.hero-tile small { font-size: 12.5px; opacity: .8; line-height: 1.3; margin-top: 2px; }
+.tile-problems .tile-icon { background: linear-gradient(135deg, #4c8dff, #2f5fd0); }
+.tile-contests .tile-icon { background: linear-gradient(135deg, #ff8a5c, #e0533a); }
+.tile-compiler .tile-icon { background: linear-gradient(135deg, #34c38f, #1c8f68); }
+.tile-typing .tile-icon { background: linear-gradient(135deg, #b07cff, #7b4fe0); }
+.tile-quiz .tile-icon { background: linear-gradient(135deg, #ff6b9a, #c4366a); }
+.tile-courses .tile-icon { background: linear-gradient(135deg, #35b3a8, #1e6f9f); }
+/* Five tiles: one row on wide screens, 3 + 2 on medium ones, pairs on tablets. */
+@media (min-width: 1281px) {
+    .hero-tile { padding: 12px 12px; gap: 10px; }
+    .hero-tile .tile-icon { width: 38px; height: 38px; font-size: 18px; }
+}
+@media (max-width: 1280px) {
+    .hero-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .hero-tile { grid-column: span 2; }
+    .hero-tile:nth-child(n+4) { grid-column: span 3; }
+}
+@media (max-width: 1000px) {
+    .hero-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-tile, .hero-tile:nth-child(n+4) { grid-column: auto; }
+    .hero-tile:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) { .hero-tiles { grid-template-columns: 1fr; } .hero-tile:last-child { grid-column: auto; } }
+
+/* ---------- footer ---------- */
+
+/* The credit line («ОшГУ · МФТИТ …») was too faint, especially in the dark theme. */
+footer #footer-content .footer-credit { opacity: 1; color: var(--ui-muted); }
+/* Tab bar without any tabs (guests on list pages) shows no stray line. */
+.tabs:not(:has(li)):not(:has(h2)) { display: none; }
+.tabs:not(:has(li)) { border-bottom: 0; }
+
+/* Footer padding must not push it wider than the screen on phones. */
+footer { box-sizing: border-box; max-width: 100%; }
+
+/* Section headings inside pages (comments, contest problems) match the other headings. */
+#comment-section > h2, #content-body > h2, #comment-announcement + h2,
+.comment-area > h2, #comments > h2, h2.section-h2 {
+    font-size: 1.35em;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--ui-text);
+}
+#comments h3 { font-weight: 700; font-size: 1.1em; }
+
+.empty-note { color: var(--ui-muted); padding: 12px 4px; }
+@media (max-width: 520px) {
+    table.contest-list { display: block; max-width: 100%; overflow-x: auto; }
+}
+
+/* ---------- design pass 2026-11-15 ---------- */
+/* Unrated names were #999 on white (about 2.6:1): use the muted text colour of the theme. */
+.rate-none, .rate-none a, .rate-newbie, .rate-newbie a { color: var(--ui-muted); }
+/* A red "no" icon in every row of the problem list is noise: show absence quietly. */
+.no-editorial-color { color: var(--ui-border) !important; opacity: .9; }
+/* Visible keyboard focus everywhere. */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+[tabindex]:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+/* Comfortable tap targets for list links on phones. */
+@media (max-width: 700px) {
+    table.table td a, table.table th a { padding-block: 4px; display: inline-block; }
+    #nav-list > li > a { min-height: 44px; }
+}
+/* Respect reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- design pass 2026-11-15, batch 1 ---------- */
+/* Phone gutter: the page content sat 5px from the screen edge. */
+@media (max-width: 700px) {
+    #content { padding-left: 14px; padding-right: 14px; }
+    .theme-toggle, #nav-lang.lang-switch > button, #user-links > ul > li > a { min-height: 40px; }
+    #nav-lang.lang-switch > button, .theme-toggle { display: inline-flex; align-items: center; justify-content: center; }
+}
+/* A strip with a single tab ("Все") is only noise. */
+.tabs > ul > li:only-child { display: none; }
+.tabs:has(> ul > li:only-child) { border-bottom: 0; }
+/* Text never below 12px. */
+.lang-code, .footer-sub, .footer-links, small { font-size: 12px; }
+/* Real checkboxes, easy to hit. */
+input[type=checkbox], input[type=radio] { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; accent-color: var(--ui-primary-2); }
+/* Fields and lists: one look for all of them in fields.css. */
+/* The login box was near-black in the dark theme. */
+form.form-area { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); }
+/* Phone tables: wider touch rows and no clipped text. */
+@media (max-width: 700px) {
+    table.table td, table.table th { padding-top: 10px; padding-bottom: 10px; }
+}
+@media (max-width: 700px) {
+    .sidebox { padding-left: 0; }
+    .problems .problem-code, .problems .editorial { display: none; }
+    table.table td, table.table th { padding-left: 8px; padding-right: 8px; }
+}
+@media (max-width: 700px) {
+    .info-float { padding-left: 0; padding-right: 0; }
+    .problems .category { display: none; }
+}
+
+/* ---------- design pass 2026-11-15, batch 2 ---------- */
+/* Problem page on phones: the info panel was 188px wide and clipped its buttons. */
+@media (max-width: 700px) {
+    #content-right:not(.problems), #content-right:not(.problems) .info-float { width: auto; max-width: none; float: none; }
+    #content-right .info-float a.button, #content-right .info-float .button, #content-right .info-float .ui.button { box-sizing: border-box; width: 100%; justify-content: center; text-align: center; }
+    #content-right .info-float a { min-height: 32px; }
+}
+
+/* Header sign-in link: a real tap target. */
+#user-links .anon > a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 6px; }
+
+/* ---------- design pass 2026-11-15, batch 4 ---------- */
+footer #footer-content .footer-sub, footer #footer-content .footer-links, footer #footer-content .footer-links a { font-size: 12px; }
+/* Section tabs wrap on phones instead of running off the screen (all links stay reachable). */
+@media (max-width: 700px) {
+    .tabs > ul { display: flex; flex-wrap: wrap; gap: 2px 4px; overflow: visible; white-space: normal; }
+    .tabs > ul > li { float: none; flex: 0 0 auto; }
+    .tabs > ul > li > a, .tabs > ul > li > span { padding: 8px 10px; }
+}
+
+footer #footer-content .footer-credit, footer #footer-content .footer-year { font-size: 12px; }
+
+/* ---------- live online statistics (admins only, home page) ---------- */
+.online-live { margin: 0 0 16px; padding: 12px 14px; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); color: var(--ui-text); }
+.online-live[hidden] { display: none; }
+.online-head { display: flex; align-items: baseline; gap: 8px; font-size: 15px; }
+.online-head b { font-size: 20px; }
+.online-head #online-sub { color: var(--ui-muted); font-size: 13px; }
+.online-stats { margin-left: auto; font-size: 13px; white-space: nowrap; }
+.online-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; align-self: center; box-shadow: 0 0 0 3px rgba(34, 197, 94, .2); }
+.online-groups { margin-top: 8px; max-height: 320px; overflow-y: auto; display: grid; gap: 6px; }
+.online-group { padding: 8px 10px; background: var(--ui-surface-2); border-radius: 8px; border-left: 3px solid var(--ui-accent); }
+.online-group.online-contest { border-left-color: #f59e0b; }
+.online-group.online-problem { border-left-color: #22c55e; }
+.online-group.online-quiz { border-left-color: #a855f7; }
+.online-group.online-browse { border-left-color: var(--ui-border); }
+.online-ghead { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.online-title { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.online-count { flex: none; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+.online-names { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; font-size: 13px; }
+.online-name { padding: 1px 7px; border-radius: 10px; background: var(--ui-surface); border: 1px solid var(--ui-border); }
+.online-guest { color: var(--ui-muted); }
+.online-more { padding: 1px 8px; border-radius: 10px; border: 1px solid var(--ui-border); background: transparent; color: var(--ui-accent) !important; cursor: pointer; font-size: 13px; min-height: 24px; }
+
+/* ---------- adaptive layer 2026-12-02 ---------- */
+/* Statements, blog posts and comments never push the page wider than the screen. */
+.content-description, .comment-body, .blog-content, #content-body { overflow-wrap: break-word; }
+.content-description pre, .comment-body pre, .blog-content pre { max-width: 100%; overflow-x: auto; }
+.content-description table, .comment-body table, .blog-content table { display: block; max-width: 100%; overflow-x: auto; }
+.content-description code, .comment-body code { overflow-wrap: anywhere; }
+.content-description img, .comment-body img, .blog-content img { max-width: 100%; height: auto; }
+mjx-container[display="true"], .MathJax_Display, .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+/* iOS zooms into inputs below 16px; phones also get roomier controls. */
+@media (max-width: 700px) {
+    input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px; }
+    input[type=text], input[type=password], input[type=email], input[type=number], input[type=search], input[type=url], select, textarea { max-width: 100%; box-sizing: border-box; }
+    button, .button, a.button, input[type=submit] { min-height: 40px; }
+}
+/* Fingers: no tiny icon buttons on touch screens. */
+@media (pointer: coarse) {
+    .action-link, .icon-link { min-height: 36px; display: inline-flex; align-items: center; }
+}
+/* The home bar of phones. */
+footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
+/* Phone tables: shorter headings and tighter cells so that rows fit the screen. */
+@media (max-width: 520px) {
+    table.table th { letter-spacing: 0; text-transform: none; font-size: 12px; padding-left: 6px; padding-right: 6px; }
+    table.table td { padding-left: 6px; padding-right: 6px; }
+    .users-table th.rate, .users-table td.rate, .users-table th.user-problems, .users-table td.user-problems { display: none; }
+}
+/* Contest lists turn into cards on phones. */
+@media (max-width: 700px) {
+    table.contest-list { display: block; overflow: visible; }
+    table.contest-list thead { display: none; }
+    table.contest-list tbody, table.contest-list tr, table.contest-list td { display: block; width: auto !important; }
+    table.contest-list tr, table.contest-list tbody tr { height: auto !important; padding: 12px 12px 10px; border-bottom: 1px solid var(--ui-border); }
+    table.contest-list .participate-button { width: auto; }
+    table.contest-list td:nth-child(2)::before { content: "\f0c0"; font-family: FontAwesome; margin-right: 6px; opacity: .6; }
+    table.contest-list td.contest-block { padding-left: 0 !important; }
+    table.contest-list td { padding: 3px 0 !important; border: 0 !important; text-align: left; }
+    table.contest-list td .button, table.contest-list td a.button { margin-top: 6px; }
+}
+/* Sign-in, registration and password forms: one column. */
+@media (max-width: 700px) {
+    form.form-area { width: auto; max-width: 100%; box-sizing: border-box; }
+    form.form-area table, form.form-area tbody, form.form-area tr, form.form-area th, form.form-area td {
+        display: block; width: 100%; box-sizing: border-box; text-align: left; }
+    form.form-area input:not([type=checkbox]):not([type=radio]), form.form-area select, form.form-area textarea { width: 100%; box-sizing: border-box; }
+}
+/* Wide data tables scroll sideways inside themselves instead of widening the page. */
+@media (max-width: 700px) {
+    #judge-status, #judge-versions, #ticket-list, .runtime-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+/* Teacher accounts: a cap after the name everywhere (link_user) and a label in the profile. */
+:root { --teacher-color: #0b7a72; }
+html[data-theme="dark"] { --teacher-color: #35b3a8; }
+@media (prefers-color-scheme: dark) { html[data-theme="auto"], html:not([data-theme]) { --teacher-color: #35b3a8; } }
+.teacher-mark { margin-left: 4px; color: var(--teacher-color); font-size: .9em; }
+.teacher-label { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    background: color-mix(in srgb, var(--teacher-color) 14%, transparent); color: var(--teacher-color);
+    font-size: 13px; font-weight: 700; }
+/* The developer of the site, same places as the teacher mark. */
+:root { --developer-color: #7b3fc4; }
+html[data-theme="dark"] { --developer-color: #bb9af7; }
+@media (prefers-color-scheme: dark) { html[data-theme="auto"], html:not([data-theme]) { --developer-color: #bb9af7; } }
+.developer-mark { margin-left: 4px; color: var(--developer-color); font-size: .9em; }
+.developer-label { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    background: color-mix(in srgb, var(--developer-color) 14%, transparent); color: var(--developer-color);
+    font-size: 13px; font-weight: 700; }
+/* A decision on the user's teacher request, shown above the page until they open their profile. */
+.teacher-news { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 8px 0 12px; padding: 10px 14px;
+    border-radius: 10px; border: 1px solid color-mix(in srgb, var(--teacher-color) 40%, transparent);
+    background: color-mix(in srgb, var(--teacher-color) 10%, transparent);
+    color: var(--ui-text, #1b2430) !important; font-weight: 600; text-decoration: none !important; }
+.teacher-news > .fa { color: var(--teacher-color); }
+.teacher-news-rejected { border-color: rgba(201, 58, 82, .4); background: rgba(201, 58, 82, .08); }
+.teacher-news-rejected > .fa { color: #c93a52; }
+.teacher-news > span { margin-left: auto; font-weight: 400; opacity: .8; }
+
+/* ---------- compact comment boxes (compose.js) ---------- */
+#new-comment h3, #new-comment > hr { display: none; }
+.reply-comment .comment-submit h3 { display: block; font-size: 14px; color: var(--ui-muted); }
+.reply-comment .comment-submit > hr { display: none; }
+form.cc .section-martor {
+    border: 1px solid var(--ui-border); border-radius: 14px; overflow: hidden; background: var(--ui-surface);
+    transition: border-color .15s, box-shadow .15s;
+}
+form.cc.cc-open .section-martor, form.cc .section-martor:focus-within {
+    border-color: var(--ui-accent); box-shadow: 0 0 0 3px rgba(76, 141, 255, .2);
+}
+form.cc .section-martor .ui.segment { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+form.cc .section-martor .ui.segment.martor-preview { padding: 12px 14px !important; }
+form.cc .section-martor .ui.segment:not(.active) { display: none; }
+form.cc .section-martor .tab-martor-menu { margin: 0 !important; border-radius: 0; }
+form.cc:not(.cc-open) .section-martor .tab-martor-menu { display: none !important; }
+form.cc .section-martor > hr, form.cc .section-martor > .show-on-editor,
+form.cc .section-martor > .show-on-preview, form.cc .expand-editor,
+form.cc .martor-field ~ .resizable-handle, form.cc .martor-field .resizable-handle, form.cc .resizable-handle { display: none !important; }
+form.cc .martor-field { min-height: 0 !important; margin: 0 !important; padding: 0 6px; width: 100% !important; box-sizing: border-box; border: 0 !important; background: transparent !important; }
+form.cc .cc-placeholder { position: absolute; left: 11px; top: 10px; right: 8px; z-index: 5; pointer-events: none; color: var(--ui-muted); font-family: inherit; font-size: 14px; line-height: 1.4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cc-bar { display: flex; justify-content: flex-end; padding: 6px 8px 8px; }
+form.cc:not(.cc-open) .cc-bar, .ticket-message.new-message form.cc:not(.cc-open) > button.submit { display: none; }
+.cc-send {
+    min-height: 36px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--ui-primary); color: #fff !important;
+    font: inherit; font-weight: 600; cursor: pointer;
+}
+.cc-send:hover { background: var(--ui-primary-2); }
+.cc-send:disabled { opacity: .5; cursor: default; }
+textarea[data-autogrow] {
+    box-sizing: border-box; width: 100%; min-height: 44px !important; max-height: 320px; resize: none; overflow-y: auto;
+    padding: 10px 14px; border-radius: 14px; line-height: 1.45; transition: border-color .15s, box-shadow .15s;
+}
+textarea[data-autogrow]:focus { border-color: var(--ui-accent); box-shadow: 0 0 0 3px rgba(76, 141, 255, .2); outline: none; }
+form.cc-plain:not(.cc-open) button[type="submit"] { display: none; }
+.form-area.comment-submit { border: 0 !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; }
+form.cc .cc-placeholder { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; }
+form.cc .section-martor .tab-martor-menu { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+form.cc .section-martor .tab-martor-menu > * { flex: none; }
+form.cc .section-martor .tab-martor-menu > .martor-toolbar { margin-left: auto !important; }
+
+/* ---------- shared design tokens (home page redesign, 2026-12) ---------- */
+/* The same corners, shadows and hover answer as the home page cards. */
+:root { --ui-radius: 16px; --ui-radius-sm: 10px; --ui-hover: rgba(76, 141, 255, .08); }
+html[data-theme="dark"] { --ui-hover: rgba(76, 141, 255, .12); }
+@media (prefers-color-scheme: dark) { html[data-theme="auto"], html:not([data-theme]) { --ui-hover: rgba(76, 141, 255, .12); } }
+
+.button, button, input[type=submit] { border-radius: var(--ui-radius-sm); transition: background-color .15s, filter .15s, border-color .15s; }
+input[type=text], input[type=password], input[type=email], input[type=number], input[type=search], select, textarea {
+    border-radius: var(--ui-radius-sm);
+}
+input[type=text]:focus, input[type=password]:focus, input[type=email]:focus, input[type=number]:focus,
+input[type=search]:focus, select:focus, textarea:focus {
+    border-color: var(--ui-accent); box-shadow: 0 0 0 3px rgba(76, 141, 255, .18);
+}
+.table tbody tr > td { transition: background-color .12s; }
+.table tbody tr:hover > td { background-color: var(--ui-hover); }
+.co-card, .qz-card { border-radius: var(--ui-radius); transition: transform .18s, box-shadow .18s, border-color .18s; }
+.co-card:hover, .qz-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(16, 24, 40, .16); border-color: var(--ui-accent); }
+.co-hero, .qz-hero { border-radius: 20px; }
+#common-content pre, .content-description pre { border-radius: var(--ui-radius-sm); }
+.info-float hr { border: 0; border-top: 1px solid var(--ui-border); }
+
+/* One quiet line: the space belongs to the content. */
+footer { height: auto; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+footer #footer-content { gap: 0; }
+
+/* Bottom menu of phones. It hides while the user types, so it never covers a field.
+   --bottom-nav is the room it takes, 0 where there is no menu: whatever sticks to the bottom of
+   the window stands that much higher. */
+#bottom-nav { display: none; }
+@media (max-width: 799px) {
+    #bottom-nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 400;
+        padding-bottom: env(safe-area-inset-bottom); background: var(--ui-surface); border-top: 1px solid var(--ui-border); }
+    #bottom-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0;
+        height: 52px; font-size: 11px; font-weight: 600; color: var(--ui-muted); text-decoration: none; }
+    #bottom-nav a .fa { font-size: 18px; }
+    #bottom-nav a.active { color: var(--ui-accent); }
+    /* The site gives body the height of the window and lets the page run out of it, so padding on
+       body alone ends in the middle of a long page: body has to grow with the page. */
+    body:has(#bottom-nav) { --bottom-nav-room: calc(53px + env(safe-area-inset-bottom, 0px)); --bottom-nav: var(--bottom-nav-room);
+        height: auto; min-height: 0; padding-bottom: var(--bottom-nav-room); }
+    /* The menu already keeps clear of the home indicator. */
+    body:has(#bottom-nav) footer { padding-bottom: 8px; }
+    body:has(#bottom-nav) #page-container { min-height: calc(100vh - var(--bottom-nav-room)); min-height: calc(100dvh - var(--bottom-nav-room)); }
+    body:has(#bottom-nav) .oe-solve { height: calc(100vh - 116px - var(--bottom-nav)); height: calc(100dvh - 116px - var(--bottom-nav)); }
+    /* Typing hides the menu; a pressed button does not, so it never moves from under the finger. */
+    body:has(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=file]):focus,
+        textarea:focus, [contenteditable=true]:focus) #bottom-nav { display: none; }
+    body:has(#bottom-nav) .st.st-toasts { bottom: calc(var(--bottom-nav) + 15px); }
+    body:has(#bottom-nav) .ui-toasts { bottom: calc(var(--bottom-nav) + 12px); }
+    body:has(#bottom-nav) :is(.st-sticky, .qz-sticky-actions, .submit-bar-sticky) { bottom: var(--bottom-nav); }
+    body:has(#bottom-nav) :is(#announcement, #contest-info, .ac-badge) { bottom: calc(var(--bottom-nav) + 8px); }
+}
+@media print { #bottom-nav { display: none; } }
+
+/* Problem filters: on phones only the search field shows, the rest opens with the «Фильтры» button. */
+/* The phone's own picker for the category and topics (chosen when the page loads narrow): full width,
+   readable, long names wrap. Outside the phone block, so it stays readable if the window is widened later. */
+#filter-form select.native-select { display: block; width: 100%; max-width: 100%; }
+#filter-form select.native-select[multiple] { min-height: 8em; }
+.filter-toggle { display: none; }
+@media (max-width: 799px) {
+    /* !important: the site-wide button style forces white text, which made the label invisible here. */
+    .filter-toggle, .filter-toggle:hover {
+        display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--field-h, 44px); margin: 8px 0 0; padding: 0 var(--field-px, 12px);
+        background: var(--ui-surface); color: var(--ui-text) !important; box-shadow: none;
+        border: 1px solid var(--ui-border); border-radius: var(--field-r, 10px);
+        font: inherit; font-size: var(--field-fs, 16px); text-align: left; cursor: pointer;
+    }
+    .filter-toggle .filter-on { color: var(--ui-accent); font-weight: bold; }
+    .filter-more { display: none; }
+    .filter-more.open { display: block; }
+    #filter-form .filter-form-group label { display: block; margin: .6em 0 .25em; }
+    .form-submit-group { display: flex; gap: .5em; }
+    .form-submit-group .button { flex: 1; text-align: center; float: none; margin: 0; }
+}
+
+/* Difficulty in the problem list, coloured by level. */
+.difficulty { display: inline-block; min-width: 3em; padding: 1px 6px; border-radius: 10px; font-weight: 600; }
+.difficulty-easy { color: #1a7f37; background: rgba(26, 127, 55, .12); }
+.difficulty-medium { color: #9a6700; background: rgba(154, 103, 0, .12); }
+.difficulty-hard { color: #cf222e; background: rgba(207, 34, 46, .12); }
+html[data-theme="dark"] .difficulty-easy { color: #56d364; }
+html[data-theme="dark"] .difficulty-medium { color: #e3b341; }
+html[data-theme="dark"] .difficulty-hard { color: #ff7b72; }
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] .difficulty-easy, html:not([data-theme]) .difficulty-easy { color: #56d364; }
+    html[data-theme="auto"] .difficulty-medium, html:not([data-theme]) .difficulty-medium { color: #e3b341; }
+    html[data-theme="auto"] .difficulty-hard, html:not([data-theme]) .difficulty-hard { color: #ff7b72; }
+}
+
+/* ---------- Phones: page-by-page fixes ---------- */
+/* Problem page: the limits in one line, the rest of the info panel opens on tap. */
+.info-more-toggle { display: none; }
+@media (max-width: 700px) {
+    .info-more-toggle, .info-more-toggle:hover {
+        display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; width: 100%; box-sizing: border-box;
+        margin: 8px 0 0; padding: 8px 12px; background: var(--ui-surface); color: var(--ui-text) !important;
+        border: 1px solid var(--ui-border); border-radius: 8px; font: inherit; font-size: 14px; line-height: 1.3;
+        text-align: left; cursor: pointer; box-shadow: none; text-shadow: none;
+    }
+    .info-more-toggle .info-more-label { margin-left: auto; color: var(--ui-accent); }
+    .info-more-toggle .fa-chevron-down { transition: transform .15s; }
+    .info-more-toggle[aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }
+    .info-more { display: none; }
+    .info-more.open { display: block; }
+
+    /* Contest tabs: the join / log-in button gets a row of its own instead of sitting on the tab line. */
+    .tabs > ul > form.contest-join-pseudotab {
+        flex: 1 0 100%; display: block; box-sizing: border-box; margin: 6px 0 8px;
+        border-radius: var(--ui-radius-sm, 8px); text-align: center;
+    }
+    .tabs > ul > form.contest-join-pseudotab input { display: block; width: 100%; text-align: center; color: inherit; }
+
+    /* Contest ranking: a narrow name column so the problem columns fit; names end with "…". */
+    #ranking-table .user-name { min-width: 0; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #ranking-table th, #ranking-table td { padding: 4px; }
+    #ranking-table .rating-column { min-width: 0; }
+
+    /* Login, sign-up, password pages: the form uses the screen width. */
+    .auth-flow-form { display: block; padding-top: 12px; }
+    .auth-flow-form > * { width: 100%; max-width: 440px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+    .sign-up-link .button, .google-button {
+        display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box;
+        padding: 0 14px; line-height: 1.2;
+    }
+}
+
+/* Problem topics: "any of" or "all of" the chosen topics, and topics in the list open the list of that topic. */
+.types-mode {
+    margin-top: 0.4em;
+    font-size: 0.9em;
+}
+
+.types-mode label {
+    display: inline-block;
+    margin-right: 0.8em;
+    cursor: pointer;
+}
+
+td.category .topic-link {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dotted currentColor;
+}
+
+td.category .topic-link:hover {
+    color: var(--accent, #1958c1);
+    border-bottom-style: solid;
+}
+
+/* PDF statement: a small icon after the problem name in the list. */
+td.problem .statement-pdf-link {
+    margin-left: 0.3em;
+    color: #c0392b;
+    text-decoration: none;
+}
+
+/* PDF statement on the problem page: its own block above the text, apart from the title,
+   with two plain buttons. On a phone the buttons take the whole width under the text. */
+.statement-pdf-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--ui-border);
+    border-left: 4px solid #d40e13;
+    border-radius: var(--ui-radius);
+    background: var(--ui-surface-2);
+    color: var(--ui-text);
+}
+.statement-pdf-icon {
+    flex: none;
+    font-size: 30px;
+    line-height: 1;
+    color: #d40e13;
+}
+.statement-pdf-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    line-height: 1.35;
+}
+.statement-pdf-text strong { font-size: 15px; }
+.statement-pdf-text span { font-size: 13px; color: var(--ui-muted); }
+.statement-pdf-actions {
+    display: flex;
+    flex: none;
+    gap: 8px;
+}
+.statement-pdf-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid var(--ui-border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+}
+.statement-pdf-actions a .fa { padding: 0; color: inherit; }
+.statement-pdf-actions a.statement-pdf-open {
+    border-color: var(--ui-primary);
+    background: var(--ui-primary);
+    color: #fff;
+}
+.statement-pdf-actions a.statement-pdf-open:hover { background: var(--ui-primary-2); }
+.statement-pdf-actions a.statement-pdf-download {
+    background: var(--ui-surface);
+    color: var(--ui-text);
+}
+.statement-pdf-actions a.statement-pdf-download:hover { border-color: var(--ui-accent); }
+@media (max-width: 600px) {
+    .statement-pdf-card { flex-wrap: wrap; }
+    .statement-pdf-text { flex-basis: calc(100% - 50px); }
+    .statement-pdf-actions { width: 100%; }
+    .statement-pdf-actions a { flex: 1 1 0; min-height: 44px; }
+}
+/* The same file from the editor, next to the limits; the icon stays with its words. */
+.oe-statement-pdf { white-space: nowrap; }
+.oe-statement-pdf .fa { color: #d40e13; }
+
+/* Big timer on the page of a running olympiad */
+.big-timer {
+    margin: 14px auto 6px;
+    max-width: 420px;
+    padding: 12px 16px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-surface-2);
+    text-align: center;
+}
+.big-timer-label {
+    font-size: 14px;
+    color: var(--ui-muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+.big-timer .time-remaining {
+    display: block;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-primary-2);
+}
+@media (max-width: 600px) {
+    .big-timer .time-remaining { font-size: 34px; }
+}
+
+
+/* ---------- menu: icons, the drawer of phones, motion ---------- */
+
+@keyframes nav-drop { from { opacity: 0; transform: translateY(-6px); } }
+#nav-list .nav-ic { display: none; }
+#nav-list .nav-label { white-space: nowrap; }
+#nav-backdrop { display: none; }
+
+/* Top menu of wide screens. The icons show only while the whole row still fits (nav-motion.js puts
+   .nav-icons on <html>); the line under the active item slides out of the middle. */
+@media (min-width: 1151px) {
+    html.nav-icons #nav-list > li > a > .nav-ic { display: inline-block; width: 1.15em; margin-right: 6px; text-align: center;
+        opacity: .85; transition: transform .15s, opacity .15s; }
+    html.nav-icons #nav-list > li > a:hover > .nav-ic, html.nav-icons #nav-list > li > a.active > .nav-ic { opacity: 1; transform: translateY(-1px); }
+    #nav-list > li > a { position: relative; }
+    #nav-list > li > a.active { box-shadow: none; }
+    #nav-list > li > a::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 3px; height: 2px; border-radius: 2px;
+        background: var(--ui-accent); transform: scaleX(0); transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+    #nav-list > li > a.active::after { transform: scaleX(1); }
+    #nav-list > li > a:not(.active):hover::after { transform: scaleX(.35); }
+    #nav-list > li.home-nav-element > a::after { display: none; }
+    #nav-list li ul .nav-ic { display: inline-block; width: 1.2em; margin-right: 8px; text-align: center;
+        color: color-mix(in srgb, var(--nc) 55%, #fff); }
+    #nav-list li:hover > ul { animation: nav-drop .16s ease-out; }
+}
+
+/* Hamburger: three lines that turn into a cross. */
+@media (max-width: 1150px) {
+    #navicon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; }
+    .navicon-bars { position: relative; display: block; width: 22px; height: 16px; }
+    .navicon-bars span { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor;
+        transition: transform .25s, opacity .2s, top .25s; }
+    .navicon-bars span:nth-child(1) { top: 0; }
+    .navicon-bars span:nth-child(2) { top: 7px; }
+    .navicon-bars span:nth-child(3) { top: 14px; }
+    #navicon[aria-expanded="true"] .navicon-bars span:nth-child(1) { top: 7px; transform: rotate(45deg); }
+    #navicon[aria-expanded="true"] .navicon-bars span:nth-child(2) { opacity: 0; }
+    #navicon[aria-expanded="true"] .navicon-bars span:nth-child(3) { top: 7px; transform: rotate(-45deg); }
+
+    /* The menu slides out from the left over a darkened page; a tap on the page closes it (common.js). */
+    #nav-list { display: block !important; visibility: hidden; transform: translateX(-105%); width: min(300px, 86vw); top: 44px; bottom: 0;
+        box-sizing: border-box; padding: 8px 0 16px; overflow-y: auto; overscroll-behavior: contain; z-index: 2;
+        box-shadow: 8px 0 24px rgba(0, 0, 0, .25);
+        transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .28s; }
+    #nav-list.show-list { visibility: visible; transform: none; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+    #nav-backdrop { display: block; position: fixed; left: 0; right: 0; top: 44px; bottom: 0; z-index: 1; background: rgba(10, 20, 35, .45);
+        opacity: 0; pointer-events: none; transition: opacity .25s; }
+    #nav-list.show-list + #nav-backdrop { opacity: 1; pointer-events: auto; }
+
+    #nav-list > li > a { display: flex !important; align-items: center; gap: 12px; box-sizing: border-box; min-height: 44px; height: auto;
+        margin: 1px 8px !important; padding: 6px 10px !important; border-radius: 10px !important; font-size: 15px;
+        transition: background .15s, transform .1s; }
+    #nav-list > li > a > .nav-ic { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px;
+        border-radius: 9px; font-size: 16px; color: color-mix(in srgb, var(--nc) 55%, #fff);
+        background: color-mix(in srgb, var(--nc) 24%, transparent); }
+    #nav-list > li > a .nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    #nav-list > li > a.active { background: rgba(255, 255, 255, .12); box-shadow: none; }
+    #nav-list a:active { transform: scale(.98); }
+    /* A sub-menu opens inside the list, under its item, instead of flying out over the page. */
+    #nav-list li a .nav-expand { display: flex; align-items: center; justify-content: center; float: none; flex: none;
+        width: 40px; height: 40px; margin: -6px -8px -6px auto; padding: 0; font-size: 20px; opacity: .75; transition: transform .2s; }
+    #nav-list li:has(> ul.show-list) > a .nav-expand { transform: rotate(90deg); }
+    #nav-list li ul { position: static !important; display: none; margin: 0 8px 4px 52px !important; padding: 0; background: transparent;
+        box-shadow: none; border-radius: 0; border-left: 1px solid rgba(255, 255, 255, .15); overflow: visible; }
+    #nav-list li ul.show-list { display: block !important; animation: nav-drop .2s ease-out; }
+    #nav-list li:hover > ul:not(.show-list) { display: none !important; }
+    #nav-list li ul li a { display: flex !important; align-items: center; gap: 10px; border-left: 0 !important; border-radius: 8px;
+        padding: 10px 12px !important; font-size: 14px !important; white-space: normal !important; background: transparent; }
+    #nav-list li ul li a.active { background: rgba(255, 255, 255, .1); border-top: 0 !important; }
+    #nav-list li ul .nav-ic { display: inline-block; flex: none; width: 18px; text-align: center; color: color-mix(in srgb, var(--nc) 55%, #fff); }
+}
+
+/* Menu of the avatar: as wide as its longest item (it was 150 px and cut «Редактировать профиль»). */
+#user-links ul.user-menu { width: auto; min-width: 190px; left: auto !important; right: 0; }
+#user-links li:hover > ul.user-menu { animation: nav-drop .16s ease-out; }
+#user-links ul.user-menu li a, #user-links ul.user-menu li button { display: flex !important; align-items: center; gap: 10px; white-space: nowrap; }
+#user-links ul.user-menu .fa { flex: none; width: 16px; text-align: center; opacity: .85; }
+/* The counts of notices and messages stand at the right end, the labels next to their icons. */
+#user-links ul.user-menu .nav-menu-link { justify-content: flex-start; }
+#user-links ul.user-menu .nav-menu-count { margin-left: auto; }
+
+/* Bottom menu of phones: the icon of the open section stands on a pill. Each item is as wide as its
+   label and the rest of the width is shared, so «Соревнования» takes the room that «Главная» leaves;
+   a label that still does not fit ends in «…» instead of running into its neighbour. */
+@media (max-width: 799px) {
+    #bottom-nav { display: flex; }
+    #bottom-nav a { flex: 1 1 auto; gap: 3px; padding: 0 2px; transition: color .15s; }
+    #bottom-nav .bn-ic { position: relative; display: flex; align-items: center; justify-content: center; width: 52px; height: 28px;
+        border-radius: 14px; transition: background .2s, transform .1s; }
+    #bottom-nav a.active .bn-ic { background: color-mix(in srgb, var(--ui-accent) 16%, transparent); }
+    #bottom-nav a:active .bn-ic { transform: scale(.9); }
+    #bottom-nav .bn-label { max-width: calc(100% - 4px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -.01em; }
+    #bottom-nav .bn-dot { position: absolute; top: 2px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: #e5484d;
+        border: 2px solid var(--ui-surface); }
+}
+
+/* Line along the top of the window while the next page loads (nav-motion.js). */
+#nav-progress { position: fixed; left: 0; top: 0; z-index: 1001; width: 0; height: 3px; background: var(--ui-accent);
+    opacity: 0; pointer-events: none; }
+#nav-progress.run { opacity: 1; animation: nav-progress 8s cubic-bezier(.1, .7, .2, 1) forwards; }
+@keyframes nav-progress { 0% { width: 0; } 8% { width: 45%; } 100% { width: 92%; } }
+
+/* From page to page: the new page appears and rises a little; the menus stay where they are.
+   Browsers without view transitions just open the page, as before. */
+@view-transition { navigation: auto; }
+#navigation { view-transition-name: site-nav; }
+#bottom-nav { view-transition-name: bottom-nav; }
+::view-transition-old(root) { animation: vt-out .12s ease-in both; }
+::view-transition-new(root) { animation: vt-in .24s ease-out both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+}
+
+/* The snow button sits beside the credit, so the footer stays one line and fits the room kept for it. */
+footer #footer-content:has(.ny-toggle) { flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 10px; }
+html.ny footer .ny-toggle { margin: 0; }
+
+/* Phones: the footer stays on the home page only. */
+@media (max-width: 799px) {
+    footer.footer-wide-only { display: none; }
+    body:has(footer.footer-wide-only) #content-body { padding-bottom: 16px; }
+}
+
+/* Phones, while a field is being typed in: the bottom menu is hidden, so bars that stood on it go down
+   to the keyboard, and the announcement strip does not lie over the field. */
+@media (max-width: 799px) {
+    body:has(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=file]):focus,
+        textarea:focus, [contenteditable=true]:focus) :is(.st-sticky, .qz-sticky-actions, .submit-bar-sticky) { bottom: 0 !important; }
+    body:has(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=file]):focus,
+        textarea:focus, [contenteditable=true]:focus) #announcement { display: none; }
+}

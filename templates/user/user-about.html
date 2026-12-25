@@ -1,0 +1,313 @@
+{% extends "user/user-base.html" %}
+
+{% block title_ruler %}{% endblock %}
+
+{% block user_media %}
+    <link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block title_row %}
+    {% set tab = 'about' %}
+    {% include "user/user-tabs.html" %}
+{% endblock %}
+
+{% block user_content %}
+    <div class="content-description up-about">
+        {% with orgs=user.organizations.all() %}
+            {% if orgs %}
+                <p class="up-orgs"><i class="fa fa-university" aria-hidden="true"></i>
+                    {% for org in orgs -%}
+                        <a href="{{ org.get_absolute_url() }}">{{ org.name }}</a>
+                        {%- if not loop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+            {% endif %}
+        {% endwith %}
+        {% if user.user == request.user %}{% include "teacher_request/profile-status.html" %}{% endif %}
+        {% include "user/profile-card.html" %}
+        {% if perms.judge.change_profile %}
+            {% with notes=user.notes %}
+                {% if notes %}
+                    <div class="up-notes"><b>{{ _('Admin notes:') }}</b>
+                        <pre>{{ notes }}</pre>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        {% endif %}
+
+        {% if user.about %}
+            <section class="up-self up-panel">
+                <h4>{{ _('О себе') }}</h4>
+                {% cache 86400 'user_about' user.id MATH_ENGINE %}
+                    {{ user.about|markdown('self-description', MATH_ENGINE)|reference|str|safe }}
+                {% endcache %}
+            </section>
+        {% elif user.user == request.user %}
+            <p class="up-hint"><a href="{{ url('user_edit_profile') }}"><i class="fa fa-pencil" aria-hidden="true"></i> {{ _('Рассказать о себе') }}</a></p>
+        {% endif %}
+
+        {% include "study/profile.html" %}
+
+        <section id="submission-activity" class="sa" style="display: none;">
+            <div class="sa-head">
+                <h4 id="submission-activity-header"></h4>
+                <div id="submission-activity-actions" class="sa-years">
+                    <a href="javascript:void(0)" id="prev-year-action" aria-label="&laquo;">&lsaquo;</a>
+                    <span id="year"></span>
+                    <a href="javascript:void(0)" id="next-year-action" aria-label="&raquo;">&rsaquo;</a>
+                </div>
+            </div>
+            <div id="submission-activity-display" class="sa-box">
+                <div class="sa-body">
+                    <div class="sa-days" aria-hidden="true">
+                        <span></span>
+                        <span>{{ _('Mon') }}</span><span></span><span>{{ _('Wed') }}</span><span></span>
+                        <span>{{ _('Fri') }}</span><span></span><span></span>
+                    </div>
+                    <div class="sa-scroll">
+                        <div id="submission-activity-grid" class="sa-grid"></div>
+                    </div>
+                </div>
+                <div class="sa-foot">
+                    <span id="submission-total-count"></span>
+                    <span class="sa-legend">
+                        {{ _('Less') }}
+                        <i class="activity-0"></i><i class="activity-1"></i><i class="activity-2"></i><i class="activity-3"></i><i class="activity-4"></i>
+                        {{ _('More') }}
+                    </span>
+                </div>
+                <div class="sa-tip" role="status" hidden></div>
+            </div>
+        </section>
+
+        {% if rating %}
+            <section class="up-panel up-rating">
+            <h4>{{ _('Rating history') }}</h4>
+            <div id="rating-chart">
+                <canvas></canvas>
+            </div>
+            </section>
+            <div id="rating-tooltip">
+                <div class="contest"></div>
+                <div class="date"></div>
+                <div class="rate-group">
+                    <span class="rate-box"><span></span></span>
+                    <span class="rating"></span>, #<span class="rank"></span>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block bodyend %}
+    {% if REQUIRE_JAX %}
+        {% include "mathjax-load.html" %}
+    {% endif %}
+
+    <script type="text/javascript" src="{{ static('user_profile.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script type="text/javascript">
+        $(function () {
+            window.init_submission_table($, {{ submission_data }}, {{ submission_metadata }}, "{{ LANGUAGE_CODE }}");
+        });
+    </script>
+
+    {% if ratings %}
+        <script type="text/javascript" src="{{ static('libs/chart.js/Chart.js') }}"></script>
+        <script type="text/javascript">
+            var rating_history = {{ rating_data }};
+
+            $.each(rating_history, function (index, item) {
+                item.x = new Date(item.timestamp);
+                item.y = item.rating;
+            });
+
+            $(function () {
+                var $canvas = $('#rating-chart').find('canvas');
+                var ctx = $canvas.get(0).getContext('2d');
+
+                var getItem = function (index) {
+                    return rating_history[index];
+                };
+                var ratings = rating_history.map(function (x) {
+                    return x.rating;
+                });
+
+                var originalDraw = Chart.controllers.scatter.prototype.draw;
+                Chart.helpers.extend(Chart.controllers.scatter.prototype, {
+                    draw: function () {
+                        var chart = this.chart;
+                        var yHighlight = chart.config.options.yHighlight;
+
+                        if (yHighlight != null) {
+                            var ctx = chart.chart.ctx;
+                            var xaxis = chart.scales['x-axis-1'];
+                            var yaxis = chart.scales['y-axis-1'];
+
+                            ctx.save();
+                            yHighlight.forEach(range => {
+                                var yRangeBeginPixel = yaxis.getPixelForValue(range.begin);
+                                var yRangeEndPixel = yaxis.getPixelForValue(range.end);
+
+                                if (range.begin >= yaxis.end || range.end <= yaxis.begin) {
+                                    return;
+                                }
+
+                                yRangeEndPixel = Math.max(yaxis.top + 1, yRangeEndPixel);
+                                yRangeBeginPixel = Math.min(yaxis.bottom - 1, yRangeBeginPixel);
+
+                                if (yRangeBeginPixel < yRangeEndPixel) {
+                                    return;
+                                }
+
+                                ctx.fillStyle = range.color;
+                                ctx.fillRect(
+                                    xaxis.left + 1,
+                                    yRangeEndPixel,
+                                    xaxis.right - xaxis.left,
+                                    yRangeBeginPixel - yRangeEndPixel,
+                                );
+                            });
+                            ctx.restore();
+                        }
+                        originalDraw.apply(this, arguments);
+                    }
+                });
+
+                window.rating_chart = new Chart(ctx, {
+                    type: 'scatter',
+                    data: {
+                        datasets: [{
+                            label: 'rating',
+                            backgroundColor: 'rgb(0, 0, 0, 0)',
+                            borderColor: '#A31515',
+                            pointBackgroundColor: '#FFF',
+                            pointHoverBackgroundColor: '#A31515',
+                            pointRadius: 5,
+                            pointHoverRadius: 5,
+                            showLine: true,
+                            data: rating_history,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        elements: {
+                            line: {
+                                tension: 0,
+                            },
+                        },
+                        legend: {
+                            display: false,
+                        },
+                        layout: {
+                            padding: {
+                                right: 10,
+                            },
+                        },
+                        scales: {
+                            xAxes: [{
+                                type: 'time',
+                                distribution: 'linear',
+                            }],
+                            yAxes: [{
+                                ticks: {
+                                    precision: 0,
+                                    suggestedMin: Math.max(0, Math.min.apply(null, ratings) - 50),
+                                    suggestedMax: Math.max.apply(null, ratings) + 50,
+                                },
+                            }],
+                        },
+                        tooltips: {
+                            enabled: false,
+                            custom: function (tooltipModel) {
+                                var $tooltip = $('#rating-tooltip');
+
+                                if (tooltipModel.opacity == 0) {
+                                    $tooltip.hide();
+                                    return;
+                                }
+
+                                var element = tooltipModel.dataPoints[0]
+                                var item = getItem(element.index);
+
+                                $tooltip.find('.contest').text(item.label);
+                                $tooltip.find('.date').text(item.date);
+                                $tooltip.find('.rate-box').attr('class', 'rate-box ' + item.class)
+                                        .find('span').css('height', item.height);
+                                $tooltip.find('.rating').text(item.rating).attr('class', 'rating ' + item.class);
+                                $tooltip.find('.rank').text(item.ranking);
+
+                                $tooltip.removeClass('above below');
+                                $tooltip.addClass(element.y < $tooltip.height() ? 'below' : 'above');
+
+                                var position = $canvas.offset();
+                                var container = $('#page-container').offset();
+                                $tooltip.css({
+                                    left: position.left - container.left + element.x + $tooltip.width() / 2,
+                                    top: position.top - container.top + element.y - $tooltip.height() - 13,
+                                    fontFamily: tooltipModel._bodyFontFamily,
+                                    fontSize: tooltipModel._bodyFontSize,
+                                    fontStyle: tooltipModel._bodyFontStyle,
+                                }).show();
+                            },
+                        },
+                        yHighlight: [
+                            {
+                                begin: 0,
+                                end: 1000,
+                                color: 'rgb(153, 153, 153, 0.43)'
+                            },
+                            {
+                                begin: 1000,
+                                end: 1300,
+                                color: 'rgb(0, 169, 0, 0.4)'
+                            },
+                            {
+                                begin: 1300,
+                                end: 1600,
+                                color: 'rgb(0, 0, 255, 0.4)'
+                            },
+                            {
+                                begin: 1600,
+                                end: 1900,
+                                color: 'rgb(128, 0, 128, 0.37)'
+                            },
+                            {
+                                begin: 1900,
+                                end: 2400,
+                                color: 'rgb(255, 177, 0, 0.4)'
+                            },
+                            {
+                                begin: 2400,
+                                end: 3000,
+                                color: 'rgb(238, 0, 0, 0.4)'
+                            },
+                            {
+                                begin: 3000,
+                                end: 4000,
+                                color: 'rgb(160, 0, 0, 0.6)'
+                            }
+                        ],
+                    }
+                });
+
+                $canvas.click(function (evt) {
+                    var elements = window.rating_chart.getElementsAtEvent(evt);
+                    if (elements.length > 0) {
+                        var item = getItem(elements[0]._index);
+                        window.location.href = item.link;
+                    }
+                });
+
+                $canvas.mousemove(function (evt) {
+                    var elements = window.rating_chart.getElementsAtEvent(evt);
+                    if (elements.length > 0) {
+                        $canvas.css('cursor', 'pointer');
+                    } else {
+                        $canvas.css('cursor', '');
+                    }
+                });
+            });
+        </script>
+    {% endif %}
+{% endblock %}

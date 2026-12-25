@@ -1,0 +1,96 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="oa-grid">
+    {% if user.is_superuser %}
+    <div class="oa-card oa-wide oa-tone-teal">
+        <h3><span class="oa-ico"><i class="fa fa-line-chart"></i></span>{% trans "Посещаемость" %}</h3>
+        <a class="oa-main" href="{% url 'online_dashboard' %}">{% trans "Статистика посещений" %}</a>
+    </div>
+    {% endif %}
+    {% if perms.judge.add_contest or perms.judge.change_contest or perms.judge.view_contest %}
+    <div class="oa-card oa-tone-amber">
+        <h3><span class="oa-ico"><i class="fa fa-trophy"></i></span>{% trans "Соревнования" %}</h3>
+        {% if perms.judge.add_contest %}<a class="oa-main" href="{% url 'admin:judge_contest_add' %}"><i class="fa fa-plus"></i> {% trans "Создать соревнование" %}</a>{% endif %}
+        {% if perms.judge.change_contest or perms.judge.view_contest %}<a class="oa-link" href="{% url 'admin:judge_contest_changelist' %}">{% trans "Все соревнования" %}</a>{% endif %}
+        <a class="oa-link" href="/contests/">{% trans "Соревнования на сайте" %}</a>
+    </div>
+    {% endif %}
+    {% if perms.judge.add_problem or perms.judge.change_problem or perms.judge.view_problem %}
+    <div class="oa-card oa-tone-blue">
+        <h3><span class="oa-ico"><i class="fa fa-puzzle-piece"></i></span>{% trans "Задачи" %}</h3>
+        {% if perms.judge.add_problem %}
+        <a class="oa-main" href="{% url 'admin_import_problem' %}"><i class="fa fa-upload"></i> {% trans "Импорт задачи из файла" %}</a>
+        <a class="oa-main oa-second" href="{% url 'admin:judge_problem_add' %}"><i class="fa fa-plus"></i> {% trans "Создать задачу вручную" %}</a>
+        {% endif %}
+        {% if perms.judge.change_problem or perms.judge.view_problem %}<a class="oa-link" href="{% url 'admin:judge_problem_changelist' %}">{% trans "Все задачи" %}</a>{% endif %}
+    </div>
+    {% endif %}
+    {% if perms.auth.add_user or perms.auth.change_user or perms.auth.view_user or perms.judge.change_teacherrequest or perms.judge.view_teacherrequest or perms.judge.change_organization or perms.judge.view_organization %}
+    <div class="oa-card oa-tone-purple">
+        <h3><span class="oa-ico"><i class="fa fa-users"></i></span>{% trans "Пользователи" %}</h3>
+        {% if perms.auth.add_user %}<a class="oa-main" href="{% url 'admin_generate_users' %}"><i class="fa fa-user-plus"></i> {% trans "Создать пользователей" %}</a>{% endif %}
+        {% if perms.auth.change_user or perms.auth.view_user %}<a class="oa-link" href="{% url 'admin:auth_user_changelist' %}">{% trans "Все пользователи" %}</a>{% endif %}
+        {% if perms.judge.change_teacherrequest or perms.judge.view_teacherrequest %}<a class="oa-link" href="{% url 'admin:judge_teacherrequest_changelist' %}?status__exact=pending">{% trans "Заявки преподавателей" %}</a>{% endif %}
+        {% if perms.judge.change_organization or perms.judge.view_organization %}<a class="oa-link" href="{% url 'admin:judge_organization_changelist' %}">{% trans "Организации" %}</a>{% endif %}
+    </div>
+    {% endif %}
+    {% if perms.judge.change_quiz or perms.judge.view_quiz or perms.judge.view_gamesession or perms.judge.change_quizreport or perms.judge.view_quizreport %}
+    <div class="oa-card oa-tone-pink">
+        <h3><span class="oa-ico"><i class="fa fa-gamepad"></i></span>{% trans "Викторины" %}</h3>
+        <a class="oa-main" href="/quiz/new/"><i class="fa fa-plus"></i> {% trans "Создать викторину" %}</a>
+        {% if perms.judge.change_quiz or perms.judge.view_quiz %}<a class="oa-link" href="{% url 'admin:judge_quiz_changelist' %}">{% trans "Все викторины" %}</a>{% endif %}
+        {% if perms.judge.change_gamesession or perms.judge.view_gamesession %}<a class="oa-link" href="{% url 'admin:judge_gamesession_changelist' %}">{% trans "Игры" %}</a>{% endif %}
+        {% if perms.judge.change_quizreport or perms.judge.view_quizreport %}<a class="oa-link" href="{% url 'admin:judge_quizreport_changelist' %}">{% trans "Жалобы" %}</a>{% endif %}
+        <a class="oa-link" href="/quiz/">{% trans "Викторины на сайте" %}</a>
+    </div>
+    {% endif %}
+    {% if perms.judge.add_course or perms.judge.change_course or perms.judge.view_course %}
+    <div class="oa-card oa-tone-green">
+        <h3><span class="oa-ico"><i class="fa fa-graduation-cap"></i></span>{% trans "Курсы" %}</h3>
+        {% if perms.judge.add_course %}<a class="oa-main" href="{% url 'course_new' %}"><i class="fa fa-plus"></i> {% trans "Создать курс" %}</a>{% endif %}
+        {% if perms.judge.change_course or perms.judge.view_course %}<a class="oa-link" href="{% url 'admin:judge_course_changelist' %}">{% trans "Все курсы" %}</a>{% endif %}
+        {% if perms.judge.change_profile or perms.judge.view_profile %}<a class="oa-link" href="{% url 'admin:judge_profile_changelist' %}?is_teacher__exact=1">{% trans "Преподаватели" %}</a>{% endif %}
+        {% if perms.judge.change_coursework or perms.judge.view_coursework %}<a class="oa-link" href="{% url 'admin:judge_coursework_changelist' %}">{% trans "Сданные задания" %}</a>{% endif %}
+        <a class="oa-link" href="{% url 'course_catalog' %}">{% trans "Курсы на сайте" %}</a>
+    </div>
+    {% endif %}
+    <div class="oa-card oa-tone-slate">
+        <h3><span class="oa-ico"><i class="fa fa-server"></i></span>{% trans "Проверка" %}</h3>
+        <a class="oa-link" href="/submissions/">{% trans "Все посылки" %}</a>
+        {% if perms.judge.change_judge or perms.judge.view_judge %}<a class="oa-link" href="{% url 'admin:judge_judge_changelist' %}">{% trans "Судьи (серверы проверки)" %}</a>{% endif %}
+        {% if perms.judge.change_language or perms.judge.view_language %}<a class="oa-link" href="{% url 'admin:judge_language_changelist' %}">{% trans "Языки программирования" %}</a>{% endif %}
+        {% if user.is_superuser %}<a class="oa-link" href="{% url 'admin_deploy_status' %}">{% trans "Выкладки" %}</a>{% endif %}
+        <a class="oa-link" href="/admin-guide/" target="_blank">{% trans "Инструкция для организатора" %}</a>
+    </div>
+    {% if perms.judge.change_sitetheme %}
+    <div class="oa-card oa-tone-coral">
+        <h3><span class="oa-ico"><i class="fa fa-desktop"></i></span>{% trans "Сайт" %}</h3>
+        <a class="oa-main" href="{% url 'admin:judge_sitetheme_changelist' %}"><i class="fa fa-paint-brush"></i> {% trans "Оформление сайта" %}</a>
+        <a class="oa-link" href="{% url 'admin:judge_navigationbar_changelist' %}">{% trans "Меню" %}</a>
+        <a class="oa-link" href="{% url 'admin:judge_blogpost_changelist' %}">{% trans "Новости" %}</a>
+    </div>
+    {% endif %}
+    {% if is_developer %}
+    <div class="oa-card oa-tone-indigo">
+        <h3><span class="oa-ico"><i class="fa fa-code"></i></span>{% trans "Разработчик" %}</h3>
+        <a class="oa-main" href="{% url 'admin:judge_activitylog_changelist' %}"><i class="fa fa-history"></i> {% trans "Журнал действий" %}</a>
+        <a class="oa-link" href="{% url 'admin:judge_aikey_changelist' %}">{% trans "Ключи ИИ" %}</a>
+        <a class="oa-link" href="{% url 'admin:judge_aiusage_changelist' %}">{% trans "Генерации ИИ" %}</a>
+        <a class="oa-link" href="{% url 'admin:judge_privatemessage_changelist' %}">{% trans "Переписка" %}</a>
+        <a class="oa-link" href="{% url 'admin_user_files' %}">{% trans "Файлы пользователей" %}</a>
+        <a class="oa-link" href="{% url 'admin:judge_workspacefile_changelist' %}">{% trans "Проекты и файлы компилятора" %}</a>
+        <a class="oa-link" href="{% url 'admin_integrations' %}">{% trans "Почта, Google и прокси ИИ" %}</a>
+        <a class="oa-link" href="{% url 'admin:judge_miscconfig_changelist' %}">{% trans "Настройки" %}</a>
+    </div>
+    {% endif %}
+</div>
+
+<details class="oa-all">
+    <summary>{% trans "Все разделы админки" %}</summary>
+    {{ block.super }}
+</details>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

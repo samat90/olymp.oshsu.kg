@@ -1,0 +1,101 @@
+{% extends "user/base-users.html" %}
+
+{% block title_ruler %}{% endblock %}
+
+{% block title_row %}
+    {% set title = contest.name %}
+    {% include "contest/contest-tabs.html" %}
+{% endblock %}
+
+{% block users_media %}
+{% endblock %}
+
+{% block users_js_media %}
+    {% if can_edit %}
+        <script type="text/javascript">
+            $(function () {
+                $('a.disqualify-participation').click(function (e) {
+                    e.preventDefault();
+                    var form = $(this).closest('form');
+                    if (e.ctrlKey || e.metaKey) form.submit();
+                    else OlympUI.confirm({{ _('Are you sure you want to disqualify this participation?')|htmltojs }}).then(function (yes) {
+                        if (yes) form.submit();
+                    });
+                })
+                $('a.un-disqualify-participation').click(function (e) {
+                    e.preventDefault();
+                    var form = $(this).closest('form');
+                    if (e.ctrlKey || e.metaKey) form.submit();
+                    else OlympUI.confirm({{ _('Are you sure you want to un-disqualify this participation?')|htmltojs }}, {danger: false}).then(function (yes) {
+                        if (yes) form.submit();
+                    });
+                })
+            });
+        </script>
+    {% endif %}
+    {% if not contest.ended %}
+        <script type="text/javascript">
+            $(function () {
+                window.install_tooltips = function () {
+                    $('td.user-name').find('> span:first-child').each(function () {
+                        var link = $(this);
+                        link.mouseenter(function (e) {
+                            var start_time = link.siblings('.start-time').text().trim();
+                            link.addClass('tooltipped tooltipped-e').attr('aria-label', start_time);
+                        }).mouseleave(function (e) {
+                            link.removeClass('tooltipped tooltipped-e').removeAttr('aria-label');
+                        });
+                    });
+                };
+
+                install_tooltips();
+            });
+        </script>
+    {% endif %}
+    <script type="text/javascript">
+        $(function () {
+            $('#show-organizations-checkbox').click(function () {
+                $('.organization-column').toggle();
+                localStorage.setItem('show-organizations', $('.organization-column').is(':visible') ? 'true' : 'false');
+            });
+            
+            if (localStorage.getItem('show-organizations') == 'true') {
+                $('.organization-column').show();
+                $('#show-organizations-checkbox').prop('checked', true);
+            }
+        });
+    </script>
+    {% include "contest/media-js.html" %}
+{% endblock %}
+
+{% block before_users_table %}
+    <div class="search-row ranking-tools">
+        {% if tab == 'participation' and contest.can_see_full_scoreboard(request.user) %}
+            <div class="us-box">
+                <input id="search-contest" type="search" placeholder="{{ _('View user participation') }}"
+                       aria-label="{{ _('View user participation') }}" data-user-search
+                       data-url="{{ url('contest_user_search_select2_ajax', contest.key) }}"
+                       data-href="{{ url('contest_participation', contest.key, '__username__') }}"
+                       data-empty="{{ _('Не найдено') }}">
+            </div>
+        {% endif %}
+        <label class="ranking-orgs"><input id="show-organizations-checkbox" type="checkbox"> {{ _('Show schools and universities') }}</label>
+    </div>
+{% endblock %}
+
+{% block users_table %}
+    {% if tab == 'participation' and not users %}
+        <p class="participation-empty">
+            {% if viewed_profile == request.profile %}
+                {{ _('You have not taken part in this olympiad.') }}
+            {% else %}
+                {{ _('This user has not taken part in this olympiad.') }}
+            {% endif %}
+        </p>
+    {% elif ranking_html %}
+        {{ ranking_html|safe }}
+    {% else %}
+        {% set table_id='ranking-table' %}
+        {% include "contest/ranking-table.html" %}
+    {% endif %}
+{% endblock %}

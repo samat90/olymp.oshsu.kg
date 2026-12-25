@@ -1,0 +1,100 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: OshSU Olymp\n"
+"PO-Revision-Date: 2026-04-15 00:00+0600\n"
+"Language-Team: Kyrgyz\n"
+"Language: ky\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Problems"
+msgstr "Маселелер"
+
+msgid "Submissions"
+msgstr "Жөнөтүүлөр"
+
+msgid "Users"
+msgstr "Колдонуучулар"
+
+msgid "Contests"
+msgstr "Мелдештер"
+
+msgid "About"
+msgstr "Биз жөнүндө"
+
+msgid "Status"
+msgstr "Абалы"
+
+msgid "Organizations"
+msgstr "Уюмдар"
+
+msgid "Tickets"
+msgstr "Кайрылуулар"
+
+msgid "Home"
+msgstr "Башкы бет"
+
+msgid "Osh State University"
+msgstr "Ош мамлекеттик университети"
+
+msgid "Online programming olympiad platform"
+msgstr "Программалоо мелдештеринин онлайн платформасы"
+
+msgid "Change language"
+msgstr "Тилди өзгөртүү"
+
+msgid "Toggle theme"
+msgstr "Теманы которуу"
+
+msgid "Sandbox"
+msgstr "Кумкана"
+
+msgid "Compiler"
+msgstr "Компилятор"
+
+msgid "Typing"
+msgstr "Тренажёр"
+
+msgid "Quiz"
+msgstr "Викториналар"
+
+msgid "Courses"
+msgstr "Курстар"
+
+msgid "Terms of use"
+msgstr "Колдонуу шарттары"
+
+msgid "Privacy"
+msgstr "Купуялуулук"
+
+msgid "User guide"
+msgstr "Колдонуучунун колдонмосу"
+
+msgid "Daily problem"
+msgstr "Күндүн маселеси"
+
+msgid "Learning"
+msgstr "Окутуу"
+
+msgid "Achievements"
+msgstr "Жетишкендиктер"
+
+msgid "Flashcards"
+msgstr "Карточкалар"
+
+msgid "ORT preparation"
+msgstr "ЖРТга даярдануу"
+
+msgid "My classes"
+msgstr "Менин класстарым"
+
+msgid "Games"
+msgstr "Оюндар"
+
+msgid "Tests"
+msgstr "Тесттер"
+
+msgid "Forms"
+msgstr "Формалар"

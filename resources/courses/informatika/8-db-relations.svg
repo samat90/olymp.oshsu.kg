@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 212" width="560" height="212" font-family="sans-serif" font-size="16">
+<rect width="560" height="212" fill="#fff"/>
+<text x="85" y="24" text-anchor="middle" font-size="16" fill="#111" font-weight="bold">Классы</text>
+<rect x="20" y="36" width="50" height="30" fill="#dbeafe" stroke="#222" stroke-width="1.5"/>
+<text x="45" y="56" text-anchor="middle" font-size="14" fill="#111" font-weight="bold">id</text>
+<rect x="70" y="36" width="80" height="30" fill="#dbeafe" stroke="#222" stroke-width="1.5"/>
+<text x="110" y="56" text-anchor="middle" font-size="14" fill="#111" font-weight="bold">name</text>
+<rect x="20" y="66" width="50" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="45" y="86" text-anchor="middle" font-size="14" fill="#111">1</text>
+<rect x="70" y="66" width="80" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="110" y="86" text-anchor="middle" font-size="14" fill="#111">8А</text>
+<rect x="20" y="96" width="50" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="45" y="116" text-anchor="middle" font-size="14" fill="#111">2</text>
+<rect x="70" y="96" width="80" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="110" y="116" text-anchor="middle" font-size="14" fill="#111">8Б</text>
+<text x="410" y="24" text-anchor="middle" font-size="16" fill="#111" font-weight="bold">Ученики</text>
+<rect x="280" y="36" width="50" height="30" fill="#dbeafe" stroke="#222" stroke-width="1.5"/>
+<text x="305" y="56" text-anchor="middle" font-size="14" fill="#111" font-weight="bold">id</text>
+<rect x="330" y="36" width="110" height="30" fill="#dbeafe" stroke="#222" stroke-width="1.5"/>
+<text x="385" y="56" text-anchor="middle" font-size="14" fill="#111" font-weight="bold">name</text>
+<rect x="440" y="36" width="100" height="30" fill="#dbeafe" stroke="#222" stroke-width="1.5"/>
+<text x="490" y="56" text-anchor="middle" font-size="14" fill="#111" font-weight="bold">class_id</text>
+<rect x="280" y="66" width="50" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="305" y="86" text-anchor="middle" font-size="14" fill="#111">1</text>
+<rect x="330" y="66" width="110" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="385" y="86" text-anchor="middle" font-size="14" fill="#111">Асель</text>
+<rect x="440" y="66" width="100" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="490" y="86" text-anchor="middle" font-size="14" fill="#111">1</text>
+<rect x="280" y="96" width="50" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="305" y="116" text-anchor="middle" font-size="14" fill="#111">2</text>
+<rect x="330" y="96" width="110" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="385" y="116" text-anchor="middle" font-size="14" fill="#111">Бакыт</text>
+<rect x="440" y="96" width="100" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="490" y="116" text-anchor="middle" font-size="14" fill="#111">2</text>
+<rect x="280" y="126" width="50" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="305" y="146" text-anchor="middle" font-size="14" fill="#111">3</text>
+<rect x="330" y="126" width="110" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="385" y="146" text-anchor="middle" font-size="14" fill="#111">Тилек</text>
+<rect x="440" y="126" width="100" height="30" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="490" y="146" text-anchor="middle" font-size="14" fill="#111">1</text>
+<path d="M45 36V12H4V180H490V156" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="250" y="200" text-anchor="middle" font-size="14" fill="#111">class_id хранит id класса: один класс — много учеников</text>
+</svg>

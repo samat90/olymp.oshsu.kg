@@ -1,0 +1,76 @@
+# --- Secrets: never commit ---
+dmoj/local_settings.py
+dmoj/prod_settings.py
+dmoj/site_secrets.json
+dmoj/.secrets-*
+.env
+.env.*
+!.env.example
+SSH доступ.md
+*.secret
+*.pem
+*.key
+
+# --- Personal data and olympiad files (participants, results, contest archives) ---
+/studexpo2026/
+/contests/
+*.xlsx
+*.csv
+*.dump
+*.sql
+*.sql.gz
+
+# --- Python ---
+__pycache__/
+*.py[co]
+*.egg-info/
+venv/
+.venv/
+env/
+
+# --- Node ---
+node_modules/
+
+# --- Generated at deploy or build time ---
+/static/
+staticfiles/
+*.mo
+.sass-cache
+sass_processed/
+resources/ace-dmoj.css
+resources/dark/
+resources/featherlight.css
+resources/martor-description.css
+resources/select2-dmoj.css
+resources/style.css
+resources/vars.scss
+# downloaded by scripts/fetch_vendor.sh
+resources/vendor/
+# problem tests rebuilt by problemsets/*/build.py
+problemsets/*/build/
+
+# --- Site data that lives on the server, not in git ---
+/problems/
+/media/
+uploads/
+*.sqlite3
+
+# --- Local working files ---
+/artifacts/
+*.log
+logs/
+*.tgz
+*.zip
+*.jar
+.playwright-mcp/
+
+# --- Editors and OS ---
+.idea
+.vscode
+*.swp
+*~
+Thumbs.db
+.DS_Store
+dump.rdb
+
+/content-private/

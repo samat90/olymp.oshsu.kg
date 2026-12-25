@@ -1,0 +1,9 @@
+{% load i18n %}
+<label class="oa-filter" data-filter-title="{{ title }}">
+    <span>{{ title|capfirst }}</span>
+    <select data-oa-filter>
+    {% for choice in choices %}
+        <option value="{{ choice.query_string|iriencode }}"{% if choice.selected %} selected{% endif %}>{{ choice.display }}</option>
+    {% endfor %}
+    </select>
+</label>

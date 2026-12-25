@@ -1,0 +1,250 @@
+# Shared university NAT: page views are not authentication attempts.
+map $request_method $auth_network_key {
+    default "";
+    POST $binary_remote_addr;
+}
+map "$request_method:$cookie_csrftoken" $auth_client_key {
+    default "";
+    "~^POST:[a-zA-Z0-9]{32,64}$" "$binary_remote_addr:$cookie_csrftoken";
+}
+limit_req_zone $auth_network_key zone=auth_network:10m rate=10r/s;
+limit_req_zone $auth_client_key zone=auth_client:10m rate=30r/m;
+
+# The code runner: connections and requests per address, generous enough for a class behind one address.
+limit_conn_zone $binary_remote_addr zone=runner_conn:10m;
+limit_req_zone $binary_remote_addr zone=runner_req:10m rate=10r/s;
+
+# Pages for guests (no session cookie): requests and open connections per address. A signed-in person is
+# never limited here; a class of guests behind one address fits in the burst.
+map $cookie_sessionid $guest_key {
+    "" $binary_remote_addr;
+    default "";
+}
+limit_req_zone $guest_key zone=guest_req:10m rate=10r/s;
+limit_conn_zone $guest_key zone=guest_conn:10m;
+
+# Outside visitors come through the university proxy. Its X-Forwarded-For gives their own address, so that
+# limits count each visitor separately; the header is believed from that proxy only.
+set_real_ip_from 10.10.8.178;
+real_ip_header X-Forwarded-For;
+real_ip_recursive on;
+
+# Quiz games (/quiz/g/: polls, answers, host buttons) have their own small gunicorn pool
+# (scripts/systemd/olymp-quiz.service), so a class of phones never takes the processes of an olympiad.
+# While that pool is down (a restart, before its first install) the main one answers instead.
+upstream olymp_quiz {
+    server 127.0.0.1:8001 max_fails=1 fail_timeout=5s;
+    server 127.0.0.1:8000 backup;
+}
+
+# How long each quiz request took: rt = in nginx (from the first byte to the last, includes a slow
+# phone), urt = in gunicorn, ua = which pool answered. /var/log/nginx/quiz.log, rotated with the other
+# nginx logs (/etc/logrotate.d/nginx).
+log_format quiz '$remote_addr [$time_local] "$request" $status $body_bytes_sent '
+                'rt=$request_time urt=$upstream_response_time ua=$upstream_addr';
+
+server {
+    server_name olymp.oshsu.kg www.olymp.oshsu.kg _;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    client_max_body_size 64M;
+    server_tokens off;
+
+    error_page 502 503 504 /busy.html;
+    location = /busy.html {
+        root /var/www/olymp.oshsu.kg/static;
+        internal;
+    }
+
+    # robots.txt lies in the code folder; without this it went to Django and every crawler got 404,
+    # so the Disallow rules (login pages, lists of submissions) were never read.
+    location = /robots.txt {
+        alias /var/www/olymp.oshsu.kg/robots.txt;
+        default_type text/plain;
+        expires 1d;
+    }
+
+    # The token for the runner is issued by the site itself (dmoj/urls.py), not by the runner.
+    location = /runner/token/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /runner/ {
+        limit_conn runner_conn 60;
+        limit_req zone=runner_req burst=200 nodelay;
+        limit_conn_status 429;
+        limit_req_status 429;
+        proxy_pass http://10.10.8.227:9910/;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+        client_max_body_size 2M;
+    }
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    location /static/ {
+        alias /var/www/olymp.oshsu.kg/static/;
+        expires 30d;
+        access_log off;
+    }
+
+    # Files of lessons and works handed in by learners are given out only by the site, which checks who asks.
+    location ^~ /media/courses/files/ {
+        return 404;
+    }
+
+    location ^~ /media/courses/work/ {
+        return 404;
+    }
+
+    location ~ ^/media/courses/[^/]+/materials/ {
+        return 404;
+    }
+
+    location /media/form-files/ {
+        return 404;
+    }
+
+    # Files a teacher sends to pupils' computers go out only through /pc/api/file/, which checks the computer.
+    location ^~ /media/pc-files/ {
+        return 404;
+    }
+
+    location /media/ {
+        alias /var/www/olymp.oshsu.kg/media/;
+        expires 7d;
+        add_header Content-Security-Policy "sandbox" always;
+        add_header X-Content-Type-Options nosniff always;
+        access_log off;
+    }
+
+    location /event/ {
+        proxy_pass http://127.0.0.1:9996/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_read_timeout 24h;
+    }
+
+    location /channels/ {
+        proxy_pass http://127.0.0.1:15100;
+        proxy_set_header Host $host;
+    }
+
+    location ~ ^/accounts/(login|register|2fa|password/reset)/ {
+        limit_req zone=auth_network burst=200 nodelay;
+        limit_req zone=auth_client burst=10 nodelay;
+        limit_req_status 429;
+        error_page 429 = @auth_busy;
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location @auth_busy {
+        default_type text/html;
+        add_header Retry-After 30 always;
+        add_header Cache-Control no-store always;
+        return 429 '<!doctype html><html lang="ru"><meta charset="utf-8"><title>Повторите попытку</title><h1>Слишком много попыток</h1><p>Подождите 30 секунд и отправьте форму снова.</p></html>';
+    }
+
+    # Calls of the «Олимп Класс» program on pupils' computers (klass/PROTOCOL.md): many short requests from every
+    # computer of a class, so they go to the small pool of the quiz games and never take the olympiad's processes.
+    location ^~ /pc/api/ {
+        client_max_body_size 5M;
+        proxy_pass http://olymp_quiz;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # The site checks the computer and answers with X-Accel-Redirect; nginx then sends the file itself.
+        proxy_set_header X-Olymp-Accel 1;
+        proxy_read_timeout 60s;
+        access_log off;
+    }
+
+    location ^~ /internal/pc-files/ {
+        internal;
+        alias /var/www/olymp.oshsu.kg/media/pc-files/;
+    }
+
+    location ^~ /quiz/g/ {
+        proxy_pass http://olymp_quiz;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Request-Start "t=${msec}";
+        proxy_read_timeout 60s;
+        access_log /var/log/nginx/access.log;
+        access_log /var/log/nginx/quiz.log quiz;
+    }
+
+    location @too_many {
+        default_type text/html;
+        add_header Retry-After 10 always;
+        add_header Cache-Control no-store always;
+        return 429 '<!doctype html><html lang="ru"><meta charset="utf-8"><title>Подождите</title><h1>Слишком много запросов</h1><p>Подождите несколько секунд и обновите страницу.</p></html>';
+    }
+
+    location / {
+        limit_req zone=guest_req burst=100 nodelay;
+        limit_conn guest_conn 40;
+        limit_req_status 429;
+        limit_conn_status 429;
+        error_page 429 = @too_many;
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # When the site is busy, a request waits in the queue; the quiz counts the answer time from here.
+        proxy_set_header X-Request-Start "t=${msec}";
+        proxy_read_timeout 60s;
+    }
+
+    listen [::]:443 ssl http2 ipv6only=on; # managed by Certbot
+    listen 443 ssl http2; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/olymp.oshsu.kg/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/olymp.oshsu.kg/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+
+
+}
+
+
+server {
+    if ($host = www.olymp.oshsu.kg) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    if ($host = olymp.oshsu.kg) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name olymp.oshsu.kg www.olymp.oshsu.kg _;
+    return 404; # managed by Certbot
+
+
+
+
+}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="pg" id="cs-map"{% if local_stars %} data-local-stars="{{ local_stars }}"{% endif %}{% if busy %} data-busy="1"{% endif %}>
+    <a class="pg-back" href="{{ url('games') }}">← {{ _('Игры') }}</a>
+    <h1 class="pg-h1">{{ _('Код Вселенной') }}</h1>
+    <div class="pg-actions">
+        {% if continue_id %}
+            <a class="pl-btn pl-btn-primary" id="cs-continue" href="{{ url('cosmos_mission', continue_id) }}">{{ _('Играть') }}</a>
+        {% endif %}
+        <a class="pl-btn" href="{{ url('cosmos_view') }}">{{ _('Обзор') }}</a>
+        <a class="pl-btn" href="{{ url('cosmos_lab') }}">{{ _('Лаборатория') }}</a>
+        <a class="pl-btn" href="{{ url('cosmos_gallery') }}">{{ _('Галерея') }}</a>
+        {% if request.user.is_authenticated %}
+            <a class="pl-btn" href="{{ url('cosmos_my') }}">{{ _('Мои проекты') }}</a>
+        {% endif %}
+        <span class="pg-muted">{{ _('Миссии:') }} <b id="pg-done">{{ totals.done }}</b> / {{ totals.missions }} ·
+            <span class="pg-star">★</span> <b id="pg-stars">{{ totals.stars }}</b> / {{ totals.max_stars }}</span>
+    </div>
+    {% if not request.user.is_authenticated %}
+        <p class="pg-note"><a href="{{ url('auth_login') }}?next={{ request.path|urlencode }}">{{ _('Войдите') }}</a>,
+            {{ _('чтобы прогресс сохранялся в аккаунте.') }}</p>
+    {% endif %}
+    {% for level in levels %}
+        <section class="pg-world" style="--tone: {{ level.color }}">
+            <header>
+                <span class="pg-world-icon"><i class="fa {{ level.icon }}" aria-hidden="true"></i></span>
+                <div>
+                    <h2>{{ level.number }}. {{ level.title }}</h2>
+                    <span class="pg-muted">{{ level.about }} · {{ level.real }}</span>
+                </div>
+                <span class="pg-count"><b data-world="{{ level.number }}">{{ level.done }}</b> / {{ level.missions|length }}</span>
+            </header>
+            <ol class="pg-levels">
+                {% for item in level.missions %}
+                    <li><a href="{{ url('cosmos_mission', item.id) }}" title="{{ item.title }}" data-level="{{ item.id }}"
+                           class="pg-level{% if item.stars %} done{% endif %}">
+                        <b>{{ item.number }}</b>
+                        <span class="pg-level-title">{{ item.title }}</span>
+                        <span class="pg-level-stars">{{ '★' * item.stars }}{{ '☆' * (3 - item.stars) }}</span>
+                    </a></li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% endfor %}
+</div>
+{% if local_stars %}
+<script>
+(function () {
+    'use strict';
+    var box = document.getElementById('cs-map');
+    var stored = null;
+    try { stored = JSON.parse(window.localStorage.getItem(box.dataset.localStars) || 'null'); } catch (e) { return; }
+    if (!stored || typeof stored !== 'object') return;
+    var count = 0, stars = 0, levels = {}, first = null;
+    Object.keys(stored).forEach(function (id) {
+        var value = Math.min(3, Math.max(0, stored[id] | 0));
+        var link = document.querySelector('[data-level="' + String(id).replace(/[^0-9-]/g, '') + '"]');
+        if (!value || !link) return;
+        count++;
+        stars += value;
+        var level = id.split('-')[0];
+        levels[level] = (levels[level] || 0) + 1;
+        link.classList.add('done');
+        link.querySelector('.pg-level-stars').textContent = '★'.repeat(value) + '☆'.repeat(3 - value);
+    });
+    document.getElementById('pg-done').textContent = count;
+    document.getElementById('pg-stars').textContent = stars;
+    Object.keys(levels).forEach(function (level) {
+        var el = document.querySelector('[data-world="' + String(level).replace(/\D/g, '') + '"]');
+        if (el) el.textContent = levels[level];
+    });
+    first = document.querySelector('.pg-level:not(.done)');
+    var play = document.getElementById('cs-continue');
+    if (first && play) play.href = first.getAttribute('href');
+})();
+</script>
+{% endif %}
+{% endblock %}

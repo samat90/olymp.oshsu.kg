@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" width="440" height="280" font-family="sans-serif" font-size="15" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>
+<rect width="440" height="280" fill="#fff"/>
+<rect x="130" y="10" width="160" height="36" rx="6" fill="#e8f0fe" stroke="#333"/><text x="210" y="33" fill="#111" font-size="15">n = 1</text>
+<path d="M210 46V68" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<polygon points="210,70 300,100 210,130 120,100" fill="#fff4d6" stroke="#333"/><text x="210" y="105" fill="#111" font-size="15">n &lt;= 5 ?</text>
+<path d="M210 130V158" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="232" y="148" fill="#111" font-size="15">да</text>
+<rect x="130" y="160" width="160" height="36" rx="6" fill="#e8f0fe" stroke="#333"/><text x="210" y="183" fill="#111" font-size="15">print(n)</text>
+<path d="M210 196V214" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="130" y="216" width="160" height="36" rx="6" fill="#e8f0fe" stroke="#333"/><text x="210" y="239" fill="#111" font-size="15">n += 1</text>
+<path d="M130 234H70V100H118" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M300 100H370V240" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="330" y="92" fill="#111" font-size="15">нет</text>
+<text x="370" y="262" fill="#111" font-size="15">после цикла</text>
+</svg>

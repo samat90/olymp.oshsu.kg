@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 212" width="420" height="212" font-family="sans-serif" role="img" aria-label="Индексы матрицы 3 на 4">
+<rect width="420" height="212" fill="#fff"/>
+<text x="260" y="18" text-anchor="middle" fill="#1565c0" font-size="15">номер столбца j</text>
+<text x="8" y="45" text-anchor="start" fill="#c62828" font-size="13">номер строки i</text>
+<text x="170" y="45" text-anchor="middle" fill="#1565c0" font-size="15">0</text>
+<text x="230" y="45" text-anchor="middle" fill="#1565c0" font-size="15">1</text>
+<text x="290" y="45" text-anchor="middle" fill="#1565c0" font-size="15">2</text>
+<text x="350" y="45" text-anchor="middle" fill="#1565c0" font-size="15">3</text>
+<text x="120" y="77" text-anchor="middle" fill="#c62828" font-size="15">0</text>
+<rect x="140" y="52" width="60" height="40" fill="#fff" stroke="#333"/><text x="170" y="77" text-anchor="middle" fill="#222" font-size="15">7</text>
+<rect x="200" y="52" width="60" height="40" fill="#fff" stroke="#333"/><text x="230" y="77" text-anchor="middle" fill="#222" font-size="15">2</text>
+<rect x="260" y="52" width="60" height="40" fill="#fff" stroke="#333"/><text x="290" y="77" text-anchor="middle" fill="#222" font-size="15">5</text>
+<rect x="320" y="52" width="60" height="40" fill="#fff" stroke="#333"/><text x="350" y="77" text-anchor="middle" fill="#222" font-size="15">1</text>
+<text x="120" y="117" text-anchor="middle" fill="#c62828" font-size="15">1</text>
+<rect x="140" y="92" width="60" height="40" fill="#fff" stroke="#333"/><text x="170" y="117" text-anchor="middle" fill="#222" font-size="15">4</text>
+<rect x="200" y="92" width="60" height="40" fill="#fff" stroke="#333"/><text x="230" y="117" text-anchor="middle" fill="#222" font-size="15">9</text>
+<rect x="260" y="92" width="60" height="40" fill="#ffe0b2" stroke="#333"/><text x="290" y="117" text-anchor="middle" fill="#222" font-size="15">3</text>
+<rect x="320" y="92" width="60" height="40" fill="#fff" stroke="#333"/><text x="350" y="117" text-anchor="middle" fill="#222" font-size="15">8</text>
+<text x="120" y="157" text-anchor="middle" fill="#c62828" font-size="15">2</text>
+<rect x="140" y="132" width="60" height="40" fill="#fff" stroke="#333"/><text x="170" y="157" text-anchor="middle" fill="#222" font-size="15">6</text>
+<rect x="200" y="132" width="60" height="40" fill="#fff" stroke="#333"/><text x="230" y="157" text-anchor="middle" fill="#222" font-size="15">0</text>
+<rect x="260" y="132" width="60" height="40" fill="#fff" stroke="#333"/><text x="290" y="157" text-anchor="middle" fill="#222" font-size="15">2</text>
+<rect x="320" y="132" width="60" height="40" fill="#fff" stroke="#333"/><text x="350" y="157" text-anchor="middle" fill="#222" font-size="15">5</text>
+<text x="260" y="198" text-anchor="middle" fill="#222" font-size="15">a[1][2] = 3</text>
+</svg>

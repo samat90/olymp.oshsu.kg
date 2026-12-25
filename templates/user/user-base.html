@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('profile/profile.css') }}?v={{ STATIC_VERSION }}">
+    {% block user_media %}{% endblock %}
+{% endblock %}
+
+{% block js_media %}
+    {% block user_js_media %}{% endblock %}
+{% endblock %}
+
+{% block body %}
+    <div class="user-info-page">
+        <aside class="user-sidebar up-side">
+            <img src="{{ gravatar(user, 135) }}" class="user-gravatar up-avatar" alt="">
+            {% if user.is_teacher %}<span class="teacher-label up-teacher"><i class="fa fa-graduation-cap" aria-hidden="true"></i> {{ _('Преподаватель') }}</span>{% endif %}
+            {% if user.is_developer %}<span class="developer-label up-teacher" title="{{ _('Разработчик сайта') }}"><i class="fa fa-code" aria-hidden="true"></i> {{ _('Разработчик') }}</span>{% endif %}
+            <dl class="up-stats">
+                <div><dt>{{ _('Решено задач') }}</dt><dd>{{ user.problem_count }}</dd></div>
+                <div>
+                    <dt>{{ _('Баллы') }}</dt>
+                    <dd title="{{ user.performance_points|floatformat(2) }}">{{ user.performance_points|floatformat(0) }}</dd>
+                </div>
+                {% if not user.is_unlisted %}<div><dt>{{ _('Место') }}</dt><dd>#{{ rank }}</dd></div>{% endif %}
+                {% if rating %}
+                    <div><dt>{{ _('Rating') }}</dt><dd>{{ rating_number(rating) }}</dd></div>
+                    <div>
+                        <dt>{{ _('Соревнований') }}</dt>
+                        <dd>{{ contests }}{% if not user.is_unlisted %} <small>#{{ rating_rank }}</small>{% endif %}</dd>
+                    </div>
+                    <div><dt>{{ _('Мин. / макс.') }}</dt><dd>{{ rating_number(min_rating) }} / {{ rating_number(max_rating) }}</dd></div>
+                {% endif %}
+            </dl>
+            <a class="up-link" href="{{ url('all_user_submissions', user.user.username) }}">
+                <i class="fa fa-list-ul" aria-hidden="true"></i> {{ _('Посылки') }}
+            </a>
+            {% if request.user.is_authenticated and request.profile.id != user.id and user.user.is_active %}
+                <a class="up-link" href="{{ url('message_dialog', user.user.username) }}">
+                    <i class="fa fa-envelope" aria-hidden="true"></i> {{ _('Write') }}
+                </a>
+            {% endif %}
+        </aside>
+        <div class="user-content">{% block user_content %}{% endblock %}</div>
+    </div>
+{% endblock %}

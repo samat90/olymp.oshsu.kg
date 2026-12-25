@@ -1,0 +1,48 @@
+{# The builder of a form or of the question bank (resources/exam/builder.js). #}
+<div class="fb" id="fb">
+    <div class="fb-main">
+        <div class="fb-head">
+            {% if config.exam %}
+                <input type="text" class="fb-title" id="fb-title" maxlength="160" value="{{ config.exam.title }}" placeholder="{{ _('Название формы') }}" aria-label="{{ _('Название формы') }}">
+                <textarea class="fb-description" id="fb-description" rows="1" maxlength="3000" placeholder="{{ _('Описание') }}" aria-label="{{ _('Описание') }}">{{ config.exam.description }}</textarea>
+            {% else %}
+                <div class="fb-title" style="border:0">{{ _('Банк вопросов') }}</div>
+            {% endif %}
+            <div class="fb-head-foot">
+                {% if config.exam %}
+                    <label class="fb-switch"><input type="checkbox" id="fb-graded"><i aria-hidden="true"></i><span>{{ _('Баллы и верные ответы') }}</span></label>
+                {% endif %}
+                <span class="fb-count" id="fb-count"></span>
+                <span class="fb-status" id="fb-status" role="status"></span>
+            </div>
+        </div>
+        <section class="fb-panel" id="fb-import" hidden>
+            <div class="fb-row">
+                <a class="ex-btn ex-btn-sm" href="{{ url('quiz_import_template') }}"><i class="fa fa-download"></i> {{ _('Шаблон .xlsx') }}</a>
+                <button type="button" class="ex-btn ex-btn-sm ex-btn-primary" id="fb-import-file"><i class="fa fa-upload"></i> {{ _('Загрузить файл') }}</button>
+            </div>
+            <div class="fb-import-result" id="fb-import-result" aria-live="polite"></div>
+        </section>
+        <div id="fb-list"></div>
+    </div>
+    <aside class="fb-tools" aria-label="{{ _('Добавить') }}">
+        <button type="button" class="fb-icon" data-fb-add="single" title="{{ _('Вопрос') }}" aria-label="{{ _('Вопрос') }}"><i class="fa fa-plus-circle"></i></button>
+        <button type="button" class="fb-icon" data-fb-add="section" title="{{ _('Раздел') }}" aria-label="{{ _('Раздел') }}"><i class="fa fa-bars"></i></button>
+        <button type="button" class="fb-icon" data-fb="import" title="{{ _('Импорт из Excel') }}" aria-label="{{ _('Импорт из Excel') }}"><i class="fa fa-file-excel-o"></i></button>
+        <button type="button" class="fb-icon" data-qz-ai="{{ quiz.key }}" title="{{ _('Создать с ИИ') }}" aria-label="{{ _('Создать с ИИ') }}"><i class="fa fa-magic"></i></button>
+        {% if config.exam %}
+            <a class="fb-icon" href="{{ url('exam_bank') }}" title="{{ _('Взять вопросы из банка') }}" aria-label="{{ _('Взять вопросы из банка') }}"><i class="fa fa-database"></i></a>
+            <a class="fb-icon" href="{{ config.urls.preview }}" target="_blank" rel="noopener" title="{{ _('Предпросмотр') }}" aria-label="{{ _('Предпросмотр') }}"><i class="fa fa-eye"></i></a>
+        {% endif %}
+    </aside>
+    <datalist id="fb-topics">{% for topic in config.topics %}<option value="{{ topic }}">{% endfor %}</datalist>
+    <input type="file" id="fb-file" hidden>
+</div>
+{% include 'quiz/ai_dialog.html' %}
+<script>
+    window.FORM_BUILDER = {{ config|tojson }};
+    window.FORM_BUILDER.csrf = '{{ csrf_token }}';
+    window.FB_I18N = {{ form_js_catalog()|tojson }};
+    window.FB_L = function (text) { return window.FB_I18N[text] || text; };
+</script>
+<script src="{{ static('exam/builder.js') }}?v={{ STATIC_VERSION }}"></script>

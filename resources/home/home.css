@@ -1,0 +1,278 @@
+/* Home page. Colours come from the site tokens (--ui-*), so light and dark themes follow the site. */
+.hm { max-width: 1152px; margin: 0 auto; color: var(--ui-text); }
+.hm .hm-row, .hm .hm-awards { list-style: none; margin: 0; padding: 0; }
+.hm .hm-row > li, .hm .hm-awards > li { margin: 0; list-style: none; }
+.hm a { text-decoration: none; }
+.hm dl, .hm dd, .hm dt { margin: 0; }
+
+/* ---------- hero: Osh at dusk ---------- */
+.hm-hero { position: relative; overflow: hidden; border-radius: 20px; color: #fff; isolation: isolate;
+    background: linear-gradient(165deg, #101c36 0%, #1e3a5f 55%, #3d5f8f 100%); }
+.hm-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hm-stars { position: absolute; inset: 0 0 45% 0; opacity: .7; animation: hm-twinkle 6s ease-in-out infinite alternate;
+    background-image: radial-gradient(1.5px 1.5px at 12% 30%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 34% 12%, #fff 50%, transparent 52%),
+        radial-gradient(1.5px 1.5px at 57% 42%, #cfe0ff 50%, transparent 52%), radial-gradient(1px 1px at 71% 18%, #fff 50%, transparent 52%),
+        radial-gradient(1.5px 1.5px at 88% 55%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 46% 70%, #cfe0ff 50%, transparent 52%); }
+/* The sun and the moon follow the visitor's clock (home.js); without scripts it is an evening. */
+.hm-sun, .hm-moon { position: absolute; left: 82%; top: 70%; border-radius: 50%; transform: translate(-50%, -50%);
+    transition: left 2s ease, top 2s ease; }
+.hm-sun { width: 190px; height: 190px; background: radial-gradient(circle, #ffd38a 0%, #f08a3c 34%, rgba(240, 138, 60, 0) 70%); }
+.hm-moon { display: none; width: 38px; height: 38px; box-shadow: inset -11px 7px 0 0 #e8eefc; transform: translate(-50%, -50%) rotate(-12deg); }
+.hm-hero[data-body="moon"] .hm-sun { display: none; }
+.hm-hero[data-body="moon"] .hm-moon { display: block; }
+.hm-hero[data-sky="day"] { background: linear-gradient(165deg, #1d4f8c 0%, #2f6cab 55%, #4a86bd 100%); }
+.hm-hero[data-sky="day"] .hm-sun { opacity: .85; background: radial-gradient(circle, #fff6d2 0%, #ffd357 24%, rgba(255, 211, 87, 0) 68%); }
+.hm-hero[data-sky="day"] .hm-stars { display: none; }
+.hm-hero[data-sky="dawn"] { background: linear-gradient(165deg, #253a63 0%, #6b5379 55%, #c0715a 100%); }
+.hm-hero[data-sky="dusk"] { background: linear-gradient(165deg, #182549 0%, #50406a 55%, #a8554a 100%); }
+.hm-hero[data-sky="night"] { background: linear-gradient(165deg, #070d1f 0%, #101c36 55%, #1e3054 100%); }
+.hm .hm-hero h1, .hm-lead { text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
+/* Clouds cross the sky; only transforms move, so the animation costs next to nothing.
+   A cloud is solid: white mixed into the colour of the sky (--hm-cloud-sky, set by home.js) by --hm-cloud, so the
+   sun, the moon and the stars go behind it instead of showing through a see-through cloud. */
+.hm-hero { --hm-cloud-sky: #1e3a5f; }
+.hm-hero[data-sky="day"] { --hm-cloud-sky: #2f6cab; }
+.hm-hero[data-sky="dawn"] { --hm-cloud-sky: #6b5379; }
+.hm-hero[data-sky="dusk"] { --hm-cloud-sky: #50406a; }
+.hm-hero[data-sky="night"] { --hm-cloud-sky: #101c36; }
+.hm-cloud { --hm-cloud: 22%; --hm-cloud-fill: color-mix(in srgb, #fff var(--hm-cloud), var(--hm-cloud-sky));
+    position: absolute; left: 0; width: 100%; height: 34px; animation: hm-clouds 70s linear infinite; }
+.hm-cloud::before { content: ''; position: absolute; left: 0; bottom: 0; width: 120px; height: 18px; border-radius: 18px;
+    background: var(--hm-cloud-fill); box-shadow: 0 0 14px 4px color-mix(in srgb, var(--hm-cloud-fill) 70%, transparent); }
+.hm-cloud::after { content: ''; position: absolute; left: 28px; bottom: 6px; width: 54px; height: 28px; border-radius: 50%;
+    background: var(--hm-cloud-fill); box-shadow: 26px 6px 0 -3px var(--hm-cloud-fill); }
+.hm-cloud-1 { top: 9%; animation-delay: -18s; }
+.hm-cloud-2 { top: 30%; --hm-cloud: 15%; animation-duration: 105s; animation-delay: -70s; }
+.hm-cloud-3 { top: 47%; --hm-cloud: 18%; animation-duration: 85s; animation-delay: -48s; }
+.hm-hero[data-sky="night"] .hm-cloud { --hm-cloud: 7%; }
+/* An old browser without color-mix keeps the see-through clouds. */
+@supports not (color: color-mix(in srgb, #fff 50%, #000)) {
+    .hm-cloud { opacity: .22; }
+    .hm-cloud::before, .hm-cloud::after { background: #fff; }
+}
+@keyframes hm-clouds { from { transform: translateX(-30%); } to { transform: translateX(105%); } }
+
+/* ---------- the weather in Osh (data-weather): clear, partly, cloudy, fog, rain, snow, thunder ---------- */
+.hm-cloud-4, .hm-cloud-5, .hm-cloud-6, .hm-deck, .hm-fog, .hm-fall, .hm-flash, .hm-bolt { display: none; }
+.hm-hero[data-weather="clear"] .hm-cloud { display: none; }
+.hm-hero[data-weather="partly"] .hm-cloud { --hm-cloud: 60%; scale: 1.15; }
+.hm-hero[data-weather="partly"] :is(.hm-cloud-4, .hm-cloud-5) { display: block; }
+.hm-hero[data-weather="partly"][data-sky="night"] .hm-cloud { --hm-cloud: 20%; }
+/* An overcast sky: a grey veil over the colours of the hour and two decks of cloud moving at different speeds. */
+.hm-sky::before { content: ''; position: absolute; inset: 0; background: #66718a; opacity: 0; transition: opacity 1s ease; }
+.hm-hero:is([data-weather="cloudy"], [data-weather="fog"]) .hm-sky::before { opacity: .6; }
+.hm-hero:is([data-weather="rain"], [data-weather="snow"]) .hm-sky::before { opacity: .7; }
+.hm-hero[data-weather="thunder"] .hm-sky::before { background: #333a4e; opacity: .8; }
+.hm-hero[data-sky="night"] .hm-sky::before { background: #1c212c; }
+.hm-hero:is([data-weather="cloudy"], [data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) .hm-cloud { display: none; }
+.hm-deck { position: absolute; top: -14px; left: -640px; right: 0; height: 160px; opacity: .72; }
+.hm-hero:is([data-weather="cloudy"], [data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) .hm-deck { display: block; }
+.hm-deck-1 { animation: hm-deck-1 48s linear infinite; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='160'%3E%3Cg fill='%23c3ccda'%3E%3Cellipse cx='120' cy='70' rx='88' ry='26'/%3E%3Ccircle cx='84' cy='61' r='30'/%3E%3Ccircle cx='124' cy='45' r='41'/%3E%3Ccircle cx='164' cy='63' r='28'/%3E%3C/g%3E%3Cg fill='%23aeb8c9'%3E%3Cellipse cx='350' cy='48' rx='80' ry='24'/%3E%3Ccircle cx='318' cy='40' r='28'/%3E%3Ccircle cx='354' cy='26' r='38'/%3E%3Ccircle cx='390' cy='42' r='26'/%3E%3C/g%3E%3Cg fill='%23d3dae6'%3E%3Cellipse cx='520' cy='86' rx='68' ry='20'/%3E%3Ccircle cx='492' cy='79' r='23'/%3E%3Ccircle cx='523' cy='67' r='32'/%3E%3Ccircle cx='554' cy='80' r='22'/%3E%3C/g%3E%3C/svg%3E") repeat-x; }
+.hm-deck-2 { left: -560px; top: 22px; animation: hm-deck-2 70s linear infinite; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='150'%3E%3Cg fill='%238e99ad'%3E%3Cellipse cx='90' cy='46' rx='68' ry='20'/%3E%3Ccircle cx='62' cy='39' r='23'/%3E%3Ccircle cx='93' cy='27' r='32'/%3E%3Ccircle cx='124' cy='40' r='22'/%3E%3C/g%3E%3Cg fill='%239aa5b8'%3E%3Cellipse cx='300' cy='80' rx='84' ry='25'/%3E%3Ccircle cx='266' cy='71' r='29'/%3E%3Ccircle cx='304' cy='56' r='39'/%3E%3Ccircle cx='342' cy='73' r='27'/%3E%3C/g%3E%3Cg fill='%237f8aa0'%3E%3Cellipse cx='440' cy='38' rx='60' ry='18'/%3E%3Ccircle cx='416' cy='32' r='21'/%3E%3Ccircle cx='443' cy='21' r='28'/%3E%3Ccircle cx='470' cy='33' r='19'/%3E%3C/g%3E%3C/svg%3E") repeat-x; }
+.hm-hero:is([data-weather="rain"], [data-weather="thunder"]) .hm-deck { filter: brightness(.72); }
+.hm-hero[data-sky="night"] .hm-deck { opacity: .3; }
+@keyframes hm-deck-1 { to { transform: translateX(640px); } }
+@keyframes hm-deck-2 { to { transform: translateX(560px); } }
+/* The sun and the moon only show through, and there are no stars behind the clouds. */
+.hm-hero[data-weather="partly"] .hm-stars { opacity: .5; }
+.hm-hero:is([data-weather="cloudy"], [data-weather="fog"], [data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) .hm-stars { display: none; }
+.hm-hero:is([data-weather="cloudy"], [data-weather="fog"], [data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) :is(.hm-sun, .hm-moon) { opacity: .18; }
+/* Rain and snow: a tiled layer larger than the sky moves by exactly one tile, so the loop has no seam. */
+.hm-fall { position: absolute; left: -120px; right: 0; top: -240px; bottom: 0; }
+.hm-hero:is([data-weather="rain"], [data-weather="snow"], [data-weather="thunder"]) .hm-fall { display: block; }
+.hm-hero:is([data-weather="rain"], [data-weather="thunder"]) .hm-fall { opacity: .8; animation: hm-rain 1.1s linear infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='240'%3E%3Cpath stroke='%23d8e6ff' stroke-width='2' stroke-linecap='round' d='M14 8l-5 22M62 36l-5 22M102 14l-5 22M36 84l-5 22M86 96l-5 22M16 140l-5 22M66 156l-5 22M110 132l-5 22M42 202l-5 22M94 206l-5 22'/%3E%3C/svg%3E"); }
+.hm-hero[data-weather="snow"] .hm-fall { animation: hm-snow 8s linear infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='240'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='14' cy='18' r='3.4'/%3E%3Ccircle cx='68' cy='42' r='2.4'/%3E%3Ccircle cx='104' cy='12' r='2'/%3E%3Ccircle cx='38' cy='86' r='2.2'/%3E%3Ccircle cx='92' cy='104' r='3.6'/%3E%3Ccircle cx='10' cy='140' r='2.6'/%3E%3Ccircle cx='60' cy='158' r='3'/%3E%3Ccircle cx='112' cy='166' r='2.2'/%3E%3Ccircle cx='32' cy='208' r='3.4'/%3E%3Ccircle cx='82' cy='222' r='2.3'/%3E%3C/g%3E%3C/svg%3E"); }
+.hm-hero:is([data-weather="rain"], [data-weather="thunder"]) .hm-fall-2 { opacity: .4; animation-duration: 1.5s; background-position: 53px 90px; }
+.hm-hero[data-weather="snow"] .hm-fall-2 { opacity: .55; animation-duration: 13s; background-position: 53px 90px; }
+@keyframes hm-rain { to { transform: translate(-0px, 240px); } }
+@keyframes hm-snow { to { transform: translate(120px, 240px); } }
+/* Fog and mist: a haze over everything and three banks drifting to and fro over the mountain. */
+.hm-fog { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(to bottom, rgba(205, 214, 228, .08), rgba(205, 214, 228, .26)); }
+.hm-hero[data-weather="fog"] .hm-fog { display: block; }
+.hm-fog::before, .hm-fog::after { content: ''; position: absolute; left: -50%; width: 200%; bottom: 0; height: 85%;
+    animation: hm-fog 16s ease-in-out infinite alternate;
+    background: radial-gradient(ellipse 18% 24% at 18% 72%, rgba(232, 238, 246, .8), transparent 100%),
+        radial-gradient(ellipse 24% 20% at 48% 84%, rgba(232, 238, 246, .85), transparent 100%),
+        radial-gradient(ellipse 20% 22% at 78% 62%, rgba(232, 238, 246, .7), transparent 100%); }
+.hm-fog::after { bottom: 22%; opacity: .7; animation-duration: 23s; animation-direction: alternate-reverse; }
+.hm-hero[data-sky="night"] .hm-fog { opacity: .45; }
+@keyframes hm-fog { from { transform: translateX(-16%); } to { transform: translateX(16%); } }
+/* A thunderstorm: now and then a bolt and a short flash (two in eleven seconds, none with reduced motion). */
+.hm-flash { position: absolute; inset: 0; background: #e8efff; opacity: 0; }
+.hm-bolt { position: absolute; left: 66%; top: 4%; width: 54px; height: 62%; fill: #fff6c8; opacity: 0; filter: drop-shadow(0 0 8px #bcd2ff); }
+.hm-hero[data-weather="thunder"] :is(.hm-flash, .hm-bolt) { display: block; }
+.hm-hero[data-weather="thunder"] .hm-flash { animation: hm-flash 11s linear infinite; }
+.hm-hero[data-weather="thunder"] .hm-bolt { animation: hm-bolt 11s linear infinite; }
+@keyframes hm-flash { 0%, 100%, 3%, 6%, 61%, 66% { opacity: 0; } 4% { opacity: .5; } 62% { opacity: .35; } }
+@keyframes hm-bolt { 0%, 100%, 3%, 7%, 61%, 67% { opacity: 0; transform: none; } 4%, 5% { opacity: 1; transform: none; }
+    8%, 60% { transform: translateX(-230px) scaleX(-1); } 62%, 64% { opacity: 1; transform: translateX(-230px) scaleX(-1); } }
+.hm-ridge { position: absolute; left: -3%; bottom: -2px; width: 106%; height: 55%; }
+.hm-ridge-far { fill: #2b4a74; }
+.hm-ridge-near { height: 38%; fill: #12223f; }
+@keyframes hm-twinkle { from { opacity: .35; } to { opacity: .85; } }
+.hm-hero-body { padding: 36px 36px 30px; }
+.hm .hm-hero h1 { margin: 0; color: #fff; font-size: clamp(30px, 5vw, 50px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.hm-lead { margin: 8px 0 20px; font-size: clamp(15px, 2vw, 19px); color: #e6edf9; }
+.hm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hm .hm-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 12px;
+    font-weight: 700; line-height: 1.2; color: #fff; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28);
+    transition: transform .15s, background .15s; }
+.hm .hm-btn:hover { background: rgba(255, 255, 255, .24); transform: translateY(-2px); }
+.hm .hm-btn-main, .hm .hm-btn-main:hover { background: #fff; border-color: #fff; color: #14284a; }
+.hm .hm-btn-solid, .hm .hm-btn-solid:hover { background: var(--ui-primary); border-color: var(--ui-primary); color: #fff; }
+.hm .hm-btn-solid:hover { background: var(--ui-primary-2); }
+.hm .hm-counts { display: flex; flex-wrap: wrap; gap: 8px 34px; margin: 26px 0 0; text-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
+.hm-counts dd { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.hm-counts dd.hm-new { animation: hm-bump 1.2s ease-out; }
+@keyframes hm-bump { 0% { color: #ffd38a; transform: translateY(-4px); } 100% { color: #fff; transform: none; } }
+.hm-counts dt { font-size: 13px; font-weight: 500; color: #cdd9ee; }
+
+/* ---------- sections (a <nav>: undo the site's fixed top menu rule) ---------- */
+.hm .hm-sections { position: static; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 12px 0 0;
+    height: auto; width: auto; background: none; box-shadow: none; z-index: auto; }
+.hm .hm-sections a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 6px 10px; text-align: center;
+    border-radius: 14px; border: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-text); font-weight: 600;
+    transition: transform .15s, border-color .15s, box-shadow .15s; }
+.hm-sections a .fa { color: var(--hm-c); font-size: 19px; }
+.hm .hm-sections a:hover { transform: translateY(-3px); border-color: var(--hm-c); box-shadow: 0 8px 20px rgba(16, 24, 40, .12); }
+
+.hm .hm-sections a { position: relative; }
+.hm-badge { position: absolute; top: -6px; right: -2px; padding: 1px 7px; border-radius: 999px; background: var(--hm-c); color: #fff;
+    font-size: 10.5px; font-style: normal; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.hm .hm-today { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; margin: 12px 0 0; padding: 8px 14px; font-size: 14px; }
+.hm-today .fa { color: var(--ui-muted); }
+.hm-today .hm-lit .fa { color: #e8660c; }
+
+/* ---------- personal blocks ---------- */
+.hm-card { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 16px; box-shadow: var(--ui-shadow); }
+.hm-me { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-top: 12px; }
+.hm-me > .hm-card { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 12px 16px; padding: 18px 20px; min-width: 0; }
+.hm-grow { flex: 1 1 140px; min-width: 0; }
+.hm .hm-me h2 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ui-muted); }
+.hm .hm-name { display: block; font-size: 18px; font-weight: 700; line-height: 1.3; color: var(--ui-text); overflow-wrap: anywhere; }
+.hm .hm-name:hover { color: var(--ui-accent); }
+.hm-me p { margin: 3px 0 0; color: var(--ui-muted); font-size: 14px; }
+.hm-done { color: #1d8a5c; font-weight: 600; margin-left: 8px; }
+.hm-ring { width: 72px; height: 72px; flex: none; }
+.hm-ring circle { fill: none; stroke: var(--ui-surface-2); stroke-width: 7; }
+.hm-ring .hm-ring-value { stroke: #1d8a5c; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.hm-ring text { fill: var(--ui-text); font-size: 14px; font-weight: 700; text-anchor: middle; }
+.hm-daily { border-left: 4px solid #e8660c; }
+.hm-quiz-day { border-left: 4px solid #b4439a; }
+.hm .hm-quiz-day img { width: 88px; height: 60px; flex: none; object-fit: cover; border-radius: 10px; }
+.hm-contest { border-left: 4px solid #d9822b; }
+.hm .hm-progress h2 { flex: 1 0 100%; margin: 0; }
+.hm .hm-progress dl { display: flex; flex-wrap: wrap; gap: 6px 26px; flex: 1 1 auto; }
+.hm-progress dd { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.hm-progress dt { font-size: 12px; font-weight: 500; color: var(--ui-muted); }
+.hm .hm-more { font-size: 14px; font-weight: 600; color: var(--ui-accent); white-space: nowrap; }
+.hm .hm-more:hover { text-decoration: underline; }
+
+/* ---------- shelves ---------- */
+.hm-shelf { margin-top: 28px; }
+.hm-shelf > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.hm .hm-shelf h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.01em; }
+.hm .hm-shelf h2 small { font-size: 14px; font-weight: 600; color: var(--ui-muted); margin-left: 6px; }
+.hm .hm-row { display: grid; grid-auto-flow: column; grid-auto-columns: 232px; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 4px 2px 12px; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.hm .hm-row > li { scroll-snap-align: start; display: flex; min-width: 0; }
+.hm .hm-tile { display: flex; flex-direction: column; width: 100%; overflow: hidden; border-radius: 16px; border: 1px solid var(--ui-border);
+    background: var(--ui-surface); color: var(--ui-text); transition: transform .18s, box-shadow .18s; }
+.hm .hm-tile:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(16, 24, 40, .16); }
+.hm-cover { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; font-size: 44px; font-weight: 800; color: #fff; }
+.hm-cover img { width: 100%; height: 100%; object-fit: cover; }
+.hm-theme-steppe { background: linear-gradient(135deg, #b7791f, #e0a84a); }
+.hm-theme-lake { background: linear-gradient(135deg, #0b6e8f, #2fb3b8); }
+.hm-theme-night { background: linear-gradient(135deg, #1b2450, #5b4bb0); }
+.hm-theme-felt { background: linear-gradient(135deg, #8f2431, #d3573f); }
+.hm-hue { background: linear-gradient(135deg, hsl(var(--hm-hue), 55%, 34%), hsl(calc(var(--hm-hue) + 40), 60%, 52%)); }
+.hm-tile-title { padding: 10px 12px 4px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hm-tile-meta { display: flex; align-items: center; gap: 12px; margin-top: auto; padding: 4px 12px 12px; font-size: 13px; color: var(--ui-muted); }
+.hm-play { margin-left: auto; padding: 4px 12px; border-radius: 999px; background: var(--ui-primary); color: #fff; font-weight: 700; font-size: 12px; }
+.hm-bar { display: block; height: 5px; margin: 6px 0 0; border-radius: 999px; background: var(--ui-surface-2); overflow: hidden; }
+.hm-bar > span { display: block; height: 100%; border-radius: inherit; background: #1d8a5c; }
+.hm-tile > .hm-bar { margin: 0 12px 12px; }
+.hm .hm-awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.hm .hm-award { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.hm-award > .fa { flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: var(--ui-surface-2); color: var(--ui-muted); font-size: 18px; }
+.hm-award.hm-earned > .fa { background: linear-gradient(135deg, #e0961f, #f2c14e); color: #fff; }
+.hm-award b { display: block; line-height: 1.3; }
+.hm-award small { display: block; color: var(--ui-muted); font-size: 12.5px; line-height: 1.35; }
+
+.hm .hm-week { list-style: none; margin: 0; padding: 4px 16px; }
+.hm .hm-week li { display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 0; list-style: none; }
+.hm .hm-week li + li { border-top: 1px solid var(--ui-border); }
+.hm-week b { width: 18px; flex: none; color: var(--ui-muted); text-align: center; }
+.hm-week-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-week small { color: var(--ui-muted); white-space: nowrap; }
+.hm-week strong { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- news and the side column ---------- */
+.hm-feed { margin-top: 28px; }
+.hm .hm-feed #mobile.tabs { display: none; }
+.hm-feed #blog-container { gap: 14px; }
+.hm .hm-feed .blog-content { margin: 0; }
+/* The tab script of the blog hides the column on load; on the home page it stays under the news. */
+.hm .hm-feed .blog-sidebar { display: block !important; }
+.hm .hm-feed .blog-content.sidebox { padding-bottom: 0 !important; }
+.hm .hm-feed .blog-content > .sidebox-content { background: none; border: 0; box-shadow: none; }
+.hm .hm-feed .blog-content > h3 { background: none; border: 0; padding: 0 0 10px; font-size: 21px; font-weight: 800; }
+.hm .hm-feed .blog-content .post { margin: 0 0 12px; padding: 16px 20px; background: var(--ui-surface); border: 1px solid var(--ui-border);
+    border-radius: 16px; box-shadow: var(--ui-shadow); transition: box-shadow .18s, transform .18s; }
+.hm .hm-feed .blog-content .post:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16, 24, 40, .12); }
+.hm .hm-feed .blog-sidebox { margin-bottom: 12px; padding-bottom: 0 !important; }
+.hm .hm-feed .blog-sidebox > h3 { border-radius: 16px 16px 0 0; }
+.hm .hm-feed .blog-sidebox > .sidebox-content { border-radius: 0 0 16px 16px; }
+
+/* ---------- appearing ---------- */
+.hm-reveal { transition: opacity .45s ease, transform .45s ease; }
+.hm-wait:not(.hm-in) { opacity: 0; transform: translateY(18px); }
+
+@media (max-width: 799px) {
+    .hm .hm-sections { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .hm .hm-sections a { flex-direction: column; gap: 4px; min-height: 66px; font-size: 13px; }
+    .hm-hero-body { padding: 14px 14px 12px; }
+    .hm-moon { opacity: .7; }
+    /* A narrow sky holds fewer and paler clouds. */
+    .hm-hero[data-weather] :is(.hm-cloud-5, .hm-cloud-6) { display: none; }
+    .hm-hero[data-weather] .hm-cloud { --hm-cloud: 30%; }
+    .hm-deck { height: 130px; opacity: .55; }
+    .hm .hm-hero h1 { font-size: 24px; }
+    .hm-lead { margin: 2px 0 10px; font-size: 14px; }
+    .hm .hm-actions { gap: 8px; }
+    .hm .hm-actions .hm-btn { flex: 1 1 auto; min-height: 38px; padding: 0 12px; font-size: 14px; }
+    .hm .hm-counts { gap: 4px 18px; margin-top: 10px; }
+    .hm-counts dd { font-size: 20px; }
+    .hm-counts dt { font-size: 12px; }
+    .hm .hm-sections a { min-height: 58px; }
+    .hm-me { grid-template-columns: 1fr; }
+    .hm-feed #blog-container { display: block; }
+}
+@media (max-width: 599px) {
+    .hm .hm-row { grid-auto-columns: 74%; }
+}
+@media (max-width: 379px) {
+    .hm .hm-counts { gap: 8px 16px; }
+    .hm-counts dd { font-size: 22px; }
+    .hm .hm-sections a { font-size: 11.5px; padding: 6px 4px; }
+    .hm .hm-shelf h2 { font-size: 18px; }
+    .hm .hm-shelf h2 small { white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hm-stars, .hm-cloud, .hm-hero .hm-deck, .hm-hero .hm-fall, .hm-fog::before, .hm-fog::after { animation: none; }
+    .hm-hero .hm-flash, .hm-hero .hm-bolt { animation: none; }
+    .hm-sky::before { transition: none; }
+    .hm-cloud-4 { transform: translateX(5%); }
+    .hm-cloud-5 { transform: translateX(40%); }
+    .hm-cloud-6 { transform: translateX(90%); }
+    .hm-cloud-1 { transform: translateX(58%); }
+    .hm-cloud-2 { transform: translateX(22%); }
+    .hm-cloud-3 { transform: translateX(78%); }
+    .hm-sun, .hm-moon { transition: none; }
+}
+/* Pictures of any proportion are cropped to the same frame. */
+.hm-cover { position: relative; overflow: hidden; flex: none; }
+.hm .hm-cover img { position: absolute; inset: 0; }
+/* Admins: the live visitors box keeps its distance from the section cards. */
+.hm .online-live { margin: 12px 0 0; }

@@ -1,0 +1,254 @@
+{% extends "exam/base.html" %}
+
+{% block body %}
+<div class="ex">
+    {% if can_create %}
+        {# The page of a teacher, kept to one row of tools (as in Google Forms): «Создать» opens a list of kinds,
+           a press on a kind makes the form and opens its editor; the forms fill the rest of the page. #}
+        <div class="fh-top">
+            <h1>{{ _('Мои формы') }}</h1>
+            <form method="get" class="ex-find fh-find" role="search" data-live="#ex-results">
+                <input type="search" name="q" value="{{ query }}" placeholder="{{ _('Поиск по названию') }}" aria-label="{{ _('Поиск по названию') }}">
+                {% if groups %}<select name="group" aria-label="{{ _('Класс') }}">
+                    <option value="">{{ _('Все классы') }}</option>
+                    {% for group in groups %}<option value="{{ group.id }}"{% if group.id == group_id %} selected{% endif %}>{{ group.title }}</option>{% endfor %}
+                </select>{% endif %}
+                <select name="status" aria-label="{{ _('Статус') }}">
+                    <option value="">{{ _('Все') }}</option>
+                    <option value="open"{% if status == 'open' %} selected{% endif %}>{{ _('Открыта') }}</option>
+                    <option value="scheduled"{% if status == 'scheduled' %} selected{% endif %}>{{ _('Запланирована') }}</option>
+                    <option value="ended"{% if status == 'ended' %} selected{% endif %}>{{ _('Завершена') }}</option>
+                    <option value="closed"{% if status == 'closed' %} selected{% endif %}>{{ _('Закрыта') }}</option>
+                </select>
+                <select name="sort" aria-label="{{ _('Сортировка') }}">
+                    <option value="">{{ _('Недавние') }}</option>
+                    <option value="new"{% if sort == 'new' %} selected{% endif %}>{{ _('Новые') }}</option>
+                    <option value="title"{% if sort == 'title' %} selected{% endif %}>{{ _('По названию') }}</option>
+                </select>
+                <span class="fh-views" role="group" aria-label="{{ _('Вид списка') }}">
+                    <button type="button" class="fh-view" data-view="grid" title="{{ _('Сетка') }}" aria-label="{{ _('Сетка') }}"><i class="fa fa-th-large" aria-hidden="true"></i></button>
+                    <button type="button" class="fh-view" data-view="list" title="{{ _('Список') }}" aria-label="{{ _('Список') }}"><i class="fa fa-list" aria-hidden="true"></i></button>
+                </span>
+            </form>
+            <div class="fh-new" id="fh-new">
+                <button type="button" class="ex-btn ex-btn-primary fh-new-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="fh-menu">
+                    <i class="fa fa-plus" aria-hidden="true"></i><span>{{ _('Создать') }}</span>
+                </button>
+                <div class="fh-menu" id="fh-menu" role="menu" hidden>
+                    {% for code, mode, icon, name in starts %}
+                        <form method="post" action="{{ url('exam_new') }}">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                            <input type="hidden" name="kind" value="{{ code }}">
+                            {% if mode %}<input type="hidden" name="mode" value="{{ mode }}">{% endif %}
+                            <button type="submit" role="menuitem" class="fh-item-kind fh-k-{{ code }}{% if mode %} fh-k-live{% endif %}"><i class="fa {{ icon }}" aria-hidden="true"></i>{{ name }}</button>
+                        </form>
+                    {% endfor %}
+                    <div class="fh-menu-sep" role="separator"></div>
+                    {% for code, name in more %}
+                        <form method="post" action="{{ url('exam_new') }}">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                            <input type="hidden" name="kind" value="{{ code }}">
+                            <button type="submit" role="menuitem" class="fh-item-kind fh-k-more"><i class="fa {{ more_icons.get(code, 'fa-file-text-o') }}" aria-hidden="true"></i>{{ name }}</button>
+                        </form>
+                    {% endfor %}
+                    {% if templates %}
+                        <div class="fh-menu-sep" role="separator"></div>
+                        {% for template in templates %}
+                            <form method="post" action="{{ url('exam_new') }}">
+                                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                                <input type="hidden" name="template" value="{{ template.id }}">
+                                <button type="submit" role="menuitem" class="fh-item-kind fh-k-more"><i class="fa fa-files-o" aria-hidden="true"></i>{{ template.title }}</button>
+                            </form>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="ex-head"><h1>{{ _('Формы') }}</h1></div>
+    {% endif %}
+
+    <div class="{% if can_create %}fh-body{% else %}ex-cols{% if not request.user.is_authenticated %} ex-cols-solo{% endif %}{% endif %}">
+        <div>
+            {% if can_create %}
+                <div id="ex-results">
+                {% if page and page.object_list %}
+                    <div class="fh-items" id="fh-items">
+                        {% for exam in page %}
+                            {% set st = exam.status %}
+                            <div class="fh-item fh-kind-{{ 'plain' if exam.is_plain else 'test' }}">
+                                <a class="fh-item-cover" href="{{ url('exam_questions', exam.key) }}" tabindex="-1" aria-hidden="true">
+                                    <i class="fa {{ 'fa-list-alt' if exam.is_plain else 'fa-check-square-o' }}"></i>
+                                </a>
+                                <div class="fh-item-body">
+                                    <a class="fh-item-title" href="{{ url('exam_questions', exam.key) }}">{{ exam.title }}</a>
+                                    <div class="fh-item-meta">
+                                        <span>{{ kind_names.get(exam.kind, '') }}</span>
+                                        {% if st == 'open' %}<span class="ex-badge ex-badge-good">{{ _('Открыта') }}</span>
+                                        {% elif st == 'scheduled' %}<span class="ex-badge ex-badge-info">{{ _('Запланирована') }}</span>
+                                        {% elif st == 'ended' %}<span class="ex-badge">{{ _('Завершена') }}</span>
+                                        {% else %}<span class="ex-badge">{{ _('Закрыта') }}</span>{% endif %}
+                                        {% if exam.group %}<span><i class="fa fa-users" aria-hidden="true"></i> {{ exam.group.title }}</span>{% endif %}
+                                        {% if review.get(exam.id) %}<span class="ex-badge ex-badge-warn">{{ _('Ждут проверки: %(n)s', n=review.get(exam.id)) }}</span>{% endif %}
+                                    </div>
+                                    <div class="fh-item-foot">
+                                        <span class="fh-item-date" title="{{ _('Изменена') }}">{{ exam.updated|date('d.m.Y') }}</span>
+                                        <a class="fh-item-count" href="{{ url('exam_answers', exam.key) }}" title="{{ _('Ответы') }}"><i class="fa fa-inbox" aria-hidden="true"></i> {{ exam.done }}{% if exam.active %} <small>+{{ exam.active }}</small>{% endif %}</a>
+                                        <a class="fh-item-icon" href="{{ url('exam_dashboard', exam.key) }}#share" title="{{ _('Поделиться') }}" aria-label="{{ _('Поделиться') }}"><i class="fa fa-qrcode" aria-hidden="true"></i></a>
+                                        <a class="fh-item-icon" href="{{ url('exam_settings', exam.key) }}" title="{{ _('Настройки') }}" aria-label="{{ _('Настройки') }}"><i class="fa fa-cog" aria-hidden="true"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if page.has_other_pages() %}
+                        <div class="ex-actions" style="margin-top:12px">
+                            {% if page.has_previous() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.previous_page_number() }}&q={{ query|urlencode }}&group={{ group_id or '' }}&status={{ status }}&sort={{ sort }}">←</a>{% endif %}
+                            <span class="ex-muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+                            {% if page.has_next() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.next_page_number() }}&q={{ query|urlencode }}&group={{ group_id or '' }}&status={{ status }}&sort={{ sort }}">→</a>{% endif %}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="ex-card ex-empty">{{ _('Форм нет') if not (query or group_id or status) else _('Ничего не найдено') }}</div>
+                {% endif %}
+                </div>
+            {% elif is_teacher %}
+                <div class="ex-card ex-msg-info">
+                    <p style="margin:0">{{ _('Создавать формы могут преподаватели с доступом от администратора.') }}</p>
+                </div>
+            {% endif %}
+
+            {% if assisting %}
+                <h2 style="margin-top:18px">{{ _('Помогаю проверять') }}</h2>
+                <div class="ex-list">
+                    {% for exam in assisting %}
+                        <div class="ex-item">
+                            <div class="ex-item-main">
+                                <a class="ex-item-title" href="{{ url('exam_answers', exam.key) }}">{{ exam.title }}</a>
+                                <div class="ex-item-meta"><span>{{ exam.author.user.get_full_name() or exam.author.user.username }}</span></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if works %}
+                <h2 style="margin-top:18px">{{ _('Мои результаты') }}</h2>
+                <div class="ex-list">
+                    {% for attempt in works %}
+                        <div class="ex-item">
+                            <div class="ex-item-main">
+                                <a class="ex-item-title" href="{{ url('exam_result', attempt.exam.code, attempt.id) if attempt.status != 'active' else url('exam_take', attempt.exam.code) }}">{{ attempt.exam.title }}</a>
+                                <div class="ex-item-meta">
+                                    <span>{{ attempt.started|date('d.m.Y H:i') }}</span>
+                                    {% if attempt.status == 'active' %}<span class="ex-badge ex-badge-info">{{ _('В процессе') }}</span>
+                                    {% elif attempt.status == 'checking' %}<span class="ex-badge ex-badge-warn">{{ _('На проверке') }}</span>
+                                    {% elif attempt.status == 'annulled' %}<span class="ex-badge ex-badge-bad">{{ _('Аннулирована') }}</span>
+                                    {% elif attempt.shown != 'none' %}
+                                        {% if attempt.grade %}<span class="ex-badge ex-badge-good">{{ _('Оценка: %(g)s', g=attempt.grade) }}</span>{% endif %}
+                                        <span>{{ attempt.score|floatformat(-1) }} / {{ attempt.max_score|floatformat(-1) }}</span>
+                                    {% else %}<span class="ex-badge">{{ _('Сдана') }}</span>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if not can_create %}
+        <aside>
+            <div class="ex-card">
+                <h2>{{ _('Войти по коду') }}</h2>
+                <form method="get" action="{{ url('exam_enter') }}" class="ex-join">
+                    <input type="text" name="code" maxlength="6" value="{{ code }}" autocomplete="off" inputmode="numeric" placeholder="123456" aria-label="{{ _('Код формы') }}" required>
+                    <button type="submit" class="ex-btn ex-btn-primary">{{ _('Войти') }}</button>
+                </form>
+                {% if code_error %}<div class="ex-msg ex-msg-bad" style="margin-top:10px">{{ code_error }}</div>{% endif %}
+            </div>
+        </aside>
+        {% endif %}
+    </div>
+
+    {% if can_create %}
+        {# What a teacher needs now and then: kept out of the way, in one quiet row under the forms. #}
+        <div class="fh-foot">
+            <a href="{{ url('exam_bank') }}"><i class="fa fa-database" aria-hidden="true"></i> {{ _('Банк вопросов') }}</a>
+            {% if is_admin %}<a href="{{ url('exam_admin') }}"><i class="fa fa-shield" aria-hidden="true"></i> {{ _('Администрирование') }}</a>{% endif %}
+            <form method="get" action="{{ url('exam_enter') }}" class="fh-code">
+                <input type="text" name="code" maxlength="6" autocomplete="off" inputmode="numeric" placeholder="{{ _('Код формы') }}" aria-label="{{ _('Код формы') }}" required>
+                <button type="submit" class="fh-code-go" title="{{ _('Войти') }}" aria-label="{{ _('Войти') }}"><i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+            </form>
+        </div>
+    {% endif %}
+</div>
+{% if can_create %}
+<script>
+/* Grid or list of «Мои формы», remembered in this browser (as in Google Forms). */
+(function () {
+    var KEY = 'olymp.forms.view';
+    function apply(view) {
+        var box = document.getElementById('fh-items');
+        if (box) box.classList.toggle('fh-list', view === 'list');
+        Array.prototype.forEach.call(document.querySelectorAll('.fh-view'), function (b) {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === view));
+        });
+    }
+    var view = 'grid';
+    try { view = localStorage.getItem(KEY) || 'grid'; } catch (e) { /* private mode */ }
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.fh-view');
+        if (!b) return;
+        view = b.getAttribute('data-view');
+        try { localStorage.setItem(KEY, view); } catch (err) { /* private mode */ }
+        apply(view);
+    });
+    apply(view);
+    /* «Создать»: the list of kinds opens under the button (from the bottom of the screen on a phone). */
+    var box = document.getElementById('fh-new');
+    var toggle = box && box.querySelector('.fh-new-btn');
+    var menu = box && box.querySelector('.fh-menu');
+    function items() { return Array.prototype.slice.call(menu.querySelectorAll('[role="menuitem"]')); }
+    function setOpen(open, focusButton) {
+        menu.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        box.classList.toggle('fh-open', open);
+        if (open) items()[0].focus();
+        else if (focusButton) toggle.focus();
+    }
+    if (toggle) {
+        toggle.addEventListener('click', function () { setOpen(menu.hidden); });
+        document.addEventListener('click', function (e) {
+            if (!menu.hidden && !box.contains(e.target)) setOpen(false);
+        });
+        box.addEventListener('keydown', function (e) {
+            if (menu.hidden) {
+                if (e.key === 'ArrowDown' && e.target === toggle) { e.preventDefault(); setOpen(true); }
+                return;
+            }
+            var list = items(), at = list.indexOf(document.activeElement);
+            if (e.key === 'Escape') { e.preventDefault(); setOpen(false, true); }
+            else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                list[(at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length].focus();
+            } else if (e.key === 'Tab') setOpen(false);
+        });
+    }
+    /* One press makes one form: the button is held while the editor opens. */
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form.closest || !form.closest('.fh-menu')) return;
+        Array.prototype.forEach.call(document.querySelectorAll('.fh-menu button'), function (b) {
+            setTimeout(function () { b.disabled = true; }, 0);
+        });
+    });
+    window.addEventListener('pageshow', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.fh-menu button'), function (b) { b.disabled = false; });
+    });
+    /* The list is redrawn by the live search: keep the chosen view. */
+    var results = document.getElementById('ex-results');
+    if (results && window.MutationObserver) new MutationObserver(function () { apply(view); }).observe(results, {childList: true});
+})();
+</script>
+{% endif %}
+{% endblock %}

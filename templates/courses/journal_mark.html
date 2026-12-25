@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block body %}
+<div class="co">
+    <a class="co-back" href="{{ back }}"><i class="fa fa-arrow-left"></i> {{ _('Журнал') }}</a>
+    <section class="co-panel co-form" style="max-width:640px">
+        <h1 class="co-h1">{{ name }}</h1>
+        <div class="co-muted">{{ title }}{% if result %} · <b>{{ result }}</b>{% endif %}</div>
+        {% for label, value in entries %}<div class="co-small">{{ label }}: <b>{{ value }}</b></div>{% endfor %}
+        {% for work in works %}
+            <div class="co-small">{{ work.block.title or _('Задание') }}: {{ work.get_status_display() }}{% if work.file %} · <a href="{{ url('course_work_file', course.key, work.id) }}">{{ work.file_name }}</a>{% endif %}</div>
+            {% if work.text %}<div class="co-work-text">{{ work.text }}</div>{% endif %}
+        {% endfor %}
+        {% for mark in marks %}<div class="co-small co-muted">{{ _('Оценка учителя') }}{% if mark.work %} ({{ labels.get(mark.work, mark.work) }}){% endif %}: <b>{{ mark_text[mark.id] }}</b> {{ mark.note }}</div>{% endfor %}
+        <form class="co-form" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="e" value="{{ enrollment.id }}">
+            {% if lesson %}
+                <input type="hidden" name="l" value="{{ lesson.id }}">
+                <div class="co-field"><label for="m-work">{{ _('За что') }}</label>
+                    <select id="m-work" class="co-select" name="work">
+                        {% for value, label in work_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                        <option value="">{{ _('Весь урок (заменить расчётную)') }}</option>
+                    </select></div>
+            {% else %}
+                <input type="hidden" name="p" value="{{ period }}">
+                {% if part_items %}
+                <div class="co-field"><label for="m-work">{{ _('За что') }}</label>
+                    <select id="m-work" class="co-select" name="work">
+                        {% for value, label, points in part_items %}<option value="{{ value }}">{{ label }}, {{ points }}</option>{% endfor %}
+                        <option value="">{{ _('Вся часть') }}, {{ cap }}</option>
+                    </select></div>
+                {% endif %}
+            {% endif %}
+            {% if cap %}
+                <div class="co-field"><label for="m-points">{{ _('Баллы') }}</label>
+                    <input id="m-points" class="co-input" type="number" min="0" step="0.1" name="points" required></div>
+            {% elif cfg.show == 'five' %}
+                <div class="co-field"><label for="m-mark">{{ _('Оценка') }}</label>
+                    <select id="m-mark" class="co-select" name="mark" required>
+                        <option value="" selected disabled>—</option>
+                        {% for m in (5, 4, 3, 2) %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+                    </select></div>
+            {% else %}
+                <div class="co-field"><label for="m-percent">{{ _('Проценты') }}</label>
+                    <input id="m-percent" class="co-input" type="number" min="0" max="100" name="percent" required></div>
+            {% endif %}
+            <div class="co-field"><label for="m-note">{{ _('Комментарий') }}</label><input id="m-note" class="co-input" name="note" maxlength="300"></div>
+            <div class="co-row">
+                <button class="co-btn co-btn-primary" type="submit">{{ _('Сохранить') }}</button>
+                {% if marks %}<button class="co-btn" type="submit" name="remove" value="1" formnovalidate data-confirm="{{ _('Убрать оценку учителя?') }}">{{ _('Убрать оценку учителя') }}</button>{% endif %}
+            </div>
+        </form>
+        <form class="co-row" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="e" value="{{ enrollment.id }}">
+            {% if lesson %}<input type="hidden" name="l" value="{{ lesson.id }}">{% else %}<input type="hidden" name="p" value="{{ period }}">{% endif %}
+            <label class="co-check" for="m-group">{{ _('Класс или группа') }}</label>
+            <input id="m-group" class="co-input" style="width:120px" name="group" maxlength="30" value="{{ enrollment.group }}">
+            <button class="co-btn co-btn-sm" type="submit">{{ _('Сохранить') }}</button>
+        </form>
+    </section>
+</div>
+<script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}

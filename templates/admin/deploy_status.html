@@ -1,0 +1,33 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+    <div class="breadcrumbs"><a href="{% url 'admin:index' %}">{% trans "Home" %}</a> › {{ title }}</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="oa-deploy">
+    {% if ci_line %}
+    <div class="module oa-deploy-ci">
+        <h2>{{ ci_title }}</h2>
+        <p>{{ ci_line }}<br>{{ ci_limit }}</p>
+    </div>
+    {% endif %}
+    <div class="module">
+        <h2>{{ history_title }}</h2>
+        <div class="results">
+            <table id="result_list">
+                <thead><tr>{% for h in titles %}<th scope="col"><div class="text"><span>{{ h }}</span></div></th>{% endfor %}</tr></thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>
+                {% empty %}
+                    <tr><td colspan="{{ titles|length }}">{{ empty }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="oa-deploy-json">JSON: <a href="?format=json">?format=json</a></p>
+</div>
+{% endblock %}

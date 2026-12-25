@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 270" width="500" height="270" font-family="sans-serif" font-size="14">
+<rect width="500" height="270" fill="#ffffff"/>
+<rect x="20" y="15" width="460" height="240" fill="#fde9d0" stroke="#b36b00" stroke-dasharray="6 5"/>
+<rect x="70" y="50" width="360" height="170" fill="#d9ead3" stroke="#1f4e79" stroke-width="8"/>
+<rect x="130" y="95" width="240" height="80" fill="#cfe2f3" stroke="#3d6fa8"/>
+<g fill="#111111" text-anchor="middle">
+<text x="250" y="37">margin — внешний отступ</text>
+<text x="250" y="78">padding — внутренний отступ</text>
+<text x="250" y="140">content — содержимое</text>
+<text x="250" y="205">border — рамка (толстая линия)</text>
+</g>
+</svg>

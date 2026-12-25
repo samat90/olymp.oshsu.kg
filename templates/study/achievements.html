@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "study/_macros.html" import level_bar, badge %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="st">
+    <h1 class="st-h1">{{ _('Достижения') }}</h1>
+    <div class="st-panel">
+        {{ level_bar(level) }}
+        <p class="st-muted st-small st-level-note">{{ _('Получено значков:') }} {{ earned_count }} / {{ total }}</p>
+    </div>
+    <div class="st-badges">
+        {% for row in items %}{{ badge(row) }}{% endfor %}
+    </div>
+</div>
+{% endblock %}

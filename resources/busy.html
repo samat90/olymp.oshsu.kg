@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="15">
+<title>Подождите немного — OshSU Olymp</title>
+<style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        background: #f5f7fa; color: #1b2430; font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    .box { max-width: 460px; margin: 16px; padding: 28px; border-radius: 14px; background: #fff;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .08); text-align: center; }
+    h1 { margin: 0 0 8px; font-size: 22px; color: #1e3a5f; }
+    p { margin: 8px 0; color: #4a5563; }
+    @media (prefers-color-scheme: dark) {
+        body { background: #16181c; color: #e3e6ea; }
+        .box { background: #1f2227; }
+        h1 { color: #9ec1ec; }
+        p { color: #aab3be; }
+    }
+</style>
+</head>
+<body>
+<div class="box">
+    <h1 id="title">Сайт сейчас обновляется или занят</h1>
+    <p id="time"></p>
+    <p id="note">Извините за неудобства. Отправленные посылки не потеряются.</p>
+    <p id="reload">Страница обновится сама через 15 секунд.</p>
+</div>
+<script>
+    var TEXT = {
+        ru: ['Подождите немного', 'Сайт сейчас обновляется или занят', 'Извините за неудобства. Отправленные посылки не потеряются.',
+            'Страница обновится сама через 15 секунд.', 'Идёт обновление сайта', 'Осталось примерно {t}', 'Почти готово'],
+        ky: ['Бир аз күтө туруңуз', 'Сайт азыр жаңыртылып жатат же бош эмес', 'Ыңгайсыздык үчүн кечирим сурайбыз. Жөнөтүлгөн чечимдер жоголбойт.',
+            'Барак 15 секунддан кийин өзү жаңырат.', 'Сайт жаңыртылып жатат', 'Болжол менен {t} калды', 'Дээрлик даяр'],
+        en: ['Please wait', 'The site is being updated or is busy', 'Sorry for the inconvenience. Sent submissions will not be lost.',
+            'The page will reload by itself in 15 seconds.', 'The site is being updated', 'About {t} left', 'Almost done']
+    };
+    var lang = (document.cookie.match(/(?:^|; )django_language=([a-z]+)/) || [])[1] ||
+        (navigator.language || 'ru').slice(0, 2);
+    var text = TEXT[lang] || TEXT.ru;
+    document.documentElement.lang = TEXT[lang] ? lang : 'ru';
+    document.title = text[0] + ' — OshSU Olymp';
+    document.getElementById('title').textContent = text[1];
+    document.getElementById('note').textContent = text[2];
+    document.getElementById('reload').textContent = text[3];
+    fetch('/static/deploy.json?t=' + Date.now(), {cache: 'no-store'}).then(function (reply) {
+        var server = Date.parse(reply.headers.get('Date')) || Date.now();
+        return reply.json().then(function (data) {
+            if (!data.until) return;
+            var end = Date.now() + 1000 * data.until - server;
+            document.getElementById('title').textContent = text[4];
+            (function tick() {
+                var left = Math.max(0, Math.round((end - Date.now()) / 1000));
+                document.getElementById('time').textContent = left ?
+                    text[5].replace('{t}', Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2)) : text[6];
+                setTimeout(tick, 1000);
+            })();
+        });
+    }).catch(function () {});
+</script>
+</body>
+</html>

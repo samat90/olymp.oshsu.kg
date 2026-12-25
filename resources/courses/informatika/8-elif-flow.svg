@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" font-family="sans-serif" font-size="15" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>
+<rect width="560" height="300" fill="#fff"/>
+<path d="M150 10V28" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<polygon points="150,28 250,60 150,92 50,60" fill="#fff4d6" stroke="#333"/><text x="150" y="65" fill="#111" font-size="15">условие 1</text>
+<path d="M250 60H338" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="292" y="52" fill="#111" font-size="15">да</text>
+<rect x="340" y="40" width="180" height="40" rx="6" fill="#e8f0fe" stroke="#333"/><text x="430" y="65" fill="#111" font-size="15">блок 1</text>
+<path d="M150 92V128" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="170" y="114" fill="#111" font-size="15">нет</text>
+<polygon points="150,128 250,160 150,192 50,160" fill="#fff4d6" stroke="#333"/><text x="150" y="165" fill="#111" font-size="15">условие 2</text>
+<path d="M250 160H338" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="292" y="152" fill="#111" font-size="15">да</text>
+<rect x="340" y="140" width="180" height="40" rx="6" fill="#e8f0fe" stroke="#333"/><text x="430" y="165" fill="#111" font-size="15">блок 2</text>
+<path d="M150 192V228" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="170" y="214" fill="#111" font-size="15">нет</text>
+<rect x="60" y="230" width="180" height="40" rx="6" fill="#eee" stroke="#333"/><text x="150" y="255" fill="#111" font-size="15">блок else</text>
+<path d="M520 60H540V290H150M520 160H540" fill="none" stroke="#333" stroke-width="1.5"/>
+<path d="M150 270V298" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+</svg>

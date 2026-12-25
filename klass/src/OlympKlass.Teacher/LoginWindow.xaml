@@ -1,0 +1,26 @@
+<Window x:Class="OlympKlass.Teacher.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Олимп Класс" Width="440" SizeToContent="Height" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Style="{StaticResource Base}">
+    <StackPanel Margin="40,36,40,36">
+        <Image x:Name="Logo" Width="64" Height="64" HorizontalAlignment="Left"/>
+        <TextBlock Text="Олимп Класс" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Navy}" Margin="0,16,0,0"/>
+        <Border Height="2" Width="48" Background="{StaticResource Gold}" HorizontalAlignment="Left" Margin="0,12,0,24"/>
+        <StackPanel x:Name="Start">
+            <Button x:Name="SignIn" Content="Войти через сайт" Style="{StaticResource Primary}" Padding="18,12" FontSize="15" Click="SignIn_Click"/>
+        </StackPanel>
+        <StackPanel x:Name="Waiting" Visibility="Collapsed">
+            <TextBlock x:Name="Code" FontSize="34" FontWeight="SemiBold" FontFamily="Consolas, Segoe UI" Foreground="{StaticResource Navy}"/>
+            <TextBlock Text="Подтвердите вход в браузере" Foreground="{StaticResource Muted}" Margin="0,6,0,0"/>
+            <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                <Button Content="Открыть страницу ещё раз" Style="{StaticResource Ghost}" Click="Open_Click" Margin="-12,0,0,0"/>
+                <Button Content="Отмена" Style="{StaticResource Ghost}" Click="Cancel_Click"/>
+            </StackPanel>
+        </StackPanel>
+        <TextBlock x:Name="Error" Foreground="{StaticResource Danger}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"/>
+        <TextBlock Margin="0,24,0,0" FontSize="12">
+            <Hyperlink Click="About_Click" Foreground="{StaticResource Muted}">О программе</Hyperlink>
+        </TextBlock>
+    </StackPanel>
+</Window>

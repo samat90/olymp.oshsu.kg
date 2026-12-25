@@ -1,0 +1,51 @@
+{% extends "common-content.html" %}
+
+{% block js_media %}
+    {% block users_js_media %}{% endblock %}
+    <script>
+        $(function () {
+            var $last = null;
+            $(window).on('hashchange', function () {
+                var hash = window.location.hash;
+                if (hash.startsWith('#!')) {
+                    var $user = $('#user-' + hash.substring(2)).addClass('highlight');
+                    if ($user.length) {
+                        $(document).scrollTop($user.position().top - 50);
+                        if ($last !== null) $last.removeClass('highlight');
+                        $last = $user;
+                    }
+                }
+            }).trigger('hashchange');
+        });
+    </script>
+{% endblock %}
+
+{% block media %}
+    {% block users_media %}{% endblock %}
+{% endblock %}
+
+{% block body %}
+    {% if page_obj and not organization %}
+        <form id="search-form" class="search-row" action="{{ url('user_ranking_redirect') }}" method="get" role="search">
+            <div class="us-box">
+                <input id="search-handle" type="search" name="handle" placeholder="{{ _('Search by handle...') }}"
+                       aria-label="{{ _('Search by handle...') }}" data-user-search
+                       data-url="{{ url('user_search_select2_ajax') }}" data-href="{{ url('user_page', '__username__') }}"
+                       data-empty="{{ _('Не найдено') }}">
+            </div>
+        </form>
+    {% endif %}
+
+    <div id="common-content">
+        <div id="content-left" class="users">
+            {% block before_users_table %}{% endblock %}
+
+            <div class="h-scrollable-table">
+                {% block users_table %}{% endblock %}
+            </div>
+        </div>
+    </div>
+    {% if page_obj and page_obj.has_other_pages() %}
+        <div class="bottom-pagination-bar" data-infinite=".users-table > tbody">{% include "list-pages.html" %}</div>
+    {% endif %}
+{% endblock %}

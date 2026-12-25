@@ -1,0 +1,100 @@
+{% set rows = form.questionnaire_rows() %}
+{% macro switch(field) %}
+    <label class="pf-switch">
+        {{ field }}<span class="pf-track" aria-hidden="true"></span>
+        <span class="pf-on">{{ _('Видно всем') }}</span><span class="pf-off">{{ _('Только мне') }}</span>
+    </label>
+{% endmacro %}
+{% macro errors(fields) %}
+    {% for field in fields if field.errors %}<div class="pf-error">{{ field.errors }}</div>{% endfor %}
+{% endmacro %}
+{# A field speaks for itself: its name stands inside it, a heading only where a group or a date needs one. #}
+{% macro boxed(field, title) %}{{ field.as_widget(attrs={'placeholder': title, 'aria-label': title}) }}{% endmacro %}
+{% macro single(key, title) %}
+    {% set fields, toggle = rows[key] %}
+    <div class="pf-field pf-line">
+        <div class="pf-inrow">{{ boxed(fields[0], title) }}{{ switch(toggle) }}</div>
+        {{ errors(fields) }}
+    </div>
+{% endmacro %}
+{% macro dated(key, title) %}
+    {% set fields, toggle = rows[key] %}
+    <div class="pf-field">
+        <div class="pf-head">
+            <label class="pf-title" for="{{ fields[0].id_for_label }}">{{ title }}</label>
+            {{ switch(toggle) }}
+        </div>
+        <div class="pf-inputs">{{ fields[0] }}</div>
+        {{ errors(fields) }}
+    </div>
+{% endmacro %}
+{% macro multi(key, title) %}
+    {% set fields, toggle = rows[key] %}
+    <div class="pf-field" role="group" aria-label="{{ title }}">
+        <div class="pf-head">
+            <span class="pf-title">{{ title }}</span>
+            {{ switch(toggle) }}
+        </div>
+        <div class="pf-inputs">
+            {% for field in fields %}<div class="pf-input">{{ boxed(field, field.label) }}</div>{% endfor %}
+        </div>
+        {{ errors(fields) }}
+    </div>
+{% endmacro %}
+
+<div class="pf">
+    <section class="pf-section">
+        <h3>{{ _('Личные данные') }}</h3>
+        {{ multi('name', _('Фамилия и имя')) }}
+        {{ dated('birth_date', _('Дата рождения')) }}
+        {{ multi('location', _('Город и страна')) }}
+        <div class="pf-field">
+            <div class="pf-head"><label class="pf-title" for="{{ form.timezone.id_for_label }}">{{ _('Часовой пояс') }}</label></div>
+            <div class="pf-inputs">{{ form.timezone }}</div>
+            {{ errors([form.timezone]) }}
+        </div>
+    </section>
+
+    <section class="pf-section">
+        <h3>{{ _('Образование') }}</h3>
+        {% set fields, toggle = rows['education'] %}
+        <div class="pf-field pf-school" role="group" aria-label="{{ _('Школа или университет') }}">
+            <div class="pf-head">
+                <label class="pf-title" for="{{ form.school.id_for_label }}">{{ _('Школа, колледж или вуз') }}</label>
+                {{ switch(toggle) }}
+            </div>
+            {{ form.school_ui }}
+            <div class="pf-school-pick">{{ form.school }}</div>
+            <label class="pf-check pf-school-missing">{{ form.school_missing }} {{ _('Моей школы или вуза нет в списке') }}</label>
+            <div class="pf-school-new" id="pf-school-new">
+                {% if form.pending_school_request %}<p class="pf-note">{{ _('Заявка ждёт проверки.') }}</p>{% endif %}
+                <div class="pf-inputs">
+                    <div class="pf-input pf-input-wide">{{ boxed(form.institution, _('Название')) }}</div>
+                    <div class="pf-input">{{ boxed(form.school_city, _('Город')) }}</div>
+                    <label class="pf-input"><span class="pf-sub">{{ _('Тип') }}</span>{{ form.school_kind }}</label>
+                </div>
+            </div>
+            <div class="pf-inputs pf-school-more">
+                <div class="pf-input">{{ boxed(form.grade, form.grade.label) }}</div>
+                <div class="pf-input">{{ boxed(form.faculty, form.faculty.label) }}</div>
+            </div>
+            {{ errors([form.school, form.institution, form.school_city, form.grade, form.faculty]) }}
+        </div>
+    </section>
+
+    <section class="pf-section">
+        <h3>{{ _('Контакты') }}</h3>
+        {{ single('phone', _('Телефон')) }}
+        {{ single('whatsapp', _('WhatsApp')) }}
+    </section>
+
+    <section class="pf-section">
+        <h3>{{ _('Соцсети и сайт') }}</h3>
+        {{ single('telegram', _('Telegram')) }}
+        {{ single('instagram', _('Instagram')) }}
+        {{ single('vk', _('ВКонтакте')) }}
+        {{ single('github', _('GitHub')) }}
+        {{ single('codeforces', _('Codeforces')) }}
+        {{ single('website', _('Сайт')) }}
+    </section>
+</div>

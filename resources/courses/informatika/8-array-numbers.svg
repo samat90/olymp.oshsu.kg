@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 160" width="480" height="160" font-family="sans-serif">
+<rect width="480" height="160" fill="#ffffff"/>
+<text x="20" y="30" font-size="16" fill="#111">a = [12, 7, 25, 3, 18]</text>
+<g fill="#e8f1fb" stroke="#2563a8" stroke-width="2">
+<rect x="90" y="50" width="70" height="46"/><rect x="160" y="50" width="70" height="46"/><rect x="230" y="50" width="70" height="46"/><rect x="300" y="50" width="70" height="46"/><rect x="370" y="50" width="70" height="46"/>
+</g>
+<g font-size="20" fill="#111" text-anchor="middle">
+<text x="125" y="80">12</text><text x="195" y="80">7</text><text x="265" y="80">25</text><text x="335" y="80">3</text><text x="405" y="80">18</text>
+</g>
+<g font-size="15" fill="#111" text-anchor="middle">
+<text x="125" y="118">0</text><text x="195" y="118">1</text><text x="265" y="118">2</text><text x="335" y="118">3</text><text x="405" y="118">4</text>
+<text x="125" y="143" fill="#b0480f">-5</text><text x="195" y="143" fill="#b0480f">-4</text><text x="265" y="143" fill="#b0480f">-3</text><text x="335" y="143" fill="#b0480f">-2</text><text x="405" y="143" fill="#b0480f">-1</text>
+</g>
+<g font-size="14" fill="#444">
+<text x="16" y="78">элемент</text><text x="16" y="118">индекс</text><text x="16" y="143" fill="#b0480f">с конца</text>
+</g>
+</svg>

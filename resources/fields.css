@@ -1,0 +1,239 @@
+/* One look for every field of the site: text boxes, lists, text areas, search boxes and the select2 lists.
+ * Loaded after the theme and the libraries; the page styles take the same sizes from the --field-* values.
+ * Fields with a look of their own (the game PIN, big codes, editors, the typing trainer) are left alone:
+ * add the class f-raw to keep a field out. */
+
+:root {
+    --field-h: 42px;
+    --field-r: 10px;
+    --field-px: 12px;
+    --field-fs: 15px;
+    --field-bg: var(--ui-surface, #fff);
+    --field-text: var(--ui-text, #1b2430);
+    --field-border: var(--ui-border, #d0d7e2);
+    --field-hover: color-mix(in srgb, var(--ui-border, #d0d7e2) 70%, var(--ui-text, #1b2430));
+    --field-focus: var(--ui-accent, #4c8dff);
+    --field-ring: 0 0 0 3px rgba(76, 141, 255, .2);
+    --field-muted: var(--ui-muted, #667085);
+    --field-icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a94a3' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.6-3.6'/%3E%3C/svg%3E");
+    --field-icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a94a3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    --field-icon-clear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a94a3' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
+/* Phones: a bigger target, and 16px so that iOS does not zoom into the field. */
+@media (max-width: 799px) {
+    :root { --field-h: 44px; --field-fs: 16px; }
+}
+
+/* ---------- the field ---------- */
+input:is([type=text], [type=search], [type=email], [type=password], [type=number], [type=url], [type=tel],
+    [type=date], [type=time], [type=datetime-local], [type=month], [type=week]):where(:not(.f-raw, .ace_text-input, .qz-join-input, .qz-pin-small, .qz-field, .st-code, .ty-input, .pl-input, .ws-name-input, .ote-area, .select2-search__field)):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *, .oe-toolbar *, .oe-row *, .monaco-editor *, .ace_editor *, .CodeMirror *, .noUi-target *)),
+select:where(:not(.f-raw, .oe-select)):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *, .oe-toolbar *, .oe-row *)),
+textarea:where(:not(.f-raw, .ace_text-input, .qz-field, .ty-input, .pl-input, .ote-area)):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *, .oe-toolbar *, .oe-row *, .monaco-editor *, .ace_editor *, .CodeMirror *)) {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: var(--field-h);
+    margin: 0;
+    padding: 8px var(--field-px);
+    border: 1px solid var(--field-border);
+    border-radius: var(--field-r);
+    background-color: var(--field-bg);
+    color: var(--field-text);
+    font-family: inherit;
+    font-size: var(--field-fs);
+    line-height: 1.35;
+    box-shadow: none;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+input:is([type=text], [type=search], [type=email], [type=password], [type=number], [type=url], [type=tel],
+    [type=date], [type=time], [type=datetime-local], [type=month], [type=week]):where(:not(.f-raw, .ace_text-input, .qz-join-input, .qz-pin-small, .qz-field, .st-code, .ty-input, .pl-input, .ws-name-input, .ote-area, .select2-search__field)):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *, .oe-toolbar *, .oe-row *, .monaco-editor *, .ace_editor *, .CodeMirror *, .noUi-target *)):hover,
+select:where(:not(.f-raw, .oe-select)):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *, .oe-toolbar *, .oe-row *)):hover,
+textarea:where(:not(.f-raw, .ace_text-input, .qz-field, .ty-input, .pl-input, .ote-area)):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *, .oe-toolbar *, .oe-row *, .monaco-editor *, .ace_editor *, .CodeMirror *)):hover {
+    border-color: var(--field-hover);
+    box-shadow: none;
+}
+input:is([type=text], [type=search], [type=email], [type=password], [type=number], [type=url], [type=tel],
+    [type=date], [type=time], [type=datetime-local], [type=month], [type=week]):where(:not(.f-raw, .ace_text-input, .qz-join-input, .qz-pin-small, .qz-field, .st-code, .ty-input, .pl-input, .ws-name-input, .ote-area, .select2-search__field)):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *, .oe-toolbar *, .oe-row *, .monaco-editor *, .ace_editor *, .CodeMirror *, .noUi-target *)):focus,
+select:where(:not(.f-raw, .oe-select)):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *, .oe-toolbar *, .oe-row *)):focus,
+textarea:where(:not(.f-raw, .ace_text-input, .qz-field, .ty-input, .pl-input, .ote-area)):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *, .oe-toolbar *, .oe-row *, .monaco-editor *, .ace_editor *, .CodeMirror *)):focus {
+    border-color: var(--field-focus);
+    box-shadow: var(--field-ring);
+    outline: none;
+}
+:where(input:is([type=text], [type=search], [type=email], [type=password], [type=number], [type=url], [type=tel]), select, textarea):disabled:where(:not(.gdb *, .oe-solve *, .oe-modal *)) {
+    opacity: .6; cursor: not-allowed; }
+input::placeholder, textarea::placeholder { color: var(--field-muted); opacity: 1; }
+
+textarea:where(:not(.f-raw, .ace_text-input, .qz-field, .ty-input, .pl-input, .ote-area)):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *, .oe-toolbar *, .oe-row *, .monaco-editor *, .ace_editor *, .CodeMirror *)) {
+    padding-top: 10px; padding-bottom: 10px; line-height: 1.5; resize: vertical;
+}
+
+/* Lists: one arrow, the same on every system and in both themes. */
+select:where(:not(.f-raw, .oe-select, [multiple], [size])):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *, .oe-toolbar *, .oe-row *)) {
+    -webkit-appearance: none; appearance: none;
+    padding-right: 34px !important;
+    background-image: var(--field-icon-arrow) !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 12px !important;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+select[multiple], select[size] { padding: 6px; height: auto; }
+/* The search line inside a select2 box is part of the box, not a field of its own. */
+.select2-container .select2-search--inline .select2-search__field {
+    min-height: 0; height: 28px; margin: 3px 0 0 4px !important; padding: 0 !important; border: 0 !important;
+    background: none !important; box-shadow: none !important; font-size: var(--field-fs); }
+
+/* Search boxes: a magnifier inside, a cross to clear, no separate button. */
+/* !important: page styles give their fields their own padding and background, the magnifier needs its room. */
+input[type=search]:where(:not(.f-raw, .select2-search__field)):where(:not(.gdb *, .pl *, .ty *, .oe-solve *, .oe-modal *)) {
+    -webkit-appearance: none; appearance: none;
+    padding-left: 38px !important;
+    background-image: var(--field-icon-search) !important;
+    background-repeat: no-repeat !important;
+    background-position: 13px center !important;
+    background-size: 16px !important;
+}
+input[type=search]::-webkit-search-decoration { -webkit-appearance: none; }
+input[type=search]::-webkit-search-cancel-button {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; margin-left: 6px; cursor: pointer;
+    background: var(--field-icon-clear) center / 14px no-repeat;
+}
+
+/* Number boxes: the base theme squeezed them to 2px of padding. */
+input[type=number]:where(:not(.f-raw)) { padding-right: 6px; }
+
+/* ---------- select2 lists ---------- */
+.select2-container .select2-selection--single,
+.select2-container .select2-selection--multiple {
+    box-sizing: border-box;
+    min-height: var(--field-h) !important;
+    border: 1px solid var(--field-border) !important;
+    border-radius: var(--field-r) !important;
+    background: var(--field-bg) !important;
+    color: var(--field-text);
+    font-size: var(--field-fs);
+    transition: border-color .15s, box-shadow .15s;
+}
+.select2-container .select2-selection--single .select2-selection__rendered {
+    padding-left: var(--field-px) !important; padding-right: 34px !important;
+    line-height: calc(var(--field-h) - 2px) !important; color: var(--field-text) !important;
+}
+.select2-container .select2-selection--single .select2-selection__placeholder { color: var(--field-muted) !important; }
+.select2-container .select2-selection--single .select2-selection__arrow {
+    top: 0 !important; right: 10px !important; width: 14px !important; height: calc(var(--field-h) - 2px) !important;
+    background: var(--field-icon-arrow) center / 12px no-repeat;
+}
+.select2-container .select2-selection--single .select2-selection__arrow b { display: none !important; }
+.select2-container .select2-selection--multiple { padding: 3px 6px !important; }
+.select2-container .select2-selection--multiple .select2-selection__choice {
+    margin: 3px 4px 3px 0 !important; padding: 2px 8px !important; border: 0 !important; border-radius: 7px !important;
+    background: var(--ui-surface-2, #f0f3f7) !important; color: var(--field-text) !important; font-size: 14px; line-height: 1.6;
+}
+.select2-container .select2-selection--multiple .select2-search__field { color: var(--field-text); }
+.select2-container:hover .select2-selection { border-color: var(--field-hover) !important; }
+.select2-container--focus .select2-selection, .select2-container--open .select2-selection {
+    border-color: var(--field-focus) !important; box-shadow: var(--field-ring) !important;
+}
+.select2-dropdown {
+    overflow: hidden; border: 1px solid var(--field-border) !important; border-radius: var(--field-r) !important;
+    background: var(--field-bg) !important; color: var(--field-text); box-shadow: 0 10px 28px rgba(16, 24, 40, .16);
+}
+.select2-container--open .select2-dropdown--below { margin-top: 4px; }
+.select2-container--open .select2-dropdown--above { margin-top: -4px; }
+.select2-search--dropdown { padding: 8px !important; }
+.select2-search--dropdown .select2-search__field {
+    min-height: 38px; padding: 6px 10px !important; border: 1px solid var(--field-border) !important;
+    border-radius: 8px !important; background: var(--field-bg) !important; color: var(--field-text) !important; font-size: var(--field-fs);
+}
+.select2-results__option { padding: 9px 12px !important; font-size: var(--field-fs); }
+.select2-results__option--highlighted[aria-selected], .select2-results__option--highlighted {
+    background: var(--ui-accent, #4c8dff) !important; color: #fff !important;
+}
+.select2-results__option[aria-selected=true]:not(.select2-results__option--highlighted) { background: var(--ui-surface-2, #f0f3f7) !important; }
+.select2-results__message { color: var(--field-muted) !important; }
+
+/* ---------- live search ---------- */
+/* While the next results load, the old ones fade a little (resources/live-search.js). */
+.live-busy { opacity: .55; transition: opacity .15s; pointer-events: none; }
+.live-empty { padding: 28px 12px; text-align: center; color: var(--field-muted); }
+/* A search box on its own line: full width on phones, a comfortable width on computers. */
+.search-row, #search-form.search-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: auto; margin: 0 0 14px; }
+.search-row > input[type=search], .search-row > .us-box { flex: 1 1 260px; min-width: 0; max-width: 420px; width: 100%; }
+@media (max-width: 799px) {
+    .search-row > input[type=search], .search-row > .us-box { max-width: none; flex-basis: 100%; }
+}
+
+/* ---------- user search with a list of people under it ---------- */
+.us-box { position: relative; }
+.us-box > input { width: 100%; }
+.us-list {
+    position: absolute; z-index: 60; left: 0; right: 0; top: calc(100% + 4px);
+    margin: 0; padding: 4px; list-style: none;
+    max-height: min(320px, 46vh); overflow-y: auto; overscroll-behavior: contain;
+    border: 1px solid var(--field-border); border-radius: var(--field-r);
+    background: var(--field-bg); box-shadow: 0 12px 30px rgba(16, 24, 40, .18);
+}
+.us-list[hidden] { display: none; }
+.us-list > li { margin: 0; }
+.us-list > li > a {
+    display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 8px;
+    color: var(--field-text); text-decoration: none; font-size: var(--field-fs);
+}
+.us-list > li > a > img { flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.us-list > li > a > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.us-list > li > a:hover, .us-list > li.on > a { background: var(--ui-hover, rgba(76, 141, 255, .1)); }
+.us-list > li.us-none { padding: 10px 12px; color: var(--field-muted); font-size: 14px; }
+
+/* ---------- forms ---------- */
+.form-area input:not([type=checkbox], [type=radio], [type=submit], [type=button], [type=hidden], [type=file]),
+.form-area select, .form-area textarea { width: 100%; }
+
+/* ---------- pages ---------- */
+/* Problem list: the search box opens the side box, without a heading above it. */
+.problem-search .sidebox-content { padding: 12px; border-radius: var(--ui-radius, 16px); }
+.problem-search #search { width: 100%; }
+.problem-search .filter-more > div { margin-top: 10px; }
+.problem-search .filter-form-group label { display: block; margin: 0 0 6px; font-style: normal; }
+.problem-search .filter-form-group label i { font-style: normal; font-weight: 600; font-size: 14px; color: var(--ui-muted); }
+.problem-search .form-label { font-style: normal; font-weight: 600; font-size: 14px; color: var(--ui-muted); }
+.problem-search .types-mode { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 14px; }
+.problem-search .form-submit-group { display: flex; margin-top: 12px; padding-top: 0; border-top: 0; text-align: left; }
+#filter-form .form-submit-group .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    flex: 1; float: none; margin: 0; min-height: var(--field-h); box-sizing: border-box; }
+/* Phones: the search field, the filters and the random problem in one row; the filters open under it. */
+@media (max-width: 799px) {
+    .problem-search #filter-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+    .problem-search #filter-form > * { grid-column: 1 / -1; }
+    .problem-search #filter-form > div:first-child { grid-column: 1; grid-row: 1; }
+    .problem-search #filter-form .filter-toggle { grid-column: 2; grid-row: 1; width: auto; margin: 0; padding: 0 13px; }
+    .problem-search #filter-form .form-submit-group { grid-column: 3; grid-row: 1; margin: 0; }
+    #filter-form .form-submit-group .button { padding: 0 13px; }
+    .problem-search .ps-label { display: none; }
+    .problem-search .filter-more > div:first-child { margin-top: 2px; }
+}
+tr.live-empty-row > td.live-empty { padding: 28px 12px !important; text-align: center; color: var(--ui-muted); background: none !important; }
+/* Contest standings: the participation search and the schools box in one row. */
+.ranking-tools .ranking-orgs { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+.ranking-tools .ranking-orgs input { margin: 0; }
+/* Tests: the search box and its lists in one row; the search box takes the free room. */
+.ex-find > input[type=search] { flex: 1 1 220px; width: auto; min-width: 0; }
+.ex-find > select { flex: 0 1 auto; width: auto; min-width: 0; }
+@media (max-width: 599px) {
+    .ex-find > input[type=search] { flex-basis: 100%; }
+    .ex-find > select { flex: 1 1 0; }
+}
+
+/* ---------- forms without headings (templates/form-fields.html) ---------- */
+.f-stack { display: flex; flex-direction: column; gap: 10px; margin: 0 0 14px; }
+.f-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.f-item > input:not([type=checkbox], [type=radio], [type=file]), .f-item > textarea, .f-item > select { width: 100%; }
+.f-item > .select2-container { width: 100% !important; }
+.f-label { font-size: 14px; font-weight: 600; color: var(--ui-muted); }
+.f-check { display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; }
+.f-check input { margin: 0; }
+.f-help { font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
+.f-help ul { margin: 2px 0 0; padding-left: 18px; }
+.f-bad > input, .f-bad > textarea, .f-bad > select { border-color: #d64545; }

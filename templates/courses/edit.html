@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% macro move_buttons(action, field, value) %}
+    <form class="co-inline" method="post" action="{{ url('course_edit_do', course.key) }}">{% csrf_token %}
+        <input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="{{ field }}" value="{{ value }}">
+        <button class="co-btn co-btn-sm co-iconbtn" name="dir" value="up" type="submit" title="{{ _('Выше') }}"><i class="fa fa-arrow-up"></i></button>
+        <button class="co-btn co-btn-sm co-iconbtn" name="dir" value="down" type="submit" title="{{ _('Ниже') }}"><i class="fa fa-arrow-down"></i></button>
+    </form>
+{% endmacro %}
+
+{% macro lesson_row(lesson) %}
+    <li class="co-edit-row">
+        <a href="{{ url('course_edit_lesson', course.key, lesson.id) }}">{{ lesson.title }}</a>
+        {% if lesson.is_draft %}<span class="co-tag co-tag-warn">{{ _('Черновик') }}</span>{% endif %}
+        {% if not lesson.is_required %}<span class="co-tag">{{ _('По желанию') }}</span>{% endif %}
+        <span class="co-small co-muted">{{ lesson.block_count }} {{ _('блоков') }}</span>
+        {{ move_buttons('lesson_move', 'lesson', lesson.id) }}
+        <form class="co-inline" method="post" action="{{ url('course_edit_do', course.key) }}">{% csrf_token %}
+            <input type="hidden" name="action" value="lesson_publish"><input type="hidden" name="lesson" value="{{ lesson.id }}">
+            <button class="co-btn co-btn-sm co-iconbtn" type="submit" title="{% if lesson.is_draft %}{{ _('Открыть урок') }}{% else %}{{ _('Скрыть урок') }}{% endif %}"><i class="fa {% if lesson.is_draft %}fa-eye{% else %}fa-eye-slash{% endif %}"></i></button>
+        </form>
+        <form class="co-inline" method="post" action="{{ url('course_edit_do', course.key) }}" data-confirm="{{ _('Удалить урок вместе с блоками и результатами?') }}">{% csrf_token %}
+            <input type="hidden" name="action" value="lesson_delete"><input type="hidden" name="lesson" value="{{ lesson.id }}">
+            <button class="co-btn co-btn-sm co-iconbtn co-btn-danger" type="submit" title="{{ _('Удалить') }}"><i class="fa fa-trash"></i></button>
+        </form>
+    </li>
+{% endmacro %}
+
+{% macro add_lesson(module_id) %}
+    <form class="co-row" method="post" action="{{ url('course_edit_do', course.key) }}" style="margin-top:8px">{% csrf_token %}
+        <input type="hidden" name="action" value="lesson_add">
+        {% if module_id %}<input type="hidden" name="module" value="{{ module_id }}">{% endif %}
+        <input class="co-input" name="title" maxlength="160" placeholder="{{ _('Название урока') }}" style="flex:1 1 200px">
+        <button class="co-btn co-btn-primary" type="submit"><i class="fa fa-plus"></i> {{ _('Добавить урок') }}</button>
+    </form>
+{% endmacro %}
+
+{% block body %}
+<div class="co">
+    <a class="co-back" href="{{ url('course_my') }}"><i class="fa fa-arrow-left"></i> {{ _('Мои курсы') }}</a>
+    {% if disabled %}<div class="co-banner"><i class="fa fa-pause"></i> {{ disabled }}</div>{% endif %}
+    <div class="co-row" style="margin-bottom:10px">
+        <h1 class="co-h1">{{ course.title }}</h1>
+        <span class="co-tag {% if course.status == 'published' %}co-tag-ok{% else %}co-tag-warn{% endif %}">{{ course.get_status_display() }}</span>
+        {% if course.is_hidden %}<span class="co-tag co-tag-bad">{{ _('Скрыт администратором') }}</span>{% endif %}
+        <span class="co-spacer"></span>
+        <a class="co-btn" href="{{ url('course_detail', course.key) }}"><i class="fa fa-eye"></i> {{ _('Страница курса') }}</a>
+        <a class="co-btn" href="{{ url('course_students', course.key) }}"><i class="fa fa-users"></i> {{ _('Слушатели') }} ({{ learners }}){% if requests %} <span class="co-tag co-tag-warn">{{ _('Заявки') }}: {{ requests }}</span>{% endif %}</a>
+        <a class="co-btn" href="{{ url('course_journal', course.key) }}"><i class="fa fa-table"></i> {{ _('Журнал') }}</a>
+        <a class="co-btn" href="{{ url('course_materials', course.key) }}"><i class="fa fa-paperclip"></i> {{ _('Материалы') }}</a>
+        <a class="co-btn co-btn-primary" href="{{ url('course_system', course.key) }}"><i class="fa fa-cog"></i> {{ _('Настройки курса') }}</a>
+        <a class="co-btn" href="{{ url('course_grading', course.key) }}"><i class="fa fa-check-square-o"></i> {{ _('Проверка работ') }}{% if pending %} ({{ pending }}){% endif %}</a>
+        {% if can_delete %}
+            <form class="co-inline" method="post" action="{{ url('course_delete', course.key) }}" data-confirm="{{ _('Удалить курс?') }}">{% csrf_token %}<button class="co-btn co-btn-danger" type="submit"><i class="fa fa-trash"></i> {{ _('Удалить курс') }}</button></form>
+        {% endif %}
+    </div>
+
+    <div class="co-panel">
+        <h2 class="co-h2">{{ _('Программа') }}</h2>
+        {% if flat %}
+            <ul class="co-edit-list">{% for lesson in flat %}{{ lesson_row(lesson) }}{% endfor %}</ul>
+        {% endif %}
+        {% for module, lessons in modules %}
+            <div class="co-module-box">
+                <div class="co-module-head">
+                    <form class="co-row" method="post" action="{{ url('course_edit_do', course.key) }}" style="flex:1">{% csrf_token %}
+                        <input type="hidden" name="action" value="module_save"><input type="hidden" name="module" value="{{ module.id }}">
+                        <input class="co-input" type="text" name="title" value="{{ module.title }}" maxlength="120" aria-label="{{ _('Название модуля') }}">
+                        <button class="co-btn co-btn-sm" type="submit">{{ _('Сохранить') }}</button>
+                    </form>
+                    {{ move_buttons('module_move', 'module', module.id) }}
+                    <form class="co-inline" method="post" action="{{ url('course_edit_do', course.key) }}" data-confirm="{{ _('Удалить модуль? Уроки останутся в курсе без модуля.') }}">{% csrf_token %}
+                        <input type="hidden" name="action" value="module_delete"><input type="hidden" name="module" value="{{ module.id }}">
+                        <button class="co-btn co-btn-sm co-iconbtn co-btn-danger" type="submit" title="{{ _('Удалить модуль') }}"><i class="fa fa-trash"></i></button>
+                    </form>
+                </div>
+                <ul class="co-edit-list">{% for lesson in lessons %}{{ lesson_row(lesson) }}{% endfor %}</ul>
+                {{ add_lesson(module.id) }}
+            </div>
+        {% endfor %}
+        {% if not flat and not modules %}<div class="co-empty">{{ _('В курсе пока нет уроков.') }}</div>{% endif %}
+        <div class="co-addbar" style="margin-top:12px">
+            <div style="flex:1 1 320px">{{ add_lesson(0) }}</div>
+            <form class="co-row" method="post" action="{{ url('course_edit_do', course.key) }}" style="margin-top:8px">{% csrf_token %}
+                <input type="hidden" name="action" value="module_add">
+                <input class="co-input" name="title" maxlength="120" placeholder="{{ _('Название модуля') }}">
+                <button class="co-btn" type="submit"><i class="fa fa-folder-o"></i> {{ _('Добавить модуль') }}</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+<script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}

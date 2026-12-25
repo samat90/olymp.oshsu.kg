@@ -1,0 +1,423 @@
+{% extends "exam/base.html" %}
+
+{% block exam_media %}<link rel="stylesheet" href="{{ static('exam/answers.css') }}?v={{ STATIC_VERSION }}">{% endblock %}
+
+{% block body %}
+<div class="ex">
+    {% include "exam/_tabs.html" %}
+    {% set views = ('responses', 'question', 'individual') %}
+    <div class="an-top">
+        <h2 class="an-total">{{ _('Ответов: %(n)s', n=done_count) }}</h2>
+        <div class="ex-actions">
+            {% if cfg.baseline %}<a class="ex-btn ex-btn-sm" href="{{ url('exam_growth', exam.key) }}"><i class="fa fa-line-chart"></i> {{ _('Рост') }}</a>{% endif %}
+            <a class="ex-btn ex-btn-sm" href="{{ url('exam_export', exam.key) }}"><i class="fa fa-file-excel-o"></i> {{ _('Excel') }}</a>
+        </div>
+    </div>
+    <div class="an-views" role="navigation" aria-label="{{ _('Ответы') }}">
+        <a href="?tab=responses" class="{{ 'an-on' if sub == 'responses' }}">{{ _('Сводка') }}</a>
+        <a href="?tab=question" class="{{ 'an-on' if sub == 'question' }}">{{ _('Вопрос') }}</a>
+        <a href="?tab=individual" class="{{ 'an-on' if sub == 'individual' }}">{{ _('Отдельные ответы') }}</a>
+    </div>
+    <div class="ex-sub an-tools" role="navigation" aria-label="{{ _('Вид') }}">
+        {% if cfg.graded %}
+            <a href="?tab=summary" class="{{ 'ex-on' if sub == 'summary' }}">{{ _('Итоги') }}</a>
+            <a href="?tab=questions" class="{{ 'ex-on' if sub == 'questions' }}">{{ _('Ошибки') }}</a>
+        {% endif %}
+        <a href="?tab=students" class="{{ 'ex-on' if sub == 'students' }}">{{ _('Все попытки') }}</a>
+        {% if cfg.graded or counts.review %}<a href="?tab=review" class="{{ 'ex-on' if sub == 'review' }}">{{ _('Проверка') }}{% if counts.review %} ({{ counts.review }}){% endif %}</a>{% endif %}
+        {% if cfg.protection != 'off' or counts.events %}<a href="?tab=events" class="{{ 'ex-on' if sub == 'events' }}">{{ _('Нарушения') }}{% if counts.events %} ({{ counts.events }}){% endif %}</a>{% endif %}
+        {% if cfg.appeals or counts.appeals %}<a href="?tab=appeals" class="{{ 'ex-on' if sub == 'appeals' }}">{{ _('Апелляции') }}{% if counts.appeals %} ({{ counts.appeals }}){% endif %}</a>{% endif %}
+        {% if counts.similar %}<a href="?tab=similar" class="{{ 'ex-on' if sub == 'similar' }}">{{ _('Похожие ответы') }}</a>{% endif %}
+    </div>
+
+    {% if sub == 'responses' %}
+        {% if insights %}
+            <div class="ex-card an-card">
+                <div class="an-card-head"><h3>{{ _('средний результат') }}: {{ insights.average|floatformat(-1) }}%</h3></div>
+                <div class="ex-hist" role="img" aria-label="{{ _('Результаты, %%') }}">
+                    {% for bin in insights.bins %}<div><span>{{ bin.count or '' }}</span><i style="height:{{ bin.height }}%"></i></div>{% endfor %}
+                </div>
+                <div class="ex-hist-labels">{% for bin in insights.bins %}<span>{{ bin.label }}</span>{% endfor %}</div>
+            </div>
+        {% endif %}
+        {% for row in summary %}
+            {% if row.kind == 'section' %}
+                <div class="an-section"><h2>{{ row.title or _('Раздел') }}</h2></div>
+            {% else %}
+            <div class="ex-card an-card">
+                <div class="an-card-head">
+                    <h3>{{ row.text|truncate(300) or _('Вопрос %(n)s', n=row.number) }}</h3>
+                    <span class="ex-muted">{{ _('ответов: %(n)s', n=row.count) }}{% if cfg.graded and row.right_share is not none %} · {{ _('Верно') }} {{ row.right_share }}%{% endif %}</span>
+                </div>
+                {% if not row.count %}
+                    <p class="ex-muted an-none">{{ _('Ответов нет') }}</p>
+                {% elif row.kind == 'pie' %}
+                    <div class="an-pie">
+                        <svg class="an-pie-svg" viewBox="0 0 200 200" role="img" aria-label="{{ row.text|truncate(80) }}">
+                            {% for piece in row.slices %}{% if piece.full %}<circle cx="100" cy="100" r="96" fill="{{ piece.color }}"></circle>{% else %}<path d="{{ piece.d }}" fill="{{ piece.color }}"></path>{% endif %}{% endfor %}
+                            {% for piece in row.slices %}{% if piece.tx %}<text x="{{ piece.tx }}" y="{{ piece.ty }}">{{ piece.share|floatformat(-1) }}%</text>{% endif %}{% endfor %}
+                        </svg>
+                        <ul class="an-legend">
+                            {% for bar in row.bars %}
+                                <li><i style="background:{{ bar.color }}"></i><span class="an-legend-label">{{ bar.label }}{% if bar.correct and cfg.graded %} <span class="an-right fa fa-check" aria-label="{{ _('Верно') }}"></span>{% endif %}</span><span class="an-num">{{ bar.count }} <small>{{ bar.share|floatformat(-1) }}%</small></span></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% elif row.kind == 'bars' %}
+                    <div class="an-bars">
+                        {% for bar in row.bars %}
+                            <div class="an-bar{% if bar.correct and cfg.graded %} an-bar-right{% endif %}">
+                                <span class="an-bar-label">{{ bar.label }}</span>
+                                <span class="an-bar-track"><i style="width:{{ bar.width }}%"></i></span>
+                                <span class="an-num">{{ bar.count }} <small>{{ bar.share|floatformat(-1) }}%</small></span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% elif row.kind == 'scale' %}
+                    <div class="an-cols">
+                        {% for bar in row.bars %}
+                            <div class="an-col"><div class="an-col-bar"><span>{{ bar.count or '' }}</span><i style="height:{{ bar.height }}%"></i></div><b>{{ bar.label }}</b></div>
+                        {% endfor %}
+                    </div>
+                    <div class="ex-muted an-foot">{% if row.left %}{{ row.bars[0].label }} — {{ row.left }}{% endif %}{% if row.right %} · {{ row.bars[-1].label }} — {{ row.right }}{% endif %}{% if row.average is not none %} · {{ _('среднее: %(v)s', v=row.average|floatformat(-2)) }}{% endif %}</div>
+                {% elif row.kind == 'grid' %}
+                    <div class="an-scroll"><table class="an-grid">
+                        <thead><tr><th></th>{% for col in row.cols %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+                        <tbody>{% for line in row.grid %}<tr><th>{{ line.label }}</th>{% for cell in line.cells %}<td><span class="an-heat" style="--a:{{ cell.alpha }}">{{ cell.count }}</span></td>{% endfor %}</tr>{% endfor %}</tbody>
+                    </table></div>
+                {% elif row.kind == 'files' %}
+                    <ul class="an-list">{% for file in row.files %}<li><a href="{{ url('exam_answer_file', exam.code, file.answer) }}"><i class="fa fa-paperclip"></i> {{ file.name }}</a>{% if not anonymous %}<span class="ex-muted">{{ file.who }}</span>{% endif %}</li>{% endfor %}</ul>
+                {% else %}
+                    <ul class="an-list">{% for item in row['items'] %}<li><span>{{ item.text }}</span>{% if item.count > 1 %}<b>{{ item.count }}</b>{% endif %}</li>{% endfor %}</ul>
+                    {% if row.extra %}
+                        <details class="an-more"><summary>{{ _('и ещё %(n)s', n=row.extra|length + row.more) }}</summary>
+                            <ul class="an-list">{% for item in row.extra %}<li><span>{{ item.text }}</span>{% if item.count > 1 %}<b>{{ item.count }}</b>{% endif %}</li>{% endfor %}</ul>
+                        </details>
+                    {% endif %}
+                    {% if row.average is not none %}<div class="ex-muted an-foot">{{ _('среднее: %(v)s', v=row.average|floatformat(-2)) }}</div>{% endif %}
+                {% endif %}
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="ex-card ex-empty">{{ _('Вопросов нет') }}</div>
+        {% endfor %}
+
+    {% elif sub == 'question' %}
+        {% if choices %}
+            <div class="an-pager">
+                {% if prev_q is not none %}<a class="ex-btn ex-btn-sm" href="?tab=question&q={{ prev_q }}" aria-label="{{ _('Назад') }}"><i class="fa fa-angle-left"></i></a>{% else %}<span class="ex-btn ex-btn-sm an-off"><i class="fa fa-angle-left"></i></span>{% endif %}
+                <form method="get" class="an-jump">
+                    <input type="hidden" name="tab" value="question">
+                    <select name="q" aria-label="{{ _('Вопрос') }}" data-jump>
+                        {% for number, qid, text in choices %}<option value="{{ qid }}"{% if qid == current.qid %} selected{% endif %}>{{ number }}. {{ text|truncate(90) }}</option>{% endfor %}
+                    </select>
+                    <noscript><button type="submit" class="ex-btn ex-btn-sm"><i class="fa fa-angle-right"></i></button></noscript>
+                </form>
+                <span class="ex-muted an-count">{{ _('%(n)s из %(m)s', n=place + 1, m=choices|length) }}</span>
+                {% if next_q is not none %}<a class="ex-btn ex-btn-sm" href="?tab=question&q={{ next_q }}" aria-label="{{ _('Далее') }}"><i class="fa fa-angle-right"></i></a>{% else %}<span class="ex-btn ex-btn-sm an-off"><i class="fa fa-angle-right"></i></span>{% endif %}
+            </div>
+            <div class="ex-card an-card">
+                <div class="an-card-head">
+                    <h3>{{ current.text or _('Вопрос %(n)s', n=current.number) }}</h3>
+                    <span class="ex-muted">{{ _('ответов: %(n)s', n=found.count) }}</span>
+                </div>
+                {% if not found.count %}
+                    <p class="ex-muted an-none">{{ _('Ответов нет') }}</p>
+                {% elif found.files %}
+                    <ul class="an-list an-list-full">{% for file in found.files %}<li><a href="{{ url('exam_answer_file', exam.code, file.answer) }}"><i class="fa fa-paperclip"></i> {{ file.name }}</a>{% if not anonymous %}<span class="ex-muted">{{ file.who }}</span>{% endif %}</li>{% endfor %}</ul>
+                {% else %}
+                    <ul class="an-list an-list-full">{% for group in found.groups %}<li><span>{{ group.text }}</span>{% if group.count > 1 %}<b>{{ group.count }}</b>{% endif %}</li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="ex-card ex-empty">{{ _('Вопросов нет') }}</div>
+        {% endif %}
+
+    {% elif sub == 'individual' %}
+        {% if response %}
+            <div class="an-pager">
+                {% if n > 1 %}<a class="ex-btn ex-btn-sm" href="?tab=individual&n={{ n - 1 }}" aria-label="{{ _('Назад') }}"><i class="fa fa-angle-left"></i></a>{% else %}<span class="ex-btn ex-btn-sm an-off"><i class="fa fa-angle-left"></i></span>{% endif %}
+                <form method="get" class="an-jump">
+                    <input type="hidden" name="tab" value="individual">
+                    <select name="n" aria-label="{{ _('Ответы') }}" data-jump>
+                        {% for i, other in jumps %}<option value="{{ i }}"{% if i == n %} selected{% endif %}>{{ i }}. {% if anonymous %}{{ other.submitted|date('d.m.Y H:i') }}{% else %}{{ other.name }}{% endif %}</option>{% endfor %}
+                    </select>
+                    <noscript><button type="submit" class="ex-btn ex-btn-sm"><i class="fa fa-angle-right"></i></button></noscript>
+                </form>
+                <span class="ex-muted an-count">{{ _('%(n)s из %(m)s', n=n, m=jumps|length) }}</span>
+                {% if n < jumps|length %}<a class="ex-btn ex-btn-sm" href="?tab=individual&n={{ n + 1 }}" aria-label="{{ _('Далее') }}"><i class="fa fa-angle-right"></i></a>{% else %}<span class="ex-btn ex-btn-sm an-off"><i class="fa fa-angle-right"></i></span>{% endif %}
+            </div>
+            <div class="ex-card an-card an-who">
+                <div>
+                    {% if not anonymous %}<b>{{ response.name }}</b>{% if response.guest_group %} <span class="ex-muted">{{ response.guest_group }}</span>{% endif %}{% endif %}
+                    <span class="ex-muted">{{ response.submitted|date('d.m.Y H:i') if response.submitted else '' }}</span>
+                </div>
+                <div class="an-who-side">
+                    {% if cfg.graded and response.max_score %}<b>{{ response.score|floatformat(-1) }} / {{ response.max_score|floatformat(-1) }}</b>{% if response.grade %} <span class="ex-badge">{{ response.grade }}</span>{% endif %}{% endif %}
+                    <a class="ex-btn ex-btn-sm" href="{{ url('exam_attempt', exam.key, response.id) }}">{{ _('Подробнее') }}</a>
+                </div>
+            </div>
+            {% for row in rows %}
+                {% set entry = row.entry %}
+                {% if row.kind == 'section' %}
+                    <div class="an-section"><h2>{{ entry.title or _('Раздел') }}</h2>{% if entry.text %}<div class="ex-muted ex-q-text">{{ entry.text|safe }}</div>{% endif %}</div>
+                {% else %}
+                <div class="ex-card an-card">
+                    <div class="an-card-head">
+                        <div class="an-qtext ex-q-text">{{ entry.text|safe if entry.text else _('Вопрос %(n)s', n=row.number) }}</div>
+                        {% if cfg.graded and entry.scored %}<span class="ex-muted an-points">{{ (row.answer.points if row.answer else 0)|floatformat(-1) }} / {{ entry.points|floatformat(-1) }}</span>{% endif %}
+                    </div>
+                    {% if entry.image %}<img class="an-img" src="{{ entry.image }}" alt="" loading="lazy">{% endif %}
+                    {% if row.kind == 'choice' %}
+                        <ul class="an-opts">
+                            {% for option in row.options %}
+                                <li class="{{ 'an-on' if option.on }}"><i class="fa {% if row.multi %}{{ 'fa-check-square' if option.on else 'fa-square-o' }}{% else %}{{ 'fa-dot-circle-o' if option.on else 'fa-circle-o' }}{% endif %}" aria-hidden="true"></i> <span>{{ option.text }}</span>{% if option.image %} <img src="{{ option.image }}" alt="" loading="lazy">{% endif %}</li>
+                            {% endfor %}
+                        </ul>
+                    {% elif row.kind == 'scale' %}
+                        <div class="an-scale">
+                            {% if row.scale.left %}<span class="ex-muted">{{ row.scale.left }}</span>{% endif %}
+                            {% for cell in row.scale['values'] %}<span class="an-scale-cell{{ ' an-on' if cell.on }}">{{ cell.v }}</span>{% endfor %}
+                            {% if row.scale.right %}<span class="ex-muted">{{ row.scale.right }}</span>{% endif %}
+                        </div>
+                    {% elif row.kind == 'grid' %}
+                        <div class="an-scroll"><table class="an-grid an-grid-marks">
+                            <thead><tr><th></th>{% for col in row.grid.cols %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+                            <tbody>{% for line in row.grid.rows %}<tr><th>{{ line.label }}</th>{% for on in line.cells %}<td><i class="fa {% if row.grid.multi %}{{ 'fa-check-square' if on else 'fa-square-o' }}{% else %}{{ 'fa-dot-circle-o' if on else 'fa-circle-o' }}{% endif %}{{ ' an-mark' if on }}" aria-hidden="true"></i></td>{% endfor %}</tr>{% endfor %}</tbody>
+                        </table></div>
+                    {% elif row.kind == 'file' %}
+                        {% if row.text %}<div class="an-text"><a href="{{ url('exam_answer_file', exam.code, row.answer.id) }}"><i class="fa fa-paperclip"></i> {{ row.text }}</a></div>{% else %}<div class="an-text ex-muted">{{ _('нет ответа') }}</div>{% endif %}
+                    {% else %}
+                        <div class="an-text{{ ' ex-muted' if not row.text }}">{{ row.text or _('нет ответа') }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            <div class="ex-card ex-empty">{{ _('Ответов нет') }}</div>
+        {% endif %}
+
+    {% elif sub == 'summary' %}
+        <div class="ex-stats">
+            <div class="ex-stat"><b>{{ counted|length }}</b><span>{{ _('Сдано') }}</span></div>
+            <div class="ex-stat"><b>{{ active|length }}</b><span>{{ _('В процессе') }}</span></div>
+            <div class="ex-stat"><b>{% if average is not none %}{{ average|floatformat(-1) }}%{% else %}—{% endif %}</b><span>{{ _('средний результат') }}</span></div>
+            {% for grade, n in grades %}<div class="ex-stat"><b>{{ n }}</b><span>{{ _('оценка %(g)s', g=grade) }}</span></div>{% endfor %}
+        </div>
+        {% if counted %}
+            <div class="ex-card">
+                <h3>{{ _('Результаты, %%') }}</h3>
+                <div class="ex-hist" role="img" aria-label="{{ _('Результаты, %%') }}">
+                    {% for bin in histogram %}<div><span>{{ bin.count or '' }}</span><i style="height:{{ bin.height }}%"></i></div>{% endfor %}
+                </div>
+                <div class="ex-hist-labels">{% for bin in histogram %}<span>{{ bin.label }}</span>{% endfor %}</div>
+            </div>
+            <div class="ex-card ex-card-tight">
+                <div class="ex-table-wrap"><table class="ex-table">
+                    <thead><tr><th>{{ _('Ученик') }}</th><th>{{ _('Статус') }}</th><th class="ex-num">{{ _('Баллы') }}</th><th class="ex-num">%</th><th class="ex-num">{{ _('Оценка') }}</th><th class="ex-num">{{ _('Сдано') }}</th></tr></thead>
+                    <tbody>
+                    {% for attempt in counted %}
+                        <tr{% if attempt.status == 'annulled' %} class="ex-row-muted"{% endif %}>
+                            <td><a href="{{ url('exam_attempt', exam.key, attempt.id) }}">{{ attempt.name }}</a>{% if attempt.guest_group %} <span class="ex-muted ex-small">{{ attempt.guest_group }}</span>{% endif %}{% if attempt.number > 1 %} <span class="ex-muted ex-small">{{ _('попытка %(n)s', n=attempt.number) }}</span>{% endif %}{% if attempt.variant_no %} <span class="ex-muted ex-small">{{ _('вар. %(n)s', n=attempt.variant_no) }}</span>{% endif %}</td>
+                            <td>{% include "exam/_status.html" %}</td>
+                            <td class="ex-num">{% if attempt.max_score %}{{ attempt.score|floatformat(-1) }} / {{ attempt.max_score|floatformat(-1) }}{% endif %}</td>
+                            <td class="ex-num">{{ attempt.percent|floatformat(0) }}</td>
+                            <td class="ex-num"><b>{{ attempt.grade or '—' }}</b></td>
+                            <td class="ex-num ex-muted">{{ attempt.submitted|date('d.m H:i') if attempt.submitted else '' }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+            </div>
+        {% else %}
+            <div class="ex-card ex-empty">{{ _('Сданных работ пока нет.') }}</div>
+        {% endif %}
+        {% if active %}
+            <div class="ex-card">
+                <h3>{{ _('Проходят сейчас') }}</h3>
+                <div class="ex-table-wrap"><table class="ex-table"><tbody>
+                    {% for attempt in active %}
+                        <tr>
+                            <td><a href="{{ url('exam_attempt', exam.key, attempt.id) }}">{{ attempt.name }}</a></td>
+                            <td class="ex-muted ex-nowrap">{{ attempt.started|date('H:i') }}{% if attempt.deadline %}–{{ attempt.deadline|date('H:i') }}{% endif %}</td>
+                            <td>{% if attempt.events %}<span class="ex-badge ex-badge-warn"><i class="fa fa-eye"></i> {{ attempt.events }}</span>{% endif %}</td>
+                            <td class="ex-right">{% if not is_assistant %}<form method="post" action="{{ url('exam_finish_attempt', exam.key, attempt.id) }}" data-confirm="{{ _('Завершить попытку ученика? Сохранённые ответы будут проверены.') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ request.get_full_path() }}"><button type="submit" class="ex-btn ex-btn-sm">{{ _('Сдать работу') }}</button></form>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody></table></div>
+            </div>
+        {% endif %}
+
+    {% elif sub == 'questions' %}
+        {% if stats %}
+            {% for row in stats %}
+                <div class="ex-q">
+                    <div class="ex-q-head">
+                        <span class="ex-badge">{{ row.type|quiz_type }}</span>
+                        <span class="ex-muted ex-small">{{ _('ответов: %(n)s', n=row.count) }}</span>
+                        {% if row.max %}<span class="ex-small">{{ _('полностью верно: %(n)s', n=row.right) }}</span>{% endif %}
+                        {% if row.review %}<span class="ex-badge ex-badge-warn">{{ _('ждут проверки: %(n)s', n=row.review) }}</span>{% endif %}
+                    </div>
+                    <div class="ex-q-text">{{ row.text|safe }}</div>
+                    {% if row.max %}
+                        <div class="ex-inline" style="margin-top:8px"><div class="ex-bar" style="flex:1"><i style="width:{{ row.share }}%"></i></div><b>{{ row.share }}%</b></div>
+                    {% endif %}
+                    {% if row.wrong %}
+                        <div class="ex-small" style="margin-top:6px"><span class="ex-muted">{{ _('Частые ошибки:') }}</span>
+                            {% for text, n in row.wrong %}<span class="ex-badge ex-badge-bad ex-badge-wrap" title="{{ text }}">{{ text|truncate(60, True) }} × {{ n }}</span> {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="ex-card ex-empty">{{ _('Сданных работ пока нет.') }}</div>
+        {% endif %}
+
+    {% elif sub == 'students' %}
+        {% if page.object_list %}
+            <div class="ex-card ex-card-tight">
+                <div class="ex-table-wrap"><table class="ex-table">
+                    <thead><tr><th>{{ _('Ученик') }}</th><th>#</th><th>{{ _('Статус') }}</th><th class="ex-num">{{ _('Баллы') }}</th><th class="ex-num">{{ _('Оценка') }}</th><th class="ex-num">{{ _('Начало') }}</th><th>{{ _('Устройство') }}</th></tr></thead>
+                    <tbody>
+                    {% for attempt in page %}
+                        <tr>
+                            <td><a href="{{ url('exam_attempt', exam.key, attempt.id) }}">{{ attempt.name }}</a>{% if not attempt.profile_id %} <span class="ex-badge">{{ _('гость') }}</span>{% endif %}</td>
+                            <td>{{ attempt.number }}</td>
+                            <td>{% include "exam/_status.html" %}</td>
+                            <td class="ex-num">{% if attempt.status != 'active' and attempt.max_score %}{{ attempt.score|floatformat(-1) }} / {{ attempt.max_score|floatformat(-1) }}{% endif %}</td>
+                            <td class="ex-num">{{ attempt.grade or '' }}</td>
+                            <td class="ex-num ex-muted">{{ attempt.started|date('d.m H:i') }}</td>
+                            <td class="ex-muted ex-small" title="{{ attempt.device }}">{{ attempt.device[:6] }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+            </div>
+            {% if page.has_other_pages() %}
+                <div class="ex-actions">
+                    {% if page.has_previous() %}<a class="ex-btn ex-btn-sm" href="?tab=students&page={{ page.previous_page_number() }}">←</a>{% endif %}
+                    <span class="ex-muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+                    {% if page.has_next() %}<a class="ex-btn ex-btn-sm" href="?tab=students&page={{ page.next_page_number() }}">→</a>{% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="ex-card ex-empty">{{ _('Попыток пока нет.') }}</div>
+        {% endif %}
+
+    {% elif sub == 'review' %}
+        <div class="ex-actions" style="margin-bottom:12px">
+            {% if cfg.ai_check != 'off' and ai_failed %}
+                {% if not is_assistant %}<form method="post" action="{{ url('exam_ai_recheck', exam.key) }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="next" value="?tab=review"><button type="submit" class="ex-btn ex-btn-sm"><i class="fa fa-refresh"></i> {{ _('Проверить ИИ ещё раз (%(n)s)', n=ai_failed) }}</button></form>{% endif %}
+            {% endif %}
+            {% if cfg.ai_check != 'off' %}
+                {% if queue|rejectattr('ai_points', 'none')|list %}<form method="post" action="{{ url('exam_accept_ai', exam.key) }}" data-confirm="{{ _('Принять все баллы ИИ?') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="next" value="?tab=review"><button type="submit" class="ex-btn ex-btn-sm"><i class="fa fa-check"></i> {{ _('Принять все баллы ИИ') }}</button></form>{% endif %}
+                <span class="ex-muted ex-small">{{ _('Проверок ИИ на сегодня: %(n)s', n=ai_left if ai_left is not none else '∞') }}</span>
+            {% endif %}
+        </div>
+        {% if queue %}
+            {% for answer in queue %}
+                {% set entry = answer.entry %}
+                <div class="ex-q" id="a{{ answer.id }}">
+                    <div class="ex-q-head">
+                        <b>{{ answer.attempt.name }}</b>
+                        <span class="ex-muted ex-small">{{ _('вопрос %(n)s', n=answer.index + 1) }} · {{ _('до %(p)s б.', p=entry.points|floatformat(-1)) }}</span>
+                        {% if answer.ai_status == 'queued' or answer.ai_status == 'running' %}<span class="ex-badge ex-badge-info">{{ _('ИИ проверяет') }}</span>
+                        {% elif answer.ai_status == 'limit' or answer.ai_status == 'wait' %}<span class="ex-badge ex-badge-warn">{{ _('Лимит ИИ на сегодня закончился') }}</span>
+                        {% elif answer.ai_status == 'error' %}<span class="ex-badge ex-badge-bad">{{ _('ИИ не ответил') }}</span>{% endif %}
+                    </div>
+                    <details class="ex-appeal-box"><summary class="ex-link ex-small"><i class="fa fa-angle-down"></i> {{ _('Текст вопроса') }}</summary><div class="ex-q-text">{{ entry.text|safe }}</div></details>
+                    <div class="ex-answer">{{ answer.value or _('нет ответа') }}</div>
+                    {% if entry.correct %}<div class="ex-correct ex-muted">{{ _('Образец ответа:') }} {{ entry.correct }}</div>{% endif %}
+                    {% if answer.ai_points is not none %}
+                        <div class="ex-ai"><b>{{ _('ИИ:') }} {{ answer.ai_points|floatformat(-1) }} {{ _('б.') }}</b>{% if answer.ai_confidence is not none %} <span class="ex-muted">({{ _('уверенность %(c)s%%', c=(answer.ai_confidence * 100)|round|int) }})</span>{% endif %}{% if answer.ai_level %} {% include "exam/_ai_level.html" %}{% endif %}{% if answer.ai_comment %}<div>{{ answer.ai_comment }}</div>{% endif %}</div>
+                    {% endif %}
+                    <form method="post" action="{{ url('exam_grade', exam.key, answer.id) }}" class="ex-grade-form" data-grade>
+                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                        <input type="hidden" name="next" value="?tab=review">
+                        <input type="number" name="points" min="0" max="{{ entry.points }}" step="0.25" value="{{ '%g'|format(answer.ai_points) if answer.ai_points is not none else '' }}" required placeholder="{{ _('Баллы') }}" aria-label="{{ _('Баллы') }}">
+                        <input type="text" name="comment" maxlength="1000" placeholder="{{ _('Комментарий ученику') }}" value="{{ answer.ai_comment if cfg.ai_check == 'score' else '' }}" aria-label="{{ _('Комментарий ученику') }}">
+                        <button type="submit" class="ex-btn ex-btn-sm ex-btn-primary">{{ _('Поставить') }}</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="ex-card ex-empty"><i class="fa fa-check-circle"></i> {{ _('Всё проверено.') }}</div>
+        {% endif %}
+
+    {% elif sub == 'events' %}
+        {% if flagged %}
+            <div class="ex-card ex-card-tight"><div class="ex-table-wrap"><table class="ex-table">
+                <thead><tr><th>{{ _('Ученик') }}</th><th>{{ _('Статус') }}</th><th class="ex-num">{{ _('Нарушений') }}</th><th class="ex-num">{{ _('Снято') }}</th></tr></thead>
+                <tbody>
+                {% for attempt in flagged %}
+                    <tr><td><a href="{{ url('exam_attempt', exam.key, attempt.id) }}#events">{{ attempt.name }}</a></td><td>{% include "exam/_status.html" %}</td><td class="ex-num">{{ attempt.events }}</td><td class="ex-num">{{ attempt.penalty|floatformat(-1) if attempt.penalty else '—' }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table></div></div>
+        {% else %}
+            <div class="ex-card ex-empty">{{ _('Нарушений нет.') }}</div>
+        {% endif %}
+
+    {% elif sub == 'appeals' %}
+        {% if appeals %}
+            {% for appeal in appeals %}
+                {% set answer = appeal.answer %}
+                <div class="ex-q">
+                    <div class="ex-q-head">
+                        <b>{{ answer.attempt.name }}</b>
+                        <span class="ex-muted ex-small">{{ _('вопрос %(n)s', n=answer.index + 1) }} · {{ appeal.created|date('d.m H:i') }}</span>
+                        {% if appeal.status == 'open' %}<span class="ex-badge ex-badge-warn">{{ _('Ждёт ответа') }}</span>{% elif appeal.status == 'accepted' %}<span class="ex-badge ex-badge-good">{{ _('Принята') }}</span>{% else %}<span class="ex-badge">{{ _('Отклонена') }}</span>{% endif %}
+                    </div>
+                    <details class="ex-appeal-box"><summary class="ex-link ex-small"><i class="fa fa-angle-down"></i> {{ _('Вопрос и ответ') }}</summary>
+                        <div class="ex-q-text">{{ appeal.entry.text|safe }}</div>
+                        <div class="ex-answer">{{ appeal.value_text or _('нет ответа') }}</div>
+                    </details>
+                    <div class="ex-small" style="margin-top:6px">{{ _('Баллы: %(p)s из %(m)s', p=answer.points|floatformat(-1), m=appeal.entry.points|floatformat(-1)) }}</div>
+                    <div class="ex-answer" style="background:none;border:1px solid var(--ui-border)"><b>{{ _('Ученик:') }}</b> {{ appeal.text }}</div>
+                    {% if appeal.status == 'open' and not is_assistant %}
+                        <form method="post" action="{{ url('exam_reply_appeal', exam.key, appeal.id) }}" class="ex-form" style="margin-top:10px">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                            <textarea name="reply" rows="2" maxlength="2000" required placeholder="{{ _('Ответ ученику') }}" aria-label="{{ _('Ответ ученику') }}"></textarea>
+                            <div class="ex-grade-form">
+                                <label class="ex-small">{{ _('Новые баллы') }} <input type="number" name="points" min="0" max="{{ appeal.entry.points }}" step="0.25" value="{{ '%g'|format(answer.points or 0) }}"></label>
+                                <button type="submit" name="decision" value="accept" class="ex-btn ex-btn-sm ex-btn-good">{{ _('Принять') }}</button>
+                                <button type="submit" name="decision" value="reject" class="ex-btn ex-btn-sm">{{ _('Отклонить') }}</button>
+                            </div>
+                        </form>
+                    {% elif appeal.status != 'open' %}
+                        <div class="ex-answer" style="background:none"><b>{{ _('Ответ:') }}</b> {{ appeal.reply }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="ex-card ex-empty">{{ _('Апелляций нет.') }}</div>
+        {% endif %}
+
+    {% elif sub == 'similar' %}
+        {% for group in groups %}
+            <div class="ex-q">
+                <div class="ex-q-head"><span class="ex-badge ex-badge-warn">{{ (group.score * 100)|round|int }}%</span>
+                    <b>{{ _('вопрос %(n)s', n=group.index + 1) }}</b>
+                    <span class="ex-muted ex-small">{{ _('ответов: %(n)s', n=group.answers|length) }}</span>
+                </div>
+                {% for text in group.texts %}
+                    <div class="ex-similar">
+                        <div class="ex-similar-names">{% for answer in text.answers %}<a href="{{ url('exam_attempt', exam.key, answer.attempt_id) }}">{{ answer.attempt.name }}</a>{% endfor %}</div>
+                        <div class="ex-answer">{{ text.value }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="ex-card ex-empty">{{ _('Похожих ответов не найдено.') }}</div>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block js_media %}{% include "exam/_page_js.html" %}
+<script>
+document.addEventListener('change', function (e) {
+    if (e.target.matches('select[data-jump]')) e.target.form.submit();
+});
+</script>
+{% endblock %}

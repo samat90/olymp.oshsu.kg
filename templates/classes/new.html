@@ -1,0 +1,20 @@
+{% extends "study/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('class_list_study') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Мои классы') }}</a>
+    <h1 class="st-h1">{{ _('Новый класс') }}</h1>
+    {% if error %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="st-panel">
+        {% csrf_token %}
+        <div class="st-field"><input class="st-input" name="title" value="{{ name }}" maxlength="120" placeholder="{{ _('Название') }}: {{ _('8 А или ПИ-1-24') }}" aria-label="{{ _('Название') }}" required></div>
+        <div class="st-field"><input class="st-input" name="subject" value="{{ subject }}" maxlength="60" placeholder="{{ _('Предмет') }}" aria-label="{{ _('Предмет') }}"></div>
+        {% if courses %}
+            <label class="st-field">{{ _('Курс') }}<select class="st-input" name="course">
+                <option value="">{{ _('Без курса') }}</option>
+                {% for item in courses %}<option value="{{ item.id }}"{% if course and course.id == item.id %} selected{% endif %}>{{ item.title }}</option>{% endfor %}
+            </select></label>
+        {% endif %}
+        <div class="st-actions"><button type="submit" class="st-btn st-btn-primary">{{ _('Создать') }}</button></div>
+    </form>
+</div>
+{% endblock %}

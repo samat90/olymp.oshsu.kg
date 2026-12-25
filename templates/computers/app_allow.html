@@ -1,0 +1,26 @@
+{% extends "study/base.html" %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('computers/computers.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="st pc-allow">
+    <div class="st-panel">
+        {% if done == 'allowed' %}
+            <p class="pc-allow-text">{{ _('Готово, вернитесь в программу') }}</p>
+        {% elif done == 'denied' %}
+            <p class="pc-allow-text">{{ _('Вход отменён') }}</p>
+        {% elif not entry %}
+            <p class="pc-allow-text">{{ _('Код устарел') }}</p>
+        {% else %}
+            <p class="pc-allow-text">{{ _('Разрешить вход в «Олимп Класс» на компьютере «%(name)s»?', name=entry.name or code) }}</p>
+            <p class="st-muted st-small">{{ code }}</p>
+            <form method="post" class="st-actions">
+                {% csrf_token %}
+                <button type="submit" name="allow" value="1" class="st-btn st-btn-primary">{{ _('Разрешить') }}</button>
+                <button type="submit" name="cancel" value="1" class="st-btn">{{ _('Отмена') }}</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

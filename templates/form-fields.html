@@ -1,0 +1,23 @@
+{# A Django form without a heading over each field: text fields carry their name inside, as a placeholder;
+   lists, files and boxes to tick keep a short name, since they cannot show one inside. #}
+{% macro plain_fields(form) %}
+    <div class="f-stack">
+        {% for error in form.non_field_errors() %}<div class="form-field-error">{{ error }}</div>{% endfor %}
+        {% for field in form.hidden_fields() %}{{ field }}{% endfor %}
+        {% for field in form.visible_fields() %}
+            {% set kind = field.widget_type %}
+            <div class="f-item{% if field.errors %} f-bad{% endif %}">
+                {% if kind in ('text', 'password', 'email', 'number', 'url', 'tel', 'search', 'textarea') %}
+                    {{ field.as_widget(attrs={'placeholder': field.label, 'aria-label': field.label}) }}
+                {% elif kind == 'checkbox' %}
+                    <label class="f-check">{{ field }} {{ field.label }}</label>
+                {% else %}
+                    <label class="f-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                {% endif %}
+                {% if field.help_text %}<div class="f-help">{{ field.help_text|safe }}</div>{% endif %}
+                {% for error in field.errors %}<div class="form-field-error">{{ error }}</div>{% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+{% endmacro %}

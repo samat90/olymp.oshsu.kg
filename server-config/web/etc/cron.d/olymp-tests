@@ -1,0 +1,2 @@
+# Tests (section «Тесты»): late work handed in, closing reminders, AI checks left for a new day. Installed from git.
+*/5 * * * * admin cd /var/www/olymp.oshsu.kg && flock -n /tmp/olymp-exam-tick.lock env DJANGO_SETTINGS_MODULE=dmoj.settings venv/bin/python manage.py exam_tick > /dev/null 2>&1

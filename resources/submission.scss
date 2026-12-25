@@ -1,0 +1,493 @@
+@use "vars" as *;
+
+.info-float {
+    position: sticky;
+    top: 60px;
+    width: 20%;
+}
+
+/* ============================================================
+ * OshSU submissions list — academic table layout.
+ * Compact rows, alternating bg, monospace ID, soft colored verdict.
+ * ============================================================ */
+
+.submissions-status-table {
+    border-spacing: 0;
+}
+
+.submissions-list-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: $color_primary0;
+    border: 1px solid $color_primary25;
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 0.86em;
+    line-height: 1.35;
+
+    thead {
+        background: $brand_primary;
+        color: $color_navbar_text;
+
+        th {
+            padding: 7px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.82em;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid $brand_primary_hover;
+            white-space: nowrap;
+        }
+
+        .col-points, .col-time, .col-mem { text-align: right; }
+        .col-actions       { width: 70px; text-align: center; }
+        .col-id            { width: 56px; }
+        .col-date          { width: 120px; }
+        .col-author        { width: 120px; }
+        .col-lang          { width: 64px; }
+        .col-verdict       { width: 150px; }
+        .col-points        { width: 64px; }
+        .col-time          { width: 56px; }
+        .col-mem           { width: 76px; }
+    }
+
+    tbody {
+        tr.submission-row {
+            background: $color_primary0;
+            transition: background-color 0.12s linear;
+
+            &:nth-child(even) {
+                background: rgba($brand_primary, 0.05);
+            }
+
+            &:hover {
+                background: rgba($brand_accent, 0.12);
+            }
+
+            &.submission-archived {
+                opacity: 0.55;
+                &:hover { opacity: 1; }
+            }
+
+            > td {
+                padding: 5px 10px;
+                vertical-align: middle;
+                border-bottom: 1px solid $color_primary10;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            &:last-child > td { border-bottom: none; }
+        }
+
+        td.sub-id {
+            font-family: $monospace-fonts;
+            font-weight: 600;
+            color: $color_link50;
+
+            a {
+                color: $color_link50;
+                text-decoration: none;
+
+                &:hover {
+                    color: $brand_accent_hover;
+                    text-decoration: underline;
+                }
+            }
+        }
+
+        td.sub-date {
+            color: $color_primary75;
+            font-variant-numeric: tabular-nums;
+        }
+
+        td.sub-author a {
+            font-weight: 500;
+        }
+
+        td.sub-problem a {
+            font-weight: 500;
+        }
+
+        td.sub-lang {
+            color: $color_primary75;
+            font-family: $monospace-fonts;
+            font-size: 0.92em;
+        }
+
+        td.sub-verdict {
+            .verdict {
+                font-weight: 600;
+            }
+
+            /* Long form on desktop, short code (AC/WA/CE/RTE) on small screens. */
+            .verdict.short { display: none; }
+
+            .score {
+                margin-left: 6px;
+                font-size: 0.85em;
+                color: $color_primary50;
+                font-variant-numeric: tabular-nums;
+            }
+
+            /* Soft text colors per result, no chunky background. */
+            &.v-AC  .verdict { color: #2c8a3d; }
+            &.v-_AC .verdict { color: #b08a00; }   /* partial */
+            &.v-WA  .verdict { color: #c0303a; }
+            &.v-CE  .verdict { color: #c0303a; }
+            &.v-RTE .verdict, &.v-IR  .verdict { color: #d97706; }
+            &.v-MLE .verdict, &.v-OLE .verdict { color: #d97706; }
+            &.v-TLE .verdict { color: #6c757d; font-weight: 700; }
+            &.v-IE  .verdict { color: #b91c1c; }
+            &.v-AB  .verdict { color: #6c757d; }
+            &.v-G   .verdict, &.v-QU .verdict { color: #6c757d; font-weight: 500; }
+        }
+
+        td.sub-points, td.sub-time, td.sub-mem {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            color: $color_primary75;
+        }
+
+        td.sub-points, td.sub-time {
+            font-weight: 500;
+            color: $color_primary100;
+        }
+
+        td.sub-actions {
+            text-align: center;
+
+            a, i {
+                display: inline-block;
+                padding: 0 4px;
+                color: $color_primary50;
+                font-size: 1em;
+                transition: color 0.12s linear;
+            }
+
+            a:hover {
+                color: $brand_primary;
+            }
+
+            .grey-icon { opacity: 0.5; }
+        }
+
+        .submission-contest {
+            margin-left: 4px;
+            color: $brand_accent;
+        }
+
+        td.sub-author .fa-archive {
+            margin-left: 4px;
+            color: $color_primary50;
+            font-size: 0.85em;
+        }
+    }
+}
+
+label[for="language"], label[for="status"] {
+    padding-bottom: 0.25em;
+    display: block;
+}
+
+#language {
+    margin-top: 0.5em;
+    width: 100%;
+}
+
+#status {
+    width: 100%;
+}
+
+#statistics-table tr:not(:first-child) td {
+    border-top: 1px solid white !important;
+}
+
+#statistics-table tr:not(:last-child) td:not(:last-child) {
+    border-right: 1px solid white;
+}
+
+#content-right.submission {
+    max-width: 100%;
+    padding-top: 0;
+}
+
+@media (max-width: 800px) {
+    #content-right.submission {
+        display: none;
+    }
+}
+
+/* Narrow screens: one card per submission, every field visible.
+ *   #id                 date
+ *   problem
+ *   user                language
+ *   result  score  time  memory  actions */
+@media (max-width: 1200px) {
+    .submissions-list-table {
+        display: block;
+        border: none;
+        border-radius: 0;
+        background: none;
+        overflow: visible;
+        font-size: 0.92em;
+
+        thead {
+            display: none;
+        }
+
+        tbody {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(#{'min(320px, 100%)'}, 1fr));
+            gap: 8px;
+
+            tr.submission-row {
+                display: grid;
+                grid-template-columns: 1fr auto auto auto auto;
+                grid-template-areas:
+                    "id   id   date date date"
+                    "prob prob prob prob prob"
+                    "user user user lang lang"
+                    "verd pts  time mem  act";
+                align-items: center;
+                align-content: start;
+                padding: 6px 4px;
+                border: 1px solid $color_primary25;
+                border-radius: 6px;
+
+                &:nth-child(even) {
+                    background: $color_primary0;
+                }
+
+                > td {
+                    display: block;
+                    padding: 2px 6px;
+                    border-bottom: none;
+                    background: none;
+                    box-shadow: none;
+                    min-width: 0;
+                }
+            }
+
+            tr.submission-mine {
+                background: rgba(76, 141, 255, .12);
+                box-shadow: inset 3px 0 0 #4c8dff;
+            }
+
+            tr.submission-just-sent {
+                background: rgba(76, 141, 255, .26);
+            }
+
+            td.sub-id      { grid-area: id; }
+            td.sub-date    { grid-area: date; text-align: right; font-size: 0.9em; }
+            td.sub-problem { grid-area: prob; white-space: normal; overflow-wrap: anywhere; }
+            td.sub-author  { grid-area: user; }
+            td.sub-lang    { grid-area: lang; text-align: right; }
+            td.sub-verdict { grid-area: verd; }
+            td.sub-points  { grid-area: pts; }
+            td.sub-time    { grid-area: time; }
+            td.sub-mem     { grid-area: mem; }
+            td.sub-actions { grid-area: act; }
+
+            tr > td.sub-problem a {
+                font-weight: 600;
+            }
+
+            tr > td.sub-verdict {
+                white-space: normal;
+                line-height: 1.25;
+            }
+
+            tr > td.sub-mem, tr > td.sub-actions {
+                display: block;
+            }
+        }
+    }
+}
+
+.submission-contest {
+    color: $color_primary75;
+}
+
+.source-ln {
+    color: $color_primary50;
+    border-right: 1px solid $color_primary50;
+    padding-right: 5px;
+    text-align: right;
+
+    a {
+        color: $color_primary50;
+        display: block;
+
+        &:hover {
+            text-decoration: underline;
+        }
+
+        &::before {
+            display: block;
+            content: " ";
+            margin-top: -50px;
+            height: 50px;
+            visibility: hidden;
+        }
+    }
+}
+
+.source-code pre, .source-ln pre {
+    margin: 0;
+    padding: 0;
+    white-space: pre;
+}
+
+.source-code {
+    padding-left: 15px;
+}
+
+.source-wrap {
+    overflow-x: auto;
+}
+
+.statistics-table {
+    .status {
+        font-weight: bold;
+        text-align: left;
+    }
+
+    .count {
+        color: black;
+    }
+}
+
+#test-cases {
+    .toggle .fa {
+        margin-left: -1.28571em;
+    }
+
+    .batch-cases {
+        margin: 0;
+        padding-left: 1em;
+        padding-bottom: 3px;
+        padding-top: 3px;
+        display: inline-block;
+    }
+
+    .batch-cases .case-row td b {
+        font-weight: 500;
+    }
+
+    .case-row td:nth-child(3) {
+        padding-right: 0;
+        text-align: right;
+    }
+
+    .case-row td:nth-child(3) span {
+        float: right;
+    }
+
+    .case-row td:nth-child(4) {
+        text-align: right;
+    }
+
+    .case-info {
+        margin: 0;
+        padding-left: 1em;
+        padding-bottom: 3px;
+        padding-top: 3px;
+        border: 1px solid #2980b9;
+        border-left-width: .5em;
+        border-radius: 4px;
+        color: $color_primary75;
+    }
+
+    .case-output {
+        margin: 0;
+        margin-right: 1em;
+    }
+
+    table td {
+        margin: 0;
+        padding: 0 5px 0 0;
+    }
+
+    .toggle {
+        font-weight: normal;
+    }
+
+    .case-feedback {
+        vertical-align: top;
+    }
+
+    td.case-output + td.case-ext-feedback {
+        width: 50%;
+    }
+
+    .case-output {
+        word-wrap: anywhere;
+    }
+}
+
+.case-AC {
+    color: green;
+    font-weight: bold;
+}
+
+.case-_AC {
+    color: #BBCC00;
+    font-weight: bold;
+}
+
+.case-WA {
+    color: red;
+    font-weight: bold;
+}
+
+.case-TLE, .case-SC {
+    color: gray;
+    font-weight: bold;
+}
+
+.case-MLE, .case-OLE, .case-RTE, .case-IR {
+    color: orange;
+    font-weight: bold;
+}
+
+.case-bad {
+    text-decoration: underline;
+}
+
+.half-hr {
+    float: left;
+    width: 30%;
+}
+
+.source-wrap {
+    .line {
+        position: relative;
+    }
+
+    .highlighter {
+        position: absolute;
+        width: 9999px;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+    }
+
+    a:active .line .highlighter {
+        background: rgba(255, 212, 0, 0.48);
+    }
+}
+
+.submission-info {
+    text-align: right;
+    float: right;
+
+    .submission-date {
+        color: $color_primary50;
+    }
+}

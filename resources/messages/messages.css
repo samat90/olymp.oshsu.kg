@@ -1,0 +1,85 @@
+/* Private messages: the list of dialogs and one dialog (templates/messages/). */
+.pm-page { max-width: 760px; margin: 0 auto; }
+
+.pm-dialogs { list-style: none; margin: 0; padding: 0; }
+.pm-dialog a { display: flex; align-items: center; gap: 12px; padding: 10px 8px; color: inherit;
+               border-bottom: 1px solid var(--ui-border, #e1e6ed); text-decoration: none; }
+.pm-dialog a:hover { background: var(--ui-hover, rgba(30, 58, 95, .05)); }
+.pm-avatar { width: 40px; height: 40px; border-radius: 50%; flex: none; }
+.pm-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pm-name { font-weight: 600; }
+.pm-name small { font-weight: 400; color: var(--ui-muted, #667085); margin-left: 4px; }
+.pm-last { color: var(--ui-muted, #667085); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-unread .pm-last { color: inherit; font-weight: 600; }
+.pm-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; font-size: 12px; }
+.pm-count { box-sizing: border-box; display: inline-block; align-self: flex-end; min-width: 20px; height: 20px;
+            padding: 0 6px; border-radius: 10px; background: #e5484d; color: #fff; text-align: center;
+            font: 700 11px/20px system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+.pm-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pm-head .pm-name { flex: 1; min-width: 0; color: inherit; }
+.pm-back { font-size: 18px; color: inherit; padding: 4px 6px; }
+.pm-block { margin: 0; }
+.pm-note { margin: 0 0 8px; }
+
+.pm-chat { display: flex; flex-direction: column; gap: 6px; min-height: 240px; max-height: calc(100vh - 300px);
+           overflow-y: auto; padding: 10px; border: 1px solid var(--ui-border, #e1e6ed); border-radius: 12px;
+           background: var(--ui-surface-2, rgba(30, 58, 95, .03)); }
+.pm-older { align-self: center; font-size: 13px; margin-bottom: 6px; }
+.pm-msg { max-width: 78%; align-self: flex-start; padding: 7px 11px 5px; border-radius: 14px 14px 14px 4px;
+          background: var(--ui-surface, #fff); border: 1px solid var(--ui-border, #e1e6ed); }
+:root { --pm-mine-bg: #dcebff; --pm-mine-border: #c6dcfa; }
+html[data-theme="dark"] { --pm-mine-bg: #24406a; --pm-mine-border: #2f5185; }
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"], html:not([data-theme]) { --pm-mine-bg: #24406a; --pm-mine-border: #2f5185; }
+}
+.pm-msg.pm-mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--pm-mine-bg);
+                  border-color: var(--pm-mine-border); }
+.pm-text { white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; }
+.pm-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 11px; color: var(--ui-muted, #667085);
+           margin-top: 2px; }
+.pm-report { display: inline; margin: 0; }
+.pm-report button { background: none; border: 0; padding: 0; color: inherit; font-size: 11px; cursor: pointer;
+                    text-decoration: underline; }
+.pm-seen { color: #2e7d32; letter-spacing: -2px; }
+.pm-empty { align-self: center; margin: auto; }
+
+.pm-form { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
+.pm-form textarea { flex: 1; min-height: 44px; max-height: 180px; resize: vertical; padding: 10px 12px;
+                    border-radius: 12px; border: 1px solid var(--ui-border, #cfd6df); font: inherit; box-sizing: border-box;
+                    background: var(--ui-surface, #fff); color: var(--ui-text, #1b2430); }
+.pm-form .st-btn { min-height: 44px; min-width: 48px; }
+.pm-error { color: #d92d20; margin: 6px 0 0; }
+
+.pm-locked { text-align: center; padding-top: 30px; }
+
+@media (max-width: 799px) {
+    .pm-chat { max-height: calc(100vh - 330px); }
+    .pm-msg { max-width: 88%; }
+}
+
+/* Emoji panel over the field (emoji.js). */
+.pm-form { position: relative; }
+.pm-emoji-btn { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--ui-border, #cfd6df);
+                background: var(--ui-surface, #fff); color: var(--ui-muted, #667085) !important; font-size: 21px; cursor: pointer;
+                display: inline-flex; align-items: center; justify-content: center; transition: background .15s, color .15s; }
+.pm-emoji-btn:hover, .pm-emoji-btn[aria-expanded="true"] { color: var(--ui-accent, #4c8dff) !important;
+                background: color-mix(in srgb, var(--ui-accent, #4c8dff) 12%, var(--ui-surface, #fff)); }
+.pm-emoji-panel { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 20; box-sizing: border-box; width: min(360px, 100%);
+                  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; padding: 6px;
+                  background: var(--ui-surface, #fff); border: 1px solid var(--ui-border, #e1e6ed); border-radius: 14px;
+                  box-shadow: 0 10px 28px rgba(16, 24, 40, .16); animation: pm-emoji-in .18s ease-out; }
+.pm-emoji-panel[hidden] { display: none; }
+.pm-emoji-panel button { height: 40px; padding: 0; border: 0; border-radius: 8px; background: transparent; font-size: 22px; line-height: 1;
+                         cursor: pointer; transition: transform .12s, background .12s; }
+.pm-emoji-panel button:hover { background: var(--ui-surface-2, #f0f3f7); transform: scale(1.15); }
+@keyframes pm-emoji-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .pm-emoji-panel { animation: none; } }
+
+/* The dialog has no footer and no bottom menu: the chat takes the screen, the field sits at its bottom.
+   Not a body class: common.js rewrites body.className. */
+body:has(#pm-form) #content-body { padding-bottom: 12px; }
+@media (max-width: 799px) {
+    body:has(#pm-form) .pm-chat { max-height: calc(100vh - 250px); max-height: calc(100dvh - 250px); }
+    body:has(#pm-form) .pm-form { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}

@@ -1,0 +1,55 @@
+{% extends "user/user-base.html" %}
+
+{% block title_ruler %}{% endblock %}
+
+{% block title_row %}
+    {% set tab = 'problems' %}
+    {% include "user/user-tabs.html" %}
+{% endblock %}
+
+{% block user_content %}
+<div class="up-solved">
+    {% if request.user.is_authenticated and request.user != user.user %}
+        <form class="up-filter" action="" method="get">
+            <label><input type="checkbox" name="hide_solved" value="1" onchange="this.form.submit()"
+                          {% if hide_solved %}checked{% endif %}> {{ _("Hide problems I've solved") }}</label>
+        </form>
+    {% endif %}
+
+    {% for group in best_submissions %}
+        <section class="up-group">
+            <h4 class="up-group-head">
+                <span>{{ group.name }}</span>
+                <small>{{ group.problems|length }} · {{ _('%(val)s баллов', val=group.points|floatformat(0)) }}</small>
+            </h4>
+            <ul class="up-plist">
+                {% for entry in group.problems %}
+                    <li>
+                        <a href="{{ url('problem_detail', entry.code) }}">{{ entry.name }}</a>
+                        <a class="up-score{% if entry.points >= entry.total %} up-full{% endif %}"
+                           href="{{ url('user_submissions', entry.code, user.user.username) }}">
+                            {{- entry.points|floatformat(-3) }} / {{ entry.total|floatformat(-3) -}}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% else %}
+        <p class="up-empty">{{ _('Пока нет решённых задач.') }}</p>
+    {% endfor %}
+
+    {% if authored %}
+        <section class="up-group">
+            <h4 class="up-group-head"><span>{{ _('Authored problems') }}</span><small>{{ authored|length }}</small></h4>
+            <ul class="up-plist">
+                {% for problem in authored %}
+                    <li>
+                        <a href="{{ url('problem_detail', problem.code) }}">{{ problem.name }}</a>
+                        <a class="up-score" href="{{ url('ranked_submissions', problem.code) }}">{{ problem.points|floatformat }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

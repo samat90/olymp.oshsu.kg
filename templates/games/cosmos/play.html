@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block body_class %}cz-page{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('games/cosmos/cosmos.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+{% set mode = data.mode %}
+{% set m = data.mission %}
+<div class="cz-app cz-mode-{{ mode }}" id="cz-app">
+    <header class="cz-top">
+        <a class="cz-back" href="{{ data.urls.map }}" aria-label="{{ _('Код Вселенной') }}" title="{{ _('Код Вселенной') }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <nav class="cz-levels" id="cz-levels" aria-label="{{ _('Уровни') }}"></nav>
+        <div class="cz-search-box">
+            <input id="cz-search" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+                   placeholder="{{ _('Поиск') }}" aria-label="{{ _('Поиск') }}">
+            <div class="cz-results" id="cz-results" hidden></div>
+        </div>
+        <button type="button" class="cz-icon" id="cz-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="{{ _('Настройки') }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+        <button type="button" class="cz-icon" id="cz-full" aria-label="{{ _('На весь экран') }}" title="{{ _('На весь экран') }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="cz-full-open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="cz-full-close" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+        </button>
+        <div class="cz-menu" id="cz-menu" hidden>
+            <div class="cz-menu-title">{{ _('Качество') }} <span id="cz-tier-now"></span></div>
+            {% for value, label in (('auto', _('Авто')), ('low', _('Низкое')), ('medium', _('Среднее')), ('high', _('Высокое'))) %}
+                <label class="cz-radio"><input type="radio" name="cz-tier" value="{{ value }}"> {{ label }}</label>
+            {% endfor %}
+            <hr>
+            <label class="cz-radio"><input type="checkbox" id="cz-lines"> {{ _('Созвездия') }}</label>
+            <label class="cz-radio"><input type="checkbox" id="cz-names"> {{ _('Подписи') }}</label>
+            <hr>
+            {% if mode == 'view' %}
+                <a class="cz-menu-link" href="{{ data.urls.map }}">{{ _('Миссии') }}</a>
+                <a class="cz-menu-link" href="{{ data.urls.lab }}">{{ _('Лаборатория') }}</a>
+            {% else %}
+                <a class="cz-menu-link" href="{{ data.urls.view }}">{{ _('Обзор') }}</a>
+            {% endif %}
+            <button type="button" class="cz-menu-link" id="cz-sources-btn">{{ _('Источники') }}</button>
+        </div>
+    </header>
+
+    <div class="cz-body">
+        <section class="cz-stage" id="cz-stage">
+            <div class="cz-loading" id="cz-loading">{{ _('Загрузка…') }}</div>
+            <aside class="cz-card" id="cz-card" hidden aria-live="polite">
+                <div class="cz-card-head">
+                    <div>
+                        <h2 id="cz-card-name"></h2>
+                        <div class="cz-card-kind" id="cz-card-kind"></div>
+                    </div>
+                    <button type="button" class="cz-icon cz-card-close" id="cz-card-close" aria-label="{{ _('Закрыть') }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+                <div class="cz-card-facts" id="cz-card-facts"></div>
+                <p class="cz-card-text" id="cz-card-text"></p>
+                <p class="cz-card-note" id="cz-card-note"></p>
+                <div class="cz-card-actions">
+                    <button type="button" class="pl-btn pl-btn-primary" id="cz-fly">{{ _('Лететь') }}</button>
+                    <button type="button" class="pl-btn" id="cz-follow">{{ _('Следить') }}</button>
+                </div>
+            </aside>
+            <aside class="cz-story" id="cz-story" hidden aria-live="polite">
+                <div class="cz-story-head">
+                    <span class="cz-badge" id="cz-story-badge"></span>
+                    <button type="button" class="cz-icon cz-card-close" id="cz-story-close" aria-label="{{ _('Закрыть') }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+                <h2 id="cz-story-title"></h2>
+                <p class="cz-story-text" id="cz-story-text"></p>
+                <p class="cz-card-note" id="cz-story-note"></p>
+            </aside>
+            <div class="cz-bottom">
+                <div class="cz-ruler" aria-hidden="true"><span class="cz-ruler-bar" id="cz-ruler-bar"></span><span id="cz-ruler-text"></span></div>
+                <div class="cz-time" id="cz-time">
+                    <button type="button" class="cz-icon" id="cz-slower" aria-label="{{ _('Медленнее') }}" title="{{ _('Медленнее') }}">«</button>
+                    <button type="button" class="cz-icon cz-play" id="cz-play" aria-label="{{ _('Пауза') }}">❚❚</button>
+                    <button type="button" class="cz-icon" id="cz-faster" aria-label="{{ _('Быстрее') }}" title="{{ _('Быстрее') }}">»</button>
+                    <span class="cz-speed" id="cz-speed"></span>
+                    <button type="button" class="cz-date" id="cz-date" title="{{ _('Дата и время в Оше') }}"></button>
+                    <input class="cz-date-input" id="cz-date-input" hidden inputmode="numeric" autocomplete="off"
+                           placeholder="{{ _('ГГГГ-ММ-ДД ЧЧ:ММ') }}" aria-label="{{ _('Дата и время в Оше') }}">
+                    <button type="button" class="cz-now" id="cz-now">{{ _('Сейчас') }}</button>
+                    <button type="button" class="cz-scen-btn" id="cz-scen-btn">{{ _('Сценарии') }}</button>
+                    <input type="range" class="cz-scrub" id="cz-scrub" min="0" max="1000" step="1" value="0" hidden
+                           aria-label="{{ _('Время сценария') }}">
+                </div>
+            </div>
+        </section>
+
+        {% if mode != 'view' %}
+        <section class="cz-panel" id="cz-panel">
+            <button type="button" class="cz-panel-toggle" id="cz-panel-toggle" aria-label="{{ _('Свернуть') }}"></button>
+            {% if m %}
+                <header class="cz-mission-head">
+                    <h1>{{ m.id }}. {{ m.title }}</h1>
+                    <span class="cz-stars" id="cz-stars" aria-label="{{ _('Звёзды') }}">☆☆☆</span>
+                </header>
+                <p class="cz-goal">{{ m.goal }}</p>
+                <div class="cz-mission-tools">
+                    <button type="button" class="pl-btn" id="cz-hint">{{ _('Подсказка') }}</button>
+                    <button type="button" class="pl-btn" id="cz-clear">{{ _('Сначала') }}</button>
+                </div>
+                <ol class="cz-hints" id="cz-hints" hidden></ol>
+            {% else %}
+                <header class="cz-mission-head cz-lab-head">
+                    {% if info and info.mine %}
+                        <input class="cz-title" id="cz-title" maxlength="60" value="{{ info.title }}"
+                               placeholder="{{ _('Название проекта') }}" aria-label="{{ _('Название проекта') }}">
+                    {% else %}
+                        <h1>{{ info.title if info and info.title else _('Лаборатория') }}</h1>
+                        {% if project %}<span class="cz-author">{{ link_user(project.author) }}</span>{% endif %}
+                    {% endif %}
+                </header>
+                <div class="cz-mission-tools">
+                    <select id="cz-lab-level" aria-label="{{ _('Уровень') }}">
+                        {% for lv in data.levels %}
+                            <option value="{{ lv.number }}"{% if info and info.level == lv.number %} selected{% endif %}>{{ lv.number }}. {{ lv.title }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if data.canSave %}
+                        {% if info and info.mine %}
+                            <label class="pl-check"><input type="checkbox" id="cz-public"{% if info.public %} checked{% endif %}> {{ _('В галерее') }}</label>
+                        {% endif %}
+                        <button type="button" class="pl-btn pl-btn-primary" id="cz-save">{% if info and info.mine %}{{ _('Сохранить') }}{% else %}{{ _('Копировать себе') }}{% endif %}</button>
+                    {% elif not data.signedIn %}
+                        <a class="pl-btn" href="{{ data.urls.login }}">{{ _('Войти, чтобы сохранить') }}</a>
+                    {% endif %}
+                    <button type="button" class="pl-btn" id="cz-share" hidden>{{ _('Ссылка') }}</button>
+                    {% if data.urls.moderate %}
+                        <button type="button" class="pl-btn" id="cz-moderate">{% if info.hidden %}{{ _('Показать всем') }}{% else %}{{ _('Скрыть') }}{% endif %}</button>
+                    {% endif %}
+                    {% if data.urls.delete %}
+                        <button type="button" class="pl-btn pl-btn-danger" id="cz-delete">{{ _('Удалить') }}</button>
+                    {% endif %}
+                </div>
+                {% if info and info.hidden %}<p class="pg-note">{{ _('Проект скрыт модератором.') }}</p>{% endif %}
+            {% endif %}
+            <div class="cz-editor pl" id="cz-editor"></div>
+            <div class="cz-controls">
+                <button type="button" class="pl-btn pl-btn-run" id="cz-run">▶ {{ _('Запуск') }}</button>
+                <button type="button" class="pl-btn pl-btn-stop" id="cz-stop" hidden>■ {{ _('Стоп') }}</button>
+                <button type="button" class="pl-btn" id="cz-step">{{ _('Шаг') }}</button>
+                <button type="button" class="pl-btn" id="cz-reset" title="{{ _('Сбросить') }}" aria-label="{{ _('Сбросить') }}">↺</button>
+            </div>
+            <div class="cz-message" id="cz-message" role="status" hidden></div>
+            <pre class="cz-output" id="cz-output" aria-label="{{ _('Вывод') }}" hidden></pre>
+        </section>
+        {% endif %}
+    </div>
+
+    <div class="cz-sources cz-scenes" id="cz-scenes" hidden>
+        <div class="cz-sources-box cz-scenes-box">
+            <button type="button" class="cz-icon cz-card-close" id="cz-scenes-close" aria-label="{{ _('Закрыть') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <h2>{{ _('События') }}</h2>
+            <div class="cz-scene-grid" id="cz-scene-events"></div>
+            <h2>{{ _('Моделирование') }}</h2>
+            <div class="cz-scene-grid" id="cz-scene-sims"></div>
+        </div>
+    </div>
+
+    <div class="cz-sources" id="cz-sources" hidden>
+        <div class="cz-sources-box">
+            <button type="button" class="cz-icon cz-card-close" id="cz-sources-close" aria-label="{{ _('Закрыть') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <h2>{{ _('Источники') }}</h2>
+            <ul>
+                <li>{{ _('Положения Солнца, Луны и планет') }}: Astronomy Engine, Don Cross (MIT)</li>
+                <li>{{ _('Звёзды') }}: HYG Database, David Nash / astronexus (CC BY-SA)</li>
+                <li>{{ _('Созвездия') }}: d3-celestial, Olaf Frohn (BSD)</li>
+                <li>{{ _('Малые тела') }}: JPL Small-Body Database, NASA/JPL</li>
+                <li>{{ _('Экзопланеты') }}: NASA Exoplanet Archive</li>
+                <li>{{ _('Галактики Местной группы') }}: A. McConnachie (2012)</li>
+                <li>{{ _('Карты планет и неба') }}: NASA, ESA, Solar System Scope (CC BY)</li>
+                <li>{{ _('3D-графика') }}: three.js (MIT)</li>
+            </ul>
+            <p class="cz-card-note">{{ _('Уровни 4–6 — модель на реальных параметрах.') }}</p>
+        </div>
+    </div>
+</div>
+
+{% set ly = [_('световой год'), _('световых года'), _('световых лет')] %}
+{% set strings = {
+    'levelNames': [_('Земля и Луна'), _('Солнечная система'), _('Ближайшие звёзды'), _('Млечный Путь'), _('Местная группа'), _('Космическая паутина')],
+    'units': {'km': _('км'), 'au': _('а. е.'), 'ly': ly, 'kly': _('тыс. св. лет'), 'mly': _('млн св. лет'),
+              'gly': _('млрд св. лет'), 'kg': _('кг'), 'h': _('ч'), 'd': _('сут'), 'y': _('лет'), 'min': _('мин')},
+    'when': {'kyr': _('тыс. лет'), 'myr': _('млн лет'), 'gyr': _('млрд лет'), 'later': _('через %s'), 'ago': _('%s назад')},
+    'speed': {'pause': _('пауза'), 's': _('1 с/с'), 'min': _('1 мин/с'), 'h': _('1 ч/с'), 'd': _('1 сут/с'),
+              'mo': _('1 мес/с'), 'y': _('1 год/с'), 'c': _('100 лет/с'), 'ky': _('1 тыс. лет/с'),
+              'k10': _('10 тыс. лет/с'), 'my': _('1 млн лет/с'), 'm10': _('10 млн лет/с')},
+    'kinds': {'sun': _('звезда'), 'planet': _('планета'), 'dwarf': _('карликовая планета'), 'moon': _('спутник'),
+              'asteroid': _('астероид'), 'comet': _('комета'), 'star': _('звезда'), 'cluster': _('скопление'),
+              'globular': _('шаровое скопление'), 'nebula': _('туманность'), 'galaxy': _('галактика'),
+              'supercluster': _('сверхскопление'), 'void': _('войд'), 'wall': _('стена галактик'),
+              'blackhole': _('чёрная дыра'), 'orbit': _('орбита'), 'constellation': _('созвездие'),
+              'universe': _('Вселенная'), 'remnant': _('остаток сверхновой'), 'planetary': _('планетарная туманность'),
+              'open': _('рассеянное скопление')},
+    'types': {'spiral': _('спиральная'), 'elliptical': _('эллиптическая'), 'irregular': _('неправильная'),
+              'dwarf': _('карликовая')},
+    'facts': {'fromEarth': _('От Земли'), 'fromSun': _('От Солнца'), 'radius': _('Радиус'), 'mass': _('Масса'),
+              'period': _('Период обращения'), 'turn': _('Виток'), 'day': _('Сутки'), 'a': _('Большая полуось'),
+              'temp': _('Температура'), 'mag': _('Видимая звёздная величина'), 'absmag': _('Абсолютная звёздная величина'),
+              'spect': _('Спектральный класс'), 'type': _('Тип'), 'planets': _('Планет'), 'height': _('Высота')},
+    'ui': {'noWebgl': _('Браузер не поддерживает 3D.'), 'nothing': _('Ничего не найдено'), 'pause': _('Пауза'),
+           'play': _('Пуск'), 'low': _('низкое'), 'medium': _('среднее'), 'high': _('высокое'), 'cosmos': _('космос'),
+           'line': _('Строка'), 'loading': _('Загрузка…'), 'win': _('Миссия выполнена!'), 'shorter': _('Можно короче.'),
+           'next': _('Дальше →'), 'map': _('К миссиям'), 'tryAgain': _('Пока не то.'), 'require': _('Нужно использовать:'),
+           'forbid': _('Здесь нельзя использовать:'), 'otherData': _('С другими данными не сработало.'),
+           'later': _('Прогресс сохранится после олимпиады.'), 'busySave': _('Сейчас идёт олимпиада. Сохраните позже.'),
+           'saved': _('Сохранено.'), 'notSaved': _('Не удалось сохранить.'), 'copied': _('Ссылка скопирована.'),
+           'confirmClear': _('Стереть программу и начать миссию сначала?'), 'confirmDelete': _('Удалить проект?')},
+    'why': {'numbers': _('Числа не совпадают с нужными.'), 'output': _('Вывод отличается от нужного.'),
+            'date': _('Дата не та.'), 'orbit': _('Полёт не тот, что нужен.'), 'drawing': _('Рисунок отличается от нужного.'),
+            'camera': _('Камера смотрит не туда.'), 'highlight': _('Отмечены не те объекты.')},
+    'scen': {'real': _('Реальные данные'), 'model': _('Модель'), 'hypothesis': _('Гипотеза'),
+             'based': _('По реальному событию'), 'sec': _('с'), 'years': [_('год'), _('года'), _('лет')]},
+    'editor': {'blocks': _('Блоки'), 'code': _('Код'), 'up': _('Выше'), 'down': _('Ниже'), 'out': _('Вынести из блока'),
+               'in': _('Внутрь блока'), 'remove': _('Убрать'), 'undo': _('Отменить'), 'empty': _('Перетащи блоки сюда.')},
+    'starter': 'for p in bodies("planet"):\n    print(p.name, round(p.distance / AU, 2))\n    highlight(p.name)\n'
+} %}
+<script>
+    window.COSMOS_PAGE = {{ data|tojson }};
+    window.COSMOS_PAGE.strings = {{ strings|tojson }};
+    window.COSMOS_PAGE.csrf = '{{ csrf_token }}';
+    window.COSMOS_PAGE.base = '{{ static('games/cosmos/') }}';
+    window.COSMOS_PAGE.version = '{{ STATIC_VERSION }}';
+</script>
+<script src="{{ static('games/cosmos/vendor/astronomy/astronomy.min.js') }}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ static('games/pyland/interp.js') }}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ static('games/cosmos/core.js') }}?v={{ STATIC_VERSION }}"></script>
+{% if mode != 'view' %}
+    {% for name in ('blocks', 'palette', 'editor') %}
+        <script src="{{ static('games/pyland/' ~ name ~ '.js') }}?v={{ STATIC_VERSION }}"></script>
+    {% endfor %}
+    <script src="{{ static('games/cosmos/world.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endif %}
+{% set modules = ('engine', 'level', 'shaders', 'earth', 'solar', 'stars', 'galaxy', 'local', 'web', 'theatre', 'scenarios',
+                  'events', 'sims/galaxies', 'sims/blackhole', 'sims/tde', 'sims/merger', 'sims/supernova',
+                  'sims/sunfuture', 'sims/birth', 'sims/moon', 'sims/impact', 'sims/bigbang') %}
+<script type="importmap">
+{
+    "imports": {
+        "three": "{{ static('games/cosmos/vendor/three/three.module.min.js') }}?v={{ STATIC_VERSION }}",
+        "three/addons/": "{{ static('games/cosmos/vendor/three/addons/') }}"{% for name in modules %},
+        "{{ static('games/cosmos/' ~ name ~ '.js') }}": "{{ static('games/cosmos/' ~ name ~ '.js') }}?v={{ STATIC_VERSION }}"{% endfor %}
+    }
+}
+</script>
+<script type="module" src="{{ static('games/cosmos/app.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}

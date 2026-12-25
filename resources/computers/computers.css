@@ -1,0 +1,126 @@
+/* «Олимп Класс»: «Мои компьютеры» and the screen of one computer. */
+.pc-code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 10px; }
+.pc-code b { font-size: 18px; letter-spacing: .12em; color: var(--ui-text); font-variant-numeric: tabular-nums; }
+.pc-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.pc-tab { min-height: 34px; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 999px;
+    background: var(--ui-surface); color: var(--ui-text) !important; font-weight: 600; cursor: pointer; }
+/* !important: the old buttons of the site paint every <button> text white with !important. */
+.pc-tab-on { background: var(--ui-primary, #1e3a5f); border-color: var(--ui-primary, #1e3a5f); color: #fff !important; }
+.pc-tab-add { min-width: 34px; padding: 0; font-size: 18px; line-height: 1; }
+.pc-tab { display: inline-flex; align-items: center; gap: 8px; }
+.pc-tab-count { font-size: 12px; font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }
+.pc-tab-drop { border-color: var(--ui-primary, #1e3a5f); box-shadow: 0 0 0 2px var(--ui-primary, #1e3a5f) inset; }
+.pc-tile-drag { opacity: .45; }
+.pc-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.pc-menu, .pc-compose { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 12px; }
+.pc-compose { flex-direction: column; }
+.pc-menu[hidden], .pc-compose[hidden] { display: none; }
+.pc-status { min-height: 20px; margin: 0 0 6px; font-weight: 600; }
+.pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.pc-grid > .st-empty { grid-column: 1 / -1; }
+.pc-tile { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--ui-border);
+    border-radius: 12px; background: var(--ui-surface); cursor: pointer; user-select: none; outline: none; }
+.pc-tile:focus-visible { box-shadow: 0 0 0 3px rgba(76, 141, 255, .45); }
+.pc-tile-on { border-color: var(--ui-primary, #1e3a5f); box-shadow: 0 0 0 2px var(--ui-primary, #1e3a5f) inset; }
+.pc-tile-off { opacity: .6; border-style: dashed; }
+.pc-shot { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9;
+    border-radius: 8px; background: var(--ui-surface-2, #f0f3f7); overflow: hidden; }
+.pc-shot img { width: 100%; height: 100%; object-fit: contain; }
+.pc-lock { font-size: 13px; font-weight: 700; color: var(--st-warn); }
+.pc-row { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 4px 2px; }
+.pc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50%; }
+.pc-ver { padding: 0 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.pc-dot-on { background: var(--st-ok, #16a34a); }
+.pc-dot-lock { background: var(--st-warn, #d97706); }
+.pc-dot-off { background: var(--ui-muted, #98a2b3); }
+
+.pc-view { display: flex; flex-direction: column; height: calc(100vh - 56px); height: calc(100dvh - 56px); }
+.pc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px;
+    border-bottom: 1px solid var(--ui-border); background: var(--ui-surface); }
+.pc-bar-name { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-screen { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    background: #111; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; overscroll-behavior: contain; }
+.pc-screen canvas { outline: none; transform-origin: 0 0; flex: none; }
+
+/* Fingers on a phone or a tablet: the cursor drawn over the picture and the panel of keys */
+.pcv-cursor { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 2;
+    border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 16px solid #fff;
+    transform: translate(-7px, 0) rotate(-25deg); transform-origin: 7px 0; filter: drop-shadow(0 0 1px #000); }
+.pcv-cursor[hidden] { display: none; }
+.pcv-panel { display: none; position: relative; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: var(--ui-surface); border-top: 1px solid var(--ui-border); }
+body.pcv-touch .pcv-panel { display: block; }
+@media (pointer: coarse) { .pcv-panel { display: block; } }
+.pcv-keys { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.pcv-keys + .pcv-keys { margin-top: 4px; }
+.pcv-key { flex: 1 0 auto; min-width: 40px; height: 38px; padding: 0 8px; border-radius: 8px;
+    border: 1px solid var(--ui-border, #e1e6ed) !important; background: var(--ui-surface-2, #f0f3f7) !important;
+    color: var(--ui-text, #1b2430) !important; font: inherit; font-size: 14px; touch-action: manipulation; }
+.pcv-key.pcv-key-on { background: var(--ui-primary, #1e3a5f) !important; color: #fff !important; }
+.pcv-wide { flex: 1 1 0; }
+.pcv-kbd { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0;
+    font-size: 16px; }
+@media (max-width: 640px), (pointer: coarse) {
+    body.pc-view-page #navigation, body.pc-view-page #nav-shadow, body.pc-view-page #nav-progress,
+    body.pc-view-page .ny-garland { display: none !important; }
+    body.pc-view-page #content { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    body.pc-view-page .pc-view { height: 100vh; height: 100dvh; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+    /* A phone turned sideways: the picture takes the whole screen, the keys stay in one slim row. */
+    body.pc-view-page .pc-bar { display: none; }
+    body.pc-view-page .pcv-panel { display: flex; gap: 4px; padding-top: 3px; padding-bottom: 3px; }
+    body.pc-view-page .pcv-keys { flex: 3 1 0; }
+    body.pc-view-page .pcv-keys + .pcv-keys { flex: 1 1 0; margin-top: 0; }
+    body.pc-view-page .pcv-key { height: 30px; }
+}
+.pc-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #bbb; }
+.pc-wait[hidden] { display: none; }
+
+@media (max-width: 640px) {
+    .pc-grid { grid-template-columns: 1fr; }
+    .pc-bar-name { max-width: 100%; }
+}
+
+/* The menu of the right mouse button. */
+.pc-ctx { position: fixed; z-index: 1000; min-width: 220px; max-width: 300px; padding: 6px; border: 1px solid var(--ui-border);
+    border-radius: 10px; background: var(--ui-surface); box-shadow: 0 10px 30px rgba(15, 23, 42, .18); }
+.pc-ctx[hidden] { display: none; }
+.pc-ctx-item { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 6px; background: none;
+    color: var(--ui-text) !important; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.pc-ctx-item:hover, .pc-ctx-item:focus { background: var(--ui-surface-2, #f0f3f7); outline: none; }
+.pc-ctx-danger { color: var(--st-bad, #c93a52) !important; }
+.pc-ctx-sep { height: 1px; margin: 5px 4px; background: var(--ui-border); }
+.pc-tile { -webkit-touch-callout: none; }
+@media (pointer: coarse) { .pc-ctx-item { padding: 13px 14px; font-size: 16px; } }
+
+/* Phones: no site menu on top and no bottom panel here, only a small arrow back. */
+.pc-back { display: none; }
+@media (max-width: 799px) {
+    body.pc-bare #navigation, body.pc-bare #nav-shadow, body.pc-bare #nav-progress, body.pc-bare .ny-garland { display: none !important; }
+    body.pc-bare #content { margin-top: 8px; }
+    .pc-back { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px;
+        margin-right: 4px; border-radius: 50%; color: var(--ui-text); font-size: 18px; }
+    .pc-back:active { background: var(--ui-surface-2, #f0f3f7); }
+}
+
+/* Groups shared by another teacher, and «Доступ». */
+.pc-tab-shared { padding: 1px 7px; border-radius: 999px; background: rgba(245, 179, 1, .22); color: inherit; font-size: 11px;
+    font-weight: 700; }
+.pc-share { display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; padding: 12px; }
+.pc-share[hidden] { display: none; }
+.pc-share-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--ui-border); }
+.pc-share-add { display: flex; gap: 8px; }
+.pc-share-add .st-input { flex: 1; min-width: 0; }
+
+/* «Разрешить вход в программу» */
+.pc-allow { max-width: 480px; margin: 48px auto; }
+.pc-allow-text { font-size: 1.1em; margin: 0 0 8px; }
+
+/* Renaming in place */
+.pc-tab-new { padding: 2px 4px; }
+.pc-inline.st-input { width: 160px; max-width: 60vw; height: 30px; padding: 2px 8px; font: inherit; }
+.pc-name .pc-inline.st-input { width: 100%; }

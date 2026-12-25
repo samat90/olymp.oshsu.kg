@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 235" width="500" height="235" font-family="sans-serif" font-size="16">
+<rect width="500" height="235" fill="#fff"/>
+<text x="20" y="45" text-anchor="middle" font-size="16" fill="#111">A</text>
+<text x="20" y="95" text-anchor="middle" font-size="16" fill="#111">B</text>
+<text x="20" y="165" text-anchor="middle" font-size="16" fill="#111">C</text>
+<path d="M35 40H110" fill="none" stroke="#222" stroke-width="1.5"/>
+<path d="M35 90H110" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect x="110" y="25" width="70" height="80" fill="#eef4ff" stroke="#222" stroke-width="1.5"/>
+<text x="145" y="55" text-anchor="middle" font-size="22" fill="#111">&amp;</text>
+<path d="M35 160H110" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect x="110" y="130" width="70" height="60" fill="#eef4ff" stroke="#222" stroke-width="1.5"/>
+<text x="145" y="166" text-anchor="middle" font-size="22" fill="#111">1</text>
+<path d="M180 65H250V90H320" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="215" y="56" text-anchor="middle" font-size="14" fill="#111">A ∧ B</text>
+<path d="M185 160H250V130H320" fill="none" stroke="#222" stroke-width="1.5"/>
+<circle cx="185" cy="160" r="5" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="220" y="182" text-anchor="middle" font-size="14" fill="#111">¬C</text>
+<rect x="320" y="70" width="70" height="80" fill="#eef4ff" stroke="#222" stroke-width="1.5"/>
+<text x="355" y="100" text-anchor="middle" font-size="22" fill="#111">1</text>
+<path d="M390 110H450" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="465" y="115" text-anchor="middle" font-size="16" fill="#111" font-weight="bold">F</text>
+<text x="250" y="220" text-anchor="middle" font-size="16" fill="#111" font-weight="bold">F = (A ∧ B) ∨ ¬C</text>
+</svg>
