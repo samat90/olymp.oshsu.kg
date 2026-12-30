@@ -77,7 +77,7 @@ PROJECTS = (
                 'projects'),
     Achievement('proj10', _('Десять выкладок'), _('10 удачных сборок проекта'), 'fa-refresh', 'hp_builds', 10, 80,
                 'projects'),
-    Achievement('projmonth', _('Месяц в сети'), _('Проект работает 30 дней'), 'fa-calendar-check-o', 'hp_month', 1, 150,
+    Achievement('projmonth', _('Месяц в сети'), _('Проект работает 30 дней'), 'fa-calendar', 'hp_month', 1, 150,
                 'projects'),
     Achievement('projgraded', _('Проект сдан'), _('Получить оценку за проект в курсе'), 'fa-check-circle',
                 'hp_graded', 1, 100, 'projects'),
