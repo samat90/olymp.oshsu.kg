@@ -58,6 +58,13 @@ uniform float discPow;
 uniform float jetGain;
 uniform vec3 halo;
 uniform float haloR;
+#ifdef EYE
+// In the model (not the scenario): the eye and the turn into the hole's own axes are given, and the panorama is
+// drawn only as far as the hole covers what lies behind it.
+uniform vec3 eye;
+uniform mat3 toHole;
+uniform float cover;
+#endif
 #include <common>
 ${MATH}
 #include <logdepthbuf_pars_fragment>
@@ -170,6 +177,10 @@ void main() {
     #include <logdepthbuf_fragment>
     vec3 v = normalize(vDir);
     vec3 x = cameraPosition;
+#ifdef EYE
+    v = normalize(toHole * v);
+    x = eye;
+#endif
     vec3 col = vec3(0.0);
     // Light scattered round the hole (a flare): by the impact parameter, so it never covers the shadow.
     float bImp = length(cross(x, v));
@@ -232,9 +243,14 @@ void main() {
             v = cz_bend(v, pc, a);
         }
     }
+#ifdef EYE
+    if (cover > 0.0) col += trans * (1.0 - lost) * cover * cz_sky(v);
+    gl_FragColor = vec4(col, max(cover, max(lost, 1.0 - trans)));
+#else
     col += trans * (1.0 - lost) * cz_sky(v);
     col += (1.0 - lost) * halo * exp(-max(bImp - 2.6, 0.0) / haloR) * smoothstep(2.4, 3.4, bImp);
     gl_FragColor = vec4(col, 1.0);
+#endif
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
 }

@@ -454,6 +454,93 @@
         return Math.min(5, Math.max(1.2, 0.9 + travel * 0.28));
     }
 
+
+    // ---------------------------------------------------------------- stars and orbits up close
+
+    var R_SUN = 6.957e8;
+    var G_SI = 6.674e-11;
+    var C_SI = 2.99792458e8;
+    var M_SUN_KG = 1.989e30;
+
+    /** The bolometric correction of a main-sequence or giant star of temperature T (Flower 1996, Torres 2010). */
+    function bolometric(T) {
+        var L = Math.log10(Math.max(2300, Math.min(50000, T)));
+        if (L >= 3.9) {
+            return -0.118115450538963e6 + L * (0.137145973583929e6 + L * (-0.636233812100225e5 +
+                L * (0.147412923562646e5 + L * (-0.170587278406872e4 + L * 0.788731721804990e2))));
+        }
+        if (L >= 3.7) {
+            return -0.370510203809015e5 + L * (0.385672629965804e5 + L * (-0.150651486316025e5 +
+                L * (0.261724637119416e4 + L * -0.170623810323864e3)));
+        }
+        return -0.190537291496456e5 + L * (0.155144866764412e5 + L * (-0.421278819301717e4 +
+            L * 0.381476328422343e3));
+    }
+
+    /** The radius of a star in solar radii from its absolute magnitude (V) and temperature: L = 4πR²σT⁴. */
+    // Red dwarfs, where the colour gives too low a temperature: radius against the absolute magnitude (V) of
+    // known stars (M0 V … M8 V, Proxima, Barnard's Star, Wolf 359, TRAPPIST-1).
+    var DWARFS = [[8.9, 0.62], [10.2, 0.45], [11.0, 0.39], [13.2, 0.19], [15.45, 0.154], [16.6, 0.144], [18.8, 0.12]];
+
+    function starRadius(absmag, T) {
+        if (!isFinite(absmag) || !(T > 0)) return 1;
+        if (absmag > DWARFS[0][0] && T < 4300) {
+            for (var k = 1; k < DWARFS.length; k++) {
+                if (absmag <= DWARFS[k][0] || k === DWARFS.length - 1) {
+                    var a = DWARFS[k - 1], b = DWARFS[k];
+                    var t = Math.min(1.5, (absmag - a[0]) / (b[0] - a[0]));
+                    return Math.max(0.08, a[1] + (b[1] - a[1]) * t);
+                }
+            }
+        }
+        var lum = Math.pow(10, -0.4 * (absmag + bolometric(T) - 4.74));
+        var r = Math.sqrt(lum) * (5772 / T) * (5772 / T);
+        return Math.max(0.005, Math.min(2000, r));
+    }
+
+    /** The Schwarzschild radius (m) of a mass in solar masses. */
+    function horizon(massSun) { return 2 * G_SI * massSun * M_SUN_KG / (C_SI * C_SI); }
+
+    /** Eccentric anomaly of the mean anomaly M (radians) and eccentricity e. */
+    function anomaly(M, e) {
+        M = M - 2 * Math.PI * Math.floor(M / (2 * Math.PI));
+        var E = e < 0.8 ? M : Math.PI;
+        for (var i = 0; i < 30; i++) {
+            var d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+            E -= d;
+            if (Math.abs(d) < 1e-12) break;
+        }
+        return E;
+    }
+
+    /**
+     * A visual orbit at a decimal year: o = {P (years), T (year of periastron), e, a (any unit), i, node, peri (°)}.
+     * Returns [north, east, along the line of sight away from us] of the companion around the primary (units of a),
+     * by the Thiele–Innes constants.
+     */
+    function orbitOnSky(o, year) {
+        var E = anomaly(2 * Math.PI * (year - o.T) / o.P, o.e);
+        var X = Math.cos(E) - o.e, Y = Math.sqrt(1 - o.e * o.e) * Math.sin(E);
+        var w = o.peri * Math.PI / 180, W = o.node * Math.PI / 180, i = o.i * Math.PI / 180;
+        var cw = Math.cos(w), sw = Math.sin(w), cW = Math.cos(W), sW = Math.sin(W), ci = Math.cos(i);
+        var A = o.a * (cw * cW - sw * sW * ci), B = o.a * (cw * sW + sw * cW * ci);
+        var F = o.a * (-sw * cW - cw * sW * ci), G = o.a * (-sw * sW + cw * cW * ci);
+        var C = o.a * sw * Math.sin(i), H = o.a * cw * Math.sin(i);
+        return [A * X + F * Y, B * X + G * Y, C * X + H * Y];
+    }
+
+    /** North, east and the line of sight at (ra, dec) as equatorial unit vectors. */
+    function skyBasis(ra, dec) {
+        var a = ra * Math.PI / 180, d = dec * Math.PI / 180;
+        var los = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)];
+        var east = [-Math.sin(a), Math.cos(a), 0];
+        var north = [-Math.sin(d) * Math.cos(a), -Math.sin(d) * Math.sin(a), Math.cos(d)];
+        return {north: north, east: east, los: los};
+    }
+
+    /** Decimal year of a time in milliseconds. */
+    function decimalYear(ms) { return 2000 + (ms - J2000) / YEAR_MS; }
+
     var api = {
         LY: LY, AU: AU, UNIT: UNIT, BANDS: BANDS, ACTIVE: ACTIVE, HOME_LOG: HOME_LOG, MIN_LOG: MIN_LOG,
         MAX_LOG: MAX_LOG, J2000: J2000, YEAR_MS: YEAR_MS, OSH_OFFSET: OSH_OFFSET, OBLIQUITY: OBLIQUITY,
@@ -465,7 +552,9 @@
         temperature: temperature, blackBody: blackBody, starColor: starColor, apparent: apparent,
         normalize: normalize, search: search, placeLabels: placeLabels, nearest: nearest,
         TIERS: TIERS, guessTier: guessTier, adjustTier: adjustTier,
-        storage: storage, Progress: Progress, Explored: Explored, flightLog: flightLog, flightSeconds: flightSeconds
+        storage: storage, Progress: Progress, Explored: Explored, flightLog: flightLog, flightSeconds: flightSeconds,
+        R_SUN: R_SUN, bolometric: bolometric, starRadius: starRadius, horizon: horizon, anomaly: anomaly,
+        orbitOnSky: orbitOnSky, skyBasis: skyBasis, decimalYear: decimalYear
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else {

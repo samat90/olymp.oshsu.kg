@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import {Level, object, core, glow, scene} from './level.js';
 import {STARS, SKY, CLIP} from './shaders.js';
+import {systemOf, memberOffsets, systemSize, starOf, SYSTEMS} from './near.js';
 
 const PC_LY = 3.26156;
 
@@ -127,7 +128,7 @@ export class StarsLevel extends Level {
         g.setAttribute('tint', new THREE.BufferAttribute(tint.subarray(0, n * 3), 3));
         g.setAttribute('velocity', new THREE.BufferAttribute(vel.subarray(0, n * 3), 3));
         this.starUniforms = {years: {value: 0}, pixel: {value: 1}, limit: {value: 5.0}, gain: {value: 1.9},
-                             fade: this.fade};
+                             fade: this.fade, hide: {value: new THREE.Vector4(0, 0, 0, 0)}, hideK: {value: 0}};
         if (this.points) {
             this.root.remove(this.points);
             this.points.geometry.dispose();
@@ -143,19 +144,33 @@ export class StarsLevel extends Level {
         const hosts = {};
         (exo || []).forEach((h) => { hosts[h.star] = h; });
         const seen = {};
+        const years = () => (this.engine.t - core.J2000) / core.YEAR_MS;
         const add = (s) => {
             if (!s.en || seen[s.en]) return;
             seen[s.en] = true;
             const p = scene([s.x, s.y, s.z]);
+            // The proper motion the points have in the shader: the object stays on its point.
+            const row = s.i !== undefined && s.i * 8 + 7 < f.length ? s.i * 8 : -1;
+            const v = row >= 0 ? new THREE.Vector3(f[row + 5], f[row + 7], -f[row + 6]).multiplyScalar(PC_LY)
+                : new THREE.Vector3();
             const host = hosts[s.en];
-            this.objects.push(object(3, {
-                id: 'star:' + s.en, en: s.en, ru: s.ru || s.en, ky: s.ky || s.ru || s.en, kind: 'star', radius: 0,
+            const star = starOf(s.en, s);
+            const sys = systemOf(s.en);
+            const R = star.R * core.R_SUN;
+            const info = {d: s.d, mag: s.mag, absmag: s.absmag, temp: star.measured ? star.T : s.temp, spect: s.spect,
+                          planets: host ? host.planets.length : 0, planetList: host ? host.planets : null};
+            if (star.measured) info.radius = Math.round(R / 1000);
+            const rec = object(3, {
+                id: 'star:' + s.en, en: s.en, ru: s.ru || s.en, ky: s.ky || s.ru || s.en, kind: 'star', radius: R,
                 alias: s.b ? [s.b] : [], priority: Math.max(0, 40 - (s.mag || 6) * 5) + (s.proper ? 10 : 0),
                 label: !!(s.proper || (s.mag !== undefined && s.mag < 2.5) || s.d < 12),
-                info: {d: s.d, mag: s.mag, absmag: s.absmag, temp: s.temp, spect: s.spect,
-                       planets: host ? host.planets.length : 0, planetList: host ? host.planets : null},
-                pos: (out) => out.copy(p)
-            }));
+                // A pair is seen whole; a single star fills a good part of the screen.
+                view: sys ? Math.log10(systemSize(sys) * core.AU * 1.6) : Math.log10(R * 7),
+                info: info,
+                pos: (out) => out.copy(p).addScaledVector(v, years())
+            });
+            this.objects.push(rec);
+            return rec;
         };
         if (Array.isArray(near) && near.length) {
             near.forEach((s) => add(Object.assign({proper: !!s.ru && s.ru !== s.en}, s)));
@@ -167,7 +182,7 @@ export class StarsLevel extends Level {
                 const x = f[o], y = f[o + 1], z = f[o + 2];
                 const dpc = Math.sqrt(x * x + y * y + z * z);
                 if (dpc < 1e-6) return;
-                add({en: nm.en, ru: nm.ru, ky: nm.ky, b: nm.b, x: x * PC_LY, y: y * PC_LY, z: z * PC_LY,
+                add({en: nm.en, ru: nm.ru, ky: nm.ky, b: nm.b, i: +k, x: x * PC_LY, y: y * PC_LY, z: z * PC_LY,
                      d: dpc * PC_LY, absmag: f[o + 3], mag: core.apparent(f[o + 3], dpc),
                      temp: Math.round(core.temperature(f[o + 4])), proper: true});
             });
@@ -179,7 +194,40 @@ export class StarsLevel extends Level {
                      mag: core.apparent(s[6], s[5] / PC_LY), temp: Math.round(core.temperature(s[7])), proper: true});
             });
         }
+        this.pairs(add);
         this.pickList = this.objects.filter((o) => o.kind === 'star');
+    }
+
+    /** Pairs of stars on their real orbits: the second member stands where its orbit puts it today, and members
+     * the catalogue has as one point (Capella, Spica) become objects of their own. */
+    pairs(add) {
+        SYSTEMS.forEach((sys) => {
+            const first = this.objects.find((o) => o.en === sys.members[0].en && o.kind === 'star');
+            if (!first) return;
+            const m = sys.members[1];
+            let second = this.objects.find((o) => o.en === m.en && o.kind === 'star');
+            if (!second) {
+                const info = first.info;
+                second = object(3, {
+                    id: 'star:' + m.en, en: m.en, ru: m.ru || m.en, ky: m.ky || m.ru || m.en, kind: 'star',
+                    radius: m.R * core.R_SUN, priority: first.priority - 5, label: true, labelFrom: 2e14,
+                    view: first.view, info: {d: info.d, temp: m.T, radius: Math.round(m.R * core.R_SUN / 1000)},
+                    pos: () => null
+                });
+                this.objects.push(second);
+            }
+            const base = first.pos;
+            const cache = {t: NaN, v: new THREE.Vector3()};
+            second.pos = (out) => {
+                const t = this.engine.t;
+                if (t !== cache.t) {
+                    const off = memberOffsets(sys, core.decimalYear(t))[m.en];
+                    cache.v.set(off[0], off[2], -off[1]).multiplyScalar(core.AU / core.LY);
+                    cache.t = t;
+                }
+                return base(out).add(cache.v);
+            };
+        });
     }
 
     constellations(list) {
@@ -241,6 +289,9 @@ export class StarsLevel extends Level {
         if (this.starUniforms) {
             this.starUniforms.pixel.value = e.renderer.getPixelRatio();
             this.starUniforms.years.value = (frame.t - core.J2000) / core.YEAR_MS;
+            const h = e.vicinity.hide;
+            this.starUniforms.hideK.value = h ? h.k : 0;
+            if (h) this.starUniforms.hide.value.set(h.pos.x, h.pos.y, h.pos.z, h.r);
         }
         // The Sun as a star when level 2 has gone.
         const w2 = e.weights[2];

@@ -13,9 +13,11 @@ import {StarsLevel} from './stars.js';
 import {GalaxyLevel} from './galaxy.js';
 import {LocalLevel} from './local.js';
 import {WebLevel} from './web.js';
+import {Vicinity} from './near.js';
 
 const UNIT = core.UNIT;
 const LIT_KINDS = ['planet', 'dwarf', 'moon', 'asteroid', 'comet'];
+const OPEN_KINDS = ['galaxy', 'universe', 'supercluster', 'cluster', 'void', 'wall', 'centre'];
 // The Sun in the Galaxy level (thousands of light-years from the centre).
 const SUN_IN_GALAXY = sceneOf(core.galToEq(SUN_GALACTIC.map((v) => v / 1000)));
 const tmp = new THREE.Vector3();
@@ -73,6 +75,8 @@ export class Engine {
             this.levels.push(new L(this, i + 1));
         });
 
+        this.vicinity = new Vicinity(this);
+
         // The camera: around the focus, at 10^logD metres, from the direction dir (unit, scene axes).
         this.logD = 7.6;
         this.goalLog = this.logD;
@@ -98,6 +102,9 @@ export class Engine {
         this.highlights = [];
         this.labelPool = [];
         this.labelsOn = true;
+        // On a phone the card covers the lower part of the screen: the picture moves up by half of it.
+        this.shiftY = 0;
+        this.shiftGoal = 0;
         this.bench = null;
         this.listeners = [];
 
@@ -309,7 +316,9 @@ export class Engine {
     /** The distance (log10 m) the camera keeps to an object when it flies to it. */
     viewLog(object) {
         if (object.view) return object.view;
-        if (object.radius > 0) return Math.log10(object.radius * (object.kind === 'galaxy' ? 2.6 : 4.2));
+        // A galaxy is wide: on a narrow (phone) screen the camera stands farther so that it fits across.
+        const narrow = Math.min(2.2, Math.max(1, 1.1 / (this.camera.aspect || 1)));
+        if (object.radius > 0) return Math.log10(object.radius * (object.kind === 'galaxy' ? 2.6 * narrow : 4.2));
         if (object.kind === 'star') return 12.6;
         return core.HOME_LOG[object.level] - 1;
     }
@@ -328,6 +337,7 @@ export class Engine {
         if (!opts.dir && LIT_KINDS.indexOf(object.kind) >= 0 && object.level <= 2 && sepLog > toLog) {
             opts.dir = this.litSide(object);
         }
+        if (!opts.dir && object.face && sepLog > toLog) opts.dir = this.faceSide(object);
         return new Promise((resolve) => {
             this.flight = {
                 common: common, from: from, object: object, fromLog: this.logD, toLog: toLog, sepLog: sepLog,
@@ -349,6 +359,14 @@ export class Engine {
         const side = this.dir.clone().addScaledVector(sun, -this.dir.dot(sun));
         if (side.lengthSq() < 1e-6) side.copy(this.up).addScaledVector(sun, -this.up.dot(sun));
         return sun.multiplyScalar(0.8).add(side.normalize().multiplyScalar(0.6)).normalize();
+    }
+
+    /** A direction to see a far galaxy from: about as from the Earth, a little to the current side. */
+    faceSide(object) {
+        const face = object.face(new THREE.Vector3());
+        const side = this.dir.clone().addScaledVector(face, -this.dir.dot(face));
+        if (side.lengthSq() < 1e-6) side.copy(this.up).addScaledVector(face, -this.up.dot(face));
+        return face.multiplyScalar(0.94).add(side.normalize().multiplyScalar(0.34)).normalize();
     }
 
     /** Puts the camera on an object at once. */
@@ -396,6 +414,9 @@ export class Engine {
     }
 
     minLog() {
+        // Into a galaxy, a cluster or the observable Universe the camera may go; a body or a horizon stops it.
+        const o = this.focus && this.focus.object;
+        if (o && OPEN_KINDS.indexOf(o.kind) >= 0) return o.core ? Math.log10(o.core) : core.MIN_LOG;
         const r = this.focusRadius();
         return r > 0 ? Math.log10(r * 1.08) : core.MIN_LOG;
     }
@@ -545,6 +566,8 @@ export class Engine {
         this.up.set(0, 1, 0);
         this.spin.x = this.spin.y = 0;
         this.camera.fov = theatre.sim.fov || 50;
+        this.shiftY = 0;
+        this.camera.clearViewOffset();
         this.camera.updateProjectionMatrix();
         this.emit('theatre', theatre);
         this.wake();
@@ -685,7 +708,9 @@ export class Engine {
                 logD = Math.log10(Math.max(1, cam.length() * UNIT[j]));
             }
             this.local[j] = logD;
-            const w = core.weight(j, logD);
+            let w = core.weight(j, logD);
+            // Inside a star cluster, a nebula, a galaxy or at a black hole the level of the object stays around it.
+            if (j === f && logD < core.BANDS[j][1] && this.vicinity.holds(j)) w = 1;
             if (Math.abs(w - this.weights[j]) > 1e-3) busy = busy || this.weights[j] > 0 || w > 0;
             this.weights[j] = w;
             const L = this.levels[j];
@@ -702,10 +727,18 @@ export class Engine {
             busy = true;
         }
 
+        const goal = this.theatre ? 0 : this.shiftGoal;
+        if (Math.abs(goal - this.shiftY) > 0.5) {
+            this.shiftY += (goal - this.shiftY) * Math.min(1, dt * 8);
+            busy = true;
+        } else this.shiftY = goal;
+        if (this.shiftY > 0.5) this.camera.setViewOffset(this.width, this.height, 0, this.shiftY, this.width, this.height);
+        else if (this.camera.view && this.camera.view.enabled) this.camera.clearViewOffset();
         this.camera.up.copy(this.up);
         this.camera.position.set(0, 0, 0);
         this.camera.lookAt(-this.dir.x, -this.dir.y, -this.dir.z);
         this.camera.updateMatrixWorld();
+        if (this.vicinity.update(time / 1000)) busy = true;
 
         this.frames = [];
         for (let j = 6; j >= 1; j--) {
@@ -724,7 +757,9 @@ export class Engine {
             this.frames.push(frame);
         }
         // The bright core of a galaxy would swallow its arms in the glow.
-        if (this.bloom) this.bloom.strength = (0.85 - 0.3 * core.smooth(19.6, 20.6, this.logD)) * (this.narrow ? 0 : 1);
+        // Nor may a star that fills the screen burn it white.
+        if (this.bloom) this.bloom.strength = (0.85 - 0.3 * core.smooth(19.6, 20.6, this.logD)) * (this.narrow ? 0 : 1) *
+            (1 - 0.8 * this.vicinity.glare);
         this.draw();
         this.updateLabels();
         this.emit('frame');
@@ -794,6 +829,7 @@ export class Engine {
             r.clearDepth();
             r.render(L.scene, cam);
         });
+        this.vicinity.draw(r, cam);
     }
 
     // ---------------------------------------------------------------- projection, picking, labels
@@ -810,10 +846,27 @@ export class Engine {
         const f = this.height / 2 / Math.tan(fov / 2);
         out = out || {};
         out.x = this.width / 2 + tmp.x / -tmp.z * f;
-        out.y = this.height / 2 - tmp.y / -tmp.z * f;
+        out.y = this.height / 2 - tmp.y / -tmp.z * f - this.shiftY;
         out.dist = dist;
         out.pxPerUnit = f / -tmp.z;
         return out;
+    }
+
+    /** Screen position of a point given from the camera (any units, scene axes); null behind the camera. */
+    projectView(v, out) {
+        tmp.copy(v).applyMatrix4(this.camera.matrixWorldInverse);
+        if (tmp.z >= 0) return null;
+        const f = this.height / 2 / Math.tan(this.camera.fov * Math.PI / 360);
+        out = out || {};
+        out.x = this.width / 2 + tmp.x / -tmp.z * f;
+        out.y = this.height / 2 - tmp.y / -tmp.z * f - this.shiftY;
+        return out;
+    }
+
+    /** Pixels of the lower part of the screen covered by a panel (the card on a phone). */
+    setInset(px) {
+        this.shiftGoal = Math.max(0, Math.min(this.height * 0.3, px / 2));
+        this.wake();
     }
 
     pick(x, y) {
@@ -868,6 +921,9 @@ export class Engine {
                         this.highlights.indexOf(o) < 0) continue;
                     const s = this.project(frame.level, o.pos(tmp2), p);
                     if (!s) continue;
+                    // A name behind a star of the close view is hidden by it.
+                    const v = this.vicinity;
+                    if (v.blockers.length && v.blocks(tmp2.sub(frame.cam), s.dist * UNIT[frame.level])) continue;
                     const radiusPx = (o.radius / UNIT[frame.level]) * s.pxPerUnit;
                     if (o.labelFrom && s.dist * UNIT[frame.level] > o.labelFrom) continue;
                     if (radiusPx > this.height * 0.6) continue;
@@ -887,6 +943,12 @@ export class Engine {
                                        drawn: true});
                 });
             }
+            // Names in the close view: planets of other stars, the stars round Sgr A*, a companion.
+            this.vicinity.labels.forEach((d) => {
+                const s = this.projectView(d.pos, p);
+                if (s) items.push({x: s.x + Math.min(d.off, 60), y: s.y, w: d.text.length * 7 + 6, h: 16, text: d.text,
+                                   priority: 880, drawn: true});
+            });
         }
         const placed = core.placeLabels(items, this.width, this.height).slice(0, 36);
         while (this.labelPool.length < placed.length) {

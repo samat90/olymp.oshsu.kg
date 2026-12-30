@@ -628,6 +628,7 @@ function showCard(o) {
     if (!o) {
         card.hidden = true;
         document.body.classList.remove('cz-card-open');
+        if (engine) engine.setInset(0);
         return;
     }
     if (page.signedIn && explored.add(o.en)) sendExplored(false);
@@ -662,9 +663,20 @@ function showCard(o) {
     $('cz-card-text').textContent = text ? text[lang] || text.ru || '' : '';
     const real = (page.levels || [])[o.level - 1];
     $('cz-card-note').textContent = o.level >= 4 && real ? real.real : '';
+    cardInset();
+}
+
+/** On a phone the card is a sheet over the lower part of the stage: the object stays in sight above it. */
+function cardInset() {
+    const card = $('cz-card');
+    if (!engine) return;
+    const stage = $('cz-stage');
+    const sheet = !card.hidden && card.getBoundingClientRect().width >= stage.clientWidth - 2;
+    engine.setInset(sheet ? card.offsetHeight : 0);
 }
 
 function buildCard() {
+    window.addEventListener('resize', () => cardInset());
     $('cz-card-close').addEventListener('click', () => engine && engine.select(null));
     $('cz-fly').addEventListener('click', () => engine && engine.selected && engine.flyTo(engine.selected));
     $('cz-follow').addEventListener('click', () => {

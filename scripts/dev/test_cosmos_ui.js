@@ -225,10 +225,48 @@ test('flights rise over the separation and take a bounded time', () => {
     assert.strictEqual(core.flightSeconds(7, 7, 0), 1.2);
 });
 
+test('stars up close: radii from the magnitude and the temperature agree with measured ones', () => {
+    // [absolute magnitude V, temperature K, measured radius in solar radii]
+    const known = [[4.83, 5772, 1.0], [4.38, 5790, 1.22], [5.71, 5260, 0.86], [1.42, 9940, 1.71], [11.18, 25000, 0.0081],
+                   [15.45, 3042, 0.154], [13.2, 3134, 0.187], [-0.3, 4286, 25.4]];
+    known.forEach(([M, T, R]) => {
+        const r = core.starRadius(M, T);
+        assert.ok(r / R > 0.8 && r / R < 1.25, M + ' ' + T + ': ' + r + ' vs ' + R);
+    });
+    assert.ok(Math.abs(core.bolometric(5772) + 0.07) < 0.05);
+    // Sgr A* (4.3 million suns): the horizon is 1.27e10 m, about 0.08 au.
+    assert.ok(Math.abs(core.horizon(4.297e6) / 1.27e10 - 1) < 0.01);
+});
+
+test('visual orbits put the companions where telescopes see them', () => {
+    const sep = (o, y) => {
+        const p = core.orbitOnSky(o, y);
+        return [Math.hypot(p[0], p[1]), (Math.atan2(p[1], p[0]) * 180 / Math.PI + 360) % 360];
+    };
+    // Alpha Centauri B came closest on the sky in 2016 (4″ at the position angle 300°) and is farthest in 1995.
+    const ac = {P: 79.91, T: 1875.66, e: 0.5179, a: 17.66, i: 79.20, node: 205.01, peri: 231.65};
+    const [s16, pa16] = sep(ac, 2016.0);
+    assert.ok(s16 > 3.5 && s16 < 4.6 && pa16 > 290 && pa16 < 315, s16 + ' ' + pa16);
+    assert.ok(sep(ac, 1995.5)[0] > 16);
+    // Sirius B: the widest elongation, 11.3″ at about 65°, came in 2022–2023.
+    const si = {P: 50.128, T: 1994.571, e: 0.59142, a: 7.4957, i: 136.336, node: 45.40, peri: 149.161};
+    const [s23, pa23] = sep(si, 2023.0);
+    assert.ok(s23 > 11 && s23 < 11.6 && pa23 > 55 && pa23 < 70, s23 + ' ' + pa23);
+    // Kepler's equation for any eccentricity.
+    [0, 0.5, 0.9, 0.976].forEach((e) => [0.1, 1, 3, 6].forEach((M) => {
+        const E = core.anomaly(M, e);
+        assert.ok(Math.abs(E - e * Math.sin(E) - M) < 1e-9);
+    }));
+    const b = core.skyBasis(266.4, -29.0);
+    const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    assert.ok(Math.abs(dot(b.north, b.east)) < 1e-12 && Math.abs(dot(b.north, b.los)) < 1e-12);
+    assert.ok(Math.abs(core.decimalYear(Date.UTC(2026, 0, 1)) - 2026.0) < 0.002);
+});
+
 test('shaders stay defined on the GPUs of iPhones: no pow of a negative, no point on the far plane', () => {
     const fs = require('fs');
     const dir = path.join(__dirname, '..', '..', 'resources', 'games', 'cosmos');
-    for (const name of ['shaders.js', 'solar.js', 'stars.js', 'earth.js', 'galaxy.js', 'local.js', 'web.js']) {
+    for (const name of ['shaders.js', 'solar.js', 'stars.js', 'earth.js', 'galaxy.js', 'local.js', 'web.js', 'near.js']) {
         const text = fs.readFileSync(path.join(dir, name), 'utf8');
         // pow(x, 2.0) gives NaN for x < 0 there, and the bloom spreads one NaN pixel over the whole picture.
         assert.ok(!/pow\([^;]*,\s*2\.0\)/.test(text), name + ': a square written as pow');
@@ -241,4 +279,22 @@ test('shaders stay defined on the GPUs of iPhones: no pow of a negative, no poin
     const shaders = fs.readFileSync(path.join(dir, 'shaders.js'), 'utf8');
     const raw = (shaders.match(/[^_]atan\([^)]*,/g) || []).map((m) => m.slice(1));
     raw.forEach((m) => assert.ok(m === 'atan(y,' || m === 'atan(length(cross(a,', 'atan of two variables: ' + m));
+});
+
+test('galaxy photographs: each is light, named in the sources and belongs to a far galaxy', () => {
+    const fs = require('fs');
+    const root = path.join(__dirname, '..', '..');
+    const near = fs.readFileSync(path.join(root, 'resources', 'games', 'cosmos', 'near.js'), 'utf8');
+    const licenses = fs.readFileSync(path.join(root, 'docs', 'COSMOS-LICENSES.md'), 'utf8');
+    const block = near.slice(near.indexOf('const PHOTOS = {'), near.indexOf('};', near.indexOf('const PHOTOS = {')));
+    const entries = [...block.matchAll(/'([^']+)'|"([^"]+)"/g)].map((m) => m[1] || m[2]);
+    const files = entries.filter((x) => x.startsWith('gal_'));
+    const names = entries.filter((x) => !x.startsWith('gal_'));
+    assert.ok(files.length >= 6 && files.length === names.length);
+    names.forEach((en) => assert.ok(near.includes("['" + en + "'") || near.includes('["' + en + '"'), en));
+    files.forEach((f) => {
+        const file = path.join(root, 'resources', 'games', 'cosmos', 'tex', f + '.webp');
+        assert.ok(fs.statSync(file).size < 60 * 1024, f + ' is too heavy for a phone');
+        assert.ok(licenses.includes('`' + f + '.webp`'), f + ' has no source');
+    });
 });

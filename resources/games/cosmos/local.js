@@ -3,7 +3,7 @@
  * dwarf galaxies as soft glows.
  */
 import * as THREE from 'three';
-import {Level, object, core, glow, radec, fromGalactocentric, scene, SUN_GALACTIC} from './level.js';
+import {Level, object, core, glow, radec, fromGalactocentric, scene, random, gauss, SUN_GALACTIC} from './level.js';
 import {makeGalaxy, particleMaterial, particles, galacticMatrix, galaxyDisc} from './galaxy.js';
 
 // When data/localgroup.json is not there: [en, ru, ky, ra°, dec°, distance Mly, type, radius ly, PA°, incl°].
@@ -36,6 +36,97 @@ const BOOST_MAX = 4;
 const DWARF_PX = 7;
 const tmpScale = new THREE.Vector3();
 const TYPE_COLOR = {spiral: '#cfd8ff', elliptical: '#ffe0b0', irregular: '#bcd6ff', dwarf: '#f5e3c0'};
+// Known turns of the smaller galaxies: position angle and inclination (van der Marel 2001, Stanimirović 2004).
+const TURNS = {'Large Magellanic Cloud': [170, 35], 'Small Magellanic Cloud': [45, 65]};
+
+/**
+ * Stars of a galaxy that is not a big spiral, in its own axes (x along the major axis, z the short axis), light-years
+ * times `scale`. Shapes: the Large Magellanic Cloud (bar, one arm, the Tarantula Nebula), the Small one (a long bar
+ * with a wing), ellipticals, dwarf spheroidals (sparse swarms), irregulars (clumps of young stars).
+ */
+export function makeDwarf(en, type, R, count, scale) {
+    let h = 7;
+    for (let i = 0; i < en.length; i++) h = (h * 31 + en.charCodeAt(i)) >>> 0;
+    const rand = random(h);
+    const set = {position: [], size: [], tint: []};
+    const push = (x, y, z, size, c) => {
+        set.position.push(x * scale, y * scale, z * scale);
+        set.size.push(size * scale);
+        set.tint.push(c[0], c[1], c[2]);
+    };
+    const old = (k) => [1.0, 0.82, 0.6].map((v) => v * k);
+    const young = (k) => [0.6, 0.72, 1.0].map((v) => v * k);
+    const pink = (k) => [1.0, 0.32, 0.5].map((v) => v * k);
+    if (en === 'Large Magellanic Cloud') {
+        for (let i = 0; i < count * 0.3; i++) push(gauss(rand) * R * 0.2, gauss(rand) * R * 0.055, gauss(rand) * R * 0.04,
+                                                 R * (0.006 + rand() * 0.008), old(0.3));
+        for (let i = 0; i < count * 0.4; i++) {
+            const r = -R * 0.3 * Math.log(1 - rand() * 0.97), a = rand() * Math.PI * 2;
+            push(r * Math.cos(a), r * Math.sin(a), gauss(rand) * R * 0.03, R * (0.006 + rand() * 0.008),
+                 rand() < 0.5 ? old(0.22) : young(0.25));
+        }
+        // The single arm that winds from the end of the bar.
+        for (let i = 0; i < count * 0.18; i++) {
+            const t = rand(), a = 0.2 + t * 3.2, r = R * (0.3 + t * 0.45);
+            push(r * Math.cos(a) + gauss(rand) * R * 0.05, r * Math.sin(a) + gauss(rand) * R * 0.05, gauss(rand) * R * 0.02,
+                 R * (0.006 + rand() * 0.01), young(0.35));
+        }
+        // 30 Doradus, the Tarantula Nebula: the brightest region of star birth of the Local Group.
+        for (let i = 0; i < count * 0.06; i++) {
+            push(R * 0.32 + gauss(rand) * R * 0.03, R * 0.12 + gauss(rand) * R * 0.03, gauss(rand) * R * 0.02,
+                 R * (0.008 + rand() * 0.012), rand() < 0.7 ? pink(0.6) : young(0.6));
+        }
+        return set;
+    }
+    if (en === 'Small Magellanic Cloud') {
+        for (let i = 0; i < count * 0.75; i++) push(gauss(rand) * R * 0.32, gauss(rand) * R * 0.13, gauss(rand) * R * 0.2,
+                                                  R * (0.007 + rand() * 0.01), rand() < 0.6 ? old(0.25) : young(0.28));
+        // The wing towards the Large Cloud.
+        for (let i = 0; i < count * 0.2; i++) {
+            const t = rand();
+            push(R * (0.25 + t * 0.55) + gauss(rand) * R * 0.07, R * 0.2 * t + gauss(rand) * R * 0.08, gauss(rand) * R * 0.06,
+                 R * (0.007 + rand() * 0.01), young(0.35));
+        }
+        for (let i = 0; i < count * 0.05; i++) push(gauss(rand) * R * 0.25, gauss(rand) * R * 0.1, gauss(rand) * R * 0.1,
+                                                  R * 0.012, pink(0.5));
+        return set;
+    }
+    if (type === 'elliptical' || type === 'dE') {
+        const compact = en === 'M32' ? 0.12 : 0.25;
+        for (let i = 0; i < count; i++) {
+            const r = R * compact * Math.pow(-Math.log(1 - rand() * 0.995), 1.6) * 0.6;
+            if (r > R * 1.2) continue;
+            const a = rand() * Math.PI * 2, b = Math.acos(2 * rand() - 1);
+            push(r * Math.sin(b) * Math.cos(a), r * Math.sin(b) * Math.sin(a) * 0.75, r * Math.cos(b) * 0.6,
+                 R * (0.008 + rand() * 0.01), old(0.28));
+        }
+        return set;
+    }
+    if (type === 'dSph') {
+        // A loose old swarm: few stars, no gas, no young blue light.
+        for (let i = 0; i < count; i++) {
+            const r = R * 0.35 / Math.sqrt(Math.pow(rand(), -2 / 3) - 1 + 1e-6);
+            if (r > R * 1.4) continue;
+            const a = rand() * Math.PI * 2, b = Math.acos(2 * rand() - 1);
+            push(r * Math.sin(b) * Math.cos(a), r * Math.sin(b) * Math.sin(a) * 0.8, r * Math.cos(b) * 0.7,
+                 R * (0.01 + rand() * 0.01), old(0.32));
+        }
+        return set;
+    }
+    // Irregular: clumps of young stars and pink nebulae scattered over an old body.
+    const clumps = [];
+    for (let k = 0; k < 7; k++) clumps.push([gauss(rand) * R * 0.35, gauss(rand) * R * 0.25, gauss(rand) * R * 0.2]);
+    for (let i = 0; i < count; i++) {
+        if (rand() < 0.45) {
+            push(gauss(rand) * R * 0.4, gauss(rand) * R * 0.28, gauss(rand) * R * 0.22, R * (0.01 + rand() * 0.01), old(0.22));
+        } else {
+            const c = clumps[Math.floor(rand() * clumps.length)];
+            push(c[0] + gauss(rand) * R * 0.08, c[1] + gauss(rand) * R * 0.08, c[2] + gauss(rand) * R * 0.06,
+                 R * (0.008 + rand() * 0.012), rand() < 0.25 ? pink(0.5) : young(0.35));
+        }
+    }
+    return set;
+}
 
 /** The plane of a galaxy seen at (ra, dec) with the position angle and inclination → scene matrix. */
 function discMatrix(ra, dec, pa, incl) {
@@ -58,6 +149,7 @@ export class LocalLevel extends Level {
         this.objects.push(object(5, {id: 'milky-way', en: 'Milky Way', ru: 'Млечный Путь', ky: 'Саманчынын жолу',
                                      kind: 'galaxy', radius: 52000 * core.LY, priority: 95, label: true,
                                      info: {type: 'spiral', d: 0, radiusLy: 52000}, view: 21.75,
+                                     core: 4 * core.horizon(4.297e6),
                                      pos: (out) => out.set(0, 0, 0)}));
         this.sun = fromGalactocentric(SUN_GALACTIC[0], SUN_GALACTIC[1], SUN_GALACTIC[2], 1e6);
         // The point the camera turns around when the level opens: between the Milky Way and Andromeda, so both
@@ -83,7 +175,8 @@ export class LocalLevel extends Level {
         this.mw.add(this.mwDisc.mesh, particles(mw.stars, this.mwMat), particles(mw.dust, this.mwDustMat));
         this.root.add(this.mw);
         // The big spirals keep a size on the screen at which a spiral can still be seen.
-        this.big = [{group: this.mw, turn: galacticMatrix(), pos: new THREE.Vector3(), r: 0.05}];
+        this.big = [{group: this.mw, turn: galacticMatrix(), pos: new THREE.Vector3(), r: 0.05,
+                     mats: [this.mwMat, this.mwDustMat]}];
 
         let list = await e.data('localgroup.json');
         const fromFile = Array.isArray(list) && list.length > 0;
@@ -108,19 +201,44 @@ export class LocalLevel extends Level {
                 group.matrixAutoUpdate = false;
                 const turn = discMatrix(ra, dec, disc[0], disc[1]);
                 group.matrix.copy(turn).setPosition(pos);
-                this.big.push({group: group, turn: turn, pos: pos, r: radiusLy / 1e6 * 0.6});
+                const m1 = particleMaterial(this.fade, {maxSize: 26}), m2 = particleMaterial(this.fade, {dark: true, maxSize: 26});
+                this.big.push({group: group, turn: turn, pos: pos, r: radiusLy / 1e6 * 0.6, mats: [m1, m2]});
                 if (disc[2] === 'andromeda') this.middle.copy(pos).multiplyScalar(0.5);
                 const fade = this.fade;
-                const m1 = particleMaterial(fade, {maxSize: 26}), m2 = particleMaterial(fade, {dark: true, maxSize: 26});
                 this.mats.push(m1, m2);
-                const smooth = galaxyDisc(disc[2], fade, 0.001);
+                // The smooth light of the disc has its own fade: from inside the disc it would be a fog.
+                const discFade = {value: 1};
+                const smooth = galaxyDisc(disc[2], discFade, 0.001);
                 this.discs.push(smooth);
+                this.big[this.big.length - 1].disc = {fade: discFade, size: 0.001 * (disc[2] === 'andromeda' ? 1.35 : 0.35),
+                                                      inv: turn.clone().invert()};
                 group.add(smooth.mesh, particles(gal.stars, m1), particles(gal.dust, m2));
+                this.root.add(group);
+            }
+            if (!disc) {
+                // Its own shape of stars, seen from up close; from afar it stays a soft patch.
+                const share = /Magell/.test(g.en) ? 0.45 : g.type === 'dSph' ? 0.025 : 0.06;
+                const stars = makeDwarf(g.en, g.type, radiusLy, Math.max(250, Math.floor(tier.local * share)), 1e-6);
+                const group = new THREE.Group();
+                group.matrixAutoUpdate = false;
+                const t = TURNS[g.en];
+                if (t && ra !== undefined) group.matrix.copy(discMatrix(ra, dec, t[0], t[1]));
+                else {
+                    const r = random(radiusLy * 13 + g.en.length);
+                    group.matrix.makeRotationFromEuler(new THREE.Euler(r() * 6.3, r() * 6.3, r() * 6.3));
+                }
+                group.matrix.setPosition(pos);
+                if (!this.dwarfMat) {
+                    this.dwarfMat = particleMaterial(this.fade, {maxSize: 26});
+                    this.mats.push(this.dwarfMat);
+                }
+                group.add(particles(stars, this.dwarfMat));
                 this.root.add(group);
             }
             const halo = glow(this.fade, TYPE_COLOR[g.type] || '#e8e0ff', disc ? 0.08 : 0.2, disc ? 3.0 : 2.2);
             halo.position.copy(pos);
             halo.userData.r = radiusLy / 1e6 * (disc ? 1.3 : 1.6);
+            halo.userData.R = radiusLy / 1e6;
             halo.userData.dwarf = !disc;
             this.root.add(halo);
             this.glows.push(halo);
@@ -129,7 +247,9 @@ export class LocalLevel extends Level {
                 id: 'lg:' + g.en, en: g.en, ru: g.ru || g.en, ky: g.ky || g.ru || g.en, kind: 'galaxy',
                 radius: radiusLy * core.LY, priority: disc ? 85 : Math.max(10, 40 - d / 1e5),
                 label: !!disc || d < 1.2e6 || /Magell|NGC 6822|IC 10|M32|M110/.test(g.en),
-                info: {type: g.type, d: d, radiusLy: radiusLy}, pos: (out) => out.copy(pos)
+                info: {type: g.type, d: d, radiusLy: radiusLy}, pos: (out) => out.copy(pos),
+                // The camera stops outside the black hole in the middle of Andromeda (1.4e8 suns).
+                core: g.en === 'Andromeda Galaxy' ? 4 * core.horizon(1.4e8) : 0
             }));
         });
         this.engine.rebuildIndex();
@@ -145,6 +265,15 @@ export class LocalLevel extends Level {
         this.big.forEach((b) => {
             const d = Math.max(frame.cam.distanceTo(b.pos), 1e-9);
             const k = Math.min(BOOST_MAX, Math.max(1, SPIRAL_PX / (b.r / d * f)));
+            // Inside a big spiral its particles stay specks of light, not a fog over the screen.
+            const near = core.smooth(b.r * 0.05, b.r * 1.2, d);
+            b.mats.forEach((m, i) => { m.uniforms.maxSize.value = (i ? 4 : 3) + (i ? 26 : 23) * near; });
+            if (b.disc) {
+                const local = tmpScale.copy(frame.cam).sub(b.pos).applyMatrix4(b.disc.inv).divideScalar(k);
+                const s = b.disc.size;
+                b.disc.fade.value = frame.w * core.smooth(0.8 * s, 6 * s, Math.abs(local.z) +
+                    Math.max(0, local.length() - 70 * s));
+            }
             b.group.matrix.copy(b.turn).scale(tmpScale.setScalar(k)).setPosition(b.pos);
             b.group.matrixWorldNeedsUpdate = true;
         });
@@ -152,6 +281,8 @@ export class LocalLevel extends Level {
             const d = frame.cam.distanceTo(g.position);
             // A dwarf galaxy stays a soft patch of a few pixels, not a point lost among the stars.
             g.scale.setScalar(Math.max(g.userData.r, d * (g.userData.dwarf ? DWARF_PX : 4) / f));
+            // Up close a dwarf's own stars show its shape; the patch of light gives way to them.
+            if (g.userData.dwarf) g.material.uniforms.intensity.value = 0.2 * core.smooth(g.userData.R * 4, g.userData.R * 30, d);
         });
         return false;
     }

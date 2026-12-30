@@ -181,6 +181,7 @@
                 <li>{{ _('Экзопланеты') }}: NASA Exoplanet Archive</li>
                 <li>{{ _('Галактики Местной группы') }}: A. McConnachie (2012)</li>
                 <li>{{ _('Карты планет и неба') }}: NASA, ESA, Solar System Scope (CC BY)</li>
+                <li>{{ _('Снимки галактик') }}: NASA, ESA, Hubble Heritage (STScI/AURA)</li>
                 <li>{{ _('3D-графика') }}: three.js (MIT)</li>
             </ul>
             <p class="cz-card-note">{{ _('Уровни 4–6 — модель на реальных параметрах.') }}</p>
@@ -243,7 +244,7 @@
     {% endfor %}
     <script src="{{ static('games/cosmos/world.js') }}?v={{ STATIC_VERSION }}"></script>
 {% endif %}
-{% set modules = ('engine', 'level', 'shaders', 'earth', 'solar', 'stars', 'galaxy', 'local', 'web', 'theatre', 'scenarios',
+{% set modules = ('engine', 'level', 'shaders', 'earth', 'solar', 'stars', 'galaxy', 'local', 'web', 'near', 'theatre', 'scenarios',
                   'events', 'sims/galaxies', 'sims/blackhole', 'sims/tde', 'sims/merger', 'sims/supernova',
                   'sims/sunfuture', 'sims/birth', 'sims/moon', 'sims/impact', 'sims/bigbang') %}
 <script type="importmap">

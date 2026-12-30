@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import {Level, object, core, glow, random, gauss, fromGalactocentric, SUN_GALACTIC} from './level.js';
 import {PARTICLES, DISC} from './shaders.js';
+import {deepSize} from './near.js';
 
 const tmpCam = new THREE.Vector3();
 const ARM_K = Math.log(1.5) / (Math.PI / 2);   // four arms 1.5 times apart: pitch ≈ 14.5°
@@ -176,7 +177,8 @@ export class GalaxyLevel extends Level {
         this.root.add(this.group);
         const sun = fromGalactocentric(SUN_GALACTIC[0], SUN_GALACTIC[1], SUN_GALACTIC[2], 1000);
         this.objects.push(object(4, {id: 'sgr-a', en: 'Sagittarius A*', ru: 'Стрелец A*', ky: 'Жаа A*',
-                                     kind: 'blackhole', radius: 0, priority: 80, label: true, view: 20.55,
+                                     kind: 'blackhole', radius: 4 * core.horizon(4.297e6), priority: 80, label: true,
+                                     view: 20.55,
                                      alias: ['Центр Галактики', 'Galactic Center', 'Галактиканын борбору'],
                                      info: {d: 26000, mass: 4.3e6 * 1.989e30},
                                      pos: (out) => out.set(0, 0, 0)}));
@@ -209,19 +211,27 @@ export class GalaxyLevel extends Level {
         }
         this.marks = [];
         list.forEach((c) => {
-            if (c.x === undefined) return;
+            // Sgr A* is the centre of this level already.
+            if (c.x === undefined || c.en === 'Sagittarius A*') return;
             const pos = fromGalactocentric(c.x, c.y, c.z, 1000);
             const kind = c.kind || c.type || 'nebula';
             const g = glow(this.fade, KIND_COLOR[kind] || '#ffffff', kind === 'globular' ? 0.45 : 1.0, 2.4);
             g.position.copy(pos);
             this.root.add(g);
-            this.marks.push({glow: g, pos: pos});
-            this.objects.push(object(4, {
-                id: 'gal:' + c.en, en: c.en, ru: c.ru || c.en, ky: c.ky || c.ru || c.en, kind: kind, radius: 0,
+            const size = deepSize(c.en);
+            const hole = c.en === 'Cygnus X-1';
+            const rec = object(4, {
+                id: 'gal:' + c.en, en: c.en, ru: c.ru || c.en, ky: c.ky || c.ru || c.en, kind: kind,
+                radius: hole ? 4 * core.horizon(21.2) : 0,
                 priority: kind === 'globular' ? 15 : 30, label: kind !== 'globular' || /Omega|47 Tuc|M13/.test(c.en),
-                info: {d: c.d, type: c.type}, view: Math.log10((c.d > 30000 ? 400 : 120) * core.LY),
+                info: hole ? {d: c.d, type: c.type, mass: 21.2 * 1.989e30} : {d: c.d, type: c.type},
+                // The whole nebula or cluster in the picture, or Cygnus X-1 with its star.
+                view: hole ? 10.8 : size ? Math.log10(size * core.LY * 1.8)
+                    : Math.log10((c.d > 30000 ? 400 : 120) * core.LY),
                 pos: (out) => out.copy(pos)
-            }));
+            });
+            this.objects.push(rec);
+            this.marks.push({glow: g, pos: pos, object: rec, size: (size || 10) / 1000, base: kind === 'globular' ? 0.45 : 1.0});
         });
         this.engine.rebuildIndex();
     }
@@ -274,7 +284,21 @@ export class GalaxyLevel extends Level {
         this.sunMark.position.copy(this.sunPos);
         this.sunMark.scale.setScalar(frame.cam.distanceTo(this.sunPos) * 0.01);
         this.sunMark.material.uniforms.fade.value = frame.w * (1 - e.weights[3]) * core.smooth(19.2, 19.9, frame.logD);
-        (this.marks || []).forEach((m) => m.glow.scale.setScalar(Math.max(0.05, frame.cam.distanceTo(m.pos) * 0.006)));
+        (this.marks || []).forEach((m) => {
+            const d = frame.cam.distanceTo(m.pos);
+            m.glow.scale.setScalar(Math.max(m.size * 0.6, d * 0.006));
+            // Close to a nebula its soft mark gives way: from inside it would be a grey veil over the sky.
+            m.glow.material.uniforms.intensity.value = m.base * core.smooth(m.size * 1.5, m.size * 8, d);
+            // The close view draws the object itself.
+            m.glow.visible = e.vicinity.fadeOf(m.object) < 0.98;
+        });
+        // The glow of the bulge is light from far stars: from inside the middle it would cover the whole sky.
+        const inside = frame.cam.length();
+        this.centre.material.uniforms.intensity.value = 0.35 * core.smooth(0.3, 4, inside);
+        // Inside the bulge its particles stay specks of light, not blots across the screen.
+        const near = core.smooth(0.5, 15, inside);
+        this.starMat.uniforms.maxSize.value = 3 + 31 * near;
+        this.dustMat.uniforms.maxSize.value = 4 + 36 * near;
         return false;
     }
 }

@@ -388,6 +388,8 @@ uniform float pixel;
 uniform float limit;
 uniform float gain;
 uniform float fade;
+uniform vec4 hide;
+uniform float hideK;
 varying vec3 vColor;
 varying float vSpike;
 #include <common>
@@ -395,6 +397,9 @@ ${MATH}
 #include <logdepthbuf_pars_vertex>
 void main() {
     vec3 p = position + velocity * years;
+    // The stars a close view draws itself (a system of stars seen from inside it) leave the catalogue's points.
+    float shown = 1.0 - hideK * (1.0 - smoothstep(hide.w * 0.8, hide.w, length(p - hide.xyz)));
+    if (shown < 0.002) { gl_PointSize = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     float pc = max(length(mv.xyz) / 3.26156, 1e-6);
     float m = absmag + 5.0 * log(pc / 10.0) / 2.302585;
@@ -402,7 +407,7 @@ void main() {
     if (flux < 0.03) { gl_PointSize = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
     float size = clamp(2.4 * pow(flux, 0.3), 2.0, 26.0);
     float bright = clamp(flux * 0.35, 0.0, 1.0) * smoothstep(0.03, 0.4, flux);
-    vColor = tint * (bright + 0.4 * max(0.0, log(max(flux, 1.0)))) * gain * fade;
+    vColor = tint * (bright + 0.4 * max(0.0, log(max(flux, 1.0)))) * gain * fade * shown;
     vSpike = smoothstep(30.0, 300.0, flux);
     gl_PointSize = size * pixel * (1.0 + vSpike * 2.5);
     gl_Position = projectionMatrix * mv;

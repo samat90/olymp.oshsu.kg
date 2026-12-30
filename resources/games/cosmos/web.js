@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {Level, object, core, glow, radec, scene, random, gauss, fromGalactocentric, SUN_GALACTIC} from './level.js';
 import {particleMaterial, particles} from './galaxy.js';
 import {CMB} from './shaders.js';
+import {FAMOUS} from './near.js';
 
 const EDGE = 46500;
 
@@ -51,6 +52,7 @@ export class WebLevel extends Level {
         const list = await e.data('superclusters.json');
         this.web();
         this.labels(Array.isArray(list) && list.length ? list : null);
+        this.galaxies();
         this.edge(e);
         this.engine.rebuildIndex();
     }
@@ -120,7 +122,9 @@ export class WebLevel extends Level {
             const redden = r / EDGE;
             push(p, 60 + rand() * 90, [0.8 + 0.2 * redden, 0.7, 1.0 - 0.5 * redden].map((v) => v * 0.16));
         }
-        const mat = particleMaterial(this.fade, {maxSize: 22});
+        // Its own fade: from inside a galaxy of the close view its stars, not the far web, fill the sky.
+        this.webFade = this.webFade || {value: 0};
+        const mat = particleMaterial(this.webFade, {maxSize: 22});
         this.mats.push(mat);
         this.webPoints = particles(set, mat);
         this.root.add(this.webPoints);
@@ -155,6 +159,30 @@ export class WebLevel extends Level {
         });
     }
 
+    /** Famous far galaxies: a soft mark from afar, their real shape when the camera comes (near.js). */
+    galaxies() {
+        this.galaxyMarks = [];
+        FAMOUS.forEach((g) => {
+            const [en, ru, ky, ra, dec, mly, kind, diameter, pa, incl, hole] = g;
+            const pos = scene(radec(ra, dec, mly)).add(this.sun);
+            const type = kind === 'elliptical' || kind === 'cena' ? 'elliptical' : 'spiral';
+            const rec = object(6, {
+                id: 'web:' + en, en: en, ru: ru, ky: ky, kind: 'galaxy', radius: diameter * 500 * core.LY,
+                priority: 50, label: true, labelFrom: 4e24,
+                info: {type: type, d: mly * 1e6, radiusLy: diameter * 500},
+                galaxy: {ra: ra, dec: dec, diameter: diameter, pa: pa, incl: incl, kind: kind, hole: hole},
+                core: hole ? 4 * core.horizon(hole === 'm87' ? 6.5e9 : 5.5e7) : diameter * 500 * core.LY * 0.004,
+                pos: (out) => out.copy(pos), face: (out) => out.copy(this.sun).sub(pos).normalize()
+            });
+            this.objects.push(rec);
+            const mark = glow(this.fade, type === 'elliptical' ? '#ffe0b8' : '#d6dcff', 0.6, 2.6);
+            mark.position.copy(pos);
+            mark.userData.r = diameter / 1000 * 0.5;
+            this.root.add(mark);
+            this.galaxyMarks.push({mark: mark, object: rec});
+        });
+    }
+
     edge(e) {
         this.cmbFade = {value: 0};
         const tex = e.texture('cmb', '#000000');
@@ -177,10 +205,18 @@ export class WebLevel extends Level {
     update(frame) {
         const e = this.engine;
         this.mats.forEach((m) => { m.uniforms.pixel.value = e.renderer.getPixelRatio(); });
+        if (this.webFade) this.webFade.value = this.fade.value * (1 - 0.85 * (e.vicinity.veil || 0));
         this.cmbFade.value = frame.w * core.smooth(26.5, 26.75, frame.logD);
         this.cmbUniforms.hasMap.value = this.cmbUniforms.map.value.userData.loaded ? 1 : 0;
         (this.marks || []).forEach((g) => {
-            g.scale.setScalar(Math.max(g.userData.r, frame.cam.distanceTo(g.position) * 0.006));
+            const d = frame.cam.distanceTo(g.position);
+            g.scale.setScalar(Math.max(g.userData.r, d * 0.006));
+            // Inside a cluster its glow would cover the whole sky: it shows only from outside.
+            g.material.uniforms.intensity.value = 0.7 * core.smooth(g.userData.r * 0.6, g.userData.r * 2.5, d);
+        });
+        (this.galaxyMarks || []).forEach((m) => {
+            m.mark.scale.setScalar(Math.max(m.mark.userData.r * 2, frame.cam.distanceTo(m.mark.position) * 0.005));
+            m.mark.visible = e.vicinity.fadeOf(m.object) < 0.98;
         });
         return false;
     }
