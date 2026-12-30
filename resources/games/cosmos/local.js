@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import {Level, object, core, glow, radec, fromGalactocentric, scene, random, gauss, SUN_GALACTIC} from './level.js';
 import {makeGalaxy, particleMaterial, particles, galacticMatrix, galaxyDisc} from './galaxy.js';
+import {makePhoto, photoShare, ANDROMEDA_PHOTO} from './near.js';
 
 // When data/localgroup.json is not there: [en, ru, ky, ra°, dec°, distance Mly, type, radius ly, PA°, incl°].
 const KNOWN = [
@@ -35,6 +36,7 @@ const SPIRAL_PX = 34;
 const BOOST_MAX = 4;
 const DWARF_PX = 7;
 const tmpScale = new THREE.Vector3();
+const tmpRel = new THREE.Vector3();
 const TYPE_COLOR = {spiral: '#cfd8ff', elliptical: '#ffe0b0', irregular: '#bcd6ff', dwarf: '#f5e3c0'};
 // Known turns of the smaller galaxies: position angle and inclination (van der Marel 2001, Stanimirović 2004).
 const TURNS = {'Large Magellanic Cloud': [170, 35], 'Small Magellanic Cloud': [45, 65]};
@@ -201,8 +203,16 @@ export class LocalLevel extends Level {
                 group.matrixAutoUpdate = false;
                 const turn = discMatrix(ra, dec, disc[0], disc[1]);
                 group.matrix.copy(turn).setPosition(pos);
-                const m1 = particleMaterial(this.fade, {maxSize: 26}), m2 = particleMaterial(this.fade, {dark: true, maxSize: 26});
-                this.big.push({group: group, turn: turn, pos: pos, r: radiusLy / 1e6 * 0.6, mats: [m1, m2]});
+                // Its own fade: the model gives way to the photograph where there is one.
+                const inner = {value: 1};
+                const m1 = particleMaterial(inner, {maxSize: 26}), m2 = particleMaterial(inner, {dark: true, maxSize: 26});
+                this.big.push({group: group, turn: turn, pos: pos, r: radiusLy / 1e6 * 0.6, mats: [m1, m2], inner: inner,
+                               R: radiusLy / 1e6});
+                if (g.en === 'Andromeda Galaxy') {
+                    const photo = makePhoto(e, ANDROMEDA_PHOTO[0], ra, dec, disc[0]);
+                    this.root.add(photo.mesh);
+                    this.big[this.big.length - 1].photo = photo;
+                }
                 if (disc[2] === 'andromeda') this.middle.copy(pos).multiplyScalar(0.5);
                 const fade = this.fade;
                 this.mats.push(m1, m2);
@@ -242,6 +252,7 @@ export class LocalLevel extends Level {
             halo.userData.dwarf = !disc;
             this.root.add(halo);
             this.glows.push(halo);
+            if (disc && ra !== undefined) this.big[this.big.length - 1].halo = halo;
             const d = pos.distanceTo(this.sun) * 1e6;
             this.objects.push(object(5, {
                 id: 'lg:' + g.en, en: g.en, ru: g.ru || g.en, ky: g.ky || g.ru || g.en, kind: 'galaxy',
@@ -249,7 +260,9 @@ export class LocalLevel extends Level {
                 label: !!disc || d < 1.2e6 || /Magell|NGC 6822|IC 10|M32|M110/.test(g.en),
                 info: {type: g.type, d: d, radiusLy: radiusLy}, pos: (out) => out.copy(pos),
                 // The camera stops outside the black hole in the middle of Andromeda (1.4e8 suns).
-                core: g.en === 'Andromeda Galaxy' ? 4 * core.horizon(1.4e8) : 0
+                core: g.en === 'Andromeda Galaxy' ? 4 * core.horizon(1.4e8) : 0,
+                // Flown to from about the side of the Earth, where its photograph is seen.
+                face: g.en === 'Andromeda Galaxy' ? (out) => out.copy(this.sun).sub(pos).normalize() : undefined
             }));
         });
         this.engine.rebuildIndex();
@@ -268,11 +281,21 @@ export class LocalLevel extends Level {
             // Inside a big spiral its particles stay specks of light, not a fog over the screen.
             const near = core.smooth(b.r * 0.05, b.r * 1.2, d);
             b.mats.forEach((m, i) => { m.uniforms.maxSize.value = (i ? 4 : 3) + (i ? 26 : 23) * near; });
+            // The photograph from afar and from near the line of sight of the Earth; the model elsewhere.
+            let shown = 0;
+            if (b.photo && b.photo.tex.userData.loaded) {
+                shown = photoShare(tmpRel.copy(frame.cam).sub(b.pos), b.photo.toEarth, b.R * k);
+                b.photo.place(b.pos, b.R * 2 * k, ANDROMEDA_PHOTO[1], ANDROMEDA_PHOTO[2]);
+            }
+            if (b.photo) b.photo.uniforms.intensity.value = this.fade.value * shown;
+            if (b.inner) b.inner.value = this.fade.value * (1 - shown);
+            // The soft light round a big spiral is seen from outside it: from within, it would be a haze over the sky.
+            if (b.halo) b.halo.material.uniforms.intensity.value = 0.08 * core.smooth(b.R, b.R * 4, d) * (1 - shown);
             if (b.disc) {
                 const local = tmpScale.copy(frame.cam).sub(b.pos).applyMatrix4(b.disc.inv).divideScalar(k);
                 const s = b.disc.size;
                 b.disc.fade.value = frame.w * core.smooth(0.8 * s, 6 * s, Math.abs(local.z) +
-                    Math.max(0, local.length() - 70 * s));
+                    Math.max(0, local.length() - 70 * s)) * (1 - shown);
             }
             b.group.matrix.copy(b.turn).scale(tmpScale.setScalar(k)).setPosition(b.pos);
             b.group.matrixWorldNeedsUpdate = true;

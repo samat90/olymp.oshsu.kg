@@ -215,6 +215,11 @@ export class StarsLevel extends Level {
                     pos: () => null
                 });
                 this.objects.push(second);
+            } else {
+                // A faint companion (Sirius B, Procyon B) is named, among the first, when the camera comes to the pair.
+                if (!second.label) second.labelFrom = 2e14;
+                second.label = true;
+                second.priority = Math.max(second.priority || 0, first.priority - 5);
             }
             const base = first.pos;
             const cache = {t: NaN, v: new THREE.Vector3()};

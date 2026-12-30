@@ -144,7 +144,10 @@ function startEngine() {
     e.on('rate', () => clockSoon());
     e.on('level', showLevel);
     e.on('frame', () => ruler());
-    e.on('index', () => { searchItems = null; });
+    e.on('index', () => {
+        searchItems = null;
+        if (searchAgain) searchAgain();
+    });
     e.on('benchmark', (tier) => markTier(tier));
     e.data('texts.json').then((t) => { texts = t || {}; });
     return e;
@@ -183,6 +186,7 @@ function showLevel(n) {
 }
 
 let searchItems = null;
+let searchAgain = null;
 
 function buildSearch() {
     const input = $('cz-search'), list = $('cz-results');
@@ -214,13 +218,19 @@ function buildSearch() {
         if (!found.length && input.value.trim()) el('div', 'cz-empty', list, s.ui.nothing);
         list.hidden = !input.value.trim();
     };
-    input.addEventListener('input', () => {
+    const run = () => {
         if (!engine || !engine.index) return;
         if (!searchItems) searchItems = engine.index.filter((o) => !o.nosearch);
         found = core.search(searchItems, input.value, 8);
         at = found.length ? 0 : -1;
         paint();
+    };
+    input.addEventListener('input', run);
+    // The whole catalogue, not only the levels already shown: the rest load when the search is opened.
+    input.addEventListener('focus', () => {
+        if (engine) for (let i = 1; i <= 6; i++) engine.levels[i].load();
     });
+    searchAgain = () => { if (input.value.trim() && !list.hidden) run(); };
     input.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown' && found.length) { at = (at + 1) % found.length; paint(); e.preventDefault(); }
         else if (e.key === 'ArrowUp' && found.length) { at = (at - 1 + found.length) % found.length; paint(); e.preventDefault(); }
@@ -1248,11 +1258,10 @@ function main() {
         buildScenarios();
         buildCard();
         startView();
-        engine.levels[1].load();
-        engine.levels[2].load();
-        engine.levels[3].load();
+        const first3 = [1, 2, 3].map((i) => engine.levels[i].load());
         engine.wake();
-        setTimeout(() => engine.benchmark(), 2500);
+        // The measure of the device waits for the loading, so its answer is the same every time.
+        Promise.all(first3).then(() => setTimeout(() => engine.benchmark(), 1500));
         let first = true;
         engine.on('frame', () => {
             if (first) {

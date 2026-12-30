@@ -46,12 +46,13 @@
 | `gal_m82.webp` | M82, Hubble ACS 2006 — https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2006/04/STScI-01EVT7HE06JYZXT30NQ0GVQ6DR.tif/jcr:content/renditions/1280x997.jpg | NASA, ESA, and The Hubble Heritage Team (STScI/AURA) | общественное достояние (снимки NASA/STScI) | фон вычтен, звёзды переднего плана на тёмном небе убраны, повёрнуто под ориентацию модели, края растушёваны, ≤1024 px |
 | `gal_n1300.webp` | NGC 1300, Hubble ACS 2005 — https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2005/01/STScI-01EVT8DP1YM9FYPF0Y33VY7ANB.tif/jcr:content/renditions/6637x3787.jpg | NASA, ESA, and The Hubble Heritage Team (STScI/AURA); P. Knezek (WIYN) | общественное достояние (снимки NASA/STScI) | фон вычтен, звёзды переднего плана на тёмном небе убраны, повёрнуто под ориентацию модели, края растушёваны, ≤1024 px |
 | `gal_m87.webp` | M87, Hubble ACS 2008 — https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2008/08/STScI-01EVVDKPA656K1T9ADYWHHFHQQ.tif/jcr:content/renditions/1280x1267.jpg | NASA, ESA, and the Hubble Heritage Team (STScI/AURA); P. Cote, E. Baltz | общественное достояние (снимки NASA/STScI) | фон вычтен, звёзды переднего плана на тёмном небе убраны, повёрнуто под ориентацию модели, края растушёваны, ≤1024 px |
+| `gal_m31.webp` | Андромеда (M31), ультрафиолетовая мозаика Swift UVOT 2008 — https://science.nasa.gov/wp-content/uploads/2023/06/m31-uv-jpg.webp (страница NASA SVS 10485) | NASA/Swift/Stefan Immler (GSFC) and Erin Grand (UMCP) | общественное достояние (снимки NASA) | фон вычтен, звёзды переднего плана на тёмном небе убраны, края растушёваны, 1024 px |
 | `venus.webp`, `uranus.webp`, `cmb.webp` | собственная работа (`textures.py`) | авторы игры | как код репозитория | процедурные карты, см. ниже |
 
 Атрибуция для показа в игре: «Звёзды: HYG Database (D. Nash), CC BY-SA 4.0. Млечный Путь: Kevinmloch, Gaia
 EDR3 (ESA/Gaia/DPAC), CC BY-SA 4.0. Карты Солнца, Меркурия, Сатурна и Нептуна: Solar System Scope, CC BY 4.0.
 Остальные карты и орбиты: NASA/JPL, NASA/JHUAPL/SwRI, USGS. Снимки галактик: NASA, ESA, Hubble Heritage
-(STScI/AURA)».
+(STScI/AURA), NASA/Swift».
 
 ## Что смоделировано
 

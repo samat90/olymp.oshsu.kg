@@ -164,6 +164,9 @@ const PHOTOS = {
     'Cigar Galaxy': ['gal_m82', 1.271, 0.965], 'NGC 1300': ['gal_n1300', 1.039, 0.614]
 };
 
+/** Andromeda from afar (Swift's ultraviolet mosaic, NASA, public domain): texture, width and height in diameters. */
+export const ANDROMEDA_PHOTO = ['gal_m31', 1.108, 0.485];
+
 // ---------------------------------------------------------------- shaders
 
 const STAR_SURFACE = {
@@ -425,6 +428,13 @@ void main() {
 
 // ---------------------------------------------------------------- helpers
 
+/** The year at a share u (0…1) of an orbit taken evenly in the eccentric anomaly: as many points near the
+ * periastron, where the star turns fast, as far from it, so the drawn ellipse stays smooth. */
+function yearOnOrbit(o, u) {
+    const E = u * 2 * Math.PI;
+    return o.T + o.P * (E - o.e * Math.sin(E)) / (2 * Math.PI);
+}
+
 function focal(e) { return e.height / 2 / Math.tan(e.camera.fov * Math.PI / 360); }
 
 function eqScene(v) { return new THREE.Vector3(v[0], v[2], -v[1]); }
@@ -574,6 +584,20 @@ class StarKit extends Kit {
             return {en: m.en, rec: m, obj: obj, star: star, r: r, sphere: sphere, corona: corona, flare: flare,
                     uniforms: uniforms, pos: new THREE.Vector3(), color: color};
         });
+        // Each member's point is as bright as it is beside the brightest one (Sirius B is ten thousand times fainter).
+        const brightest = Math.min(...this.members.map((m) => m.star.absmag));
+        this.members.forEach((m) => { m.share = Math.max(0.08, Math.pow(10, -0.1 * (m.star.absmag - brightest))); });
+        if (this.sys) {
+            // The orbit of the companion round the first star, over one period.
+            const o = this.sys.orbit, second = this.sys.members[1].en, pts = [];
+            for (let i = 0; i <= 256; i++) {
+                const v = memberOffsets(this.sys, yearOnOrbit(o, i / 256))[second];
+                pts.push(eqScene(v));
+            }
+            this.orbitLine = line(pts, this.fade, '#7f9fcf', 0.35, false);
+            this.orbitLine.frustumCulled = false;
+            this.root.add(this.orbitLine);
+        }
         this.planets = [];
         this.loadPlanets();
     }
@@ -649,6 +673,12 @@ class StarKit extends Kit {
         const origin = off[this.o.en] || [0, 0, 0];
         const f = focal(e);
         this.labels = [];
+        if (this.orbitLine) {
+            this.orbitLine.position.copy(eqScene([-origin[0], -origin[1], -origin[2]]));
+            // The line shows while the pair is apart on the screen, not when the camera is at one star.
+            const span = systemSize(this.sys) / Math.max(st.cam.length(), 1e-9) * f;
+            this.orbitLine.visible = span > 40 && span < e.height * 30;
+        }
         this.members.forEach((m) => {
             const o = off[m.en] || [0, 0, 0];
             m.pos.copy(eqScene([o[0] - origin[0], o[1] - origin[1], o[2] - origin[2]]));
@@ -661,9 +691,10 @@ class StarKit extends Kit {
             // As a point: the size and brightness the catalogue star had at this distance.
             const pc = d * AU / PC;
             const flux = Math.min(Math.pow(10, -0.4 * (m.star.absmag + 5 * Math.log10(pc / 10) - 5)), 1e9);
-            const sizePx = Math.min(26, Math.max(3, 2.4 * Math.pow(flux, 0.3))) * (1 + 2.5 * core.smooth(30, 300, flux));
-            m.flare.scale.setScalar(Math.max(m.r * 1.9, sizePx * 0.65 * d / f));
-            m.flare.material.uniforms.intensity.value = 0.25 + 1.5 * (1 - core.smooth(3, 40, rpx));
+            const sizePx = Math.min(26, Math.max(3, 2.4 * Math.pow(flux, 0.3))) * (1 + 2.5 * core.smooth(30, 300, flux)) *
+                m.share;
+            m.flare.scale.setScalar(Math.max(m.r * 1.9, Math.max(3, sizePx) * 0.65 * d / f));
+            m.flare.material.uniforms.intensity.value = (0.25 + 1.5 * (1 - core.smooth(3, 40, rpx))) * Math.sqrt(m.share);
             m.corona.scale.setScalar(m.r * 2.8);
             m.corona.material.uniforms.intensity.value = 0.35 * core.smooth(1.5, 8, rpx);
             if (m.sphere.visible !== false && rpx > 1) this.blockers.push({pos: m.pos, r: m.r});
@@ -759,6 +790,8 @@ class Hole {
         this.u.discTime.value = this.tau;
         const shadowPx = 5.2 / d * f;
         this.boxOn = shadowPx > 0.7 && this.kit.fade.value > 0.002;
+        // The traced box fills much of the screen: half resolution keeps the frames smooth.
+        this.half = shadowPx > this.e.height * 0.12;
         if (this.boxOn) this.kit.animate = true;
         // From afar: a faint warm glow where the disc is.
         const size = Math.max(this.spec.discOut * this.k, 4 * cam.length() / f);
@@ -770,11 +803,63 @@ class Hole {
     draw(renderer, camera) {
         if (!this.boxOn) return;
         renderer.clearDepth();
+        if (!this.half) {
+            renderer.render(this.scene, camera);
+            return;
+        }
+        // Close to the hole the bending of light is traced for every pixel of the screen: at half the resolution,
+        // then spread over the screen (four times fewer rays).
+        const prev = renderer.getRenderTarget();
+        const size = prev ? HALF_SIZE.set(prev.width, prev.height) : renderer.getDrawingBufferSize(HALF_SIZE);
+        const w = Math.max(1, Math.round(size.x / 2)), h = Math.max(1, Math.round(size.y / 2));
+        if (!this.rt || this.rt.width !== w || this.rt.height !== h) {
+            if (this.rt) this.rt.dispose();
+            this.rt = new THREE.WebGLRenderTarget(w, h, {type: THREE.HalfFloatType, depthBuffer: false});
+        }
+        const clear = renderer.getClearColor(HALF_COLOR), alpha = renderer.getClearAlpha();
+        renderer.setRenderTarget(this.rt);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear(true, false, false);
         renderer.render(this.scene, camera);
+        renderer.setRenderTarget(prev);
+        renderer.setClearColor(clear, alpha);
+        HALF_QUAD.material.uniforms.map.value = this.rt.texture;
+        renderer.render(HALF_SCENE, HALF_CAMERA);
     }
 
-    dispose() { disposeTree(this.scene); }
+    dispose() {
+        disposeTree(this.scene);
+        if (this.rt) this.rt.dispose();
+    }
 }
+
+// The picture of a hole traced at half the resolution, laid over the screen (premultiplied alpha).
+const HALF_SIZE = new THREE.Vector2();
+const HALF_COLOR = new THREE.Color();
+const HALF_CAMERA = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const HALF_QUAD = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    vertexShader: /* glsl */`
+varying vec2 vUv;
+void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`,
+    fragmentShader: /* glsl */`
+varying vec2 vUv;
+uniform sampler2D map;
+void main() {
+    gl_FragColor = texture2D(map, vUv);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+}
+`,
+    uniforms: {map: {value: null}}, depthTest: false, depthWrite: false, transparent: true, premultipliedAlpha: true,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor
+}));
+HALF_QUAD.frustumCulled = false;
+const HALF_SCENE = new THREE.Scene();
+HALF_SCENE.add(HALF_QUAD);
 
 /** Sgr A* and the middle of the Milky Way; the nucleus of Andromeda. Units: light-years. */
 class NucleusKit extends Kit {
@@ -826,6 +911,35 @@ class NucleusKit extends Kit {
         this.clusterGlow.scale.setScalar(12);
         this.root.add(this.clusterGlow);
         if (key === 'sgr') this.buildCentre(rand);
+        if (key === 'm31') this.buildDisc(rand, tier);
+    }
+
+    /** The stars of Andromeda's disc and bulge one by one (scale length 18 000 light-years, out to 100 000): from
+     * inside the galaxy its particles are only a haze. The disc lies as in the sky: position angle 38°, tilt 77°. */
+    buildDisc(rand, tier) {
+        const spec = HOLES.m31;
+        const turn = discTurn(spec.ra, spec.dec, 38, 77);
+        const group = new THREE.Group();
+        group.matrixAutoUpdate = false;
+        group.matrix.copy(turn);
+        const list = [];
+        const n = Math.floor(tier.stars * 0.4);
+        for (let i = 0; i < n; i++) {
+            if (rand() < 0.3) {
+                const r = Math.abs(gauss(rand)) * 4000 + 50, d = randomDir(rand), st = oldStar(rand);
+                list.push({p: [d[0] * r, d[1] * r, d[2] * r * 0.7], M: st.M - 0.6, T: st.T});
+            } else {
+                const r = Math.min(100000, -18000 * Math.log(1 - rand() * 0.995)) + 1000, a = rand() * Math.PI * 2;
+                const st = rand() < 0.3 ? youngStar(rand, 1) : oldStar(rand);
+                list.push({p: [Math.cos(a) * r, Math.sin(a) * r, gauss(rand) * 400], M: st.M, T: st.T});
+            }
+        }
+        this.discMat = swarmMaterial(1 / 3.26156, this.fade);
+        this.discMat.uniforms.limit.value = 7.5;
+        this.discMat.uniforms.gain.value = 1.0;
+        this.mats.push(this.discMat);
+        group.add(swarm(list, this.discMat));
+        this.root.add(group);
     }
 
     buildCentre(rand) {
@@ -838,7 +952,7 @@ class NucleusKit extends Kit {
                 return eqScene([0, 1, 2].map((i) => r[0] * b.north[i] + r[1] * b.east[i] + r[2] * b.los[i]));
             };
             const pts = [];
-            for (let k = 0; k <= 240; k++) pts.push(at(el.T + el.P * k / 240));
+            for (let k = 0; k <= 360; k++) pts.push(at(yearOnOrbit(el, k / 360)));
             const orbit = line(pts, this.fade, '#7fb0ff', 0.4, false);
             const star = glow(this.fade, '#cfe0ff', 1.6, 3.4);
             this.root.add(orbit, star);
@@ -871,7 +985,8 @@ class NucleusKit extends Kit {
         this.root.add(tilt);
     }
 
-    range() { return [3000 * LY, 9000 * LY]; }
+    // Andromeda's kit holds its whole disc of stars; the Galaxy's centre, the inner few thousand light-years.
+    range() { return this.key === 'm31' ? [70000 * LY, 200000 * LY] : [3000 * LY, 9000 * LY]; }
 
     update(st) {
         const e = this.e;
@@ -1447,24 +1562,13 @@ class GalaxyKit extends Kit {
     /** The Hubble photograph on the plane of the sky, facing the Earth, its major axis along the model's. */
     photograph([name, w, h]) {
         const g = this.g;
-        const tex = this.e.texture(name, '#000000');
-        tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-        this.photoTex = tex;
-        const sky = skyAxes(g.ra, g.dec, g.pa);
-        const s = (vec) => scene([vec.x, vec.y, vec.z]);
-        const right = s(sky.major).negate(), up = s(sky.minor), toEarth = s(sky.los).negate();
-        this.toEarth = toEarth;
-        this.photoUniforms = {map: {value: tex}, intensity: {value: 0}};
-        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
-            vertexShader: PHOTO.vertex, fragmentShader: PHOTO.fragment, uniforms: this.photoUniforms,
-            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
-        }));
-        mesh.matrixAutoUpdate = false;
-        const D = this.R * 2;
-        mesh.matrix.makeBasis(right.multiplyScalar(w * D), up.multiplyScalar(h * D), toEarth.clone());
-        mesh.frustumCulled = false;
-        this.photo = mesh;
-        this.root.add(mesh);
+        const ph = makePhoto(this.e, name, g.ra, g.dec, g.pa);
+        this.photoTex = ph.tex;
+        this.toEarth = ph.toEarth;
+        this.photoUniforms = ph.uniforms;
+        ph.place(new THREE.Vector3(), this.R * 2, w, h);
+        this.photo = ph.mesh;
+        this.root.add(ph.mesh);
     }
 
     range() { return [this.R * 40 * LY, this.R * 120 * LY]; }
@@ -1473,17 +1577,13 @@ class GalaxyKit extends Kit {
         const e = this.e;
         this.mats.forEach((m) => { m.uniforms.pixel.value = e.renderer.getPixelRatio(); });
         let k = 0;
-        if (this.photo && this.photoTex.userData.loaded) {
-            // Whole from near the line of sight of the Earth and from afar; the model takes over close in or aside.
-            const d = st.cam.length();
-            const along = d > 0 ? st.cam.dot(this.toEarth) / d : 1;
-            k = core.smooth(0.707, 0.906, along) * core.smooth(this.R * 0.9, this.R * 2.2, d);
-        }
+        // Whole from near the line of sight of the Earth and from afar; the model takes over close in or aside.
+        if (this.photo && this.photoTex.userData.loaded) k = photoShare(st.cam, this.toEarth, this.R);
         if (this.photo) this.photoUniforms.intensity.value = this.fade.value * k;
         this.inner.value = this.fade.value * (1 - k);
         const d = st.cam.length();
         this.veil = 1 - core.smooth(this.R * 0.3, this.R * 1.5, d);
-        if (this.inLight) this.inLight.material.uniforms.intensity.value = 0.05 * (1 - core.smooth(this.R * 0.04, this.R * 0.3, d));
+        if (this.inLight) this.inLight.material.uniforms.intensity.value = 0.03 * (1 - core.smooth(this.R * 0.04, this.R * 0.3, d));
         // Inside the galaxy its particles stay specks of light, not blots across the screen.
         const near = core.smooth(this.R * 0.01, this.R * 0.4, d);
         this.mats.forEach((m) => { if (m.uniforms.maxSize) m.uniforms.maxSize.value = 3 + 27 * near; });
@@ -1495,7 +1595,7 @@ class GalaxyKit extends Kit {
         }
         if (this.halo) {
             // The smooth light of the middle goes when the camera is inside it.
-            this.halo.material.uniforms.intensity.value = 0.35 * core.smooth(this.R * 0.05, this.R * 0.6, st.cam.length());
+            this.halo.material.uniforms.intensity.value = 0.35 * core.smooth(this.R * 0.15, this.R * 0.8, st.cam.length());
         }
         if (this.hole) this.hole.update(st.cam, st);
     }
@@ -1517,6 +1617,38 @@ export function discTurn(ra, dec, pa, incl) {
     const y = new THREE.Vector3().crossVectors(normal, major).normalize();
     const s = (v) => scene([v.x, v.y, v.z]);
     return new THREE.Matrix4().makeBasis(s(major), s(y), s(normal));
+}
+
+/** A photograph of a galaxy on the plane of the sky at (ra, dec), facing the Earth, its major axis at the position
+ * angle pa (the photograph is turned with that axis level). place(centre, diameter, w, h) sets its size, w and h in
+ * diameters of the galaxy. */
+export function makePhoto(e, name, ra, dec, pa) {
+    const tex = e.texture(name, '#000000');
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    const sky = skyAxes(ra, dec, pa);
+    const s = (vec) => scene([vec.x, vec.y, vec.z]);
+    const right = s(sky.major).negate(), up = s(sky.minor), toEarth = s(sky.los).negate();
+    const uniforms = {map: {value: tex}, intensity: {value: 0}};
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+        vertexShader: PHOTO.vertex, fragmentShader: PHOTO.fragment, uniforms: uniforms,
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+    }));
+    mesh.matrixAutoUpdate = false;
+    mesh.frustumCulled = false;
+    const place = (centre, D, w, h) => {
+        mesh.matrix.makeBasis(right.clone().multiplyScalar(w * D), up.clone().multiplyScalar(h * D), toEarth.clone())
+            .setPosition(centre);
+        mesh.matrixWorldNeedsUpdate = true;
+    };
+    return {mesh: mesh, uniforms: uniforms, tex: tex, toEarth: toEarth, place: place};
+}
+
+/** How much a photograph shows: whole seen from near the line of sight of the Earth and from afar (cam: the camera
+ * from the galaxy's middle, R its radius in the same units). */
+export function photoShare(cam, toEarth, R) {
+    const d = cam.length();
+    const along = d > 0 ? cam.dot(toEarth) / d : 1;
+    return core.smooth(0.707, 0.906, along) * core.smooth(R * 0.9, R * 2.2, d);
 }
 
 /** Equatorial axes of a galaxy on the sky: the line of sight, the major axis at position angle pa and the minor. */

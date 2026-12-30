@@ -207,10 +207,10 @@ export class Engine {
         this.wake();
     }
 
-    /** Two seconds of continuous frames to see what the computer can do. */
+    /** A few seconds of continuous frames to see what the computer can do (after the loading, see the loop). */
     benchmark() {
         if (this.tierFixed) return;
-        this.bench = {start: 0, frames: 0, total: 0, last: 0};
+        this.bench = {start: 0, warm: 0, times: []};
         this.wake();
     }
 
@@ -331,7 +331,13 @@ export class Engine {
         const from = this.convert(this.focusPos(new THREE.Vector3()), this.focusLevel(), common, new THREE.Vector3());
         const to = this.convert(object.pos(new THREE.Vector3()), object.level, common, new THREE.Vector3());
         const sep = from.distanceTo(to) * UNIT[common];
-        const toLog = opts.log !== undefined ? opts.log : this.viewLog(object);
+        let toLog = opts.log !== undefined ? opts.log : this.viewLog(object);
+        // An object with stops on the way in (Sgr A*: the bulge, the cluster, the orbits of the stars, the hole):
+        // flying to it again from where it already stands takes the camera to the next stop.
+        if (opts.log === undefined && object.stops && this.focus && this.focus.object === object && !this.flight) {
+            const next = object.stops.find((l) => l < this.logD - 0.25);
+            if (next !== undefined) toLog = Math.max(next, this.minLog() + 0.05);
+        }
         const sepLog = sep > 0 ? Math.log10(sep) : -Infinity;
         const seconds = opts.seconds !== undefined ? opts.seconds : core.flightSeconds(this.logD, toLog, sepLog);
         if (!opts.dir && LIT_KINDS.indexOf(object.kind) >= 0 && object.level <= 2 && sepLog > toLog) {
@@ -484,7 +490,11 @@ export class Engine {
             if (pointers.size === 2 && pinch) {
                 const now = this.pinchState(pointers);
                 if (now.d > 0 && pinch.d > 0) this.zoom(-Math.log10(now.d / pinch.d));
-                this.pan(now.x - pinch.x, now.y - pinch.y);
+                // The fingers of a pinch always drift a little: that drift must not tear the camera off the object
+                // it flies to (Sgr A* could never be reached). Only a deliberate two-finger drag moves it.
+                now.drift = (pinch.drift || 0) + Math.hypot(now.x - pinch.x, now.y - pinch.y);
+                now.zoomed = (pinch.zoomed || 0) + Math.abs(Math.log10((now.d || 1) / (pinch.d || 1)));
+                if (now.drift > 40 && now.drift > now.zoomed * 400) this.pan(now.x - pinch.x, now.y - pinch.y);
                 pinch = now;
                 moved = true;
                 return;
@@ -767,14 +777,19 @@ export class Engine {
 
         if (this.bench) {
             const b = this.bench;
-            if (!b.start) b.start = time;
-            else {
-                b.frames++;
-                b.total += dt * 1000;
-            }
             busy = true;
-            if (time - b.start > 2000 && b.frames > 10) {
-                const avg = b.total / b.frames;
+            // Frames while a level, a texture or a shader is still loading say nothing: the measure starts over.
+            if (this.levels.some((L) => L && L.loading && !L.loaded)) {
+                b.start = 0;
+                b.times = [];
+            } else if (!b.start) {
+                b.start = time;
+                b.warm = 0;
+            } else if (++b.warm > 15) b.times.push(dt * 1000);
+            if (b.start && time - b.start > 2500 && b.times.length >= 30) {
+                // The median: one long frame (the garbage collector, a texture sent to the card) does not decide.
+                const sorted = b.times.slice().sort((x, y) => x - y);
+                const avg = sorted[Math.floor(sorted.length / 2)];
                 this.bench = null;
                 const tier = core.adjustTier(this.tier, avg);
                 if (tier !== this.tier) {

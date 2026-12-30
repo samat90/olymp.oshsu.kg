@@ -291,6 +291,8 @@ test('galaxy photographs: each is light, named in the sources and belongs to a f
     const files = entries.filter((x) => x.startsWith('gal_'));
     const names = entries.filter((x) => !x.startsWith('gal_'));
     assert.ok(files.length >= 6 && files.length === names.length);
+    assert.ok(/ANDROMEDA_PHOTO = \['gal_m31'/.test(near));
+    files.push('gal_m31');
     names.forEach((en) => assert.ok(near.includes("['" + en + "'") || near.includes('["' + en + '"'), en));
     files.forEach((f) => {
         const file = path.join(root, 'resources', 'games', 'cosmos', 'tex', f + '.webp');
