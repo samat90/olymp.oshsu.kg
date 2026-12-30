@@ -1,13 +1,19 @@
 """The "Games" section: pages, saved progress, workshop projects, gallery moderation and achievements."""
 import json
+import os
+import re
+
+from django.conf import settings
 
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from judge.models import MiscConfig, NavigationBar, PyLandProgress, PyLandProject, UserAchievement
+from judge.models import CosmosProgress, HanoiProgress, MiscConfig, NavigationBar, PyLandProgress, PyLandProject, \
+    UserAchievement
 from judge.models.tests.util import create_user
 from judge.utils import achievements, pyland
+from judge.views import games as game_views
 
 
 @override_settings(LANGUAGE_CODE='ru')
@@ -79,6 +85,69 @@ class GameTests(TestCase):
         response = self.client_of().get(reverse('pyland_workshop'))
         self.assertContains(response, 'id="pl-full"')
         self.assertContains(response, json.dumps('Перетащи блоки сюда.')[1:-1])
+
+    # ---------- the hub ----------
+    def test_hub_shows_every_game_as_the_same_card(self):
+        response = self.client_of().get(reverse('games'))
+        html = response.content.decode()
+        keys = [game['key'] for game in game_views.GAMES]
+        self.assertEqual(re.findall(r'data-game="([a-z]+)"', html), keys)
+        self.assertEqual(html.count('class="pg-game-art"'), len(keys))
+        for game in game_views.GAMES:
+            self.assertIn('games/previews/%s.svg' % game['key'], html)
+            self.assertIn(reverse(game['map'][1]), html)
+        self.assertContains(response, reverse('pyland_level', args=['1-1']))
+        self.assertContains(response, reverse('hanoi_level', args=['classic-3']))
+        self.assertNotContains(response, 'pg-hero')
+
+    def test_previews_are_alike(self):
+        """One proportion and a small weight for every picture, so a new game fits the grid as it is."""
+        for game in game_views.GAMES:
+            path = os.path.join(settings.BASE_DIR, 'resources', 'games', 'previews', '%s.svg' % game['key'])
+            with open(path, encoding='utf-8') as f:
+                text = f.read()
+            self.assertTrue(text.startswith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">'), path)
+            self.assertLess(len(text.encode()), 12000, path)
+            self.assertNotIn('<script', text)
+            self.assertNotIn('href=', text)
+
+    def test_hub_counts_the_progress(self):
+        profile = self.author.profile
+        PyLandProgress.objects.create(profile=profile, level='1-1', stars=3, code='move(4)')
+        PyLandProgress.objects.create(profile=profile, level='1-2', stars=2, code='move(2)')
+        CosmosProgress.objects.create(profile=profile, mission='1-1', stars=1, code='print(1)')
+        HanoiProgress.objects.create(profile=profile, level='classic-3', stars=3, moves=7, code='')
+        cards = {card['key']: card for card in self.client_of(self.author).get(reverse('games')).context['games']}
+        self.assertEqual((cards['pyland']['done'], cards['pyland']['stars'], cards['pyland']['total']), (2, 5, 70))
+        self.assertEqual(cards['pyland']['percent'], 3)
+        self.assertEqual(cards['pyland']['play'], reverse('pyland_level', args=['1-3']))
+        self.assertEqual((cards['cosmos']['done'], cards['cosmos']['stars']), (1, 1))
+        self.assertEqual((cards['hanoi']['done'], cards['hanoi']['stars']), (1, 3))
+        self.assertNotEqual(cards['hanoi']['play'], reverse('hanoi_level', args=['classic-3']))
+        self.assertEqual({card['local'] for card in cards.values()}, {''})
+
+    def test_hub_for_guests_and_during_an_olympiad(self):
+        cards = {card['key']: card for card in self.client_of().get(reverse('games')).context['games']}
+        self.assertEqual({key: card['local'] for key, card in cards.items()},
+                         {'pyland': 'pyland:0:stars', 'cosmos': 'cosmos:stars:0', 'hanoi': 'hanoi:stars:0'})
+        CosmosProgress.objects.create(profile=self.author.profile, mission='1-1', stars=3, code='print(1)')
+        MiscConfig.objects.create(key='cosmos_busy', value='on')
+        cache.clear()
+        response = self.client_of(self.author).get(reverse('games'))
+        cards = {card['key']: card for card in response.context['games']}
+        pid = self.author.profile.id
+        self.assertEqual((cards['cosmos']['done'], cards['cosmos']['local']), (0, 'cosmos:stars:%d' % pid))
+        self.assertEqual(cards['hanoi']['local'], 'hanoi:stars:%d' % pid)
+        self.assertEqual(cards['pyland']['local'], '')
+        self.assertContains(response, 'data-local="cosmos:stars:%d"' % pid)
+
+    def test_hub_in_kyrgyz(self):
+        client = self.client_of()
+        client.cookies['django_language'] = 'ky'
+        response = client.get(reverse('games'), HTTP_ACCEPT_LANGUAGE='ky')
+        for text in ('Ханой мунарасы', 'Дүйнөлөр картасы'):
+            self.assertContains(response, text)
+        self.assertNotContains(response, 'Карта миров')
 
     def test_menu_has_games(self):
         self.assertTrue(NavigationBar.objects.filter(key='games', path='/games/', parent=None).exists())

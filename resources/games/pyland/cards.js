@@ -16,14 +16,6 @@
         for (var i = 0; i < thumbs.length; i++) {
             picture(thumbs[i], thumbs[i].dataset.hero, thumbs[i].dataset.background, 220);
         }
-        var banner = document.getElementById('pg-art');
-        if (banner) {
-            banner.innerHTML = '<svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice">' +
-                art.background('mountains', 360, 200) +
-                '<g transform="translate(70 150) scale(1.5)">' + art.HEROES.cat + '</g>' +
-                '<g transform="translate(180 140) scale(1.8)">' + art.HEROES.camel + '</g>' +
-                '<g transform="translate(290 155) scale(1.4)">' + art.HEROES.robot + '</g></svg>';
-        }
     }
 
     var done = document.getElementById('pg-done');

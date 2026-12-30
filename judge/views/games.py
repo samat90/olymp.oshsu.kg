@@ -14,11 +14,12 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import get_language, gettext as _
+from django.utils.translation import get_language, gettext as _, gettext_lazy
 from django.views.decorators.http import require_POST
 
 from judge.models import PyLandProgress, PyLandProject
-from judge.utils import achievements, pyland, study
+from judge.utils import achievements, cosmos_busy, pyland, study
+from judge.views import cosmos as cosmos_views, hanoi as hanoi_views
 
 MAX_CODE = 8000
 MAX_BODY = 60000
@@ -79,13 +80,69 @@ def next_level(stars):
     return pyland.LEVELS[0]['id']
 
 
+def pyland_card(request, busy):
+    stars = stars_of(request)
+    found = totals(stars)
+    return {'done': found['done'], 'total': found['levels'], 'stars': found['stars'],
+            'play': reverse('pyland_level', args=[next_level(stars)]),
+            'local': '' if request.user.is_authenticated else 'pyland:0:stars'}
+
+
+def cosmos_card(request, busy):
+    stars = cosmos_views.stars_of(request, busy)
+    found = cosmos_views.totals(stars)
+    following = cosmos_views.next_mission(stars)
+    signed = request.user.is_authenticated
+    return {'done': found['done'], 'total': found['missions'], 'stars': found['stars'],
+            'play': reverse('cosmos_mission', args=[following]) if following else reverse('cosmos'),
+            'local': 'cosmos:stars:%d' % (request.profile.id if signed else 0) if busy or not signed else ''}
+
+
+def hanoi_card(request, busy):
+    results = hanoi_views.results_of(request, busy)
+    found = hanoi_views.totals(results)
+    return {'done': found['done'], 'total': found['levels'], 'stars': found['stars'],
+            'play': reverse('hanoi_level', args=[hanoi_views.next_level(results)]),
+            'local': hanoi_views.local_key(request, busy)}
+
+
+# The cards of the hub, in their order. A new game adds one entry here and a picture of 320x200 in
+# resources/games/previews/<key>.svg; the hub and its grid need nothing else.
+GAMES = (
+    {'key': 'pyland', 'title': gettext_lazy('ПитонЛенд'),
+     'about': gettext_lazy('Управляй героями настоящим Python: от блоков до своего кода.'),
+     'unit': gettext_lazy('Уровни:'), 'progress': pyland_card, 'map': (gettext_lazy('Карта миров'), 'pyland'),
+     'more': ((gettext_lazy('Мастерская'), 'pyland_workshop'), (gettext_lazy('Галерея'), 'pyland_gallery'))},
+    {'key': 'cosmos', 'title': gettext_lazy('Код Вселенной'),
+     'about': gettext_lazy('Вселенная живёт по формулам. Напиши их.'),
+     'unit': gettext_lazy('Миссии:'), 'progress': cosmos_card, 'map': (gettext_lazy('Миссии'), 'cosmos'),
+     'more': ((gettext_lazy('Обзор'), 'cosmos_view'), (gettext_lazy('Лаборатория'), 'cosmos_lab'),
+              (gettext_lazy('Галерея'), 'cosmos_gallery'))},
+    {'key': 'hanoi', 'title': gettext_lazy('Ханойская башня'),
+     'about': gettext_lazy('Переложи башню руками или кодом на Python.'),
+     'unit': gettext_lazy('Уровни:'), 'progress': hanoi_card, 'map': (gettext_lazy('Уровни'), 'hanoi'), 'more': ()},
+)
+
+
+def game_cards(request):
+    busy = cosmos_busy.olympiad_running()
+    cards = []
+    for game in GAMES:
+        found = game['progress'](request, busy)
+        total = max(found['total'], 1)
+        label, name = game['map']
+        cards.append(dict(found, key=game['key'], title=game['title'], about=game['about'], unit=game['unit'],
+                          home=reverse(name), map_label=label, preview='games/previews/%s.svg' % game['key'],
+                          more=[(text, reverse(page)) for text, page in game['more']],
+                          percent=min(100, round(100 * found['done'] / total)), max_stars=3 * found['total']))
+    return cards
+
+
 def hub(request):
     blocked = closed(request)
     if blocked:
         return blocked
-    stars = stars_of(request)
-    return render(request, 'games/hub.html', {'title': _('Игры'), 'totals': totals(stars),
-                                              'continue_id': next_level(stars)})
+    return render(request, 'games/hub.html', {'title': _('Игры'), 'games': game_cards(request)})
 
 
 def pyland_map(request):

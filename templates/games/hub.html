@@ -7,56 +7,34 @@
 {% block body %}
 <div class="pg">
     <h1 class="pg-h1">{{ _('Игры') }}</h1>
-    <div class="pg-hero">
-        <div class="pg-hero-art" id="pg-art" aria-hidden="true"></div>
-        <div class="pg-hero-text">
-            <h2>{{ _('ПитонЛенд') }}</h2>
-            <p>{{ _('Управляй героями настоящим Python: от блоков до своего кода.') }}</p>
-            <p class="pg-muted">{{ _('Уровни:') }} <b id="pg-done">{{ totals.done }}</b> / {{ totals.levels }} ·
-                <span class="pg-star">★</span> <b id="pg-stars">{{ totals.stars }}</b> / {{ totals.max_stars }}</p>
-            <div class="pg-actions">
-                <a class="pl-btn pl-btn-primary" href="{{ url('pyland_level', continue_id) }}">{{ _('Играть') }}</a>
-                <a class="pl-btn" href="{{ url('pyland') }}">{{ _('Карта миров') }}</a>
-                <a class="pl-btn" href="{{ url('pyland_workshop') }}">{{ _('Мастерская') }}</a>
-                <a class="pl-btn" href="{{ url('pyland_gallery') }}">{{ _('Галерея') }}</a>
-            </div>
-        </div>
-    </div>
-    <div class="pg-hero" style="margin-top: 16px">
-        <div class="pg-hero-art" aria-hidden="true"
-             style="background: radial-gradient(circle at 70% 40%, rgba(120, 140, 255, .35), transparent 45%), radial-gradient(circle at 30% 70%, rgba(244, 114, 182, .25), transparent 40%), radial-gradient(ellipse at center, #141b33, #04060d 75%);"></div>
-        <div class="pg-hero-text">
-            <h2>{{ _('Код Вселенной') }}</h2>
-            <p>{{ _('Вселенная живёт по формулам. Напиши их.') }}</p>
-            <div class="pg-actions">
-                <a class="pl-btn pl-btn-primary" href="{{ url('cosmos') }}">{{ _('Играть') }}</a>
-                <a class="pl-btn" href="{{ url('cosmos_view') }}">{{ _('Обзор') }}</a>
-            </div>
-        </div>
-    </div>
-    <div class="pg-hero" style="margin-top: 16px">
-        <div class="pg-hero-art" aria-hidden="true" style="background: linear-gradient(160deg, #eef3ff, #dfe8fb);">
-            <svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid meet">
-                <rect x="20" y="168" width="320" height="8" rx="4" fill="#98a2b3"/>
-                <rect x="76" y="58" width="8" height="110" rx="4" fill="#b4bcc8"/>
-                <rect x="176" y="58" width="8" height="110" rx="4" fill="#b4bcc8"/>
-                <rect x="276" y="58" width="8" height="110" rx="4" fill="#b4bcc8"/>
-                <rect x="30" y="148" width="100" height="19" rx="9" fill="hsl(210, 72%, 56%)"/>
-                <rect x="42" y="128" width="76" height="19" rx="9" fill="hsl(285, 72%, 56%)"/>
-                <rect x="146" y="148" width="68" height="19" rx="9" fill="hsl(330, 72%, 56%)"/>
-                <rect x="254" y="148" width="52" height="19" rx="9" fill="hsl(30, 72%, 56%)"/>
-                <rect x="262" y="30" width="36" height="19" rx="9" fill="hsl(120, 72%, 48%)"/>
-            </svg>
-        </div>
-        <div class="pg-hero-text">
-            <h2>{{ _('Ханойская башня') }}</h2>
-            <p>{{ _('Переложи башню руками или кодом на Python.') }}</p>
-            <div class="pg-actions">
-                <a class="pl-btn pl-btn-primary" href="{{ url('hanoi') }}">{{ _('Играть') }}</a>
-            </div>
-        </div>
-    </div>
+    <ul class="pg-games">
+        {% for game in games %}
+            <li class="pg-game" data-game="{{ game.key }}" data-total="{{ game.total }}"{% if game.local %} data-local="{{ game.local }}"{% endif %}>
+                <a class="pg-game-art" href="{{ game.home }}" tabindex="-1" aria-hidden="true">
+                    <img src="{{ static(game.preview) }}?v={{ STATIC_VERSION }}" width="320" height="200" alt=""
+                         decoding="async"{% if not loop.first %} loading="lazy"{% endif %}>
+                </a>
+                <div class="pg-game-body">
+                    <h2><a href="{{ game.home }}">{{ game.title }}</a></h2>
+                    <p class="pg-game-about">{{ game.about }}</p>
+                    {% if game.more %}
+                        <p class="pg-game-more">
+                            {% for label, link in game.more %}<a href="{{ link }}">{{ label }}</a>{% endfor %}
+                        </p>
+                    {% endif %}
+                    <div class="pg-game-foot">
+                        <div class="pg-bar" aria-hidden="true"><span style="width: {{ game.percent }}%"></span></div>
+                        <p class="pg-game-count pg-muted">{{ game.unit }} <b data-done>{{ game.done }}</b> / {{ game.total }}
+                            · <span class="pg-star">★</span> <b data-stars>{{ game.stars }}</b> / {{ game.max_stars }}</p>
+                        <div class="pg-game-actions">
+                            <a class="pl-btn pl-btn-primary" href="{{ game.play }}">{{ _('Играть') }}</a>
+                            <a class="pl-btn" href="{{ game.home }}">{{ game.map_label }}</a>
+                        </div>
+                    </div>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
 </div>
-<script src="{{ static('games/pyland/art.js') }}?v={{ STATIC_VERSION }}"></script>
-<script src="{{ static('games/pyland/cards.js') }}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ static('games/hub.js') }}?v={{ STATIC_VERSION }}"></script>
 {% endblock %}

@@ -61,6 +61,8 @@ jobs:
           node scripts/dev/test_cosmos_scenarios.js
       - name: «Ханойская башня» (rules, fewest moves, hints, programs)
         run: node scripts/dev/test_hanoi.js
+      - name: Progress on the «Игры» page kept by the browser
+        run: node scripts/dev/test_games_hub.js
       - name: Sky of the home page (sunrise and sunset in Osh)
         run: node scripts/dev/test_sun.js
       - name: Editing code with the fingers in the editor
