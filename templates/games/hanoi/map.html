@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('games/hanoi/hanoi.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="pg" id="hn-map"{% if local_stars %} data-local-stars="{{ local_stars }}"{% endif %}>
+    <a class="pg-back" href="{{ url('games') }}">← {{ _('Игры') }}</a>
+    <h1 class="pg-h1">{{ _('Ханойская башня') }}</h1>
+    <div class="pg-actions">
+        <a class="pl-btn pl-btn-primary" id="hn-continue" href="{{ url('hanoi_level', continue_id) }}">{{ _('Играть') }}</a>
+        <span class="pg-muted">{{ _('Уровни:') }} <b id="pg-done">{{ totals.done }}</b> / {{ totals.levels }} ·
+            <span class="pg-star">★</span> <b id="pg-stars">{{ totals.stars }}</b> / {{ totals.max_stars }}</span>
+    </div>
+    {% if not request.user.is_authenticated %}
+        <p class="pg-note"><a href="{{ url('auth_login') }}?next={{ request.path|urlencode }}">{{ _('Войдите') }}</a>,
+            {{ _('чтобы прогресс сохранялся в аккаунте.') }}</p>
+    {% endif %}
+    {% for variant in variants %}
+        <section class="pg-world" style="--tone: {{ variant.color }}">
+            <header>
+                <span class="pg-world-icon"><i class="fa {{ variant.icon }}" aria-hidden="true"></i></span>
+                <div>
+                    <h2>{{ variant.title }}</h2>
+                    <span class="pg-muted">{{ variant.rule }}</span>
+                </div>
+                <span class="pg-count"><b data-variant="{{ variant.key }}">{{ variant.done }}</b> / {{ variant.levels|length }}</span>
+            </header>
+            <ol class="pg-levels hn-levels">
+                {% for item in variant.levels %}
+                    <li><a href="{{ url('hanoi_level', item.id) }}" data-level="{{ item.id }}"
+                           class="pg-level{% if item.stars %} done{% endif %}">
+                        <span class="hn-mini{% if variant.key == 'bicolor' %} hn-mini-two{% endif %}" aria-hidden="true">
+                            {% for k in range(item.n) %}<i style="width: {{ 30 + 70 * (k + 1) // item.n }}%"></i>{% endfor %}
+                        </span>
+                        <b>{{ item.n }}</b>
+                        <span class="pg-level-stars">{{ '★' * item.stars }}{{ '☆' * (3 - item.stars) }}</span>
+                    </a></li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% endfor %}
+</div>
+{% if local_stars %}
+<script>
+(function () {
+    'use strict';
+    var box = document.getElementById('hn-map');
+    var stored = null;
+    try { stored = JSON.parse(window.localStorage.getItem(box.dataset.localStars) || 'null'); } catch (e) { return; }
+    if (!stored || typeof stored !== 'object') return;
+    var count = 0, stars = 0, variants = {};
+    Object.keys(stored).forEach(function (id) {
+        var value = Math.min(3, Math.max(0, stored[id] | 0));
+        var link = document.querySelector('[data-level="' + String(id).replace(/[^a-z0-9-]/g, '') + '"]');
+        if (!value || !link) return;
+        count++;
+        stars += value;
+        var variant = id.split('-')[0];
+        variants[variant] = (variants[variant] || 0) + 1;
+        link.classList.add('done');
+        link.querySelector('.pg-level-stars').textContent = '★'.repeat(value) + '☆'.repeat(3 - value);
+    });
+    document.getElementById('pg-done').textContent = count;
+    document.getElementById('pg-stars').textContent = stars;
+    Object.keys(variants).forEach(function (variant) {
+        var el = document.querySelector('[data-variant="' + variant.replace(/[^a-z]/g, '') + '"]');
+        if (el) el.textContent = variants[variant];
+    });
+    var first = document.querySelector('.pg-level:not(.done)');
+    if (first) document.getElementById('hn-continue').href = first.getAttribute('href');
+})();
+</script>
+{% endif %}
+{% endblock %}

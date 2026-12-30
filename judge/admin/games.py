@@ -38,6 +38,13 @@ class CosmosProgressAdmin(SiteRecordAdmin):
     list_select_related = ('profile__user',)
 
 
+class HanoiProgressAdmin(SiteRecordAdmin):
+    list_display = (username('profile'), 'level', 'stars', 'moves', 'updated')
+    list_filter = ('stars',)
+    search_fields = ('profile__user__username', 'level')
+    list_select_related = ('profile__user',)
+
+
 class CosmosExploredAdmin(SiteRecordAdmin):
     list_display = (username('profile'), 'updated')
     search_fields = ('profile__user__username',)

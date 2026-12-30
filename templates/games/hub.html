@@ -34,6 +34,28 @@
             </div>
         </div>
     </div>
+    <div class="pg-hero" style="margin-top: 16px">
+        <div class="pg-hero-art" aria-hidden="true" style="background: linear-gradient(160deg, #eef3ff, #dfe8fb);">
+            <svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid meet">
+                <rect x="20" y="168" width="320" height="8" rx="4" fill="#98a2b3"/>
+                <rect x="76" y="58" width="8" height="110" rx="4" fill="#b4bcc8"/>
+                <rect x="176" y="58" width="8" height="110" rx="4" fill="#b4bcc8"/>
+                <rect x="276" y="58" width="8" height="110" rx="4" fill="#b4bcc8"/>
+                <rect x="30" y="148" width="100" height="19" rx="9" fill="hsl(210, 72%, 56%)"/>
+                <rect x="42" y="128" width="76" height="19" rx="9" fill="hsl(285, 72%, 56%)"/>
+                <rect x="146" y="148" width="68" height="19" rx="9" fill="hsl(330, 72%, 56%)"/>
+                <rect x="254" y="148" width="52" height="19" rx="9" fill="hsl(30, 72%, 56%)"/>
+                <rect x="262" y="30" width="36" height="19" rx="9" fill="hsl(120, 72%, 48%)"/>
+            </svg>
+        </div>
+        <div class="pg-hero-text">
+            <h2>{{ _('Ханойская башня') }}</h2>
+            <p>{{ _('Переложи башню руками или кодом на Python.') }}</p>
+            <div class="pg-actions">
+                <a class="pl-btn pl-btn-primary" href="{{ url('hanoi') }}">{{ _('Играть') }}</a>
+            </div>
+        </div>
+    </div>
 </div>
 <script src="{{ static('games/pyland/art.js') }}?v={{ STATIC_VERSION }}"></script>
 <script src="{{ static('games/pyland/cards.js') }}?v={{ STATIC_VERSION }}"></script>

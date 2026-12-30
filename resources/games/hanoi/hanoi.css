@@ -1,0 +1,54 @@
+/* «Ханойская башня». Prefix hn-; the layout and buttons come from pyland.css. */
+.hn-modes { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--ui-border, #e1e6ed); border-radius: 12px;
+    background: var(--ui-surface-2, #f0f3f7); }
+.pl .hn-mode { min-height: 34px; padding: 0 14px; margin: 0; border: 0; border-radius: 9px; background: transparent !important;
+    color: var(--ui-muted, #667085) !important; font: inherit; font-weight: 700; cursor: pointer; box-shadow: none; }
+.pl .hn-mode.active { background: var(--ui-surface, #fff) !important; color: var(--ui-text, #1b2430) !important;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .12); }
+
+.hn.hn-hand .hn-editor, .hn.hn-hand .hn-code-only, .hn.hn-code .hn-hand-only { display: none !important; }
+.hn.hn-hand .hn-main { justify-content: center; }
+.hn.hn-hand .hn-stage { flex: 0 1 820px; position: static; }
+
+.hn-board { width: 100%; max-width: calc(58vh * var(--hn-ratio, 1.6)); margin: 0 auto; border-radius: 16px;
+    border: 1px solid var(--ui-border, #e1e6ed); background: var(--ui-surface, #fff); box-sizing: border-box; }
+.hn-svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent; }
+.hn-col { fill: transparent; cursor: pointer; }
+.hn-rod.hn-over .hn-col, .hn-rod.hn-picked .hn-col { fill: color-mix(in srgb, var(--tone, #2563d8) 8%, transparent); }
+.hn-rod.hn-hint .hn-col { animation: hn-glow 1.3s ease-in-out 2; }
+.hn-pole { fill: var(--ui-muted, #98a2b3); opacity: .55; }
+.hn-base { fill: var(--ui-muted, #98a2b3); opacity: .7; }
+.hn-label { fill: var(--ui-muted, #667085); font: 700 17px system-ui, sans-serif; text-anchor: middle; }
+.hn-label.hn-goal { fill: var(--tone, #2563d8); }
+.hn-label.hn-red { fill: #e5484d; }
+.hn-label.hn-blue { fill: #3e7bfa; }
+.hn-link { fill: var(--ui-muted, #667085); font: 700 18px system-ui, sans-serif; text-anchor: middle; }
+.hn-ring, .hn-ring-head { fill: none; stroke: var(--ui-muted, #667085); stroke-width: 2.2; stroke-linecap: round;
+    stroke-linejoin: round; }
+.hn-disk { stroke: rgba(0, 0, 0, .18); stroke-width: 1; pointer-events: none; }
+.hn-disk.hn-hint { animation: hn-blink .65s ease-in-out 4; }
+.hn-shake { animation: hn-shake .32s ease-in-out; }
+@keyframes hn-blink { 50% { opacity: .35; } }
+@keyframes hn-glow { 50% { fill: color-mix(in srgb, var(--tone, #2563d8) 22%, transparent); } }
+@keyframes hn-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .hn-shake, .hn-disk.hn-hint, .hn-rod.hn-hint .hn-col { animation: none; } }
+
+.hn-count { display: flex; justify-content: center; gap: 18px; margin: 10px 0 0; font-weight: 600; }
+.hn-count b { font-variant-numeric: tabular-nums; }
+.hn .pl-controls { justify-content: center; }
+.hn.hn-code .pl-controls { justify-content: flex-start; }
+
+/* the small towers of the map */
+.hn-levels .pg-level { align-items: center; text-align: center; }
+.hn-mini { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 70%; height: 34px;
+    justify-content: flex-end; }
+.hn-mini i { display: block; height: 3px; border-radius: 2px; background: var(--tone); opacity: .85; }
+.hn-mini-two i:nth-child(odd) { background: #3e7bfa; }
+.hn-mini-two i:nth-child(even) { background: #e5484d; }
+
+@media (max-width: 860px) {
+    .hn-board { max-width: 100%; }
+    .hn-modes { margin-left: auto; }
+    .hn.hn-hand .hn-stage { flex: none; }
+}

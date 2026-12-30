@@ -18900,3 +18900,63 @@ msgstr "manage.py not found"
 
 msgid "Вошёл в админку"
 msgstr "Opened the admin"
+
+msgid "Башня"
+msgstr "Tower"
+
+msgid "Здесь нет дисков."
+msgstr "No disks here."
+
+msgid "Кодом"
+msgstr "With code"
+
+msgid "Руками"
+msgstr "By hand"
+
+msgid "Мастер башен"
+msgstr "Tower master"
+
+msgid "Минимум:"
+msgstr "Fewest:"
+
+msgid "Можно быстрее."
+msgstr "It can be done in fewer moves."
+
+msgid "Нельзя класть больший диск на меньший."
+msgstr "A bigger disk cannot go on a smaller one."
+
+msgid "Отменить ход"
+msgstr "Undo the move"
+
+msgid "Первая башня"
+msgstr "First tower"
+
+msgid "Переложи башню руками или кодом на Python."
+msgstr "Move the tower by hand or with Python code."
+
+msgid "Пройти все уровни Ханойской башни"
+msgstr "Pass every level of the Tower of Hanoi"
+
+msgid "Пройти уровень Ханойской башни"
+msgstr "Pass a level of the Tower of Hanoi"
+
+msgid "Сохранится после олимпиады."
+msgstr "It will be saved after the olympiad."
+
+msgid "Так ходить нельзя."
+msgstr "This move is not allowed."
+
+msgid "Ханойская башня"
+msgstr "Tower of Hanoi"
+
+msgid "Ханойская башня: пройденные уровни"
+msgstr "Tower of Hanoi: passed levels"
+
+msgid "Ходы:"
+msgstr "Moves:"
+
+msgid "пройденный уровень Ханойской башни"
+msgstr "passed level of the Tower of Hanoi"
+
+msgid "ходы"
+msgstr "moves"

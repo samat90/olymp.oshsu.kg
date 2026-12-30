@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block body_class %}pl-page{% endblock %}
+{% block media %}
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('games/hanoi/hanoi.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="pl hn hn-hand" id="hn-app" style="--tone: {{ color }}">
+    <header class="pl-top">
+        <a class="pg-back" href="{{ data.map }}">← {{ _('Ханойская башня') }}</a>
+        <h1>{{ variant_title }} · {{ level.n }}</h1>
+        <span class="pl-stars" id="hn-stars" aria-label="{{ _('Звёзды') }}">☆☆☆</span>
+        <p class="pl-goal">{{ rule }}</p>
+        <div class="hn-modes" role="tablist">
+            <button type="button" class="hn-mode active" id="hn-mode-hand" role="tab" aria-selected="true">{{ _('Руками') }}</button>
+            <button type="button" class="hn-mode" id="hn-mode-code" role="tab" aria-selected="false">{{ _('Кодом') }}</button>
+        </div>
+    </header>
+
+    <div class="pl-main hn-main">
+        <section class="pl-editor hn-editor" id="hn-editor"></section>
+        <section class="pl-stage hn-stage" id="hn-stage">
+            <div class="hn-board" id="hn-board"></div>
+            <div class="hn-count" id="hn-count" aria-live="polite">
+                <span>{{ _('Ходы:') }} <b id="hn-moves">0</b></span>
+                <span class="pg-muted">{{ _('Минимум:') }} <b>{{ level.par }}</b></span>
+            </div>
+            <div class="pl-controls hn-hand-only">
+                <button type="button" class="pl-btn" id="hn-undo" title="{{ _('Отменить ход') }}" aria-label="{{ _('Отменить ход') }}" disabled>↶</button>
+                <button type="button" class="pl-btn" id="hn-restart">{{ _('Сначала') }}</button>
+                <button type="button" class="pl-btn" id="hn-hint">💡 {{ _('Подсказка') }}</button>
+            </div>
+            <div class="pl-controls hn-code-only">
+                <button type="button" class="pl-btn pl-btn-run" id="hn-run">▶ {{ _('Запуск') }}</button>
+                <button type="button" class="pl-btn pl-btn-stop" id="hn-stop" hidden>■ {{ _('Стоп') }}</button>
+                <button type="button" class="pl-btn" id="hn-step">{{ _('Шаг') }}</button>
+                <button type="button" class="pl-btn" id="hn-reset" title="{{ _('Вернуть на старт') }}" aria-label="{{ _('Вернуть на старт') }}">↺</button>
+                <span class="pl-spacer"></span>
+                <select id="hn-speed" aria-label="{{ _('Скорость') }}">
+                    <option value="0">🐢</option>
+                    <option value="1" selected>🐈</option>
+                    <option value="2">🚀</option>
+                </select>
+            </div>
+            <div class="pl-message" id="hn-message" role="status" hidden></div>
+            <pre class="pl-output" id="hn-output" aria-label="{{ _('Вывод') }}" hidden></pre>
+        </section>
+    </div>
+</div>
+
+{% set strings = {
+    'editor': {'blocks': _('Блоки'), 'code': _('Код'), 'up': _('Выше'), 'down': _('Ниже'), 'out': _('Вынести из блока'),
+               'in': _('Внутрь блока'), 'remove': _('Убрать'), 'undo': _('Отменить'), 'empty': _('Перетащи блоки сюда.')},
+    'tower': _('Башня'), 'win': _('Получилось!'), 'faster': _('Можно быстрее.'), 'next': _('Дальше →'),
+    'again': _('Ещё раз'), 'later': _('Сохранится после олимпиады.'),
+    'why': {'same': '', 'empty': _('Здесь нет дисков.'), 'size': _('Нельзя класть больший диск на меньший.'),
+            'link': _('Так ходить нельзя.')}
+} %}
+<script>
+    window.HANOI_PAGE = {{ data|tojson }};
+    window.HANOI_PAGE.csrf = '{{ csrf_token }}';
+    window.HANOI_PAGE.strings = {{ strings|tojson }};
+</script>
+{% for name in ('interp', 'blocks', 'palette', 'editor') %}
+    <script src="{{ static('games/pyland/' ~ name ~ '.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endfor %}
+{% for name in ('core', 'app') %}
+    <script src="{{ static('games/hanoi/' ~ name ~ '.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endfor %}
+{% endblock %}

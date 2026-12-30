@@ -20,7 +20,8 @@ from judge.views import about, admin_files, anticheat, contest_organizers, conte
 from judge.views import achievements as achievement_views, daily as daily_views
 from judge.views import classroom as class_views, course_ai as course_ai_views, course_journal, course_materials, \
     course_settings, hints as hint_views
-from judge.views import cosmos as cosmos_views, games as game_views, question_insert as question_insert_views
+from judge.views import cosmos as cosmos_views, games as game_views, hanoi as hanoi_views, \
+    question_insert as question_insert_views
 from judge.views import tour as tour_views
 from judge.views import computers as pc_views
 from judge.views import teacher_problems as teacher_views, teacher_request as teacher_request_views
@@ -213,6 +214,9 @@ urlpatterns = [
         path('cosmos/p/<str:key>/delete/', cosmos_views.delete_project, name='cosmos_delete'),
         path('cosmos/p/<str:key>/moderate/', cosmos_views.moderate_project, name='cosmos_moderate'),
         path('cosmos/<str:mission_id>/', cosmos_views.mission, name='cosmos_mission'),
+        path('hanoi/', hanoi_views.hanoi_map, name='hanoi'),
+        path('hanoi/api/progress/', hanoi_views.save_progress, name='hanoi_progress'),
+        path('hanoi/<str:level_id>/', hanoi_views.level, name='hanoi_level'),
     ])),
 
     path('achievements/', achievement_views.achievements_page, name='achievements'),

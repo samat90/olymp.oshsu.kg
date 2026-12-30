@@ -9,8 +9,8 @@ from judge.admin.comments import CommentAdmin
 from judge.admin.contest import ContestAdmin, ContestParticipationAdmin, ContestTagAdmin
 from judge.admin.course import CourseAdmin, CourseBlockAdmin, CourseCommentAdmin, CourseEnrollmentAdmin, \
     CourseLessonAdmin, CourseMaterialAdmin, CourseQuestionAdmin, CourseReviewAdmin, CourseWorkAdmin
-from judge.admin.games import CosmosExploredAdmin, CosmosProgressAdmin, CosmosProjectAdmin, PyLandProgressAdmin, \
-    PyLandProjectAdmin
+from judge.admin.games import CosmosExploredAdmin, CosmosProgressAdmin, CosmosProjectAdmin, HanoiProgressAdmin, \
+    PyLandProgressAdmin, PyLandProjectAdmin
 from judge.admin.interface import BlogPostAdmin, FlatPageAdmin, LicenseAdmin, LogEntryAdmin, MiscConfigAdmin, \
     NavigationBarAdmin, SiteThemeAdmin
 from judge.admin.organization import ClassAdmin, InstitutionRequestAdmin, OrganizationAdmin, OrganizationRequestAdmin
@@ -45,7 +45,7 @@ from judge.utils import activity, roles
 from judge.models import DailyActivity, DailyProblem, StudyGroup, UserAchievement
 from judge.models import TeacherRequest
 from judge.models import AIUsage, CourseMaterial
-from judge.models import CosmosExplored, CosmosProgress, CosmosProject, PyLandProgress, PyLandProject
+from judge.models import CosmosExplored, CosmosProgress, CosmosProject, HanoiProgress, PyLandProgress, PyLandProject
 from judge.models import InstitutionRequest
 from judge.models import Notification
 from judge.models import Computer, PcAction, PcCode, PcGroup, PrivateMessage, UserBlock
@@ -111,7 +111,7 @@ for _model, _model_admin in (
         (Homework, HomeworkAdmin), (StudyStats, StudyStatsAdmin), (TeacherProblem, TeacherProblemAdmin),
         (PyLandProgress, PyLandProgressAdmin), (PyLandProject, PyLandProjectAdmin),
         (CosmosProgress, CosmosProgressAdmin), (CosmosProject, CosmosProjectAdmin),
-        (CosmosExplored, CosmosExploredAdmin),
+        (CosmosExplored, CosmosExploredAdmin), (HanoiProgress, HanoiProgressAdmin),
         (Notification, NotificationAdmin), (PrivateMessage, PrivateMessageAdmin), (UserBlock, UserBlockAdmin),
         (Computer, ComputerAdmin), (PcGroup, PcGroupAdmin), (PcAction, PcActionAdmin), (PcCode, PcCodeAdmin)):
     admin.site.register(_model, _model_admin)
@@ -187,7 +187,8 @@ JUDGE_SECTIONS = (
                   'CourseAttempt', 'CourseAIJob')),
     (_('Обучение'), ('DailyProblem', 'DailyActivity', 'UserAchievement', 'StudyGroup', 'Homework', 'StudyStats',
                      'HintView', 'TeacherProblem', 'TypingResult',
-                     'PyLandProgress', 'PyLandProject', 'CosmosProgress', 'CosmosProject', 'CosmosExplored')),
+                     'PyLandProgress', 'PyLandProject', 'CosmosProgress', 'CosmosProject', 'CosmosExplored',
+                     'HanoiProgress')),
     (_('Формы'), ('Exam', 'ExamTemplate', 'ExamAttempt', 'ExamAnswer', 'ExamEvent', 'ExamDecision', 'ExamAppeal',
                   'ExamSimilarity')),
     (_('Викторины'), ('Quiz', 'QuizReport', 'GameSession', 'Question', 'Player')),

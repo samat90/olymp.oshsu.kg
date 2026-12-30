@@ -11,8 +11,8 @@ from django.db.models import Count, Max, Q
 from django.utils.translation import gettext_lazy as _
 
 from judge.models import ContestParticipation, CosmosExplored, CosmosProgress, CourseEnrollment, DailyActivity, \
-    PyLandProgress, QuizPlayer, StudyStats, TypingResult, UserAchievement
-from judge.utils import cosmos, cosmos_busy, daily, pyland, study
+    HanoiProgress, PyLandProgress, QuizPlayer, StudyStats, TypingResult, UserAchievement
+from judge.utils import cosmos, cosmos_busy, daily, hanoi, pyland, study
 
 Achievement = namedtuple('Achievement', 'key title text icon metric threshold xp group')
 
@@ -59,12 +59,16 @@ ACHIEVEMENTS = (
                 'cs_explored', 100, 30, 'games'),
     Achievement('cosmos500', _('Звездочёт'), _('Исследовать 500 объектов Вселенной'), 'fa-star-o', 'cs_explored',
                 500, 80, 'games'),
+    Achievement('hanoi1', _('Первая башня'), _('Пройти уровень Ханойской башни'), 'fa-bars', 'hn_levels', 1, 10,
+                'games'),
+    Achievement('hanoiall', _('Мастер башен'), _('Пройти все уровни Ханойской башни'), 'fa-university', 'hn_levels',
+                len(hanoi.LEVELS), 150, 'games'),
 )
 BY_KEY = {a.key: a for a in ACHIEVEMENTS}
 
 # Experience for each unit of a metric, besides the experience of the achievements themselves.
 XP_PER = {'solved': 10, 'daily_days': 5, 'courses': 100, 'contests': 20, 'quiz_wins': 30, 'pl_levels': 2,
-          'cs_missions': 2}
+          'cs_missions': 2, 'hn_levels': 2}
 
 MIN_PLAYERS_FOR_WIN = 3
 FRESH_SECONDS = 600
@@ -111,6 +115,15 @@ def _cosmos(profile):
     return {'cs_missions': len(done), 'cs_levels': levels, 'cs_explored': len(names)}
 
 
+def _hanoi(profile):
+    """Levels passed in «Ханойская башня»; while an olympiad runs the number stored last time stays."""
+    if cosmos_busy.olympiad_running():
+        stats = StudyStats.objects.filter(profile=profile).values_list('data', flat=True).first() or {}
+        return {'hn_levels': stats.get('hn_levels', 0)}
+    done = set(HanoiProgress.objects.filter(profile=profile).values_list('level', flat=True)) & set(hanoi.BY_ID)
+    return {'hn_levels': len(done)}
+
+
 def metrics(profile):
     dates = list(DailyActivity.objects.filter(profile=profile).values_list('date', flat=True))
     streak = daily.streak_of(dates, study.today())
@@ -122,7 +135,7 @@ def metrics(profile):
     return {
         'solved': profile.problem_count, 'streak': streak.best, 'daily_days': streak.total, 'courses': courses,
         'contests': _contests(profile), 'quiz_wins': _quiz_wins(profile), 'cpm': cpm or 0,
-        **_pyland(profile), **_cosmos(profile),
+        **_pyland(profile), **_cosmos(profile), **_hanoi(profile),
     }
 
 
