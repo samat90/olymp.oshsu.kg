@@ -13,6 +13,10 @@ def new_project_key():
 
 class PyLandProgress(models.Model):
     """A level a user has passed, with the best number of stars; the levels live in judge.utils.pyland."""
+    # A model with `achievement_game` is a game for the achievements (judge/utils/game_catalog.py): its tiers appear
+    # by themselves. levels: the dotted path of the levels that exist (a dict or a list of ids).
+    achievement_game = {'key': 'pyland', 'prefix': 'pl', 'title': _('ПитонЛенд'), 'order': 1,
+                        'levels': 'judge.utils.pyland.BY_ID', 'projects': 'PyLandProject'}
 
     profile = models.ForeignKey(Profile, verbose_name=_('user'), on_delete=CASCADE, related_name='pyland_progress')
     level = models.CharField(verbose_name=_('уровень'), max_length=8)

@@ -173,6 +173,5 @@ def blocks(request):
         if show_awards:
             result['awards'] = awards(request.profile)
     elif show_awards:
-        result['showcase'] = achievements.ACHIEVEMENTS[:1] + achievements.ACHIEVEMENTS[5:7] + \
-            achievements.ACHIEVEMENTS[9:12]
+        result['showcase'] = [achievements.BY_KEY[key] for key in achievements.SHOWCASE]
     return result

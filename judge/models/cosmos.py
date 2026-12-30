@@ -9,6 +9,10 @@ from judge.models.profile import Profile
 
 class CosmosProgress(models.Model):
     """A mission a user has passed, with the best number of stars; the missions live in judge.utils.cosmos."""
+    # The game for the achievements (judge/utils/game_catalog.py); its tables are not read while an olympiad runs.
+    achievement_game = {'key': 'cosmos', 'prefix': 'cs', 'title': _('Код Вселенной'), 'order': 2,
+                        'levels': 'judge.utils.cosmos.BY_ID', 'level_field': 'mission', 'projects': 'CosmosProject',
+                        'busy': True}
 
     profile = models.ForeignKey(Profile, verbose_name=_('user'), on_delete=CASCADE, related_name='cosmos_progress')
     mission = models.CharField(verbose_name=_('миссия'), max_length=8)

@@ -225,7 +225,7 @@ class AchievementTests(TestCase):
 
     def test_backfill_adds_silently_and_only_once(self):
         self.solve(1)
-        call_command('study_backfill', '--once', stdout=StringIO())
+        call_command('study_backfill', '--once', '--silent', stdout=StringIO())
         item = UserAchievement.objects.get()
         self.assertTrue(item.seen)
         out = StringIO()

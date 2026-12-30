@@ -1,7 +1,7 @@
 """The study part of a user's profile: level, streak, badges, courses, solved topics, own materials."""
 from django.db.models import Count, F, Q
 
-from judge.models import CourseEnrollment, ProblemType, StudyStats, Submission, UserAchievement
+from judge.models import CourseEnrollment, ProblemType, StudyStats, Submission
 from judge.utils import achievements, daily, study
 
 TOPICS_SHOWN = 10
@@ -32,8 +32,7 @@ def build(request, profile):
     if show_badges:
         stats = StudyStats.objects.filter(profile=profile).first()
         level = achievements.level_info(stats.xp if stats else 0)
-        keys = UserAchievement.objects.filter(profile=profile).values_list('key', flat=True)
-        badges = [achievements.BY_KEY[key] for key in keys if key in achievements.BY_KEY]
+        badges = achievements.earned_items(profile)
     if own:
         daily.sync(profile)
     streak = None if study.disabled_note('daily') else daily.streak(profile)
@@ -47,7 +46,7 @@ def build(request, profile):
     courses = list(enrollments.order_by(F('completed_at').desc(nulls_last=True), '-joined')[:12])
     return {
         'own': own, 'level': level, 'badges': badges[:BADGES_SHOWN] if badges is not None else None,
-        'badge_count': len(badges) if badges is not None else 0, 'badge_total': len(achievements.ACHIEVEMENTS),
+        'badge_count': len(badges) if badges is not None else 0, 'badge_total': len(achievements.catalog()),
         'streak': streak, 'courses': courses,
         # A certificate carries the full name: its link is for the owner and administrators.
         'certificates': own or study.is_study_admin(request.user),

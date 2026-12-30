@@ -66,7 +66,7 @@ def take_back(enrollment):
 
 def recount(enrollment_ids):
     """Counts the progress of these enrollments again after their attempts went. Returns what changed."""
-    from judge.models import CourseEnrollment, UserAchievement
+    from judge.models import CourseEnrollment
     from judge.utils import achievements, course_logic, gradebook
     remember_certificate_top()
     result = {'courses_unfinished': 0, 'certificates': 0, 'achievements': 0}
@@ -95,11 +95,6 @@ def recount(enrollment_ids):
             gradebook.keep_certificate_marks(enrollment)   # the marks printed on it follow the new results
     for profile_id in profiles:
         profile = CourseEnrollment.objects.filter(profile_id=profile_id).first().profile
-        values = achievements.metrics(profile)
-        lost = [item.key for item in achievements.ACHIEVEMENTS
-                if item.metric == 'courses' and values.get('courses', 0) < item.threshold]
-        result['achievements'] += UserAchievement.objects.filter(profile=profile, key__in=lost).delete()[0]
-        achievements.evaluate(profile, notify=False)
-        achievements.forget(profile_id)
+        result['achievements'] += achievements.recount(profile)[0]
     result['learners'] = len(profiles)
     return result

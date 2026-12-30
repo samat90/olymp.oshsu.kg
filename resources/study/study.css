@@ -114,6 +114,10 @@
 .st-badge-quiz .st-badge-icon { --tone: #c03a74; }
 .st-badge-typing .st-badge-icon { --tone: #7a4fd0; }
 .st-badge-games .st-badge-icon { --tone: #2f8f5b; }
+.st-badge-projects .st-badge-icon { --tone: #0e7fa6; }
+.st-badge b { overflow-wrap: anywhere; }
+.st-badge-sec { margin-top: 22px; }
+.st-badge-sec-title { margin: 0 0 10px; }
 .st-badge-locked { background: transparent; box-shadow: none; }
 .st-badge-locked .st-badge-icon { background: var(--ui-surface-2); color: var(--ui-muted); }
 

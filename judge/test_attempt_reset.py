@@ -121,7 +121,7 @@ class MigrationTests(CourseBase):
         self.assertEqual(achievements.metrics(self.student.profile)['courses'], 0)
         record = json.loads(MiscConfig.objects.get(key='first_answer_reset').value)
         self.assertEqual(record, {'attempts': 1, 'tests': 1, 'learners': 1, 'courses_unfinished': 1,
-                                  'certificates': 1, 'achievements': 1})
+                                  'certificates': 1, 'achievements': 2})   # course1 and cert1
         # The test taken again: the course is finished again, with a new certificate number.
         full_attempt(self.enrollment, self.bad)
         course_logic.refresh(self.enrollment)

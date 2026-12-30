@@ -26,7 +26,7 @@ def achievements_page(request):
     if blocked:
         return blocked
     logic.evaluate(request.profile)
-    data = logic.summary(request.profile)
+    data = logic.summary(request.profile, admin=study.is_study_admin(request.user))
     return render(request, 'study/achievements.html', dict(data, title=_('Достижения')))
 
 

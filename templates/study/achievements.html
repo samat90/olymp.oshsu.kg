@@ -12,8 +12,13 @@
         {{ level_bar(level) }}
         <p class="st-muted st-small st-level-note">{{ _('Получено значков:') }} {{ earned_count }} / {{ total }}</p>
     </div>
-    <div class="st-badges">
-        {% for row in items %}{{ badge(row) }}{% endfor %}
-    </div>
+    {% for section in sections %}
+        <section class="st-badge-sec" id="ach-{{ section.key }}">
+            <h2 class="st-h3 st-badge-sec-title">{{ section.title }} <span class="st-muted">{{ section.earned }} / {{ section.total }}</span></h2>
+            <div class="st-badges">
+                {% for row in section['items'] %}{{ badge(row) }}{% endfor %}
+            </div>
+        </section>
+    {% endfor %}
 </div>
 {% endblock %}

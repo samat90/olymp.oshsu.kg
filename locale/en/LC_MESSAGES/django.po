@@ -18963,3 +18963,171 @@ msgstr "passed level of the Tower of Hanoi"
 
 msgid "ходы"
 msgstr "moves"
+
+msgid "Серии дней"
+msgstr "Streaks"
+
+msgid "Олимпиады"
+msgstr "Olympiads"
+
+msgid "Пять курсов"
+msgstr "Five courses"
+
+msgid "Пройти 5 курсов"
+msgstr "Finish 5 courses"
+
+msgid "Первый сертификат"
+msgstr "First certificate"
+
+msgid "Получить сертификат курса"
+msgstr "Get a course certificate"
+
+msgid "Три сертификата"
+msgstr "Three certificates"
+
+msgid "Получить 3 сертификата"
+msgstr "Get 3 certificates"
+
+msgid "Десять соревнований"
+msgstr "Ten contests"
+
+msgid "Участвовать в 10 соревнованиях"
+msgstr "Take part in 10 contests"
+
+msgid "Призёр"
+msgstr "Prize winner"
+
+msgid "Войти в тройку лучших соревнования"
+msgstr "Finish in the top three of a contest"
+
+msgid "Пять побед"
+msgstr "Five wins"
+
+msgid "5 первых мест в играх с ведущим"
+msgstr "5 first places in hosted games"
+
+msgid "Знаток"
+msgstr "Expert"
+
+msgid "Сыграть 10 игр с ведущим"
+msgstr "Play 10 hosted games"
+
+msgid "Скорость профи"
+msgstr "Pro speed"
+
+msgid "350 знаков в минуту в тренажёре"
+msgstr "350 characters per minute in the trainer"
+
+msgid "Первый запуск"
+msgstr "First launch"
+
+msgid "Выложить проект в «Проектах»"
+msgstr "Publish a project in «Projects»"
+
+msgid "Десять выкладок"
+msgstr "Ten deploys"
+
+msgid "10 удачных сборок проекта"
+msgstr "10 successful builds of a project"
+
+msgid "Месяц в сети"
+msgstr "A month online"
+
+msgid "Проект работает 30 дней"
+msgstr "A project runs for 30 days"
+
+msgid "Проект сдан"
+msgstr "Project handed in"
+
+msgid "Получить оценку за проект в курсе"
+msgstr "Get a grade for a project in a course"
+
+msgid "Первый уровень"
+msgstr "First level"
+
+msgid "Пройти уровень"
+msgstr "Pass a level"
+
+msgid "Полпути"
+msgstr "Halfway"
+
+msgid "Пройти половину уровней"
+msgstr "Pass half of the levels"
+
+msgid "Все уровни"
+msgstr "All levels"
+
+msgid "Пройти все уровни"
+msgstr "Pass all levels"
+
+msgid "Три звезды"
+msgstr "Three stars"
+
+msgid "Три звезды на всех уровнях"
+msgstr "Three stars on every level"
+
+msgid "Решено кодом"
+msgstr "Solved with code"
+
+msgid "Решить уровень программой"
+msgstr "Solve a level with a program"
+
+msgid "Свой проект"
+msgstr "Own project"
+
+msgid "Выложить проект в галерею"
+msgstr "Put a project in the gallery"
+
+msgid "Весь ПитонЛенд"
+msgstr "All of PyLand"
+
+msgid "Пройти все уровни ПитонЛенда"
+msgstr "Pass every PyLand level"
+
+msgid "Звёздный питон"
+msgstr "Star python"
+
+msgid "Три звезды на всех уровнях ПитонЛенда"
+msgstr "Three stars on every PyLand level"
+
+msgid "Своя игра"
+msgstr "Own game"
+
+msgid "Выложить проект Мастерской в галерею"
+msgstr "Put a Workshop project in the gallery"
+
+msgid "Полпути к звёздам"
+msgstr "Halfway to the stars"
+
+msgid "Пройти половину миссий Кода Вселенной"
+msgstr "Pass half of the Code of the Universe missions"
+
+msgid "Звёздный капитан"
+msgstr "Star captain"
+
+msgid "Три звезды во всех миссиях Кода Вселенной"
+msgstr "Three stars in every Code of the Universe mission"
+
+msgid "Своя вселенная"
+msgstr "Own universe"
+
+msgid "Выложить проект Лаборатории в галерею"
+msgstr "Put a Laboratory project in the gallery"
+
+msgid "Половина башен"
+msgstr "Half of the towers"
+
+msgid "Пройти половину уровней Ханойской башни"
+msgstr "Pass half of the Tower of Hanoi levels"
+
+msgid "Без лишних ходов"
+msgstr "No extra moves"
+
+msgid "Наименьшее число ходов на всех уровнях"
+msgstr "The fewest moves on every level"
+
+msgid "Башня кодом"
+msgstr "Tower by code"
+
+msgid "Решить уровень программой на Python"
+msgstr "Solve a level with a Python program"
