@@ -79,7 +79,10 @@ judge_ssh() { as_admin $SSH "$JUDGE" "$@"; }
 
 # Prints why packages cannot be touched now, nothing when they can.
 apt_busy() {
-    pgrep -x 'apt|apt-get|dpkg|unattended-upgr|aptitude' > /dev/null 2>&1 && { echo "packages are being installed"; return; }
+    pgrep -x 'apt|apt-get|dpkg|aptitude' > /dev/null 2>&1 && { echo "packages are being installed"; return; }
+    # Not by the process name: it is the same for unattended-upgrade-shutdown, which always runs and only waits.
+    # [u] keeps the shell that carries this very line over ssh from matching itself.
+    pgrep -f '[u]nattended-upgrade( |$)' > /dev/null 2>&1 && { echo "packages are being installed"; return; }
     if command -v fuser > /dev/null 2>&1; then
         fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock > /dev/null 2>&1 && echo "the package database is locked"
     fi
@@ -286,7 +289,7 @@ judge_uptime() { judge_ssh 'cut -d. -f1 /proc/uptime'; }
 judge_busy() {
     local why
     why=$(web_busy)
-    [ -n "$why" ] || why=$(judge_ssh "pgrep -x 'apt|apt-get|dpkg|unattended-upgr' > /dev/null && echo 'packages are being installed on the judge'")
+    [ -n "$why" ] || why=$(judge_ssh "$(declare -f apt_busy); apt_busy")
     echo "$why"
 }
 judge_update() { judge_ssh "sudo -n bash -s -- update" < "$HERE/maintain.sh" 2>&1 | sed 's/^/  judge: /'; }

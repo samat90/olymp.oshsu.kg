@@ -174,6 +174,16 @@ echo "olympiad running" > "$T/busy"; run web
 echo free > "$T/busy"; NOW=$((NOW + 600)); run web
 expect "the olympiad is over: the judge reboots now" "judge updates;judge reboot;"
 
+# --- unattended-upgrade at work counts, its helper that always waits for a shutdown does not ---
+upgrader=$(sed -n "s/.*pgrep -f '\(\[u\][^']*\)'.*/\1/p" "$ROOT/scripts/server/maintain.sh")
+for line in "/usr/bin/python3 /usr/bin/unattended-upgrade" "/usr/bin/python3 /usr/bin/unattended-upgrade --download-only"; do
+    echo "$line" | grep -qE -- "$upgrader" || { echo "FAIL: not seen as an upgrade: $line"; failed=1; }
+done
+for line in "/usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal" \
+            "bash -c pgrep -f '$upgrader'"; do
+    [ -n "$upgrader" ] && ! echo "$line" | grep -qE -- "$upgrader" || { echo "FAIL: taken for an upgrade: $line"; failed=1; }
+done
+
 # --- updates before the reboot ---
 reset; request u1 "judge web"; touch "$T/judge-update-fails"
 run web
@@ -235,7 +245,7 @@ rm -f "$T/projects-deploy-state"
 reset; request p1 "judge web"
 run projects
 expect "projects is not in the request" "cleanup;"
-reset; request p1 "projects"; touch "$(pgrep_file "-x apt|apt-get|dpkg|unattended-upgr|aptitude")"
+reset; request p1 "projects"; touch "$(pgrep_file "-x apt|apt-get|dpkg|aptitude")"
 run projects
 expect "projects: packages are being installed" "cleanup;"
 
