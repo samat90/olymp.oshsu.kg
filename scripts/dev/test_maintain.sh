@@ -22,6 +22,7 @@ case "\$*" in
     *'--failed'*) cat "$T/judge-failed" 2>/dev/null ;;
     *'pgrep'*) cat "$T/judge-apt" 2>/dev/null ;;
     *'bash -s -- light'*) cat > /dev/null; echo "judge cleanup" >> "$S/calls" ;;
+    *'bash -s -- update'*) cat > /dev/null; echo "judge updates" >> "$S/calls"; [ ! -f "$T/judge-update-fails" ] ;;
     *'systemctl reboot'*) echo "judge reboot" >> "$S/calls" ;;
     *'systemctl restart'*) echo "judge \$(echo "\$*" | sed 's/.*sudo -n //')" >> "$S/calls" ;;
 esac
@@ -50,7 +51,8 @@ chmod +x "$T/bin/"*
 pgrep_file() { echo "$T/pgrep-$(echo "$1" | tr -c 'a-z\n' _)"; }
 
 reset() {
-    rm -rf "$S" "$T"/active-* "$T"/pgrep-* "$T/judge-down" "$T/judge-failed" "$T/judge-apt" "$T/paused"
+    rm -rf "$S" "$T"/active-* "$T"/pgrep-* "$T/judge-down" "$T/judge-failed" "$T/judge-apt" "$T/paused" \
+        "$T/judge-update-fails"
     mkdir -p "$S"
     echo free > "$T/busy"
     echo 2 > "$T/online"
@@ -69,7 +71,7 @@ run() {  # run ROLE [VAR=VALUE...]
     [ -f "$S/calls" ] && mv "$S/calls" "$S/calls.old"
     env PATH="$T/bin:$PATH" OLYMP_MAINTAIN_TEST=1 OLYMP_APP="$T/app" OLYMP_PY="$T/bin/python" OLYMP_JUDGE=judge \
         OLYMP_JUDGE_SSH=ssh OLYMP_MAINTAIN_STATE="$S" OLYMP_REBOOT_PAUSED="$T/paused" OLYMP_UPTIME=999999 \
-        OLYMP_MAINTAIN_NOW=$NOW OLYMP_MAINTAIN_HOUR=10 OLYMP_MAINTAIN_DAY=2026-12-28 \
+        OLYMP_MAINTAIN_NOW=$NOW OLYMP_MAINTAIN_HOUR=10 OLYMP_MAINTAIN_MINUTES=600 OLYMP_MAINTAIN_DAY=2026-12-28 \
         OLYMP_DEPLOYED_REVISION="$T/app/.deployed-revision" "$@" \
         bash "$ROOT/scripts/server/maintain.sh" "$role" > "$T/out" 2>&1
     touch "$S/calls"
@@ -115,7 +117,7 @@ expect "an empty id asks for no reboot" "cleanup;judge cleanup;"
 # --- the judge first, then the site, each once per id ---
 reset; request 2026-12-28a "judge web projects"
 run web
-expect "the judge reboots first, the site waits" "cleanup;judge cleanup;judge reboot;"
+expect "the judge reboots first, the site waits" "cleanup;judge cleanup;judge updates;judge reboot;"
 expect_log "the site waits for the judge" "the judge came back less than 10 minutes ago"
 NOW=$((NOW + 300)); run web
 expect "5 minutes later the site still waits" ""
@@ -123,19 +125,19 @@ NOW=$((NOW + 600)); echo 0 > "$T/online"; run web
 expect "no judge online yet: the site waits" ""
 expect_log "no judge online" "no judge is online yet after its reboot"
 echo 2 > "$T/online"; NOW=$((NOW + 60)); run web
-expect "judges are back: the site reboots, once" "systemctl reboot;"
+expect "judges are back: the site reboots, once" "updates;cleanup;systemctl reboot;"
 NOW=$((NOW + 600)); run web
 expect "after the reboot nothing is repeated for the same id" ""
 expect_log "the site reports it came back" "olymp.oshsu.kg перезагружен, все службы работают"
 request 2026-12-28b "web"
 NOW=$((NOW + 600)); run web
-expect "a new id for the site alone reboots only the site" "systemctl reboot;"
+expect "a new id for the site alone reboots only the site" "updates;cleanup;systemctl reboot;"
 
 # --- 30 minutes after the judge the site goes even with no judge online ---
 reset; request r1 "judge web"
 run web; echo 0 > "$T/online"
 NOW=$((NOW + 1900)); run web
-expect "after 30 minutes the site does not wait for the judges any more" "systemctl reboot;"
+expect "after 30 minutes the site does not wait for the judges any more" "updates;cleanup;systemctl reboot;"
 
 # --- busy: olympiad, quiz, grading, deploy, backup, packages, pause, just booted ---
 for why in "olympiad running" "olympiad starts within 2 hours" "quiz game" "grading"; do
@@ -170,7 +172,42 @@ expect_log "the site waits while the judge is not done" "the judge reboots first
 reset; request r1 "judge web"
 echo "olympiad running" > "$T/busy"; run web
 echo free > "$T/busy"; NOW=$((NOW + 600)); run web
-expect "the olympiad is over: the judge reboots now" "judge reboot;"
+expect "the olympiad is over: the judge reboots now" "judge updates;judge reboot;"
+
+# --- updates before the reboot ---
+reset; request u1 "judge web"; touch "$T/judge-update-fails"
+run web
+expect "the judge's updates failed: nothing reboots" "cleanup;judge cleanup;judge updates;"
+expect_log "the failure is reported" "judge: обновления не установились"
+rm -f "$T/judge-update-fails"; NOW=$((NOW + 600)); run web
+expect "the next run installs them and reboots" "judge updates;judge reboot;"
+reset; request u2 "web"; touch "$S/updates-fail"
+run web
+expect "the site's updates failed: it does not reboot" "cleanup;judge cleanup;updates;"
+reset; request u3 "web"; echo u3 > "$S/updated-web"
+run web
+expect "updates of this request are in: only the reboot is left" "cleanup;judge cleanup;systemctl reboot;"
+# A quiz game begins while the updates are being installed: the reboot waits, the updates are not repeated.
+reset; request u4 "web"
+printf '#!/bin/bash\n[ -f "%s" ] && grep -q "^updates" "%s" && echo "quiz game" || echo free\n' "$S/calls" "$S/calls" > "$T/bin/python-late"
+chmod +x "$T/bin/python-late"
+run web OLYMP_PY="$T/bin/python-late"
+expect "a quiz game began meanwhile: no reboot" "cleanup;judge cleanup;updates;cleanup;"
+expect_log "the reason is logged" "quiz game"
+NOW=$((NOW + 600)); run web
+expect "the game is over: the reboot, without a second update" "systemctl reboot;"
+for m in 1230 1259; do
+    reset; request u5 "judge web"
+    run web OLYMP_MAINTAIN_MINUTES=$m
+    expect "minute $m, just before the backup: nothing begins" "cleanup;judge cleanup;"
+done
+reset; request u5 "judge"
+run web OLYMP_MAINTAIN_MINUTES=1229
+expect "31 minutes before the backup it may go" "cleanup;judge cleanup;judge updates;judge reboot;"
+# The judge gets this file alone over ssh: no other file may be asked for.
+out=$(cd "$T" && env PATH="$T/bin:$PATH" OLYMP_MAINTAIN_TEST=1 OLYMP_MAINTAIN_STATE="$S" bash -s -- update < "$ROOT/scripts/server/maintain.sh" 2>&1) ||
+    { echo "FAIL: update over ssh"; failed=1; }
+[ -z "$out" ] || { echo "FAIL: update over ssh says: $out"; failed=1; }
 
 # --- after a reboot a failed service is restarted ---
 reset; request r1 "web"; run web
@@ -184,7 +221,7 @@ expect "a failed judge service is restarted" "judge systemctl restart olymp-judg
 # --- projects ---
 reset; request p1 "judge web projects"
 run projects
-expect "projects cleans and reboots on request" "cleanup;systemctl reboot;"
+expect "projects cleans and reboots on request" "cleanup;updates;cleanup;systemctl reboot;"
 NOW=$((NOW + 600)); run projects
 expect "projects: once per id" ""
 reset; request p1 "projects"; touch "$T/active-projects-setup"

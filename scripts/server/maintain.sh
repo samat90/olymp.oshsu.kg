@@ -1,10 +1,10 @@
 #!/bin/bash
-# Keeps the three machines clean and reboots them when a commit asks for it. Runs as root.
+# Keeps the three machines clean, updates and reboots them when a commit asks for it. Runs as root.
 #
 #   olymp.oshsu.kg:    /etc/cron.d/olymp-maintain, every 10 minutes: maintain.sh web
 #                      (also looks after the judge machine over the SSH access of sync_judge.sh)
 #   projects: olymp-maintain.timer (server-config/projects, installed by hand once): maintain.sh projects
-#   by hand:           sudo bash scripts/server/maintain.sh web|projects|light
+#   by hand:           sudo bash scripts/server/maintain.sh web|projects|light|update
 #
 # Clean-up, on every machine (the judge included), after every deploy and at least once an hour:
 #   apt download cache, old kernels (only linux-image/headers/modules packages that apt itself calls unneeded,
@@ -14,9 +14,11 @@
 # Once a night (04:00 in Bishkek) on the site and the judge also the full scripts/server/cleanup.sh (deploy
 # backups, git gc, problem-set leftovers, expired sessions, VACUUM ANALYZE).
 #
-# Reboot only on request: server-config/reboot.request names a new id and the machines. Each machine reboots once
-# per id, as soon as nothing runs: no packages being installed, no auto-deploy or backup, and on olymp and the
-# judge no olympiad running or starting within 2 hours, no quiz game, nothing being graded. The judge goes first;
+# Updates and reboot only on request: server-config/reboot.request names a new id and the machines. Each machine
+# reboots once per id, as soon as nothing runs: no packages being installed, no auto-deploy or backup (nor in the half hour before
+# the nightly one), and on olymp and the judge no olympiad running or starting within 2 hours, no quiz game, nothing
+# being graded. Just before its reboot the machine installs all waiting apt updates, the new kernel included, and is
+# cleaned; when they fail to install it does not reboot and tries again on the next run. The judge goes first;
 # the site waits until the judge has been back for 10 minutes with a judge online (or 30 minutes have passed), so
 # the two are never down together. After a reboot the next run checks that the services came back (a failed one
 # is restarted once) and reports it.
@@ -26,7 +28,7 @@
 set -uo pipefail
 
 ROLE=${1:-}
-case "$ROLE" in web|projects|light) ;; *) echo "usage: maintain.sh web|projects|light"; exit 2 ;; esac
+case "$ROLE" in web|projects|light|update) ;; *) echo "usage: maintain.sh web|projects|light|update"; exit 2 ;; esac
 TEST=${OLYMP_MAINTAIN_TEST:-}
 [ -n "$TEST" ] || [ "$(id -u)" = 0 ] || { echo "run as root"; exit 2; }
 
@@ -42,15 +44,20 @@ REQUEST=${OLYMP_REBOOT_REQUEST:-$APP/server-config/reboot.request}
 PY=${OLYMP_PY:-$APP/venv/bin/python}
 STATE=${OLYMP_MAINTAIN_STATE:-/var/lib/olymp-maintain}
 PAUSED=${OLYMP_REBOOT_PAUSED:-/etc/olymp/reboot.paused}
-# shellcheck source=scripts/server/network.sh
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/network.sh"
-load_network
+# "light" and "update" come to the judge over ssh as this one file: there is no network.sh next to it, nor a need of it.
+if [ "$ROLE" = web ] || [ "$ROLE" = projects ]; then
+    # shellcheck source=scripts/server/network.sh
+    . "$HERE/network.sh"
+    load_network
+fi
 JUDGE=${OLYMP_JUDGE:-admin@${OLYMP_JUDGE_IP:-}}
 SSH=${OLYMP_JUDGE_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=4 -o StrictHostKeyChecking=accept-new}
 FULL_HOUR=${OLYMP_FULL_CLEANUP_HOUR:-22}  # UTC: 04:00 in Bishkek, after the 03:00 backup
 NOW=${OLYMP_MAINTAIN_NOW:-$(date +%s)}
 HOUR=${OLYMP_MAINTAIN_HOUR:-$(date -u +%H)}
 DAY=${OLYMP_MAINTAIN_DAY:-$(date -u +%F)}
+BACKUP_AT=1260  # minutes after 00:00 UTC: 21:00, 03:00 in Bishkek (server-config/web/etc/cron.d/olymp-backup)
+BACKUP_MARGIN=30
 [ -f /etc/olymp-monitor.env ] && [ -z "$TEST" ] && . /etc/olymp-monitor.env
 
 log() { echo "[$(date '+%F %T')] maintain $ROLE: $*"; }
@@ -114,7 +121,20 @@ light_cleanup() {
         log "freed $(( (after - before) / 1024 )) MB, free now $(( after / 1048576 )) GB"
     fi
 }
+
+# Installs every waiting apt update (new kernels too; nothing is ever removed for them, changed settings are kept).
+# needrestart stays quiet: the reboot that follows restarts everything.
+install_updates() {
+    if [ -n "$TEST" ]; then echo "updates" >> "$STATE/calls"; [ ! -f "$STATE/updates-fail" ]; return; fi
+    export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1
+    export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    local opts=(-y -qq -o DPkg::Lock::Timeout=300 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+    dpkg --configure -a < /dev/null > /dev/null &&
+        apt-get "${opts[@]}" update < /dev/null > /dev/null &&
+        apt-get "${opts[@]}" --with-new-pkgs upgrade < /dev/null > /dev/null
+}
 [ "$ROLE" = light ] && { light_cleanup; exit 0; }
+[ "$ROLE" = update ] && { install_updates || exit 1; light_cleanup; exit 0; }
 
 mkdir -p "$STATE"
 exec 9> "$STATE/lock"
@@ -153,6 +173,38 @@ reboot_gate() {
     echo reboot
 }
 # --- end of reboot gate ---
+
+# update_machine MACHINE COMMAND...: installs the updates once per request; false when they failed.
+update_machine() {
+    local machine=$1; shift
+    log "$machine: installing updates for $REQ_ID"
+    if "$@"; then
+        echo "$REQ_ID" > "$STATE/updated-$machine"
+        log "$machine: updates installed"
+        return 0
+    fi
+    if [ "$(cat "$STATE/update-failed-$machine" 2>/dev/null)" = "$REQ_ID" ]; then
+        log "$machine: updates failed again"
+    else
+        echo "$REQ_ID" > "$STATE/update-failed-$machine"
+        notify "$machine: обновления не установились, перезагрузка отложена"
+    fi
+    return 1
+}
+# ready_to_reboot MACHINE UPTIME_COMMAND BUSY_COMMAND UPDATE_COMMAND: installs the updates when nothing runs, then
+# asks once more (a quiz game may have begun meanwhile). True when the machine may go down now.
+ready_to_reboot() {
+    local gate
+    gate=$(reboot_gate "$("$2")" "$("$3")")
+    if [ "$gate" = reboot ] && [ "$(cat "$STATE/updated-$1" 2>/dev/null)" != "$REQ_ID" ]; then
+        update_machine "$1" "$4" || return 1
+        gate=$(reboot_gate "$("$2")" "$("$3")")
+    fi
+    [ "$gate" = reboot ] && return 0
+    log "$1: reboot $REQ_ID waits: $gate"
+    return 1
+}
+update_self() { install_updates && light_cleanup; }
 
 FAILED_RE='^(olymp|nginx|postgresql|redis|docker|cloudflared|ssh)'
 failed_units() {
@@ -213,8 +265,12 @@ print(', '.join(why) or 'free')" 2>/dev/null | tail -n 1)
         *) echo "$out" ;;
     esac
 }
+# backup_soon MINUTES: is it the last half hour before the nightly backup? (MINUTES after 00:00 UTC)
+backup_soon() { [ "$1" -ge $((BACKUP_AT - BACKUP_MARGIN)) ] && [ "$1" -lt "$BACKUP_AT" ]; }
 web_busy() {
-    local why
+    local why minutes
+    minutes=${OLYMP_MAINTAIN_MINUTES:-$((10#$(date -u +%H) * 60 + 10#$(date -u +%M)))}
+    backup_soon "$minutes" && { echo "the backup starts soon"; return; }
     why=$(apt_busy); [ -n "$why" ] && { echo "$why"; return; }
     systemctl is-active -q olymp-autodeploy.service 2>/dev/null && { echo "auto-deploy is running"; return; }
     pgrep -f olymp-backup.sh > /dev/null 2>&1 && { echo "the backup is running"; return; }
@@ -224,6 +280,30 @@ judges_online() {
     (cd "$APP" && as_admin "$PY" manage.py shell -v 0 -c "
 from judge.models import Judge
 print(Judge.objects.filter(online=True).count())" 2>/dev/null | tail -n 1)
+}
+
+judge_uptime() { judge_ssh 'cut -d. -f1 /proc/uptime'; }
+judge_busy() {
+    local why
+    why=$(web_busy)
+    [ -n "$why" ] || why=$(judge_ssh "pgrep -x 'apt|apt-get|dpkg|unattended-upgr' > /dev/null && echo 'packages are being installed on the judge'")
+    echo "$why"
+}
+judge_update() { judge_ssh "sudo -n bash -s -- update" < "$HERE/maintain.sh" 2>&1 | sed 's/^/  judge: /'; }
+# The site goes after the judge: why it still waits for it, or for anything of its own.
+site_wait() {
+    local since online
+    if requested judge; then echo "the judge reboots first"; return; fi
+    if [[ "$REQ_MACHINES" == *" judge "* ]]; then
+        since=$(( NOW - $(cat "$STATE/judge-reboot-at" 2>/dev/null || echo 0) ))
+        if [ "$since" -lt 600 ]; then
+            echo "the judge came back less than 10 minutes ago"; return
+        elif [ "$since" -lt 1800 ]; then
+            online=$(judges_online)
+            case "$online" in ''|*[!0-9]*|0) echo "no judge is online yet after its reboot"; return ;; esac
+        fi
+    fi
+    web_busy
 }
 
 if [ "$ROLE" = web ]; then
@@ -253,19 +333,13 @@ if [ "$ROLE" = web ]; then
                     log "judge: full clean-up done ($(grep '^== Total' "$STATE/cleanup-judge.log" | sed 's/^== //'))"
             fi
         fi
-        if requested judge; then
-            busy=$(web_busy)
-            [ -z "$busy" ] && busy=$(judge_ssh "pgrep -x 'apt|apt-get|dpkg|unattended-upgr' > /dev/null && echo 'packages are being installed on the judge'")
-            gate=$(reboot_gate "$(judge_ssh 'cut -d. -f1 /proc/uptime')" "$busy")
-            if [ "$gate" = reboot ]; then
-                echo "$REQ_ID" > "$STATE/done-judge"
-                echo "$NOW" > "$STATE/judge-reboot-at"
-                touch "$STATE/judge-rebooted"
-                notify "Сервер judge: перезагрузка по запросу $REQ_ID"
-                judge_ssh "sudo -n systemctl reboot" > /dev/null 2>&1
-            else
-                log "judge: reboot $REQ_ID waits: $gate"
-            fi
+        if requested judge && ready_to_reboot judge judge_uptime judge_busy judge_update; then
+            echo "$REQ_ID" > "$STATE/done-judge"
+            # The time now, not of the start of this run: the updates took minutes.
+            echo "${OLYMP_MAINTAIN_NOW:-$(date +%s)}" > "$STATE/judge-reboot-at"
+            touch "$STATE/judge-rebooted"
+            notify "Сервер judge: перезагрузка по запросу $REQ_ID"
+            judge_ssh "sudo -n systemctl reboot" > /dev/null 2>&1
         fi
     else
         log "no SSH access to the judge"
@@ -281,45 +355,25 @@ if [ "$ROLE" = web ]; then
     fi
     [ "$due" = 1 ] && cleaned
 
-    if requested web; then
-        busy=
-        if requested judge; then
-            busy="the judge reboots first"
-        elif [[ "$REQ_MACHINES" == *" judge "* ]]; then
-            since=$(( NOW - $(cat "$STATE/judge-reboot-at" 2>/dev/null || echo 0) ))
-            if [ "$since" -lt 600 ]; then
-                busy="the judge came back less than 10 minutes ago"
-            elif [ "$since" -lt 1800 ]; then
-                online=$(judges_online)
-                case "$online" in ''|*[!0-9]*|0) busy="no judge is online yet after its reboot" ;; esac
-            fi
-        fi
-        [ -z "$busy" ] && busy=$(web_busy)
-        gate=$(reboot_gate "$(uptime_s)" "$busy")
-        if [ "$gate" = reboot ]; then
-            reboot_self web "olymp.oshsu.kg"
-        else
-            log "reboot $REQ_ID waits: $gate"
-        fi
+    if requested web && ready_to_reboot web uptime_s site_wait update_self; then
+        reboot_self web "olymp.oshsu.kg"
     fi
 fi
 
+projects_busy() {
+    local why unit
+    why=$(apt_busy); [ -n "$why" ] && { echo "$why"; return; }
+    [ "$(systemctl show -p ActiveState --value olymp-projects-autodeploy.service 2>/dev/null)" = activating ] &&
+        { echo "auto-deploy is running"; return; }
+    for unit in projects-setup projects-finish; do
+        systemctl is-active -q "$unit" 2>/dev/null && { echo "$unit is running"; return; }
+    done
+}
 if [ "$ROLE" = projects ]; then
     after_reboot "Сервер projects"
     if cleanup_due; then light_cleanup; cleaned; fi
-    if requested projects; then
-        busy=$(apt_busy)
-        [ -z "$busy" ] && [ "$(systemctl show -p ActiveState --value olymp-projects-autodeploy.service 2>/dev/null)" = activating ] &&
-            busy="auto-deploy is running"
-        for unit in projects-setup projects-finish; do
-            [ -z "$busy" ] && systemctl is-active -q "$unit" 2>/dev/null && busy="$unit is running"
-        done
-        gate=$(reboot_gate "$(uptime_s)" "$busy")
-        if [ "$gate" = reboot ]; then
-            reboot_self projects "Сервер projects"
-        else
-            log "reboot $REQ_ID waits: $gate"
-        fi
+    if requested projects && ready_to_reboot projects uptime_s projects_busy update_self; then
+        reboot_self projects "Сервер projects"
     fi
 fi
 exit 0

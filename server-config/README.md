@@ -18,7 +18,7 @@ Unused system services are turned off with `scripts/server/slim_services.sh`.
 reads it from the revision that is deployed now and trusts its keys together with `/etc/olymp/allowed_signers`.
 A key added here counts only after a commit signed by an already trusted key has been deployed.
 
-`reboot.request` (also at the top) asks the machines to reboot: put a new `id=` and the machines in `machines=`
+`reboot.request` (also at the top) asks the machines to install the apt updates and reboot: put a new `id=` and the machines in `machines=`
 (judge, web, projects). Each reboots once for each new id, when no olympiad, quiz game or grading is on, the judge
 before the site. Clean-up runs by itself after every deploy and every hour. Both are `scripts/server/maintain.sh`:
 on olymp from `web/etc/cron.d/olymp-maintain` (the judge is looked after from there over SSH), on projects from
