@@ -20,6 +20,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView
 
 from judge.models import Contest, Language, Organization, Profile
+from judge.utils.reserved_names import is_reserved
 
 
 SAFE_LETTERS = 'abcdefghjkmnpqrstuvwxyz'
@@ -143,6 +144,12 @@ class GenerateUsersForm(forms.Form):
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['contest'].queryset = manageable_contests(user)
+
+    def clean_prefix(self):
+        prefix = self.cleaned_data['prefix']
+        if is_reserved(prefix + '001'):
+            raise forms.ValidationError(User._meta.get_field('username').error_messages['unique'], code='unique')
+        return prefix
 
     def clean(self):
         data = super().clean()

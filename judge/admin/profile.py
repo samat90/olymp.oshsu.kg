@@ -1,6 +1,7 @@
 from django.contrib import admin, messages
 from django.contrib.auth.admin import GroupAdmin as OldGroupAdmin, UserAdmin as OldUserAdmin
-from django.contrib.auth.forms import UserChangeForm
+from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
+from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.forms import BooleanField, CheckboxSelectMultiple, ModelForm, MultipleChoiceField
 from django.urls import reverse_lazy
@@ -13,6 +14,7 @@ from reversion.admin import VersionAdmin
 from judge.i18n_thirdparty import live_permissions
 from judge.models import IMPLICIT_RIGHTS, Profile, TEACHER_RIGHTS, WebAuthnCredential
 from judge.utils import profile_card, roles
+from judge.utils.reserved_names import is_reserved
 from judge.utils.views import NoBatchDeleteMixin
 from judge.widgets import AdminAceWidget, AdminMartorWidget, AdminSelect2Widget
 
@@ -275,6 +277,22 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
         return form
 
 
+def clean_new_username(form):
+    username = form.cleaned_data.get('username')
+    if username != getattr(form.instance, 'username', None) and is_reserved(username):
+        from django.core.exceptions import ValidationError
+        raise ValidationError(User._meta.get_field('username').error_messages['unique'], code='unique')
+    return username
+
+
+class UserAddForm(AdminUserCreationForm):
+    def clean_username(self):
+        clean = getattr(super(), 'clean_username', None)
+        if clean:
+            clean()
+        return clean_new_username(self)
+
+
 class UserForm(UserChangeForm):
     """The user page also sets the teacher status, so nobody has to look for it in the profile."""
     is_teacher = BooleanField(label=TEACHER_LABEL, required=False, help_text=TEACHER_HELP)
@@ -287,6 +305,9 @@ class UserForm(UserChangeForm):
             profile = Profile.objects.filter(user_id=self.instance.pk).only('is_teacher', 'teacher_rights').first()
         self.fields['is_teacher'].initial = bool(profile and profile.is_teacher)
         self.fields['rights'].initial = rights_initial(profile)
+
+    def clean_username(self):
+        return clean_new_username(self)
 
 
 class GroupAdmin(OldGroupAdmin):
@@ -306,13 +327,14 @@ def untouchable_excluded(request, queryset, prefix=''):
 
 class UserAdmin(OldUserAdmin):
     form = UserForm
+    add_form = UserAddForm
     fieldsets = ((_('Роль на сайте'), {'fields': ('is_teacher', 'rights')}),) + tuple(OldUserAdmin.fieldsets)
     list_display = OldUserAdmin.list_display + ('teacher_flag',)
     list_filter = ('profile__is_teacher',) + tuple(OldUserAdmin.list_filter)
     list_select_related = ('profile',)
     actions = ['make_teachers', 'remove_teachers']
 
-    # Rights that only a superuser may hand out; otherwise a staff member could raise their own.
+    # Rights that only a developer may hand out; otherwise a staff member could raise their own.
     SUPERUSER_ONLY = ('is_superuser', 'is_staff', 'groups', 'user_permissions')
 
     def formfield_for_manytomany(self, db_field, request=None, **kwargs):
@@ -323,9 +345,17 @@ class UserAdmin(OldUserAdmin):
 
     def get_readonly_fields(self, request, obj=None):
         fields = tuple(super().get_readonly_fields(request, obj))
-        if not request.user.is_superuser:
+        if not roles.is_developer(request.user):
             fields += self.SUPERUSER_ONLY
         return fields
+
+    def get_deleted_objects(self, objs, request):
+        """The admin's own history of an account goes with it when a developer deletes the account."""
+        deleted, counts, perms_needed, protected = super().get_deleted_objects(objs, request)
+        if roles.is_developer(request.user):
+            from django.contrib.admin.models import LogEntry
+            perms_needed = set(perms_needed) - {str(LogEntry._meta.verbose_name)}
+        return deleted, counts, perms_needed, protected
 
     def has_change_permission(self, request, obj=None):
         if obj is not None and obj.is_superuser and not request.user.is_superuser:

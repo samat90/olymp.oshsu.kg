@@ -18897,3 +18897,6 @@ msgstr "index.html not found"
 
 msgid "Не найден manage.py"
 msgstr "manage.py not found"
+
+msgid "Вошёл в админку"
+msgstr "Opened the admin"

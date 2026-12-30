@@ -88,6 +88,8 @@ class UserAdminTests(TestCase):
         for name in ('is_superuser', 'is_staff', 'groups', 'user_permissions'):
             self.assertIn(name, fields)
         self.request.user = self.root
+        self.assertIn('is_superuser', self.admin.get_readonly_fields(self.request, self.staff))
+        self.request.user = create_user(username='owner1', is_staff=True, is_superuser=True)
         self.assertNotIn('is_superuser', self.admin.get_readonly_fields(self.request, self.staff))
 
     def test_staff_cannot_change_a_superuser(self):

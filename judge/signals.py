@@ -248,9 +248,10 @@ def keep_developers(sender, instance, raw=False, **kwargs):
         return
     from django.core.exceptions import PermissionDenied
     from judge.utils import roles
-    if instance.pk is None:
-        return
-    old = User.objects.filter(pk=instance.pk).values('username', 'is_active', 'is_staff', 'is_superuser').first()
+    old = None
+    if instance.pk is not None:
+        old = User.objects.filter(pk=instance.pk).values('username', 'is_active', 'is_staff', 'is_superuser').first()
+    guard_site_request(instance, old)
     if old is None:
         return
     if roles.is_developer_name(old['username']):
@@ -259,6 +260,23 @@ def keep_developers(sender, instance, raw=False, **kwargs):
             raise PermissionDenied('a developer account cannot be changed this way')
     elif roles.is_developer_name(instance.username):
         raise PermissionDenied('this name belongs to a developer')
+
+
+def guard_site_request(instance, old):
+    """On the site (not in a server command) only a developer may take a service name or give admin rights."""
+    from django.core.exceptions import PermissionDenied
+    from judge.utils import roles
+    from judge.utils.activity import current_request
+    from judge.utils.reserved_names import is_reserved
+    request = current_request()
+    if request is None or roles.is_developer(getattr(request, 'user', None)):
+        return
+    renamed = old is None or old['username'] != instance.username
+    if renamed and is_reserved(instance.username):
+        raise PermissionDenied('this name is taken')
+    for field in ('is_superuser', 'is_staff'):
+        if getattr(instance, field) and not (old and old[field]):
+            raise PermissionDenied('only a developer gives admin rights')
 
 
 def refuse_developer_delete(sender, instance, **kwargs):

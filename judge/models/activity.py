@@ -19,9 +19,9 @@ class LogQuerySet(models.QuerySet):
 
 
 class ActivityLog(models.Model):
-    CREATE, UPDATE, DELETE, VIEW, ENTER = 'create', 'update', 'delete', 'view', 'enter'
+    CREATE, UPDATE, DELETE, VIEW, ENTER, ADMIN = 'create', 'update', 'delete', 'view', 'enter', 'admin'
     ACTIONS = ((CREATE, _('Создал')), (UPDATE, _('Изменил')), (DELETE, _('Удалил')), (VIEW, _('Открыл')),
-               (ENTER, _('Вошёл под')))
+               (ENTER, _('Вошёл под')), (ADMIN, _('Вошёл в админку')))
     LEVELS = (('teacher', _('Преподаватель')), ('superuser', _('Суперпользователь')),
               ('developer', _('Разработчик')))
 

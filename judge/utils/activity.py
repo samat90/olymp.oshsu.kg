@@ -2,12 +2,14 @@
 
 ActivityMiddleware remembers the request; the model signals below write a row for the tracked models when the
 person acting is above an ordinary user. Background work (threads, commands) has no request and writes nothing.
-Developers opening another person's private messages or files are written as «view».
+Developers opening another person's private messages or files are written as «view», the first opening of the
+admin in a session as «admin».
 """
 import contextvars
 import logging
 
 from django.apps import apps
+from django.conf import settings
 from django.db.models.signals import post_delete, post_save, pre_save
 
 from judge.utils import roles
@@ -42,9 +44,30 @@ class ActivityMiddleware:
     def __call__(self, request):
         token = _request.set(request)
         try:
+            log_admin_entry(request)
             return self.get_response(request)
         finally:
             _request.reset(token)
+
+
+ADMIN_SESSION_KEY = 'activity_admin_entered'
+
+
+def log_admin_entry(request):
+    user = getattr(request, 'user', None)
+    if user is None or not user.is_authenticated or not (user.is_staff or user.is_superuser):
+        return
+    if not request.path.startswith('/%s/' % settings.ADMIN_URL_PREFIX.strip('/')):
+        return
+    session = getattr(request, 'session', None)
+    if session is None or session.get(ADMIN_SESSION_KEY) == user.pk:
+        return
+    session[ADMIN_SESSION_KEY] = user.pk
+    write(request, roles.level(user), 'admin', 'Admin', '', request.path)
+
+
+def current_request():
+    return _request.get()
 
 
 def actor():

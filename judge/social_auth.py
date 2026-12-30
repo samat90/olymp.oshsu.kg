@@ -19,6 +19,7 @@ from social_django.middleware import SocialAuthExceptionMiddleware as OldSocialA
 
 from judge.models import Language, Profile
 from judge.utils import site_secrets
+from judge.utils.reserved_names import is_reserved
 
 
 class GoogleOAuth2(BaseGoogleOAuth2):
@@ -87,7 +88,8 @@ class UsernameForm(forms.Form):
                                                                         'numbers, or underscores.')})
 
     def clean_username(self):
-        if User.objects.filter(username__iexact=self.cleaned_data['username']).exists():
+        if User.objects.filter(username__iexact=self.cleaned_data['username']).exists() or \
+                is_reserved(self.cleaned_data['username']):
             raise forms.ValidationError(_('Этот логин уже занят.'))
         return self.cleaned_data['username']
 

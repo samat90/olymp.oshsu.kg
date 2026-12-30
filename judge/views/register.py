@@ -15,6 +15,7 @@ from sortedm2m.forms import SortedMultipleChoiceField
 from judge.models import Language, Organization, Profile, TIMEZONE
 from judge.utils.mail import validate_email_domain
 from judge.utils import captcha as captcha_check
+from judge.utils.reserved_names import is_reserved
 from judge.utils.subscription import Subscription, newsletter_id
 from judge.widgets import Select2MultipleWidget, Select2Widget
 
@@ -38,6 +39,13 @@ class CustomRegistrationForm(RegistrationForm):
             self.fields.pop('organizations')
         self.captcha_challenge = captcha_check.issue()
         self.captcha_salt = None
+
+    def clean_username(self):
+        clean = getattr(super(), 'clean_username', None)
+        username = clean() if clean else self.cleaned_data.get('username')
+        if is_reserved(username):
+            raise forms.ValidationError(User._meta.get_field('username').error_messages['unique'], code='unique')
+        return username
 
     def clean_captcha(self):
         value = self.cleaned_data.get('captcha', '')

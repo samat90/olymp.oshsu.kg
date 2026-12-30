@@ -211,7 +211,7 @@ class InterfacePagesTest(CatalogsAsOnServer, TestCase):
         from django.contrib.contenttypes.models import ContentType
         gone = ContentType.objects.create(app_label='judge', model='ortattempt')
         Permission.objects.create(content_type=gone, codename='add_ortattempt', name='Can add ORT attempt')
-        admin = create_user(username='lead', is_superuser=True, is_staff=True)
+        admin = create_user(username='owner1', is_superuser=True, is_staff=True)
         client = client_in('en')
         client.force_login(admin)
         for url in (reverse('admin:auth_group_add'), reverse('admin:auth_user_change', args=[admin.pk])):

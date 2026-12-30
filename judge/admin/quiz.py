@@ -5,6 +5,7 @@ from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 
 from judge.models import Quiz
+from judge.utils import roles
 from judge.utils import quiz_images  # noqa: F401  (deletes picture files together with quizzes)
 from judge.utils import quiz_stats  # noqa: F401  (recounts statistics when a game is deleted)
 
@@ -26,7 +27,21 @@ class QuizAdmin(admin.ModelAdmin):
         (_('Остановить игры'), {'fields': (), 'description': DISABLE_NOTE}),
     )
     readonly_fields = ('author', 'key', 'site_links', 'copied_from', 'plays', 'created', 'updated', 'question_list')
+    autocomplete_fields = ('author',)
     actions = ('hide', 'unhide')
+
+    def get_readonly_fields(self, request, obj=None):
+        # A developer hands a quiz over to another author, with the games its author ran.
+        fields = tuple(self.readonly_fields)
+        if obj is not None and roles.is_developer(request.user):
+            fields = tuple(name for name in fields if name != 'author')
+        return fields
+
+    def save_model(self, request, obj, form, change):
+        old_author = Quiz.objects.filter(pk=obj.pk).values_list('author_id', flat=True).first() if change else None
+        super().save_model(request, obj, form, change)
+        if old_author and old_author != obj.author_id:
+            obj.games.filter(host_id=old_author).update(host_id=obj.author_id)
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(questions_total=Count('questions'))
