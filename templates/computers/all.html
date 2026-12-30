@@ -1,0 +1,33 @@
+{% extends "study/base.html" %}
+{% block body %}
+<div class="st">
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Все компьютеры') }}</h1>
+        <span class="st-spacer"></span>
+        <a class="st-btn" href="{{ url('pc_index') }}">{{ _('Мои компьютеры') }}</a>
+    </div>
+    <form class="st-search" method="get" role="search" data-live="#pc-all">
+        <input class="st-input" type="search" name="q" value="{{ query }}" placeholder="{{ _('Поиск по преподавателю или компьютеру') }}" aria-label="{{ _('Поиск') }}" maxlength="100">
+    </form>
+    <div id="pc-all">
+    {% if rows %}
+        <ul class="st-list">
+            {% for row in rows %}
+                <li class="tp-row">
+                    <a class="tp-name" href="{{ url('pc_index') }}?owner={{ row.user.username|urlencode }}"><b>{{ row.display_name }}</b> <span class="st-muted">{{ row.user.username }}</span></a>
+                    <span class="tp-meta">
+                        <span class="st-tag">{{ _('Компьютеров:') }} {{ row.pc_count }}</span>
+                        {% if row.pc_rooms %}<span class="st-tag">{{ _('Групп:') }} {{ row.pc_rooms }}</span>{% endif %}
+                        {% if row.pc_shared %}<span class="st-tag">{{ _('Доступ дан учителям:') }} {{ row.pc_shared }}</span>{% endif %}
+                        <span class="st-tag{% if row.pc_online %} st-tag-ok{% endif %}">{{ _('В сети:') }} {{ row.pc_online }}</span>
+                        {% if row.pc_seen %}<span class="st-muted st-small">{{ row.pc_seen|date('d.m.Y H:i') }}</span>{% endif %}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="st-panel st-empty">{% if query %}{{ _('Ничего не нашлось.') }}{% else %}{{ _('Компьютеров нет') }}{% endif %}</div>
+    {% endif %}
+    </div>
+</div>
+{% endblock %}

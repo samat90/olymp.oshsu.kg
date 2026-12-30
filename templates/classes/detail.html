@@ -1,0 +1,98 @@
+{% extends "study/base.html" %}
+{% from "classes/_cell.html" import status %}
+{% block body %}
+<div class="st">
+    <a class="st-back" href="{{ url('class_list_study') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Мои классы') }}</a>
+    <div class="st-head">
+        <h1 class="st-h1">{{ group.title }}</h1>
+        <span class="st-spacer"></span>
+        {% if manage %}
+            <a class="st-btn" href="{{ url('class_journal', group.id) }}"><i class="fa fa-table" aria-hidden="true"></i> {{ _('Журнал') }}</a>
+            <a class="st-btn st-btn-primary" href="{{ url('class_homework_new', group.id) }}"><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Новое задание') }}</a>
+        {% endif %}
+    </div>
+    <p class="st-muted">{% if group.subject %}{{ group.subject }} · {% endif %}{{ _('Преподаватель:') }} {{ group.teacher.user.username }}</p>
+    {% if group.course and not group.course.is_deleted %}
+        <p><a class="st-btn" href="{{ url('course_detail', group.course.key) }}"><i class="fa fa-graduation-cap" aria-hidden="true"></i> {{ _('Курс:') }} {{ group.course.title }}</a>
+        {% if manage %}<a class="st-btn" href="{{ url('course_journal', group.course.key) }}?cls={{ group.id }}"><i class="fa fa-table" aria-hidden="true"></i> {{ _('Журнал курса') }}</a>{% endif %}</p>
+    {% endif %}
+
+    {% if manage %}
+        <div class="st-panel st-join">
+            <div>
+                <span class="st-eyebrow">{{ _('Код класса') }}</span>
+                <span class="st-code-big">{{ group.code }}</span>
+                {% if not group.joining_open %}<span class="st-tag st-tag-warn">{{ _('Набор закрыт') }}</span>{% endif %}
+            </div>
+            <label class="st-field st-join-link">{{ _('Ссылка для учеников') }}<input class="st-input" readonly value="{{ join_url }}" onfocus="this.select()"></label>
+        </div>
+    {% endif %}
+
+    <h2 class="st-h2">{{ _('Домашние задания') }}</h2>
+    <ul class="st-list">
+        {% for homework in homeworks %}
+            <li class="st-wrap">
+                <a href="{{ url('class_homework', group.id, homework.id) }}">{{ homework.title }}</a>
+                {% if homework.due %}<span class="st-small st-muted"><i class="fa fa-clock-o" aria-hidden="true"></i> {{ homework.due|date('d.m H:i') }}</span>{% endif %}
+                {% if manage %}<span class="st-tag">{{ _('Выполнили:') }} {{ homework.done_by }} / {{ members|length }}</span>
+                {% else %}{{ status(homework.cell, homework, now) }}{% endif %}
+            </li>
+        {% else %}
+            <li class="st-muted">{{ _('Заданий пока нет.') }}</li>
+        {% endfor %}
+    </ul>
+
+    {% if manage %}
+        <h2 class="st-h2">{{ _('Ученики') }} ({{ members|length }})</h2>
+        <ul class="st-list">
+            {% for member in members %}
+                <li>
+                    <a href="{{ url('user_page', member.profile.username) }}">{{ member.name }}</a>
+                    <span class="st-muted st-small">{{ member.profile.username }}</span>
+                    <form method="post" action="{{ url('class_manage', group.id) }}" class="st-inline" data-confirm="{{ _('Исключить из класса?') }}">
+                        {% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="member" value="{{ member.id }}">
+                        <button type="submit" class="st-btn st-btn-sm st-btn-danger" aria-label="{{ _('Исключить') }}: {{ member.name }}"><i class="fa fa-user-times" aria-hidden="true"></i></button>
+                    </form>
+                </li>
+            {% else %}
+                <li class="st-muted">{{ _('В классе пока нет учеников.') }}</li>
+            {% endfor %}
+        </ul>
+        {% if removed %}
+            <h3 class="st-h3">{{ _('Исключённые') }}</h3>
+            <ul class="st-list">
+                {% for member in removed %}
+                    <li><span class="st-muted">{{ member.profile.username }}</span><span class="st-spacer"></span>
+                        <form method="post" action="{{ url('class_manage', group.id) }}" class="st-inline">
+                            {% csrf_token %}<input type="hidden" name="action" value="return"><input type="hidden" name="member" value="{{ member.id }}">
+                            <button type="submit" class="st-btn st-btn-sm">{{ _('Вернуть') }}</button>
+                        </form></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% if courses or group.course %}
+            <form method="post" action="{{ url('class_manage', group.id) }}" class="st-panel st-wrap">
+                {% csrf_token %}<input type="hidden" name="action" value="course">
+                <label class="st-field">{{ _('Курс') }}<select class="st-input" name="course">
+                    <option value="">{{ _('Без курса') }}</option>
+                    {% if group.course and group.course not in courses %}<option value="{{ group.course.id }}" selected>{{ group.course.title }}</option>{% endif %}
+                    {% for item in courses %}<option value="{{ item.id }}"{% if group.course_id == item.id %} selected{% endif %}>{{ item.title }}</option>{% endfor %}
+                </select></label>
+                <button type="submit" class="st-btn st-btn-sm">{{ _('Сохранить') }}</button>
+            </form>
+        {% endif %}
+        <div class="st-actions">
+            {% for action, label in [('close' if group.joining_open else 'open', _('Закрыть набор') if group.joining_open else _('Открыть набор')), ('newcode', _('Сменить код')), ('restore' if group.is_archived else 'archive', _('Вернуть из архива') if group.is_archived else _('В архив'))] %}
+                <form method="post" action="{{ url('class_manage', group.id) }}" class="st-inline">
+                    {% csrf_token %}<input type="hidden" name="action" value="{{ action }}">
+                    <button type="submit" class="st-btn st-btn-sm"{% if action == 'newcode' %} data-confirm="{{ _('Сменить код? Старый код перестанет работать.') }}" data-confirm-safe{% elif action == 'archive' %} data-confirm="{{ _('Отправить класс в архив?') }}" data-confirm-safe{% endif %}>{{ label }}</button>
+                </form>
+            {% endfor %}
+        </div>
+    {% else %}
+        <form method="post" action="{{ url('class_leave', group.id) }}" class="st-actions" data-confirm="{{ _('Выйти из класса?') }}">
+            {% csrf_token %}<button type="submit" class="st-btn st-btn-sm">{{ _('Выйти из класса') }}</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

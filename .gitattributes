@@ -1,0 +1,2 @@
+# Shell scripts are copied to the Linux servers as they are: always LF, on Windows too.
+*.sh text eol=lf

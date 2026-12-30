@@ -1,0 +1,75 @@
+{% set can_view, can_edit = submission_layout(submission, profile_id, request.user, completed_problem_ids, editable_problem_ids, tester_problem_ids) %}
+<td class="sub-id">
+    {%- if can_view -%}
+        <a href="{{ url('submission_status', submission.id) }}">{{ submission.id }}</a>
+    {%- else -%}
+        {{ submission.id }}
+    {%- endif -%}
+</td>
+<td class="sub-date">
+    <span title="{{ submission.date|date('d.m.Y H:i:s') }}">{{ submission.date|date('d.m.Y H:i') }}</span>
+</td>
+<td class="sub-author">
+    {{ link_user(submission.user) }}
+    {% if submission.is_archived %}
+        <i class="fa fa-archive" title="{{ _('Archived') }}"></i>
+    {% endif %}
+</td>
+{% if show_problem %}
+    <td class="sub-problem">
+        <a href="{{ url('problem_detail', submission.problem.code) }}">{{ problem_name }}</a>
+        {% if not request.in_contest and submission.contest_object_id %}
+            <a href="{{ url('contest_view', submission.contest_object.key) }}" class="submission-contest">
+                <i title="{{ submission.contest_object.name }}" class="fa fa-dot-circle-o"></i>
+            </a>
+        {% endif %}
+    </td>
+{% endif %}
+<td class="sub-lang">{{ submission.language.short_display_name }}</td>
+<td class="sub-verdict v-{{ submission.result_class }}">
+    {%- if submission.is_graded -%}
+        {% set verdict = {
+            'AC': _('Accepted'), 'WA': _('Wrong answer'), 'TLE': _('Time limit exceeded'),
+            'MLE': _('Memory limit exceeded'), 'OLE': _('Output limit exceeded'), 'IR': _('Execution error'),
+            'RTE': _('Execution error'), 'CE': _('Compilation error'), 'IE': _('Judge error'),
+            'SC': _('Skipped'), 'AB': _('Aborted'),
+        }.get(submission.short_status) or submission.long_status %}
+        <span class="verdict long" title="{{ verdict }}">{{ verdict }}</span>
+        <span class="verdict short" title="{{ verdict }}">{{ submission.short_status }}</span>
+    {%- elif submission.status == 'G' -%}
+        <span class="verdict long"><i class="fa fa-spinner fa-pulse"></i> {{ _('Grading') }}</span>
+        <span class="verdict short"><i class="fa fa-spinner fa-pulse"></i></span>
+    {%- else -%}
+        <span class="verdict long">{{ submission.long_status or _('Queued') }}</span>
+        <span class="verdict short">{{ submission.short_status or '?' }}</span>
+    {%- endif -%}
+</td>
+<td class="sub-points">
+    {%- if submission.is_graded and submission.status not in ('IE', 'AB') and submission.points is not none -%}
+        {{ submission.points|floatformat(0) }}/{{ submission.problem.points|floatformat(0) }}
+    {%- else -%}—{%- endif -%}
+</td>
+<td class="sub-time">
+    {%- if submission.status in ('QU', 'P', 'G', 'CE', 'IE', 'AB') -%}—
+    {%- elif submission.max_case_tle -%}&gt;{{ submission.problem.time_limit|floatformat(2) }}s
+    {%- elif submission.result == 'TLE' and submission.max_case_time is none -%}—
+    {%- else -%}{{ (submission.shown_time or 0)|floatformat(2) }}s{%- endif -%}
+</td>
+<td class="sub-mem">
+    {%- if submission.status in ('QU', 'P', 'G', 'CE', 'IE', 'AB') -%}—
+    {%- else -%}{{ submission.memory|kbdetailformat }}{%- endif -%}
+</td>
+{% if request.user.is_staff %}
+    <td class="sub-actions">
+        {% if perms.judge.rejudge_submission and can_edit %}
+            {% if not submission.is_locked %}
+                <a href="#" onclick="rejudge_submission({{ submission.id }}, event); return false" title="{{ _('Rejudge') }}"><i class="fa fa-refresh"></i></a>
+            {% else %}
+                <i class="fa fa-lock grey-icon" title="{{ _('Locked') }}"></i>
+            {% endif %}
+        {% endif %}
+        {% if can_edit %}
+            <a href="{{ url('admin:judge_submission_change', submission.id) }}" title="{{ _('Admin') }}"><i class="fa fa-cog"></i></a>
+        {% endif %}
+    </td>
+{% endif %}

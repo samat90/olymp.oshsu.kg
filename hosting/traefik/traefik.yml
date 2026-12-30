@@ -1,0 +1,55 @@
+# Static settings. The routes are in /dynamic/routes.yml, written by the agent (hosting/agent/olymphost/routes.py).
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+entryPoints:
+  web:
+    address: ":80"
+    # cloudflared on the VM sends the requests; Cloudflare has already terminated TLS.
+    forwardedHeaders:
+      trustedIPs: ["127.0.0.1/32", "172.16.0.0/12"]
+    transport:
+      respondingTimeouts:
+        readTimeout: 120s
+        writeTimeout: 120s
+        idleTimeout: 180s
+  ping:
+    address: ":8082"
+
+ping:
+  entryPoint: ping
+
+providers:
+  file:
+    directory: /dynamic
+    watch: true
+
+log:
+  level: WARN
+
+accessLog:
+  filePath: /logs/access.log
+  format: json
+  bufferingSize: 20
+  fields:
+    defaultMode: keep
+    names:
+      ClientAddr: drop
+      ClientHost: drop
+      ClientPort: drop
+      ClientUsername: drop
+      RequestAddr: drop
+      RequestProtocol: drop
+      RequestScheme: drop
+      OriginContentSize: drop
+      Overhead: drop
+      GzipRatio: drop
+      TLSCipher: drop
+      TLSVersion: drop
+      TLSClientSubject: drop
+      ServiceAddr: drop
+      ServiceURL: drop
+      StartLocal: drop
+    headers:
+      defaultMode: drop

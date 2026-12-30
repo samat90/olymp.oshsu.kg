@@ -1,0 +1,146 @@
+{% extends "exam/base.html" %}
+
+{% block body %}
+<div class="ex">
+    <div class="ex-head">
+        <div>
+            <div class="ex-crumb"><a href="{{ url('exam_home') }}"><i class="fa fa-angle-left"></i> {{ _('Формы') }}</a></div>
+            <h1>{{ _('Формы: администрирование') }}</h1>
+        </div>
+        <div class="ex-actions">
+            <a class="ex-btn ex-btn-sm" href="{{ url('admin:judge_exam_changelist') }}">{{ _('Формы в админке') }}</a>
+            <a class="ex-btn ex-btn-sm" href="{{ url('admin:judge_examattempt_changelist') }}">{{ _('Попытки') }}</a>
+        </div>
+    </div>
+
+    <div class="ex-stats">
+        <div class="ex-stat"><b>{{ stats.forms }}</b><span>{{ _('Форм') }}</span></div>
+        <div class="ex-stat"><b>{{ stats.authors }}</b><span>{{ _('Авторов') }}</span></div>
+        <div class="ex-stat"><b>{{ stats.responses }}</b><span>{{ _('Ответов') }}</span></div>
+        <div class="ex-stat"><b>{{ stats.week }}</b><span>{{ _('Ответов за 7 дней') }}</span></div>
+    </div>
+
+    <div class="ex-cols">
+        <div>
+            <form method="get" class="ex-inline ex-find ex-admin-find" role="search" data-live="#ex-admin-results">
+                <input type="search" name="q" value="{{ filters.q }}" placeholder="{{ _('Название, код или автор') }}" aria-label="{{ _('Название, код или автор') }}">
+                <select name="author" aria-label="{{ _('Автор') }}">
+                    <option value="">{{ _('Все авторы') }}</option>
+                    {% for author in author_options %}<option value="{{ author.id }}"{% if author.id == filters.author %} selected{% endif %}>{{ author.user.get_full_name() or author.user.username }}</option>{% endfor %}
+                </select>
+                <select name="kind" aria-label="{{ _('Вид') }}">
+                    <option value="">{{ _('Все виды') }}</option>
+                    {% for value, name in kinds %}<option value="{{ value }}"{% if value == filters.kind %} selected{% endif %}>{{ name }}</option>{% endfor %}
+                </select>
+                <select name="status" aria-label="{{ _('Статус') }}">
+                    <option value="">{{ _('Все статусы') }}</option>
+                    <option value="open"{% if filters.status == 'open' %} selected{% endif %}>{{ _('Открыта') }}</option>
+                    <option value="scheduled"{% if filters.status == 'scheduled' %} selected{% endif %}>{{ _('Запланирована') }}</option>
+                    <option value="ended"{% if filters.status == 'ended' %} selected{% endif %}>{{ _('Завершена') }}</option>
+                    <option value="closed"{% if filters.status == 'closed' %} selected{% endif %}>{{ _('Закрыта') }}</option>
+                    <option value="hidden"{% if filters.status == 'hidden' %} selected{% endif %}>{{ _('Скрытые') }}</option>
+                    <option value="deleted"{% if filters.status == 'deleted' %} selected{% endif %}>{{ _('Удалённые') }}</option>
+                </select>
+                <select name="sort" aria-label="{{ _('Сортировка') }}">
+                    <option value="updated"{% if filters.sort == 'updated' %} selected{% endif %}>{{ _('Недавно изменённые') }}</option>
+                    <option value="created"{% if filters.sort == 'created' %} selected{% endif %}>{{ _('Новые') }}</option>
+                    <option value="responses"{% if filters.sort == 'responses' %} selected{% endif %}>{{ _('Больше ответов') }}</option>
+                    <option value="title"{% if filters.sort == 'title' %} selected{% endif %}>{{ _('По названию') }}</option>
+                </select>
+            </form>
+            <div id="ex-admin-results">
+            <div class="ex-card ex-card-tight"><div class="ex-table-wrap"><table class="ex-table ex-admin-table">
+                <thead><tr>
+                    <th>{{ _('Форма') }}</th>
+                    <th>{{ _('Автор') }}</th>
+                    <th class="ex-wide-only">{{ _('Вид') }}</th>
+                    <th>{{ _('Статус') }}</th>
+                    <th class="ex-num ex-wide-only">{{ _('Вопросов') }}</th>
+                    <th class="ex-num">{{ _('Ответов') }}</th>
+                    <th class="ex-wide-only">{{ _('Создана') }}</th>
+                    <th class="ex-wide-only">{{ _('Изменена') }}</th>
+                    <th></th>
+                </tr></thead>
+                <tbody>
+                {% for exam in page %}
+                    {% set st = exam.status %}
+                    <tr{% if exam.is_deleted %} class="ex-row-muted"{% endif %}>
+                        <td><a href="{{ url('exam_dashboard', exam.key) }}">{{ exam.title }}</a> <span class="ex-code ex-small">{{ exam.code }}</span>
+                            {% if exam.is_deleted %}<span class="ex-badge">{{ _('удалена') }}</span>{% endif %}
+                            {% if exam.is_hidden %}<span class="ex-badge ex-badge-bad">{{ _('скрыта') }}</span>{% endif %}</td>
+                        <td class="ex-nowrap"><a href="?{{ other_params }}{{ '&' if other_params }}author={{ exam.author_id }}">{{ exam.author.user.get_full_name() or exam.author.user.username }}</a></td>
+                        <td class="ex-wide-only ex-nowrap">{{ kind_names.get(exam.kind, exam.kind) }}</td>
+                        <td>{% if st == 'open' %}<span class="ex-badge ex-badge-good">{{ _('Открыта') }}</span>
+                            {% elif st == 'scheduled' %}<span class="ex-badge ex-badge-info">{{ _('Запланирована') }}</span>
+                            {% elif st == 'ended' %}<span class="ex-badge">{{ _('Завершена') }}</span>
+                            {% else %}<span class="ex-badge">{{ _('Закрыта') }}</span>{% endif %}</td>
+                        <td class="ex-num ex-wide-only">{{ exam.questions }}</td>
+                        <td class="ex-num">{{ exam.done }}{% if exam.active %} <span class="ex-muted ex-small" title="{{ _('В процессе') }}">+{{ exam.active }}</span>{% endif %}</td>
+                        <td class="ex-wide-only ex-nowrap">{{ exam.created|date('d.m.Y') }}</td>
+                        <td class="ex-wide-only ex-nowrap">{{ exam.updated|date('d.m.Y') }}</td>
+                        <td class="ex-right ex-nowrap"><div class="ex-row-actions">
+                            <a class="ex-btn ex-btn-sm" href="{{ url('exam_answers', exam.key) }}" title="{{ _('Ответы') }}" aria-label="{{ _('Ответы') }}"><i class="fa fa-list"></i></a>
+                            <a class="ex-btn ex-btn-sm" href="{{ url('exam_qr', exam.code) }}" target="_blank" rel="noopener" title="{{ _('QR-код') }}" aria-label="{{ _('QR-код') }}"><i class="fa fa-qrcode"></i></a>
+                            <form method="post"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="exam" value="{{ exam.id }}"><input type="hidden" name="next" value="{{ request.get_full_path() }}">
+                                {% if exam.is_hidden %}<button type="submit" name="action" value="unhide" class="ex-btn ex-btn-sm" title="{{ _('Показать') }}" aria-label="{{ _('Показать') }}"><i class="fa fa-eye"></i></button>{% else %}<button type="submit" name="action" value="hide" class="ex-btn ex-btn-sm ex-btn-danger" data-confirm="{{ _('Скрыть форму?') }}" title="{{ _('Скрыть') }}" aria-label="{{ _('Скрыть') }}"><i class="fa fa-eye-slash"></i></button>{% endif %}
+                            </form>
+                            <a class="ex-btn ex-btn-sm" href="{{ url('admin:judge_exam_change', exam.id) }}" title="{{ _('Изменить') }}" aria-label="{{ _('Изменить') }}"><i class="fa fa-pencil"></i></a>
+                        </div></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="9" class="ex-empty">{{ _('Ничего не найдено') }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table></div></div>
+            {% if page.has_other_pages() %}
+                {% set base = other_params ~ ('&author=' ~ filters.author if filters.author else '') %}
+                <div class="ex-actions">
+                    {% if page.has_previous() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.previous_page_number() }}{{ '&' ~ base if base }}">←</a>{% endif %}
+                    <span class="ex-muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+                    {% if page.has_next() %}<a class="ex-btn ex-btn-sm" href="?page={{ page.next_page_number() }}{{ '&' ~ base if base }}">→</a>{% endif %}
+                </div>
+            {% endif %}
+            </div>
+        </div>
+        <aside>
+            <div class="ex-card">
+                <h3>{{ _('Авторы') }}</h3>
+                {% if top_authors %}
+                    <ul class="ex-events ex-authors">{% for author in top_authors %}<li{% if author.id == filters.author %} class="ex-current"{% endif %}><a href="?author={{ author.id }}">{{ author.user.get_full_name() or author.user.username }}</a><b title="{{ _('Форм / ответов') }}">{{ author.forms }} / {{ author.responses }}</b></li>{% endfor %}</ul>
+                {% else %}<p class="ex-muted" style="margin:0">{{ _('Авторов нет') }}</p>{% endif %}
+            </div>
+            {% if is_developer %}
+            <div class="ex-card">
+                <h3>{{ _('Лимит проверок ИИ') }}</h3>
+                <form method="post" class="ex-inline">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                    <input type="hidden" name="action" value="limit">
+                    <input type="number" name="limit" min="0" max="100000" value="{{ limit }}" style="width:110px" aria-label="{{ _('Проверок в день') }}">
+                    <button type="submit" class="ex-btn ex-btn-sm ex-btn-primary">{{ _('Сохранить') }}</button>
+                </form>
+            </div>
+            <div class="ex-card">
+                <h3>{{ _('Свой лимит учителя') }}</h3>
+                <form method="post" class="ex-form">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                    <input type="hidden" name="action" value="allowance">
+                    <div class="ex-field"><select name="profile" aria-label="{{ _('Учитель') }}" required>{% for teacher in teachers %}<option value="{{ teacher.id }}">{{ teacher.user.username }}</option>{% endfor %}</select></div>
+                    <div class="ex-field"><input type="number" name="daily_limit" min="0" max="100000" placeholder="{{ _('Проверок в день') }}" aria-label="{{ _('Лимит') }}"></div>
+                    <label class="ex-check"><input type="checkbox" name="unlimited"><span>{{ _('Без лимита') }}</span></label>
+                    <button type="submit" class="ex-btn ex-btn-sm">{{ _('Применить') }}</button>
+                </form>
+                {% if allowances %}
+                    <ul class="ex-events" style="margin-top:8px">{% for row in allowances %}<li><span>{{ row.profile.user.username }}</span><b>{{ row.daily_limit if row.daily_limit is not none else '∞' }}</b></li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+            <div class="ex-card">
+                <h3>{{ _('Проверки сегодня') }}</h3>
+                {% if usage %}
+                    <ul class="ex-events">{% for row in usage %}<li><span>{{ row.profile.user.username }}</span><b>{{ row.count }} / {{ row.limit if row.limit is not none else '∞' }}</b></li>{% endfor %}</ul>
+                {% else %}<p class="ex-muted" style="margin:0">{{ _('Сегодня проверок не было.') }}</p>{% endif %}
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

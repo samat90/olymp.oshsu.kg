@@ -1,0 +1,10 @@
+[Unit]
+Description=Check GitHub for new commits every 5 minutes (projects)
+
+[Timer]
+OnBootSec=5min
+OnActiveSec=1min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target

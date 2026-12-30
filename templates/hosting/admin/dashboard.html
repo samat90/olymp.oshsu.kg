@@ -1,0 +1,21 @@
+{% extends "hosting/admin/base.html" %}
+{% block page %}
+    <div id="ha-live" data-refresh="{{ refresh }}">{% include part %}</div>
+    <div class="ha-charts-head">
+        <h2 class="st-h2">{{ _('Нагрузка VM') }}</h2>
+        <span class="st-spacer"></span>
+        <div class="ha-periods" role="tablist">
+            <button type="button" class="ha-period ha-period-on" data-period="day" role="tab" aria-selected="true">{{ _('Сутки') }}</button>
+            <button type="button" class="ha-period" data-period="week" role="tab" aria-selected="false">{{ _('Неделя') }}</button>
+            <button type="button" class="ha-period" data-period="month" role="tab" aria-selected="false">{{ _('Месяц') }}</button>
+        </div>
+    </div>
+    <div class="ha-charts" id="ha-charts">
+        {% for key, label in (('cpu', _('Процессор')), ('mem', _('Память')), ('disk', _('Диск'))) %}
+            <div class="st-panel ha-chart">
+                <div class="ha-chart-head"><b>{{ label }}</b><span class="st-spacer"></span><span class="ha-chart-value" data-value="{{ key }}"></span></div>
+                <div class="ha-chart-box" data-chart="{{ key }}"></div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

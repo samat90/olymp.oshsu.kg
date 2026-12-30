@@ -1,0 +1,93 @@
+/* New Year decorations: on only while <html> has the class "ny" (judge/utils/new_year.py, resources/newyear/newyear.js).
+   Nothing here takes clicks except the menu button. */
+
+html.ny { --ny-snow: 140, 172, 208; }
+html.ny[data-theme="dark"] { --ny-snow: 235, 242, 250; }
+@media (prefers-color-scheme: dark) {
+    html.ny:not([data-theme="light"]) { --ny-snow: 235, 242, 250; }
+}
+
+#ny-snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 450;  /* under the menu (500) and every dialog */
+}
+#ny-snow[hidden] { display: none; }
+
+/* The garland hangs under the menu bar. */
+.ny-garland { display: none; }
+html.ny .ny-garland {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 14px;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: -1;
+    background-image: radial-gradient(ellipse 16px 5px at 15px 0, transparent 82%, rgba(40, 52, 70, .55) 86%, transparent 96%);
+    background-size: 30px 14px;
+    background-repeat: repeat-x;
+}
+html.ny.ny-off .ny-garland { display: none; }
+.ny-garland span {
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat-x;
+    background-size: 120px 14px;
+}
+.ny-garland .ny-g1 {
+    background-image:
+        radial-gradient(circle 3.5px at 15px 8px, #e5484d 92%, transparent),
+        radial-gradient(circle 3.5px at 45px 8px, #f5b82e 92%, transparent),
+        radial-gradient(circle 3.5px at 75px 8px, #30a46c 92%, transparent),
+        radial-gradient(circle 3.5px at 105px 8px, #3e8ee8 92%, transparent);
+}
+/* The second layer lights every other bulb in turn. */
+.ny-garland .ny-g2 {
+    opacity: 0;
+    background-image:
+        radial-gradient(circle 7px at 15px 8px, rgba(255, 120, 120, .55), transparent),
+        radial-gradient(circle 7px at 75px 8px, rgba(110, 230, 160, .55), transparent);
+}
+.ny-garland .ny-g3 {
+    opacity: 0;
+    background-image:
+        radial-gradient(circle 7px at 45px 8px, rgba(255, 215, 110, .55), transparent),
+        radial-gradient(circle 7px at 105px 8px, rgba(120, 180, 255, .55), transparent);
+}
+html.ny:not(.ny-quiet) .ny-garland .ny-g2 { animation: ny-blink 3.2s ease-in-out infinite; }
+html.ny:not(.ny-quiet) .ny-garland .ny-g3 { animation: ny-blink 3.2s ease-in-out 1.6s infinite; }
+@keyframes ny-blink { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    html.ny .ny-garland span { animation: none !important; }
+}
+
+/* Snow button in the footer. */
+.ny-toggle { display: none; }
+html.ny .ny-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 6px auto 0;
+    padding: 3px 9px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ui-muted, #6b7280) !important;
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 12px;
+    white-space: nowrap;
+    line-height: 1.4;
+    text-transform: none;
+    cursor: pointer;
+    opacity: .7;
+}
+html.ny .ny-toggle:hover, html.ny .ny-toggle:focus-visible { opacity: 1; background: transparent; box-shadow: none; }
+html.ny.ny-off .ny-toggle { opacity: .4; }

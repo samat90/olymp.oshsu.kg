@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "form-fields.html" import plain_fields %}
+
+{% block body %}
+    <form action="" method="post" class="form-area">
+        {% csrf_token %}
+        {{ plain_fields(form) }}
+        <input type="submit" style="float:right;" value="{{ _('Continue >') }}">
+    </form>
+{% endblock %}

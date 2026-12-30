@@ -1,0 +1,47 @@
+{% set f = figures %}
+{% if f.warnings %}
+    <div class="ha-warnings">
+        {% for text in f.warnings %}<div class="ha-warn"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{ text }}</div>{% endfor %}
+    </div>
+{% endif %}
+<div class="st-stats">
+    <div class="st-stat"><b>{{ f.projects }}</b><span>{{ _('проектов') }}</span></div>
+    <div class="st-stat"><b>{{ f.users }}</b><span>{{ _('пользователей') }}</span></div>
+    <div class="st-stat"><b>{{ f.awake }}</b><span>{{ _('работают') }}</span></div>
+    <div class="st-stat"><b>{{ f.sleeping }}</b><span>{{ _('спят') }}</span></div>
+    <div class="st-stat"><b>{{ f.today.ok }} <small class="ha-failed{% if f.today.failed %} st-bad{% endif %}">/ {{ f.today.failed }}</small></b><span>{{ _('сборок сегодня: удачных / упавших') }}</span></div>
+    <div class="st-stat"><b>{{ f.week.ok }} <small class="ha-failed{% if f.week.failed %} st-bad{% endif %}">/ {{ f.week.failed }}</small></b><span>{{ _('за неделю') }}</span></div>
+</div>
+{% include 'hosting/admin/parts/agent_block.html' %}
+{% if vm_report %}
+    <details class="st-panel ha-vm-report">
+        <summary><b>{{ _('Выкладка на VM') }}</b> <span class="{{ 'st-ok' if vm_report.ok else 'st-bad' }}">{{ _('удачно') if vm_report.ok else _('с ошибкой') }}</span>
+            <span class="st-muted st-small">{{ vm_report.revision[:9] }} · {{ vm_report.address }} · {{ vm_report.time|date('d.m.Y H:i') if vm_report.time else '' }}</span></summary>
+        <pre class="ha-log">{{ vm_report.text }}</pre>
+    </details>
+{% endif %}
+<div class="ha-tops">
+    <div class="st-panel">
+        <h2 class="st-h3">{{ _('Больше всего посещений') }}</h2>
+        {% if f.top_visits %}
+            <ol class="ha-top">
+                {% for row in f.top_visits %}
+                    <li>{% if row.project %}<a href="{{ url('hosting_view', row.project.id) }}">{{ row.slug }}</a>{% else %}{{ row.slug }}{% endif %}
+                        <span class="st-muted">{{ row.owner }}</span><span class="st-spacer"></span><b>{{ row.visits or 0 }}</b></li>
+                {% endfor %}
+            </ol>
+        {% else %}<div class="st-muted">{{ _('Посещений нет') }}</div>{% endif %}
+    </div>
+    <div class="st-panel">
+        <h2 class="st-h3">{{ _('Больше всего ресурсов') }}</h2>
+        {% if f.top_resources %}
+            <ol class="ha-top">
+                {% for row in f.top_resources %}
+                    <li>{% if row.project %}<a href="{{ url('hosting_view', row.project.id) }}">{{ row.slug }}</a>{% else %}{{ row.slug }}{% endif %}
+                        <span class="st-muted">{{ row.owner }}</span><span class="st-spacer"></span>
+                        <span class="st-small">{{ [(row.mem|round|int ~ ' ' ~ _('МБ')) if row.mem is not none else '', ('%.0f'|format(row.cpu) ~ '%') if row.cpu is not none else '']|select|join(' · ') }}</span></li>
+                {% endfor %}
+            </ol>
+        {% else %}<div class="st-muted">{{ _('Данных нет') }}</div>{% endif %}
+    </div>
+</div>

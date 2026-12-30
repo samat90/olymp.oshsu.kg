@@ -1,0 +1,10 @@
+{% extends "ticket/new.html" %}
+
+{% block guideline_message %}
+    {% if not request.in_contest %}
+        <div class="alert alert-warning alert-dismissable">
+            <a class="close">x</a>
+            {{ _('This form is for errors in the problem statement. Ask for help with solving in the comments.') }}
+        </div>
+    {% endif %}
+{% endblock %}

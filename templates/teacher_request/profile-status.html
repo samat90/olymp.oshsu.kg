@@ -1,0 +1,22 @@
+{# The applicant's own view: ask for the teacher status, or see what happened to the request. #}
+{% set tr = teacher_request %}
+{% if tr and tr.status == 'pending' %}
+    <div class="up-tr up-tr-wait" role="status">
+        <i class="fa fa-hourglass-half" aria-hidden="true"></i>
+        <span>{{ _('Заявка на статус преподавателя на рассмотрении') }} <small>· {{ tr.created|date('d.m.Y') }}</small></span>
+    </div>
+{% elif tr and tr.status == 'approved' and user.is_teacher %}
+    <div class="up-tr up-tr-ok" role="status">
+        <i class="fa fa-graduation-cap" aria-hidden="true"></i>
+        <span>{{ _('Заявка одобрена: вы преподаватель.') }}</span>
+    </div>
+{% elif can_ask_teacher %}
+    {% if tr and tr.status == 'rejected' %}
+        <div class="up-tr up-tr-bad" role="status">
+            <i class="fa fa-times-circle" aria-hidden="true"></i>
+            <span>{{ _('Заявка на статус преподавателя отклонена.') }}{% if tr.reason %} {{ _('Причина:') }} {{ tr.reason }}{% endif %}</span>
+        </div>
+    {% endif %}
+    <p class="up-hint"><a href="{{ url('teacher_request') }}"><i class="fa fa-graduation-cap" aria-hidden="true"></i>
+        {% if tr and tr.status == 'rejected' %}{{ _('Подать заявку снова') }}{% else %}{{ _('Запросить статус преподавателя') }}{% endif %}</a></p>
+{% endif %}

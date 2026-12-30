@@ -1,0 +1,20 @@
+{% include 'hosting/admin/parts/agent_block.html' %}
+{% if agent %}
+    <div class="st-panel ha-agent-info">
+        <div class="ha-kv"><span>{{ _('Код агента') }}</span><b class="ha-fp">{{ agent.agent_id }}</b></div>
+        <div class="ha-kv"><span>{{ _('Отпечаток') }}</span><b class="ha-fp">{{ agent.fingerprint }}</b></div>
+        {% if agent.approved %}<div class="ha-kv"><span>{{ _('Подключён') }}</span><b>{{ agent.approved|date('d.m.Y H:i') }}</b></div>{% endif %}
+        <form method="post" action="{{ url('hosting_admin_agent') }}" class="ha-kv">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+            <input type="hidden" name="agent" value="{{ agent.id }}">
+            <span class="st-spacer"></span>
+            <button type="submit" class="st-btn st-btn-sm st-btn-danger" name="action" value="revoke" data-confirm="{{ _('Отключить агента? Проекты продолжат работать, но команды до него не дойдут.') }}" data-confirm-yes="{{ _('Отключить') }}">{{ _('Отключить') }}</button>
+        </form>
+    </div>
+{% endif %}
+{% if revoked %}
+    <h2 class="st-h3">{{ _('Отключённые') }}</h2>
+    <ul class="st-list">
+        {% for item in revoked %}<li><span class="ha-fp">{{ item.fingerprint }}</span><span class="st-muted st-small">{{ [item.address, item.created|date('d.m.Y H:i')]|select|join(' · ') }}</span></li>{% endfor %}
+    </ul>
+{% endif %}

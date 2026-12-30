@@ -1,0 +1,41 @@
+{% extends "study/base.html" %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('hosting/hosting.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('hosting/admin.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block js_media %}
+    {{ super() }}
+    <script>
+        window.OLYMP_HA = {{ {
+            'refresh': refresh, 'action': url('hosting_admin_action'), 'userAction': url('hosting_admin_user_action'),
+            'metrics': url('hosting_admin_metrics'), 'queue': url('hosting_admin_queue'),
+            't': {
+                'error': _('Не получилось'), 'deleteProject': _('Удалить проект %s вместе с базой и файлами?'),
+                'delete': _('Удалить'), 'restoreDb': _('Восстановить базу из ночной копии? Изменения после неё пропадут.'),
+                'restore': _('Восстановить'), 'removeDomain': _('Убрать домен %s?'), 'remove': _('Убрать'),
+                'cpu': _('Процессор'), 'mem': _('Память'), 'disk': _('Диск'), 'noData': _('Данных нет'),
+                'of': _('из'), 'gb': _('ГБ'), 'mb': _('МБ'), 'badNumber': _('Неверное число'), 'empty': _('Пусто')
+            }
+        }|tojson }};
+        window.OLYMP_HA.csrf = '{{ csrf_token }}';
+    </script>
+    <script src="{{ static('hosting/admin.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}
+{% block body %}
+<div class="st hs-page ha">
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Проекты') }}</h1>
+        <span class="st-spacer"></span>
+        {% block head_extra %}{% endblock %}
+    </div>
+    <nav class="ha-tabs" aria-label="{{ _('Разделы') }}">
+        {% for key, name, label in tabs %}
+            <a class="ha-tab{% if key == tab %} ha-tab-on{% endif %}" href="{{ url(name) }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+    {% block page %}
+        <div id="ha-live" data-refresh="{{ refresh }}">{% include part %}</div>
+    {% endblock %}
+</div>
+{% endblock %}

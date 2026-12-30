@@ -1,0 +1,67 @@
+{% extends "study/base.html" %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('hosting/hosting.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block js_media %}
+    {{ super() }}
+    <script>window.OLYMP_HOSTING = {{ config|tojson }}; window.OLYMP_HOSTING.csrf = '{{ csrf_token }}';</script>
+    <script src="{{ static('hosting/hosting.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    <script src="{{ static('hosting/list.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}
+{% block body %}
+<div class="st hs-page">
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Проекты') }}</h1>
+        <span class="st-spacer"></span>
+        {% if teacher %}<a class="st-btn st-btn-sm" href="{{ url('hosting_teacher') }}">{{ _('Сданные проекты') }}</a>{% endif %}
+        {% if admin %}<a class="st-btn st-btn-sm" href="{{ url('hosting_admin') }}">{{ _('Все проекты') }}</a>{% endif %}
+    </div>
+    <div class="hs-toolbar">
+        {% if reason_web %}
+            <button type="button" class="st-btn st-btn-primary" disabled title="{{ reason_web }}"><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Новый проект') }}</button>
+        {% else %}
+            <a class="st-btn st-btn-primary" href="{{ url('hosting_new') }}"><i class="fa fa-plus" aria-hidden="true"></i> {{ _('Новый проект') }}</a>
+        {% endif %}
+        {% if reason_app %}
+            <button type="button" class="st-btn" disabled title="{{ reason_app }}"><i class="fa fa-database" aria-hidden="true"></i> {{ _('База для приложения') }}</button>
+        {% else %}
+            <a class="st-btn" href="{{ url('hosting_new') }}?kind=app"><i class="fa fa-database" aria-hidden="true"></i> {{ _('База для приложения') }}</a>
+        {% endif %}
+        <span class="st-spacer"></span>
+        <div class="hs-github st-small">
+            <i class="fa fa-github" aria-hidden="true"></i>
+            {% if account %}
+                <b class="hs-github-login">{{ account.login }}</b>
+                <form method="post" action="{{ url('hosting_github_disconnect') }}" data-confirm="{{ _('Отключить GitHub?') }}" data-confirm-yes="{{ _('Отключить') }}">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                    <button type="submit" class="st-btn st-btn-sm">{{ _('Отключить') }}</button>
+                </form>
+            {% elif not blocked %}
+                <a class="st-btn st-btn-sm" href="{{ url('hosting_github_connect') }}">{{ _('Подключить GitHub') }}</a>
+            {% endif %}
+        </div>
+    </div>
+    {% if reason_web %}<p class="hs-reason st-muted st-small">{{ reason_web }}</p>{% endif %}
+    {% if projects %}
+        <ul class="hs-list" id="hs-list">
+            {% for p in projects %}
+                <li class="hs-card" data-project="{{ p.id }}" data-status="{{ p.status }}">
+                    <div class="hs-card-top">
+                        <i class="fa {{ 'fa-database' if p.kind == 'app' else 'fa-globe' }} st-muted" aria-hidden="true"></i>
+                        <a class="hs-card-name" href="{{ url('hosting_view', p.id) }}">{{ p.name }}</a>
+                        <span class="hs-badge hs-tone-{{ p.tone }}" data-badge{% if p.detail %} title="{{ p.detail }}"{% endif %}>{{ p.label }}</span>
+                    </div>
+                    <a class="hs-card-url st-small" href="{{ p.url }}" target="_blank" rel="noopener">{{ p.url|replace('https://', '')|trim('/') }}</a>
+                    <div class="hs-card-foot">
+                        <div class="hs-card-commit st-muted st-small" data-commit>{% if p.last_commit.short %}<code>{{ p.last_commit.short }}</code> {{ p.last_commit.message }}{% endif %}</div>
+                        {% if not blocked %}<div class="hs-card-actions" data-actions></div>{% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="st-empty">{{ _('Проектов нет') }}</div>
+    {% endif %}
+</div>
+{% endblock %}

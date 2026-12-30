@@ -1,0 +1,34 @@
+{# The agent on the VM: the connected one and the requests waiting for the owner. #}
+<div class="st-panel ha-agent">
+    <div class="ha-agent-head">
+        <b>{{ _('Агент') }}</b>
+        {% if agent %}
+            <span class="st-tag {{ 'st-tag-ok' if online else 'st-tag-bad' }}">{{ _('в сети') if online else _('не в сети') }}</span>
+            <span class="st-muted st-small">{{ [agent.version, agent.address, agent.last_seen|date('d.m.Y H:i:s') if agent.last_seen else '']|select|join(' · ') }}</span>
+        {% else %}
+            <span class="st-tag st-tag-warn">{{ _('не подключён') }}</span>
+        {% endif %}
+        <span class="st-spacer"></span>
+        {% if tab == 'dashboard' and request.path != url('hosting_admin_agent') %}<a class="st-btn st-btn-sm" href="{{ url('hosting_admin_agent') }}">{{ _('Подробнее') }}</a>{% endif %}
+    </div>
+    {% for item in pending %}
+        <form class="ha-pending" method="post" action="{{ url('hosting_admin_agent') }}">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+            <input type="hidden" name="agent" value="{{ item.id }}">
+            <input type="hidden" name="fingerprint" value="{{ item.fingerprint }}">
+            <input type="hidden" name="next" value="{{ next }}">
+            <span class="ha-fp">{{ item.fingerprint }}</span>
+            <span class="st-muted st-small">{{ [item.address, item.version, item.created|date('d.m.Y H:i')]|select|join(' · ') }}</span>
+            {% if tunnel and tunnel == item.fingerprint %}
+                <span class="st-tag st-tag-ok">{{ _('совпадает с туннелем') }}</span>
+            {% elif tunnel %}
+                <span class="st-tag st-tag-bad">{{ _('не совпадает с туннелем') }}</span>
+            {% else %}
+                <span class="st-tag">{{ _('туннель не ответил') }}</span>
+            {% endif %}
+            <span class="st-spacer"></span>
+            <button type="submit" class="st-btn st-btn-sm st-btn-primary" name="action" value="approve">{{ _('Подключить') }}</button>
+            <button type="submit" class="st-btn st-btn-sm st-btn-danger" name="action" value="reject">{{ _('Отклонить') }}</button>
+        </form>
+    {% endfor %}
+</div>

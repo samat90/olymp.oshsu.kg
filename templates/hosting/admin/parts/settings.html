@@ -1,0 +1,62 @@
+{% if lines %}
+    <div class="st-panel ha-lines" role="status">
+        {% for line in lines %}<div>{{ line }}</div>{% endfor %}
+    </div>
+{% endif %}
+<form method="post" class="ha-settings" id="ha-settings" novalidate>
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+    {% if form.non_field_errors() %}<div class="ha-err">{{ form.non_field_errors()|join(' ') }}</div>{% endif %}
+    {% for title, names in groups %}
+        <section class="st-panel ha-group">
+            <h2 class="st-h3">{{ title }}</h2>
+            {% for name in names %}
+                {% set field = form[name] %}
+                {% if name == 'enabled' %}
+                    <label class="st-check">{{ field }} {{ field.label }}</label>
+                {% else %}
+                    <label class="ha-field{% if field.errors %} ha-field-bad{% endif %}">
+                        <span>{{ field.label }}</span>
+                        {{ field }}
+                    </label>
+                {% endif %}
+                {% if field.errors %}<div class="ha-err">{{ field.errors|join(' ') }}</div>{% endif %}
+            {% endfor %}
+        </section>
+    {% endfor %}
+    <div class="ha-save st-sticky">
+        <button type="submit" class="st-btn st-btn-primary" name="action" value="save">{{ _('Сохранить') }}</button>
+        <button type="submit" class="st-btn" name="action" value="sync" formnovalidate{% if not cloudflare_ready %} disabled title="{{ _('Сначала задайте токен Cloudflare') }}"{% endif %}>{{ _('Обновить туннель и DNS') }}</button>
+    </div>
+</form>
+
+<form method="post" enctype="multipart/form-data" class="st-panel ha-group ha-secrets" autocomplete="off">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+    <h2 class="st-h3">{{ _('Ключи') }}</h2>
+    {% for s in secrets %}
+        <div class="ha-secret">
+            <span class="ha-secret-name">{{ s.title }}</span>
+            <span class="st-tag {{ 'st-tag-ok' if s.set else 'st-tag-warn' }}">{{ _('задан') if s.set else _('не задан') }}</span>
+            {% if s.pem %}
+                <textarea class="st-input st-area" name="{{ s.key }}" rows="2" placeholder="{{ _('Вставьте .pem или выберите файл') }}" aria-label="{{ s.title }}" spellcheck="false"></textarea>
+                <input type="file" name="{{ s.key }}_file" accept=".pem,.key,text/plain" aria-label="{{ s.title }}">
+            {% else %}
+                <input class="st-input" type="password" name="{{ s.key }}" value="" autocomplete="new-password" placeholder="{{ _('Новое значение') if s.set else _('Значение') }}" aria-label="{{ s.title }}" spellcheck="false">
+            {% endif %}
+            {% if s.set %}<label class="st-check st-small"><input type="checkbox" name="forget_{{ s.key }}" value="1"> {{ _('Удалить') }}</label>{% endif %}
+        </div>
+    {% endfor %}
+    <div class="ha-actions">
+        <button type="submit" class="st-btn st-btn-primary" name="action" value="secrets">{{ _('Сохранить ключи') }}</button>
+        <button type="submit" class="st-btn" name="action" value="check_cloudflare">{{ _('Проверить Cloudflare') }}</button>
+        <button type="submit" class="st-btn" name="action" value="check_github">{{ _('Проверить GitHub') }}</button>
+    </div>
+</form>
+
+<section class="st-panel ha-group ha-github">
+    <h2 class="st-h3">{{ _('Приложение GitHub') }}</h2>
+    <div class="ha-kv"><span>Callback URL</span><code class="ha-copy">{{ github.callback }}</code></div>
+    <div class="ha-kv"><span>Request user authorization (OAuth) during installation</span><b>{{ _('включить') }}</b></div>
+    <div class="ha-kv"><span>Webhook URL</span><code class="ha-copy">{{ github.webhook }}</code></div>
+    <div class="ha-kv"><span>Repository permissions</span><b>Contents: Read-only, Metadata: Read-only</b></div>
+    <div class="ha-kv"><span>Subscribe to events</span><b>Push</b></div>
+</section>

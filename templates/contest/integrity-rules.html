@@ -1,0 +1,21 @@
+{# What the contest integrity watch (resources/editor/anticheat.js, judge/views/anticheat.py) really does.
+   With training set, the version for a training olympiad: the same rules, only reminded, nothing recorded. #}
+{% if training %}
+<ul class="integrity-rules">
+    <li>{{ _('This is a training: nothing is recorded. The rules are the same as at a real olympiad.') }}</li>
+    <li>{{ _('Solve the problems yourself, without help or ready-made solutions.') }}</li>
+    <li>{{ _('Stay on the olympiad page: leaving it for 30 seconds or longer brings up a reminder.') }}</li>
+    <li>{{ _('Other pages of this site, such as the Compiler, are allowed.') }}</li>
+    <li>{{ _('Pasting 40 or more characters copied elsewhere into the editor brings up a reminder too.') }}</li>
+    <li>{{ _('At a real olympiad the jury sees all this, and private messages are closed until the end of the round.') }}</li>
+</ul>
+{% else %}
+<ul class="integrity-rules">
+    <li>{{ _('Solve the problems yourself, without help or ready-made solutions.') }}</li>
+    <li>{{ _('Stay on the olympiad page: leaving it for 30 seconds or longer is recorded for the jury.') }}</li>
+    <li>{{ _('Other pages of this site, such as the Compiler, are allowed.') }}</li>
+    <li>{{ _('Pasting 40 or more characters copied elsewhere into the editor, even from the Compiler, is recorded too.') }}</li>
+    <li>{{ _('Records do not block you or take points by themselves, but the jury may disqualify you, and then your result does not count.') }}</li>
+    <li>{{ _('Private messages are closed until the end of your round.') }}</li>
+</ul>
+{% endif %}

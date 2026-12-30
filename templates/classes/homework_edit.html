@@ -1,0 +1,47 @@
+{% extends "study/base.html" %}
+{% block body %}
+<div class="st st-study">
+    <a class="st-back" href="{{ url('class_detail_study', group.id) }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ group.title }}</a>
+    <h1 class="st-h1">{{ _('Домашнее задание') }}</h1>
+    {% for error in errors %}<div class="st-banner st-bad" role="alert">{{ error }}</div>{% endfor %}
+    <form method="post">
+        {% csrf_token %}
+        <div class="st-panel">
+            <label class="st-field">{{ _('Название') }}<input class="st-input" name="title" value="{{ homework.title }}" maxlength="160" required></label>
+            <label class="st-field">{{ _('Описание') }}<textarea class="st-area" name="description" rows="2" maxlength="3000">{{ homework.description }}</textarea></label>
+            <label class="st-field">{{ _('Срок (по Бишкеку)') }}<input class="st-input" type="datetime-local" name="due" value="{{ due }}"></label>
+        </div>
+        {% if items %}
+            <div class="st-panel">
+                <h2 class="st-h3">{{ _('В задании') }}</h2>
+                {% for item in items %}
+                    <p><span class="st-tag">{{ item.get_kind_display() }}</span> {{ item.title }} <label class="st-check"><input type="checkbox" name="remove" value="{{ item.id }}" data-confirm-check="{{ _('Убрать из задания при сохранении?') }}"> {{ _('Убрать') }}</label></p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <div class="st-panel">
+            <h2 class="st-h3">{{ _('Добавить') }}</h2>
+            <div class="st-add">
+                <label class="st-field">{{ _('Задачи сайта: номера или ссылки через пробел') }}<input class="st-input" name="problems" placeholder="000001 000002"></label>
+                <label class="st-field">{{ _('Зачёт от (в процентах)') }}<input class="st-input" type="number" min="1" max="100" name="target_problem" placeholder="100"></label>
+            </div>
+            {% if lessons %}
+                <label class="st-field">{{ _('Уроки курсов') }}
+                    <select class="st-select st-multi" name="lesson" multiple size="6">
+                        {% for lesson in lessons %}<option value="{{ lesson.id }}">{{ lesson.course.title }}: {{ lesson.title }}</option>{% endfor %}
+                    </select></label>
+            {% endif %}
+            {% if exams %}
+                <div class="st-add">
+                    <label class="st-field">{{ _('Мои тесты') }}
+                        <select class="st-select st-multi" name="exam" multiple size="4">
+                            {% for exam in exams %}<option value="{{ exam.id }}">{{ exam.title }} ({{ exam.code }})</option>{% endfor %}
+                        </select></label>
+                    <label class="st-field">{{ _('Зачёт от (в процентах)') }}<input class="st-input" type="number" min="1" max="100" name="target_exam" placeholder="50"></label>
+                </div>
+            {% endif %}
+        </div>
+        <div class="st-actions st-sticky"><button type="submit" class="st-btn st-btn-primary">{{ _('Сохранить') }}</button></div>
+    </form>
+</div>
+{% endblock %}

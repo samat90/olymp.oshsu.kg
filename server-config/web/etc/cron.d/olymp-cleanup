@@ -1,0 +1,2 @@
+# Nightly 22:40 UTC = 04:40 in Bishkek, after the computers' clean-up: what only piles up (judge/utils/site_cleanup.py).
+40 22 * * * admin cd /var/www/olymp.oshsu.kg && flock -n /tmp/olymp-site-cleanup.lock env DJANGO_SETTINGS_MODULE=dmoj.settings venv/bin/python manage.py site_cleanup > /dev/null 2>&1

@@ -1,0 +1,375 @@
+{% extends "user/user-base.html" %}
+
+{% block user_media %}
+    {% include "timezone/media-css.html" %}
+    <link rel="stylesheet" href="{{ static('profile/profile.css') }}?v={{ STATIC_VERSION }}">
+    {{ form.media.css }}
+    <style>
+        .sortedm2m-container, .sortedm2m-container p.selector-filter {
+            width: 300px;
+        }
+
+        .sortedm2m-container p.selector-filter input {
+            width: 262px;
+        }
+
+        ul.sortedm2m {
+            width: 284px;
+            min-height: 70px;
+            max-height: 200px;
+            height: 70px
+        }
+
+
+
+
+
+
+
+        #edit-form {
+            border: unset;
+            background: unset;
+            display: block;
+            padding-bottom: 30px;
+        }
+
+
+
+        .api-token {
+            padding-top: 5px;
+            font-family: Consolas, Liberation Mono, Monaco, Courier New, monospace;
+            font-size: 12px;
+            -webkit-user-select: all;
+            -ms-user-select: all;
+            user-select: all;
+            white-space: nowrap;
+        }
+
+        .ml-5 {
+            margin-left: 5px;
+        }
+
+        #hidden-word {
+            padding-top: 5px;
+            font-family: Consolas, Liberation Mono, Monaco, Courier New, monospace;
+            font-size: 12px;
+        }
+
+        #scratch-codes {
+            font-family: Consolas, Liberation Mono, Monaco, Courier New, monospace;
+            font-size: 12px;
+            white-space: pre;
+        }
+
+        #scratch-codes-text {
+            padding-top: 5px;
+            font-size: 12px;
+        }
+    </style>
+{% endblock %}
+
+{% block js_media %}
+    {% include "timezone/media-js.html" %}
+    {{ form.media.js }}
+    <script type="text/javascript">
+        $(function () {
+            // A place picked from the list and "not in the list" exclude each other.
+            var $school = $('#id_school'), $missing = $('#id_school_missing');
+            $school.on('change', function () {
+                if ($school.val()) $missing.prop('checked', false);
+            });
+            $missing.on('change', function () {
+                if ($missing.prop('checked')) $school.val(null).trigger('change');
+            });
+
+            $('#ace_user_script').on('ace_load', function (e, editor) {
+                editor.getSession().setMode("ace/mode/javascript");
+            });
+
+            $('#disable-2fa-button').click(function () {
+                alert({{ _('The administrators for this site require all the staff to have Two-factor Authentication enabled, so it may not be disabled at this time.')|htmltojs }});
+            });
+
+            $('#generate-api-token-button').click(function (event) {
+                event.preventDefault();
+                var link = this;
+                OlympUI.confirm({{ _('Are you sure you want to generate or regenerate your API token?')|htmltojs }} + '\n'
+                          + {{ _('This will invalidate any previous API tokens.')|htmltojs }} + ' '
+                          + {{ _('It also allows access to your account without Two-factor Authentication.')|htmltojs }} + '\n\n'
+                          + {{ _('You will not be able to view your API token after you leave this page!')|htmltojs }}).then(function (yes) {
+                    if (!yes) return;
+                    $('#api-token').text({{ _('Generating...')|htmltojs }});
+
+                    $.ajax({
+                        type: 'POST',
+                        url: $(link).attr('href'),
+                        dataType: 'json',
+                        success: function(data) {
+                            $('#api-token').text(data.data.token);
+                            $('#generate-api-token-button').text({{ _('Regenerate')|htmltojs }});
+
+                            // Add remove button on-the-fly
+                            if ($('#remove-api-token-button').length == 0) {
+                                $('#generate-api-token-button').after($('<a id="remove-api-token-button" \
+                                    href="{{ url('remove_api_token') }}" \
+                                    class="button inline-button ml-5">{{ _('Remove') }}</a>'));
+                            }
+                        },
+                    });
+                });
+            });
+
+            // Delegated event handler because the remove button may have been added on-the-fly
+            $('#api-token-td').on('click', '#remove-api-token-button', function (event) {
+                event.preventDefault();
+                var link = this;
+                OlympUI.confirm({{ _('Are you sure you want to remove your API token?')|htmltojs }}).then(function (yes) {
+                    if (!yes) return;
+                    $.ajax({
+                        type: 'POST',
+                        url: $(link).attr('href'),
+                        dataType: 'json',
+                        success: function(data) {
+                            $('#api-token').text('');
+                            $('#generate-api-token-button').text({{ _('Generate')|htmltojs }});
+                            $('#remove-api-token-button').remove();
+                        },
+                    });
+                });
+            });
+        });
+    </script>
+    <script>
+        // This is basically impossible to write without ES6, hence separate script block.
+        $(() => {
+            {% include "user/webauthn-helpers.js" %}
+
+            $('#new-webauthn').click(event => {
+                event.preventDefault();
+
+                if (typeof window.PublicKeyCredential === 'undefined') {
+                    alert({{ _('WebAuthn is not supported by your browser.')|htmltojs }});
+                    return;
+                }
+
+                $.getJSON('{{ url('webauthn_attest') }}')
+                    .done(publicKey => {
+                        decodeJSONBytes(publicKey);
+                        navigator.credentials.create({publicKey})
+                            .then(credential => {
+                                credential = {
+                                    id: credential.id,
+                                    response: {
+                                        attObj: urlSafeBase64Encode(credential.response.attestationObject),
+                                        clientData: urlSafeBase64Encode(credential.response.clientDataJSON),
+                                    }
+                                };
+                                $.post('{{ url('webauthn_attest') }}', {
+                                    credential: JSON.stringify(credential),
+                                    name: $('#new-webauthn-name').val(),
+                                })
+                                    .then(() => window.location.reload())
+                                    .fail((jqXHR) => alert(jqXHR.responseText));
+                            });
+                    })
+                    .fail(() => alert({{ _('Failed to contact server.')|htmltojs }}));
+            });
+
+            $('.webauthn-delete').click(function (event) {
+                event.preventDefault();
+                OlympUI.confirm({{ _('Are you sure you want to delete this security key?')|htmltojs }}).then(yes => {
+                    if (!yes) return;
+                    $.post($(this).attr('data-delete-url'))
+                        .then(() => window.location.reload())
+                        .fail((jqXHR) => alert(jqXHR.responseText));
+                });
+            });
+        });
+    </script>
+    <script src="{{ static('libs/clipboard/clipboard.js') }}"></script>
+    <script src="{{ static('libs/clipboard/tooltip.js') }}"></script>
+    <script type="text/javascript">
+        $(function () {
+            $('#generate-scratch-codes-button').click(function(event) {
+                event.preventDefault();
+                var link = this;
+                OlympUI.confirm({{ _('Are you sure you want to generate or regenerate a new set of scratch codes?')|htmltojs }} + '\n'
+                          + {{ _('This will invalidate any previous scratch codes you have.')|htmltojs }} + '\n\n'
+                          + {{ _('You will not be able to view your scratch codes after you leave this page!')|htmltojs }}).then(function (yes) {
+                    if (!yes) return;
+                    $('#scratch-codes').text({{ _('Generating...')|htmltojs }});
+
+                    $('pre code').each(function () {
+                        var copyButton;
+                        $(this).parent().before($('<div>', {'class': 'copy-clipboard'})
+                            .append(copyButton = $('<span>', {
+                                'class': 'btn-clipboard',
+                                'id': 'scratch-codes-copy-button',
+                                'data-clipboard-text': '',
+                                'title': {{ _('Click to copy')|htmltojs }}
+                            }).text({{ _('Copy')|htmltojs }})));
+
+                        $(copyButton.get(0)).mouseleave(function () {
+                            $(this).attr('class', 'btn-clipboard');
+                            $(this).removeAttr('aria-label');
+                        });
+
+                        var curClipboard = new Clipboard(copyButton.get(0));
+
+                        curClipboard.on('success', function(e) {
+                            e.clearSelection();
+                            showTooltip(e.trigger, {{ _('Copied!')|htmltojs }});
+                        });
+
+                        curClipboard.on('error', function(e) {
+                            showTooltip(e.trigger, fallbackMessage(e.action));
+                        });
+                    });
+
+                    $.ajax({
+                        type: 'POST',
+                        url: $(link).attr('href'),
+                        dataType: 'json',
+                        success: function(data) {
+                            $('#scratch-codes').text(data.data.codes.join('\n'));
+                            $('#scratch-codes-copy-button').attr('data-clipboard-text', data.data.codes.join('\n'));
+                            $('#generate-scratch-codes-button').text({{ _('Regenerate')|htmltojs }});
+                            $('#hidden-word').hide();
+                            $('#scratch-codes-regen').show();
+                        },
+                    });
+                });
+            });
+        });
+    </script>
+{% endblock %}
+
+{% block title_ruler %}{% endblock %}
+
+{% block title_row %}
+    {% set tab = 'edit' %}
+    {% set user = request.profile %}
+    {% include "user/user-tabs.html" %}
+{% endblock %}
+
+{% block body %}
+    <div class="centered-form">
+        <form id="edit-form" action="" method="post" class="form-area">
+            {% if form.errors %}
+                <div class="alert alert-danger alert-dismissable">
+                    <a href="#" class="close">x</a>
+                    {{ form.non_field_errors() }}
+                    {{ form.about.errors }}
+                    {% if not form.non_field_errors() and not form.about.errors %}{{ _('Проверьте поля формы.') }}{% endif %}
+                </div>
+            {% endif %}
+
+            {% csrf_token %}
+
+            {% include "user/profile-questionnaire.html" %}
+
+            <div class="pf">
+                <section class="pf-section" id="settings-about">
+                    <h3>{{ _('О себе') }}</h3>
+                    <p class="pf-note">{{ _('Видно всем') }}</p>
+                    {% if not profile.has_any_solves %}<p class="pf-note pf-warn">{{ _('Написать о себе можно после первой решённой задачи.') }}</p>{% endif %}
+                    {{ form.about }}
+                </section>
+
+                <section class="pf-section" id="settings-account">
+                    <h3>{{ _('Аккаунт и вход') }}</h3>
+                    <div class="pf-field pf-avatar">
+                        <img src="{{ gravatar(profile, 96) }}" width="56" height="56" alt="">
+                        <div class="pf-actions">
+                            <label class="pf-btn">
+                                {{- _('Сменить фото') -}}
+                                <input type="file" name="avatar" form="avatar-upload-form" hidden
+                                       accept="image/jpeg,image/png,image/gif,image/webp"
+                                       onchange="if (this.files.length) this.form.submit()">
+                            </label>
+                            {% if profile.avatar %}
+                                <button type="submit" form="avatar-delete-form" class="pf-btn">{{ _('Удалить фото') }}</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="pf-field">
+                        <div class="pf-actions">
+                            <a href="{{ url('password_change') }}" class="pf-btn">{{ _('Сменить пароль') }}</a>
+                            <a href="{{ url('email_change') }}" class="pf-btn">{{ _('Сменить почту') }}</a>
+                            {% if google_connected %}
+                                <span class="pf-ok"><i class="fa fa-check" aria-hidden="true"></i> {{ _('Google подключён') }}</span>
+                            {% elif has_google_auth %}
+                                <a href="{{ url('social:begin', 'google-oauth2') }}?next={{ url('user_edit_profile')|urlencode }}"
+                                   class="pf-btn">{{ _('Подключить Google') }}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+
+                <section class="pf-section" id="settings-view">
+                    <h3>{{ _('Язык и редактор') }}</h3>
+                    <div class="pf-inputs">
+                        <label class="pf-input"><span class="pf-sub">{{ _('Язык программирования по умолчанию') }}</span>{{ form.language }}</label>
+                        <label class="pf-input"><span class="pf-sub">{{ _('Тема редактора кода') }}</span>{{ form.ace_theme }}</label>
+                        {% if has_math_config %}
+                            <label class="pf-input"><span class="pf-sub">{{ _('Отображение формул') }}</span>{{ form.math_engine }}</label>
+                        {% endif %}
+                        <label class="pf-input"{% if not perms.judge.test_site %} hidden{% endif %}><span class="pf-sub">{{ _('Тема сайта') }}</span>{{ form.site_theme }}</label>
+                    </div>
+                </section>
+
+                {% if form.organizations %}
+                    <section class="pf-section" id="settings-orgs">
+                        <h3>{{ _('Организации') }}</h3>
+                        {{ form.organizations }}
+                    </section>
+                {% endif %}
+
+                {% if form.newsletter %}
+                    <section class="pf-section" id="settings-notify">
+                        <h3>{{ _('Уведомления') }}</h3>
+                        <label class="pf-check">{{ form.newsletter }} {{ _('Сообщать о новых соревнованиях') }}</label>
+                    </section>
+                {% endif %}
+
+                <details class="pf-section pf-more" id="settings-more"{% if form.user_script.errors %} open{% endif %}>
+                    <summary><h3>{{ _('Дополнительно') }}</h3></summary>
+                    <div class="pf-field">
+                        <label class="pf-check">{{ form.test_site }} {{ _('Включить экспериментальные функции') }}</label>
+                    </div>
+                    <div class="pf-field">
+                        <div class="pf-title">{{ _('API-токен') }}</div>
+                        <span id="api-token-td" class="pf-actions">
+                            {% if profile.api_token %}
+                                <a id="generate-api-token-button" href="{{ url('generate_api_token') }}" class="pf-btn">{{ _('Regenerate') }}</a>
+                                <a id="remove-api-token-button" href="{{ url('remove_api_token') }}" class="pf-btn ml-5">{{ _('Remove') }}</a>
+                                <div class="api-token" id="api-token">{{ _('Hidden') }}</div>
+                            {% else %}
+                                <a id="generate-api-token-button" href="{{ url('generate_api_token') }}" class="pf-btn">{{ _('Generate') }}</a>
+                                <div class="api-token" id="api-token"></div>
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if can_download_data %}
+                        <div class="pf-field">
+                            <a href="{{ url('user_prepare_data') }}" class="pf-btn">{{ _('Скачать мои данные') }}</a>
+                        </div>
+                    {% endif %}
+                    <div class="pf-field">
+                        <div class="pf-title">{{ _('Свой скрипт для страниц') }}</div>
+                        {{ form.user_script }}
+                    </div>
+                </details>
+            </div>
+
+            <div class="pf pf-save">
+                <input type="submit" class="submit-bar" value="{{ _('Сохранить') }}">
+            </div>
+        </form>
+        <form id="avatar-upload-form" action="{{ url('user_avatar_upload') }}" method="post"
+              enctype="multipart/form-data" hidden>{% csrf_token %}</form>
+        <form id="avatar-delete-form" action="{{ url('user_avatar_delete') }}" method="post" hidden data-confirm="{{ _('Удалить фото?') }}">
+            {%- csrf_token -%}
+        </form>
+    </div>
+{% endblock %}

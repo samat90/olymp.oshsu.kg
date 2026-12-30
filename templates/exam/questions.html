@@ -1,0 +1,19 @@
+{% extends "exam/base.html" %}
+
+{% block exam_media %}
+    <link rel="stylesheet" href="{{ static('quiz/quiz.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('exam/builder.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block body %}
+<div class="ex">
+    {% include "exam/_tabs.html" %}
+    {% if has_attempts %}
+        <div class="ex-msg ex-msg-info" style="max-width:860px;margin:0 auto 12px">{{ _('Изменения применятся только к новым попыткам.') }}</div>
+    {% endif %}
+    {% if blocks %}
+        <div class="ex-msg ex-msg-info" style="max-width:860px;margin:0 auto 12px">{{ _('Часть вопросов выбирается случайно.') }} <a href="{{ url('exam_settings', exam.key) }}#blocks">{{ _('Настроить') }}</a></div>
+    {% endif %}
+    {% include "exam/_builder.html" %}
+</div>
+{% endblock %}

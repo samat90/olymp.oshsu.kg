@@ -1,0 +1,137 @@
+{% load i18n static %}
+{% trans "A paragraph after 1 blank line." as g_pa %}{% trans "A paragraph." as g_p1 %}{% trans "Horizontal Rule" as g_hr %}{% trans "Inline code" as g_ic %}{% trans "with backticks" as g_wb %}{% trans "with tab / 4 spaces" as g_wt %}{% trans "Strikethrough" as g_st %}{% trans "Heading 3" as g_h3 %}{% trans "Heading 4" as g_h4 %}{% trans "Blockquote" as g_bq %}{% trans "Italic" as g_it %}{% trans "Bold" as g_bo %}{% trans "Image" as g_im %}{% trans "Link" as g_li %}{% trans "List" as g_ls %}{% trans "One" as g_o1 %}{% trans "Two" as g_o2 %}{% trans "Three" as g_o3 %}{% trans "username" as g_un %}
+<div style="display: none;">
+  <div class="modal-help-guide">
+    <h2><i class="question circle icon"></i> {% trans "Markdown Guide" %}</h2>
+    <p>{% blocktrans with doc_url='https://commonmark.org/help/' %}This site is powered by Markdown. For full documentation, <a href="{{ doc_url }}" target="_blank">click here</a>.{% endblocktrans %}</p>
+    <table class="table striped">
+      <thead>
+        <tr>
+          <th>{% trans "Code" %}</th>
+          <th>{% trans "Or" %}</th>
+          <th>Linux/Windows</th>
+          <th>Mac OS</th>
+          <th>{% trans "... to Get" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if mentions_enabled %}
+          <tr>
+            <td>[user:{{ g_un }}]</td>
+            <td>&mdash;</td>
+            <td>Ctrl+M</td>
+            <td>Command+M</td>
+            <td><a href="#">{{ g_un }}</a></td>
+          </tr>
+        {% endif %}
+
+        <tr>
+          <td>*{{ g_it }}*</td>
+          <td>&mdash;</td>
+          <td>Ctrl+I</td>
+          <td>Command+I</td>
+          <td><em>{{ g_it }}</em></td>
+        </tr>
+        <tr>
+          <td>**{{ g_bo }}**</td>
+          <td>&mdash;</td>
+          <td>Ctrl+B</td>
+          <td>Command+B</td>
+          <td><strong>{{ g_bo }}</strong></td>
+        </tr>
+        <tr>
+          <td><span>~</span><span>~</span>{{ g_st }}<span>~</span><span>~</span></td>
+          <td>&mdash;</td>
+          <td>Shift+S</td>
+          <td>Option+S</td>
+          <td><del>{{ g_st }}</del></td>
+        </tr>
+        <tr>
+          <td># {{ g_h3 }}</td>
+          <td>{{ g_h3 }}<br> =========</td>
+          <td>Ctrl+Alt+1</td>
+          <td>Command+Option+1</td>
+          <td><h3>{{ g_h3 }}</h3></td>
+        </tr>
+        <tr>
+          <td>## {{ g_h4 }}</td>
+          <td>{{ g_h4 }}<br> -----------</td>
+          <td>Ctrl+Alt+2</td>
+          <td>Command+Option+2</td>
+          <td><h4>{{ g_h4 }}</h4></td>
+        </tr>
+        <tr>
+          <td>[{{ g_li }}](https://a.com)</td>
+          <td>[{{ g_li }}][1]<br> &#8285;<br> [1]: https://b.org</td>
+          <td>Ctrl+L</td>
+          <td>Command+L</td>
+          <td><a href="https://commonmark.org/">{{ g_li }}</a></td>
+        </tr>
+        <tr>
+          <td>![{{ g_im }}](https://url/a.png)</td>
+          <td>![{{ g_im }}][1]<br> &#8285;<br> [1]: https://url/b.jpg</td>
+          <td>Ctrl+Shift+I</td>
+          <td>Command+Option+I</td>
+          <td><img src="{% static 'plugins/images/commonmark.png' %}" width="36" height="36" alt="Markdown"></td>
+        </tr>
+        <tr>
+          <td>&gt; {{ g_bq }}</td>
+          <td>&mdash;</td>
+          <td>Ctrl+Q</td>
+          <td>Command+Q</td>
+          <td><blockquote>{{ g_bq }}</blockquote></td>
+        </tr>
+        <tr>
+          <td>{{ g_p1 }}<br><br> {{ g_pa }}</td>
+          <td>&mdash;</td>
+          <td>&mdash;</td>
+          <td>&mdash;</td>
+          <td><p>{{ g_p1 }}</p><p>{{ g_pa }}</p></td>
+        </tr>
+        <tr>
+          <td><p>* {{ g_ls }}<br> * {{ g_ls }}<br> * {{ g_ls }}</p></td>
+          <td><p> - {{ g_ls }}<br> - {{ g_ls }}<br> - {{ g_ls }}<br></p></td>
+          <td>Ctrl+U</td>
+          <td>Command+U</td>
+          <td><ul><li>{{ g_ls }}</li><li>{{ g_ls }}</li><li>{{ g_ls }}</li></ul>
+          </td>
+        </tr>
+        <tr>
+          <td><p> 1. {{ g_o1 }}<br> 2. {{ g_o2 }}<br> 3. {{ g_o3 }}</p></td>
+          <td>&mdash;</td>
+          <td>Ctrl+Shift+O</td>
+          <td>Command+Option+O</td>
+          <td><ol><li>{{ g_o1 }}</li><li>{{ g_o2 }}</li><li>{{ g_o3 }}</li></ol></td>
+        </tr>
+        <tr>
+          <td>{{ g_hr }}<br><br> -----------</td>
+          <td>{{ g_hr }}<br><br> ***********</td>
+          <td>Ctrl+H</td>
+          <td>Command+H</td>
+          <td>{{ g_hr }} <hr></td>
+        </tr>
+        <tr>
+          <td>`{{ g_ic }}` {{ g_wb }}</td>
+          <td>&mdash;</td>
+          <td>Ctrl+Alt+C</td>
+          <td>Command+Option+C</td>
+          <td><code>{{ g_ic }}</code> {{ g_wb }}</td>
+        </tr>
+        <tr>
+          <td>```<br> def whatever(foo):<br>&nbsp;&nbsp;&nbsp;&nbsp;return foo<br>```</td>
+          <td><b>{{ g_wt }}</b><br>....def whatever(foo):<br>....&nbsp;&nbsp;&nbsp;&nbsp;return foo</td>
+          <td>Ctrl+Alt+P</td>
+          <td>Command+Option+P</td>
+          <td><pre>def whatever(foo):<br />    return foo</pre></td>
+        </tr>
+        <tr>
+          <td><span>~</span>x^2<span>~</span></td>
+          <td>&mdash;</td>
+          <td>Ctrl+Alt+I</td>
+          <td>Command+Option+I</td>
+          <td>~x^2~</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+{% extends "exam/base.html" %}
+
+{% block exam_media %}
+    <link rel="stylesheet" href="{{ static('quiz/quiz.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('exam/builder.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block body %}
+<div class="ex">
+    <div class="ex-head" style="max-width:860px;margin-left:auto;margin-right:auto">
+        <div class="ex-crumb"><a href="{{ url('exam_bank') }}"><i class="fa fa-angle-left"></i> {{ _('Банк вопросов') }}</a></div>
+    </div>
+    {% include "exam/_builder.html" %}
+</div>
+{% endblock %}

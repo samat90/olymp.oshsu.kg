@@ -1,0 +1,4 @@
+COPY --from=olymphost ca.pem /etc/olymphost-ca.pem
+ENV SSL_CERT_FILE=/etc/olymphost-ca.pem PIP_CERT=/etc/olymphost-ca.pem REQUESTS_CA_BUNDLE=/etc/olymphost-ca.pem \
+    NODE_EXTRA_CA_CERTS=/etc/olymphost-ca.pem CURL_CA_BUNDLE=/etc/olymphost-ca.pem GIT_SSL_CAINFO=/etc/olymphost-ca.pem \
+    COMPOSER_CAFILE=/etc/olymphost-ca.pem

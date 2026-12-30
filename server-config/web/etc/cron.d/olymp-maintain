@@ -1,0 +1,4 @@
+# Clean-up after every deploy and every hour, reboots asked in server-config/reboot.request; the judge is looked
+# after from here over SSH (scripts/server/maintain.sh). The log belongs to admin, like the others that logrotate
+# turns over as admin. Installed from git.
+*/10 * * * * root L=/var/log/olymp/maintain.log; touch $L && chown admin:admin $L && /bin/bash /var/www/olymp.oshsu.kg/scripts/server/maintain.sh web >> $L 2>&1

@@ -1,0 +1,10 @@
+/* Projects handed in to a teacher's courses (templates/hosting/teacher). */
+.st ul.ht-list > li.ht-row { flex-wrap: wrap; align-items: flex-start; gap: 8px 14px; }
+.ht-main { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
+.ht-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+.ht-links a { overflow-wrap: anywhere; }
+.ht-side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.ht-message { max-width: 520px; margin: 30px auto; text-align: center; }
+@media (max-width: 640px) {
+    .ht-side { justify-content: flex-start; flex-basis: 100%; }
+}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "form-fields.html" import plain_fields %}
+
+{% block js_media %}{{ form.media.js }}{% endblock %}
+{% block media %}{{ form.media.css }}{% endblock %}
+
+{% block body %}
+    <div class="centered-form">
+        <form action="" method="post" class="form-area">
+            {% csrf_token %}
+            {{ plain_fields(form) }}
+            <button class="submit-bar" type="submit">{{ _('Update') }}</button>
+        </form>
+    </div>
+{% endblock %}

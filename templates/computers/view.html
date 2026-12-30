@@ -1,0 +1,63 @@
+{% extends "study/base.html" %}
+{% block body_class %}pc-view-page{% endblock %}
+{% block footer %}{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('computers/computers.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block js_media %}
+    {{ super() }}
+    <script>
+        window.OLYMP_PC_VIEW = {{ config|tojson }};
+        window.OLYMP_PC_VIEW.csrf = '{{ csrf_token }}';
+        window.OLYMP_PC_VIEW.t = {{ {
+            'direct': _('напрямую'), 'site': _('через сайт'), 'offline': _('не в сети'), 'waiting': _('Ждём экран…'),
+            'lock': _('Заблокировать'), 'unlock': _('Разблокировать'), 'clipboard': _('Текст для буфера обмена'),
+            'error': _('Не получилось'), 'sent': _('Отправлено'), 'send': _('Отправить'),
+            'touchpad': _('Тачпад'), 'touch': _('Касание'), 'watching': _('Смотреть'), 'controlling': _('Управлять')
+        }|tojson }};
+    </script>
+    <script src="{{ static('computers/touch.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    <script src="{{ static('computers/view.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}
+{% block body %}
+<div class="pc-view">
+    <div class="pc-bar">
+        <a class="st-btn st-btn-sm" href="{{ config.back }}" aria-label="{{ _('Назад') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i></a>
+        <b class="pc-bar-name">{{ computer.name }}</b>
+        <span class="st-muted st-small" id="pcv-link"></span>
+        <span class="st-spacer"></span>
+        <label class="st-check"><input type="checkbox" id="pcv-control"> {{ _('Управлять') }}</label>
+        <button type="button" class="st-btn st-btn-sm" id="pcv-cad">Ctrl+Alt+Del</button>
+        <button type="button" class="st-btn st-btn-sm" id="pcv-clip">{{ _('Буфер') }}</button>
+        <button type="button" class="st-btn st-btn-sm" id="pcv-lock"></button>
+    </div>
+    <div class="pc-screen" id="pcv-screen">
+        <canvas id="pcv-canvas" tabindex="0" aria-label="{{ computer.name }}"></canvas>
+        <div class="pcv-cursor" id="pcv-cursor" hidden></div>
+        <div class="pc-wait st-muted" id="pcv-wait">{{ _('Ждём экран…') }}</div>
+    </div>
+    <div class="pcv-panel" id="pcv-panel">
+        <div class="pcv-keys">
+            <button type="button" class="pcv-key" id="pcv-kbd-open" aria-label="{{ _('Клавиатура') }}"><i class="fa fa-keyboard-o" aria-hidden="true"></i></button>
+            <button type="button" class="pcv-key" data-key="Escape">Esc</button>
+            <button type="button" class="pcv-key" data-key="Tab">Tab</button>
+            <button type="button" class="pcv-key" data-mod="ControlLeft">Ctrl</button>
+            <button type="button" class="pcv-key" data-mod="AltLeft">Alt</button>
+            <button type="button" class="pcv-key" data-mod="MetaLeft">Win</button>
+            <button type="button" class="pcv-key" data-key="ArrowLeft" aria-label="←">←</button>
+            <button type="button" class="pcv-key" data-key="ArrowUp" aria-label="↑">↑</button>
+            <button type="button" class="pcv-key" data-key="ArrowDown" aria-label="↓">↓</button>
+            <button type="button" class="pcv-key" data-key="ArrowRight" aria-label="→">→</button>
+            <button type="button" class="pcv-key" data-key="Delete">Del</button>
+            <button type="button" class="pcv-key" data-key="Enter">Enter</button>
+        </div>
+        <div class="pcv-keys">
+            <button type="button" class="pcv-key pcv-wide" id="pcv-control-touch"></button>
+            <button type="button" class="pcv-key pcv-wide" id="pcv-mode"></button>
+        </div>
+        <input type="text" class="pcv-kbd" id="pcv-kbd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="{{ _('Клавиатура') }}">
+    </div>
+</div>
+{% endblock %}

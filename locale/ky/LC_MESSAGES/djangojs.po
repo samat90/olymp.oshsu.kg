@@ -1,0 +1,156 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: OshSU Olymp\n"
+"PO-Revision-Date: 2026-04-15 00:00+0600\n"
+"Language: ky\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Loading..."
+msgstr "Жүктөлүүдө..."
+
+msgid "Submit"
+msgstr "Жөнөтүү"
+
+msgid "Cancel"
+msgstr "Жокко чыгаруу"
+
+msgid "Yes"
+msgstr "Ооба"
+
+msgid "No"
+msgstr "Жок"
+
+msgid "Vote on problem points"
+msgstr "Татаалдыгын баалоо"
+
+#, javascript-format
+msgid "Unable to delete vote: %s"
+msgstr "Добушту өчүрүүгө болбоду: %s"
+
+#, javascript-format
+msgid "Edit points vote (%s)"
+msgstr "Добушту өзгөртүү (%s)"
+
+#, javascript-format
+msgid "Unable to cast vote: %s"
+msgstr "Добуш берүүгө болбоду: %s"
+
+msgid "Number of votes for this point value"
+msgstr "Бул упайга берилген добуштар"
+
+#, javascript-format
+msgid "%(sel)s of %(cnt)s selected"
+msgid_plural "%(sel)s of %(cnt)s selected"
+msgstr[0] "%(cnt)s ичинен %(sel)s тандалды"
+
+msgctxt "time format with day"
+msgid "%d day %h:%m:%s"
+msgid_plural "%d days %h:%m:%s"
+msgstr[0] "%d күн %h:%m:%s"
+
+msgctxt "time format without day"
+msgid "%h:%m:%s"
+msgstr "%h:%m:%s"
+
+#, javascript-format
+msgid "%(cnt)d total submission"
+msgid_plural "%(cnt)d total submissions"
+msgstr[0] "Бардыгы %(cnt)d жөнөтүү"
+
+#, javascript-format
+msgid "%(cnt)d submission in the last year"
+msgid_plural "%(cnt)d submissions in the last year"
+msgstr[0] "Акыркы жылда %(cnt)d жөнөтүү"
+
+#, javascript-format
+msgid "%(cnt)d submission in %(year)d"
+msgid_plural "%(cnt)d submissions in %(year)d"
+msgstr[0] "%(year)d-жылы %(cnt)d жөнөтүү"
+
+#, javascript-format
+msgid "%(cnt)d submission on %(date)s"
+msgid_plural "%(cnt)d submissions on %(date)s"
+msgstr[0] "%(date)s: %(cnt)d жөнөтүү"
+
+msgid "Choose %s by selecting them and then select the \"Choose\" arrow button."
+msgstr "%s тандоо үчүн аларды белгилеп, «Тандоо» жебесин басыңыз."
+
+msgid "Choose all %s"
+msgstr "Бардык %s тандоо"
+
+msgid "Choose selected %s"
+msgstr "Белгиленген %s тандоо"
+
+msgid "Remove selected %s"
+msgstr "Белгиленген %s алып салуу"
+
+msgid "Remove %s by selecting them and then select the \"Remove\" arrow button."
+msgstr "%s алып салуу үчүн аларды белгилеп, «Алып салуу» жебесин басыңыз."
+
+msgid "Type into this box to filter down the list of selected %s."
+msgstr "Тандалган %s тизмесин чыпкалоо үчүн бул талаага жазыңыз."
+
+msgid "(click to clear)"
+msgstr "(тазалоо үчүн басыңыз)"
+
+msgid "Remove all %s"
+msgstr "Бардык %s алып салуу"
+
+msgid "%s selected option not visible"
+msgid_plural "%s selected options not visible"
+msgstr[0] "%s тандалган элемент көрүнбөйт"
+
+msgid "Sunday"
+msgstr "Жекшемби"
+
+msgid "Monday"
+msgstr "Дүйшөмбү"
+
+msgid "Tuesday"
+msgstr "Шейшемби"
+
+msgid "Wednesday"
+msgstr "Шаршемби"
+
+msgid "Thursday"
+msgstr "Бейшемби"
+
+msgid "Friday"
+msgstr "Жума"
+
+msgid "Saturday"
+msgstr "Ишемби"
+
+msgctxt "abbrev. day Sunday"
+msgid "Sun"
+msgstr "Жш"
+
+msgctxt "abbrev. day Monday"
+msgid "Mon"
+msgstr "Дш"
+
+msgctxt "abbrev. day Tuesday"
+msgid "Tue"
+msgstr "Шш"
+
+msgctxt "abbrev. day Wednesday"
+msgid "Wed"
+msgstr "Шр"
+
+msgctxt "abbrev. day Thursday"
+msgid "Thur"
+msgstr "Бш"
+
+msgctxt "abbrev. day Friday"
+msgid "Fri"
+msgstr "Жм"
+
+msgctxt "abbrev. day Saturday"
+msgid "Sat"
+msgstr "Иш"
+
+msgid "past year"
+msgstr "акыркы жыл"

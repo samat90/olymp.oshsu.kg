@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block body %}
+    {% if request.in_contest and submission_limit %}
+        <div class="alert alert-info">
+            {% if submissions_left > 0 %}
+                {% trans left=submissions_left -%}
+                    You have {{ left }} submission left
+                    {%- pluralize -%}
+                    You have {{ left }} submissions left
+                {%- endtrans %}
+            {% else %}
+                {{ _('You have 0 submissions left') }}
+            {% endif %}
+        </div>
+    {% endif %}
+    {% for error in form.non_field_errors() %}
+        <div class="alert alert-info">{{ error }}</div>
+    {% endfor %}
+    {{ form.source.errors }}
+    {{ form.language.errors }}
+
+    {% if no_judges %}
+        <p>{{ _('No judge is available for this problem.') }}</p>
+    {% else %}
+        <form id="problem_submit" class="quick-submit" action="" method="post">
+            {% csrf_token %}
+            <div class="qs-row">
+                <select id="id_language" name="language" aria-label="{{ _('Language') }}">
+                    {% for lang in form.fields.language.queryset %}
+                        <option value="{{ lang.id }}" data-ext="{{ lang.extension }}" {% if lang.id == default_lang.id %}selected{% endif %}>{{ lang.name }}</option>
+                    {% endfor %}
+                </select>
+                <label class="button" for="qs-file"><i class="fa fa-folder-open-o"></i> {{ _('Open a file') }}</label>
+                <input type="file" id="qs-file" hidden>
+            </div>
+            <textarea name="source" id="id_source" spellcheck="false" autocomplete="off" required
+                      placeholder="{{ _('Source code') }}">{{ form.source.value() or '' }}</textarea>
+            <input type="hidden" name="signals" id="id_signals">
+            {{ form.judge }}
+            <div class="qs-actions">
+                <button type="submit" class="button"
+                        data-submit-wait="{{ submit_wait }}" data-submit-wait-text="{{ _('Next submission in %(seconds)s s', seconds='%d') }}"
+                        {% if request.in_contest and submission_limit and not submissions_left %}disabled{% endif %}>
+                    <i class="fa fa-paper-plane"></i> {{ _('Submit solution') }}
+                </button>
+                <a href="{{ url('problem_submit', problem.code) }}">{{ _('Solve in the editor') }}</a>
+            </div>
+        </form>
+        <script>
+            (function () {
+                var area = document.getElementById('id_source');
+                // How the code got here (judge/utils/solution_checks.py): typed and pasted characters, spaces aside.
+                var nonSpace = function (t) { return String(t || '').replace(/\s/g, '').length; };
+                var typing = {typed: 0, pasted: 0, base: nonSpace(area.value)};
+                var first = 0;
+                area.addEventListener('paste', function (e) {
+                    var data = e.clipboardData && e.clipboardData.getData ? e.clipboardData.getData('text') : '';
+                    typing.pasted += nonSpace(data);
+                    first = first || Date.now();
+                });
+                area.addEventListener('input', function (e) {
+                    var n = e.data && e.inputType !== 'insertFromPaste' ? nonSpace(e.data) : 0;
+                    if (n <= 30) typing.typed += n;
+                    first = first || Date.now();
+                });
+                area.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Tab') return;
+                    e.preventDefault();
+                    var start = area.selectionStart;
+                    area.setRangeText('    ', start, area.selectionEnd, 'end');
+                });
+                var select = document.getElementById('id_language');
+                document.getElementById('qs-file').addEventListener('change', function () {
+                    var file = this.files[0];
+                    if (!file) return;
+                    if (/\.sb3$/i.test(file.name)) {
+                        // Scratch projects are zip files; they travel as base64 text.
+                        var reader = new FileReader();
+                        typing.file = 1;
+                        reader.onload = function () { area.value = reader.result.split(',')[1]; };
+                        reader.readAsDataURL(file);
+                        Array.prototype.forEach.call(select.options, function (o) {
+                            if (o.dataset.ext === 'sb3') select.value = o.value;
+                        });
+                        return;
+                    }
+                    typing.file = 1;
+                    file.text().then(function (text) { area.value = text; });
+                });
+                document.getElementById('problem_submit').addEventListener('submit', function (e) {
+                    if (this.dataset.sent) { e.preventDefault(); return; }
+                    this.dataset.sent = '1';
+                    if (first) typing.spent = Date.now() - first;
+                    document.getElementById('id_signals').value = JSON.stringify(typing);
+                    this.querySelector('button[type=submit]').disabled = true;
+                });
+            })();
+        </script>
+        <script src="{{ static('submit-wait.js') }}?v={{ STATIC_VERSION }}"></script>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Clean up and look for reboot requests every 10 minutes (projects)
+
+[Timer]
+OnBootSec=10min
+OnUnitInactiveSec=10min
+
+[Install]
+WantedBy=timers.target

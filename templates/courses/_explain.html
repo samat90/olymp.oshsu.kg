@@ -1,0 +1,24 @@
+{# «Объясни свой код»: e — the explanation, capped, left, minutes, block, lesson, course, preview. #}
+{% if e.questions and e.answers is none %}
+                                    <div class="co-explain" style="margin-top:12px">
+                                        <b>{{ _('Объясните свой код') }}</b>
+                                        {% if capped %}<p class="co-small">{{ _('Пока нет объяснения, работа засчитывается не больше чем наполовину.') }}</p>{% endif %}
+                                        {% if not e.started %}
+                                            {% if not preview %}<form method="post" action="{{ url('course_project_explain', course.key, lesson.id, block.id) }}">
+                                                {% csrf_token %}<input type="hidden" name="start" value="1">
+                                                <p class="co-small co-muted">{{ _('На ответы %(n)s минут, вставка текста отключена.', n=minutes) }}</p>
+                                                <button class="co-btn co-btn-primary" type="submit">{{ _('Открыть вопросы') }}</button>
+                                            </form>{% endif %}
+                                        {% else %}
+                                            <form method="post" action="{{ url('course_project_explain', course.key, lesson.id, block.id) }}" class="co-form" data-no-paste data-left="{{ left }}">
+                                                {% csrf_token %}<input type="hidden" name="signals" value="">
+                                                <span class="co-tag" data-timer></span>
+                                                {% for q in e.questions %}
+                                                    <label class="co-field"><span>{{ loop.index }}. {{ q }}</span>
+                                                        <textarea class="co-area" name="a{{ loop.index0 }}" rows="4" maxlength="3000"></textarea></label>
+                                                {% endfor %}
+                                                <div><button class="co-btn co-btn-primary" type="submit">{{ _('Отправить ответы') }}</button></div>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                {% elif e.answers is not none and e.share is none %}<p class="co-small co-muted">{{ _('Ответы на вопросы проверяются.') }}</p>{% endif %}

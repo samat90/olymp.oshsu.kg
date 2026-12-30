@@ -1,0 +1,184 @@
+# projects: everything of «Проекты» on the VM (hosting/README.md). Started by
+# scripts/server/projects/deploy.sh after every auto-deploy:
+#   docker compose -p olymphost -f hosting/compose.yml up -d --build --remove-orphans --wait
+# All state is in docker volumes; the app folder may be replaced at any time.
+name: olymphost
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # Makes the superuser passwords of the shared databases once (they never leave the secrets volume).
+  init:
+    build: &agent-build
+      context: .
+      dockerfile: agent/Dockerfile
+    image: olymphost/agent:local
+    entrypoint: ["python3", "-m", "olymphost", "init-secrets", "/secrets"]
+    command: []
+    volumes:
+      - secrets:/secrets
+    network_mode: none
+    restart: "no"
+    logging: *logging
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: olymphost-postgres
+    command: ["postgres", "-c", "max_connections=300", "-c", "shared_buffers=256MB", "-c", "idle_session_timeout=3600000"]
+    environment:
+      POSTGRES_PASSWORD_FILE: /secrets/postgres_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - secrets:/secrets:ro
+    networks:
+      hosting:
+        aliases: [postgres]
+        ipv4_address: ${OLYMPHOST_IP_PREFIX:-172.30.0}.4
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    shm_size: 128m
+    restart: unless-stopped
+    logging: *logging
+
+  mariadb:
+    image: mariadb:11.8
+    container_name: olymphost-mariadb
+    command: ["--innodb-buffer-pool-size=128M", "--max-connections=200", "--skip-name-resolve"]
+    environment:
+      MARIADB_ROOT_PASSWORD_FILE: /secrets/mariadb_password
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb:/var/lib/mysql
+      - secrets:/secrets:ro
+    networks:
+      hosting:
+        aliases: [mariadb]
+        ipv4_address: ${OLYMPHOST_IP_PREFIX:-172.30.0}.5
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+    logging: *logging
+
+  traefik:
+    build: ./traefik
+    image: olymphost/traefik:local
+    container_name: olymphost-traefik
+    ports:
+      # The host's cloudflared tunnel sends oshsu.xyz and *.oshsu.xyz here.
+      - "127.0.0.1:${OLYMPHOST_HTTP_PORT:-80}:80"
+    volumes:
+      - dynamic:/dynamic:ro
+      - accesslog:/logs
+    networks:
+      edge: {}
+      hosting:
+        ipv4_address: ${OLYMPHOST_IP_PREFIX:-172.30.0}.2
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    logging: *logging
+
+  agent:
+    build: *agent-build
+    image: olymphost/agent:local
+    container_name: olymphost-agent
+    environment:
+      OLYMP_SITE_URLS: ${OLYMP_SITE_URLS:-https://olymp.oshsu.kg}
+      OLYMPHOST_SUBNET: ${OLYMPHOST_SUBNET:-172.30.0.0/16}
+      OLYMPHOST_IP_PREFIX: ${OLYMPHOST_IP_PREFIX:-172.30.0}
+      OLYMPHOST_DNS: ${OLYMPHOST_DNS:-}
+      OLYMPHOST_BUILDER: ${OLYMPHOST_BUILDER-olymphost}
+      OLYMPHOST_EXTRA_CA: ${OLYMPHOST_EXTRA_CA:-}
+      OLYMPHOST_TEST_MODE: ${OLYMPHOST_TEST_MODE:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/docker/volumes:/host/volumes:ro
+      - state:/state
+      - backups:/backups
+      - accesslog:/logs
+      - dynamic:/dynamic
+      - secrets:/secrets:ro
+    networks:
+      # Connected first, so its gateway is the agent's way out (the hosting network may not reach the site).
+      edge:
+        priority: 100
+      hosting:
+        priority: 10
+        ipv4_address: ${OLYMPHOST_IP_PREFIX:-172.30.0}.3
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_started
+      mariadb:
+        condition: service_started
+    stop_grace_period: 30s
+    restart: unless-stopped
+    logging: *logging
+
+  # The firewall of the hosting network (hosting/netguard/guard.sh): projects reach the internet, the shared
+  # databases and nothing else; only Traefik and the agent open connections to them.
+  netguard:
+    build: ./netguard
+    image: olymphost/netguard:local
+    container_name: olymphost-netguard
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW]
+    environment:
+      SUBNET: ${OLYMPHOST_SUBNET:-172.30.0.0/16}
+      TRAEFIK_IP: ${OLYMPHOST_IP_PREFIX:-172.30.0}.2
+      AGENT_IP: ${OLYMPHOST_IP_PREFIX:-172.30.0}.3
+      POSTGRES_IP: ${OLYMPHOST_IP_PREFIX:-172.30.0}.4
+      MARIADB_IP: ${OLYMPHOST_IP_PREFIX:-172.30.0}.5
+    volumes:
+      # The VM's resolvers: the projects' DNS queries go to them even when they are in a private network.
+      - /etc/resolv.conf:/host/resolv.conf:ro
+      - /run/systemd/resolve:/host/resolve:ro
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  edge:
+    name: olymphost-edge
+  # No traffic between containers unless netguard allows it (enable_icc false also makes the bridge's traffic pass
+  # through iptables). The services have fixed addresses; projects and the builder get theirs from ip_range.
+  hosting:
+    name: olymphost-hosting
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "false"
+    ipam:
+      config:
+        - subnet: ${OLYMPHOST_SUBNET:-172.30.0.0/16}
+          ip_range: ${OLYMPHOST_IP_RANGE:-172.30.128.0/17}
+
+volumes:
+  state:
+  backups:
+  pgdata:
+  mariadb:
+  secrets:
+  accesslog:
+  dynamic:

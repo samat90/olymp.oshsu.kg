@@ -1,0 +1,10 @@
+# Clean-up and reboots asked in server-config/reboot.request (scripts/server/maintain.sh). Installed by hand once:
+#   sudo install -m 644 olymp-maintain.service olymp-maintain.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now olymp-maintain.timer
+[Unit]
+Description=OshSU Olymp: clean up, reboot on request (projects)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c 's=/srv/olymp.oshsu.kg/scripts/server/maintain.sh; [ -f "$s" ] || exit 0; mkdir -p /var/log/olymp; exec bash "$s" projects >> /var/log/olymp/maintain.log 2>&1'
+TimeoutStartSec=2h

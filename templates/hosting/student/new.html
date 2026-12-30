@@ -1,0 +1,59 @@
+{% extends "study/base.html" %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('hosting/hosting.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block js_media %}
+    {{ super() }}
+    <script>
+        window.OLYMP_HOSTING_NEW = {{ config|tojson }};
+        window.OLYMP_HOSTING_NEW.csrf = '{{ csrf_token }}';
+        window.OLYMP_HOSTING_NEW.t = {{ {
+            'nothing': _('Ничего не нашлось'), 'branch': _('Ветка'), 'detected': _('Определено:'),
+            'needName': _('Введите название'), 'needRepo': _('Выберите репозиторий'), 'badSlug': _('Этот адрес занят'),
+            'error': _('Не получилось')
+        }|tojson }};
+    </script>
+    <script src="{{ static('hosting/hosting.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    <script src="{{ static('hosting/new.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}
+{% block body %}
+<div class="st hs-page hs-narrow">
+    <div class="st-head">
+        <a class="hs-back" href="{{ url('hosting_index') }}" aria-label="{{ _('Назад') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i></a>
+        <h1 class="st-h1">{{ title }}</h1>
+    </div>
+    {% if kind == 'web' and not account %}
+        <div class="st-panel hs-connect">
+            <a class="st-btn st-btn-primary" href="{{ url('hosting_github_connect') }}"><i class="fa fa-github" aria-hidden="true"></i> {{ _('Подключить GitHub') }}</a>
+        </div>
+    {% else %}
+        <form class="st-panel hs-form" id="hs-form" method="post" action="{{ url('hosting_new') }}" autocomplete="off">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+            <input type="hidden" name="kind" value="{{ kind }}">
+            {% if kind == 'web' %}
+                <div class="hs-picker">
+                    <input class="st-input" type="search" name="repo" id="hs-repo" value="{{ values.get('repo', '') }}" placeholder="{{ _('Репозиторий') }}" aria-label="{{ _('Репозиторий') }}" maxlength="200" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hs-repo-list" autocapitalize="off" spellcheck="false" required>
+                    <ul class="hs-options" id="hs-repo-list" role="listbox" hidden></ul>
+                </div>
+                <div class="hs-pair">
+                    <select class="st-input" name="branch" id="hs-branch" aria-label="{{ _('Ветка') }}" disabled><option value="">{{ _('Ветка') }}</option></select>
+                    <select class="st-input" name="stack" id="hs-stack" aria-label="{{ _('Стек') }}">
+                        {% for s in stacks %}<option value="{{ s.value }}"{% if values.get('stack') == s.value %} selected{% endif %}>{{ s.label }}</option>{% endfor %}
+                    </select>
+                </div>
+                <input class="st-input" name="root_dir" id="hs-root" value="{{ values.get('root_dir', '') }}" placeholder="{{ _('Папка в репозитории') }}" aria-label="{{ _('Папка в репозитории') }}" maxlength="200" autocapitalize="off" spellcheck="false">
+            {% endif %}
+            <input class="st-input" name="name" id="hs-name" value="{{ values.get('name', '') }}" placeholder="{{ _('Название') }}" aria-label="{{ _('Название') }}" maxlength="60" required>
+            <div class="hs-slug">
+                <input class="st-input" name="slug" id="hs-slug" value="{{ values.get('slug', '') }}" placeholder="{{ _('Адрес') }}" aria-label="{{ _('Адрес') }}" maxlength="40" autocapitalize="off" spellcheck="false" inputmode="url">
+                <span class="hs-suffix st-muted">.{{ domain }}</span>
+            </div>
+            <div class="hs-hint st-small" id="hs-slug-state" aria-live="polite"></div>
+            <div class="st-actions">
+                <button type="submit" class="st-btn st-btn-primary" id="hs-submit">{{ _('Создать') }}</button>
+            </div>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

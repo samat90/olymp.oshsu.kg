@@ -1,0 +1,23 @@
+[Unit]
+Description=OshSU Olymp quiz games (gunicorn, its own small pool)
+After=network.target postgresql.service redis-server.service
+
+# The polls and answers of the quiz games (/quiz/g/) run here, so a classroom of phones never takes the
+# processes of olymp-web (olympiads, submissions, pages). nginx sends /quiz/g/ to port 8001 and falls back to
+# olymp-web (8000) while this service is down. Nice and CPUWeight: when an olympiad and a quiz both need the
+# two cores, the olympiad gets them first; the quiz only slows down. No control socket: olymp-web has the
+# default one, and two masters on the same socket would stop each other's.
+[Service]
+User=admin
+Group=admin
+WorkingDirectory=/var/www/olymp.oshsu.kg
+Environment=DJANGO_SETTINGS_MODULE=dmoj.settings
+Environment=OLYMP_WEB_WORKERS=3
+Nice=5
+CPUWeight=40
+ExecStart=/var/www/olymp.oshsu.kg/venv/bin/gunicorn -c /var/www/olymp.oshsu.kg/dmoj/gunicorn_conf.py -b 127.0.0.1:8001 --no-control-socket dmoj.wsgi:application
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

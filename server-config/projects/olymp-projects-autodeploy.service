@@ -1,0 +1,12 @@
+# Brings new signed commits from GitHub main (scripts/server/projects/autodeploy.sh).
+[Unit]
+Description=OshSU Olymp auto-deploy from GitHub (projects)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=admin
+# The copy in /usr/local/lib/olymp is only for the first run, before the code is here.
+ExecStart=/bin/bash -c 's=/srv/olymp.oshsu.kg/scripts/server/projects/autodeploy.sh; [ -f "$s" ] || s=/usr/local/lib/olymp/projects-autodeploy.sh; exec bash "$s" >> /var/log/olymp/deploy.log 2>&1'
+TimeoutStartSec=4h

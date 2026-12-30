@@ -1,0 +1,195 @@
+<Window x:Class="OlympKlass.Teacher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:OlympKlass.Teacher"
+        Title="Олимп Класс" Width="1200" Height="760" MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterScreen" Style="{StaticResource Base}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible"/>
+        <local:InverseVisibility x:Key="Hidden"/>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Groups -->
+        <Border Background="{StaticResource Soft}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,16,12,12">
+                    <Image x:Name="Logo" Width="28" Height="28"/>
+                    <TextBlock Text="Олимп Класс" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Navy}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="12,8,8,12">
+                    <Button x:Name="MenuButton" DockPanel.Dock="Right" Style="{StaticResource Ghost}" Padding="8,6" Click="Menu_Click" ToolTip="Меню"
+                            AutomationProperties.Name="Меню">
+                        <TextBlock Text="&#xE712;" Style="{StaticResource Icon}"/>
+                    </Button>
+                    <Button x:Name="RestartButton" DockPanel.Dock="Bottom" Style="{StaticResource Primary}" Background="{StaticResource Gold}" Foreground="{StaticResource Ink}"
+                            Content="Обновлено — перезапустить" Margin="0,8,0,0" Visibility="Collapsed" Click="Restart_Click"/>
+                    <TextBlock x:Name="Teacher" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="6,0,0,0"/>
+                </DockPanel>
+                <ListBox x:Name="Rooms" Background="Transparent" BorderThickness="0" Padding="8,0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AllowDrop="True"
+                         SelectionChanged="Rooms_SelectionChanged" PreviewMouseRightButtonDown="Rooms_RightDown"
+                         DragOver="Rooms_DragOver" Drop="Rooms_Drop" KeyDown="Rooms_KeyDown">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="10,7"/>
+                            <Setter Property="Margin" Value="0,1"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="b" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="b" Property="Background" Value="{StaticResource Line}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="b" Property="Background" Value="{StaticResource Selected}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type local:RoomItem}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                               Visibility="{Binding Editing, Converter={StaticResource Hidden}}"/>
+                                    <TextBox Text="{Binding Name, Mode=OneTime}" Style="{StaticResource Field}" Padding="6,3" Tag="Название"
+                                             Visibility="{Binding Editing, Converter={StaticResource Visible}}"
+                                             IsVisibleChanged="Editor_IsVisibleChanged" KeyDown="RoomEditor_KeyDown" LostKeyboardFocus="RoomEditor_LostFocus"
+                                             MaxLength="60" AutomationProperties.Name="Название группы"/>
+                                    <TextBlock Text="{Binding Note}" TextTrimming="CharacterEllipsis">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Small}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Shared}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Computers -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <DockPanel Margin="20,14,20,10">
+                <TextBlock x:Name="Summary" DockPanel.Dock="Right" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                <TextBox x:Name="Search" Style="{StaticResource Field}" Tag="Поиск" MaxWidth="360" HorizontalAlignment="Left" Width="320"
+                         TextChanged="Search_TextChanged" AutomationProperties.Name="Поиск"/>
+            </DockPanel>
+            <Grid Grid.Row="1">
+                <ListBox x:Name="Tiles" SelectionMode="Extended" BorderThickness="0" Background="Transparent" Padding="14,0,14,14"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AllowDrop="True"
+                         VirtualizingPanel.IsVirtualizing="False"
+                         MouseDoubleClick="Tiles_DoubleClick" PreviewMouseRightButtonDown="Tiles_RightDown"
+                         PreviewMouseLeftButtonDown="Tiles_LeftDown" PreviewMouseMove="Tiles_MouseMove" PreviewMouseLeftButtonUp="Tiles_LeftUp"
+                         DragOver="Tiles_DragOver" Drop="Tiles_Drop" PreviewKeyDown="Tiles_KeyDown">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Margin" Value="6"/>
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="b" Width="236" CornerRadius="8" BorderThickness="2" BorderBrush="Transparent" Background="White" Padding="0">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Line}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Navy}"/>
+                                                <Setter TargetName="b" Property="Background" Value="{StaticResource Selected}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type local:PcTile}">
+                            <StackPanel Margin="4">
+                                <Grid Height="126" Background="{StaticResource Screen}">
+                                    <Image Source="{Binding Thumb}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                                           Visibility="{Binding Empty, Converter={StaticResource Hidden}}"/>
+                                    <TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}" FontSize="34" Foreground="#475569" HorizontalAlignment="Center"
+                                               Visibility="{Binding Empty, Converter={StaticResource Visible}}"/>
+                                    <Border Background="#CC0F172A" CornerRadius="4" Padding="6,3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6"
+                                            Visibility="{Binding Locked, Converter={StaticResource Visible}}" ToolTip="Заблокирован">
+                                        <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="13" Foreground="White"/>
+                                    </Border>
+                                    <Border Background="#CC0F172A" CornerRadius="4" Padding="5,2" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6"
+                                            Visibility="{Binding Direct, Converter={StaticResource Visible}}" ToolTip="Напрямую">
+                                        <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" FontSize="11" Foreground="{StaticResource Gold}"/>
+                                    </Border>
+                                </Grid>
+                                <DockPanel Margin="6,7,6,2">
+                                    <Ellipse Width="8" Height="8" Margin="0,0,7,0" VerticalAlignment="Center">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{StaticResource Offline}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Online}" Value="True">
+                                                        <Setter Property="Fill" Value="{StaticResource Online}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <Grid>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding Editing, Converter={StaticResource Hidden}}"/>
+                                        <TextBox Text="{Binding Name, Mode=OneTime}" Style="{StaticResource Field}" Padding="4,1" Tag="Имя"
+                                                 Visibility="{Binding Editing, Converter={StaticResource Visible}}" MaxLength="64"
+                                                 IsVisibleChanged="Editor_IsVisibleChanged" KeyDown="TileEditor_KeyDown" LostKeyboardFocus="TileEditor_LostFocus"
+                                                 AutomationProperties.Name="Имя компьютера"/>
+                                    </Grid>
+                                </DockPanel>
+                                <TextBlock Text="{Binding Note}" Style="{StaticResource Small}" Margin="21,0,6,4" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Canvas x:Name="Band" IsHitTestVisible="False">
+                    <Rectangle x:Name="BandRect" Visibility="Collapsed" Stroke="{StaticResource Navy}" StrokeThickness="1" Fill="#221E3A5F"/>
+                </Canvas>
+                <TextBlock x:Name="Empty" Text="Компьютеров нет" Foreground="{StaticResource Muted}" FontSize="15"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+            </Grid>
+            <Border x:Name="ToastBox" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,24"
+                    Background="{StaticResource Ink}" CornerRadius="8" Padding="16,10" Visibility="Collapsed">
+                <TextBlock x:Name="ToastText" Foreground="White"/>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

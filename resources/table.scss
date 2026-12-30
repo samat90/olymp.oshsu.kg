@@ -1,0 +1,63 @@
+@use "vars" as *;
+
+.h-scrollable-table {
+    overflow-x: auto;
+}
+
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 0.5em;
+    background: $color_card_bg;
+    border: 1px solid $color_table_border;
+    border-radius: $table_header_rounding;
+    overflow: hidden;
+    box-shadow: $shadow_sm;
+
+    th {
+        height: 2.4em;
+        color: $color_table_header_text;
+        background-color: $color_table_header_bg;
+        border-bottom: 1px solid $color_table_border;
+        padding: 8px 12px;
+        vertical-align: middle;
+        text-align: center;
+        white-space: nowrap;
+        font-weight: 600;
+        font-size: 0.95em;
+        letter-spacing: 0.01em;
+
+        a, a:link, a:visited {
+            color: $color_table_header_text;
+        }
+        a:hover {
+            color: $brand_primary;
+        }
+    }
+
+    td {
+        border-bottom: 1px solid $color_table_border;
+        padding: 10px 8px;
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    tbody tr {
+        transition: background $transition_fast;
+
+        &:hover {
+            background: $color_table_row_hover;
+        }
+
+        &:last-child td {
+            border-bottom: none;
+        }
+    }
+}
+
+.striped tr:nth-child(even) {
+    background: rgba($color_primary100, 0.025);
+}

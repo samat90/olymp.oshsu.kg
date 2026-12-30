@@ -1,0 +1,5 @@
+# Reboot on request (scripts/server/maintain.sh). Put a new id (any new word, for example the date) and the
+# machines to reboot: judge, web, projects. Each machine reboots once for each new id, as soon as nothing runs
+# (no olympiad, quiz game or grading; the judge first, the site after it). An empty id asks for nothing.
+id=
+machines=judge web projects

@@ -1,0 +1,11 @@
+{% extends "hosting/admin/base.html" %}
+{% block page %}
+    <form class="ha-search" method="get" data-search="#ha-live" role="search">
+        <input class="st-input" type="search" name="q" value="{{ query }}" placeholder="{{ _('Название, адрес, владелец, репозиторий') }}" aria-label="{{ _('Поиск') }}" maxlength="100" autocomplete="off">
+        <select class="st-input ha-status" name="status" aria-label="{{ _('Состояние') }}">
+            <option value="">{{ _('Все') }}</option>
+            {% for key, label in statuses %}<option value="{{ key }}"{% if key == status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </form>
+    <div id="ha-live" data-refresh="{{ refresh }}">{% include part %}</div>
+{% endblock %}

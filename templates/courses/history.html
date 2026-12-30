@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block body %}
+<div class="co co-wide">
+    <a class="co-back" href="{{ url('course_journal', course.key) }}"><i class="fa fa-arrow-left"></i> {{ _('Журнал') }}</a>
+    <div class="co-row" style="margin-bottom:12px">
+        <h1 class="co-h1">{{ _('История оценок') }}{% if student %}: {{ student }}{% endif %}</h1>
+        <span class="co-spacer"></span>
+        {% if chosen %}<a class="co-btn" href="{{ url('course_grade_history', course.key) }}">{{ _('Все') }}</a>{% endif %}
+    </div>
+    {% if rows %}
+        <div class="co-table-wrap">
+            <table class="co-table">
+                <thead><tr>
+                    <th>{{ _('Когда') }}</th>{% if not chosen %}<th>{{ _('Студент') }}</th>{% endif %}<th>{{ _('Что') }}</th>
+                    <th class="co-num">{{ _('Было') }}</th><th class="co-num">{{ _('Стало') }}</th><th>{{ _('Кто') }}</th>
+                </tr></thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td class="co-nowrap">{{ row.change.time|date('d.m.Y H:i') }}</td>
+                            {% if not chosen %}<td><a href="?s={{ row.change.enrollment_id }}">{{ row.name }}</a></td>{% endif %}
+                            <td>{{ row.change.what }}</td>
+                            <td class="co-num">{{ row.change.old or '—' }}</td>
+                            <td class="co-num">{{ row.change.new or '—' }}</td>
+                            <td>{{ row.by }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if rows|length >= limit %}<p class="co-small co-muted">{{ _('Показаны последние %(n)s изменений.', n=limit) }}</p>{% endif %}
+    {% else %}
+        <div class="co-empty">{{ _('Изменений нет.') }}</div>
+    {% endif %}
+</div>
+{% endblock %}

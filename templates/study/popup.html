@@ -1,0 +1,14 @@
+{% set new_badges = achievement_popups(request) %}
+{% if new_badges %}
+<link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
+<div class="st st-toasts" id="st-toasts" role="status" data-url="{{ url('achievements_seen') }}" data-csrf="{{ csrf_token }}">
+    {% for item in new_badges[:3] %}
+        <a class="st-toast st-badge-{{ item.group }}" href="{{ url('achievements') }}">
+            <span class="st-badge-icon"><i class="fa {{ item.icon }}" aria-hidden="true"></i></span>
+            <span><small>{{ _('Новое достижение') }}</small><b>{{ item.title }}</b></span>
+        </a>
+    {% endfor %}
+    <button type="button" class="st-toast-close" aria-label="{{ _('Закрыть') }}">&times;</button>
+</div>
+<script src="{{ static('study/popup.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endif %}

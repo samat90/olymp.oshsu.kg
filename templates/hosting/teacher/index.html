@@ -1,0 +1,55 @@
+{% extends "study/base.html" %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('hosting/teacher.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block body %}
+<div class="st">
+    <div class="st-head">
+        <h1 class="st-h1">{{ _('Проекты учеников') }}</h1>
+    </div>
+    <form class="st-search" method="get" role="search" data-live="#ht-rows">
+        <input class="st-input" type="search" name="q" value="{{ query }}" placeholder="{{ _('Поиск по ученику, курсу или проекту') }}" aria-label="{{ _('Поиск') }}" maxlength="100" enterkeyhint="search">
+    </form>
+    <div id="ht-rows">
+    {% if rows %}
+        <ul class="st-list ht-list">
+            {% for row in rows %}
+                <li class="ht-row" data-submission="{{ row.id }}">
+                    <div class="ht-main">
+                        <b>{{ row.student }}</b> <span class="st-muted st-small">{{ row.username }}</span>
+                        <div class="st-small st-muted">{{ row.course }}{% if row.step %} · {{ row.step }}{% endif %} · {{ row.submitted|date('d.m.Y H:i') }}</div>
+                        <div class="ht-links st-small">
+                            <a href="{{ row.url }}" target="_blank" rel="noopener"><i class="fa fa-external-link"></i> {{ row.url }}</a>
+                            {% if row.repo %}<a href="{{ row.repo_url }}" target="_blank" rel="noopener"><i class="fa fa-github"></i> {{ row.repo }}{% if row.short %}@{{ row.short }}{% endif %}</a>{% endif %}
+                        </div>
+                    </div>
+                    <div class="ht-side">
+                        <span class="st-tag {{ row.tag }}">{% if done == row.project.id %}{{ _('Перезапускается') }}{% else %}{{ row.state }}{% endif %}</span>
+                        {% if row.graded %}<span class="st-tag st-tag-ok">{{ row.grade|round(1) }} / {{ row.points }}</span>
+                        {% elif row.returned %}<span class="st-tag st-tag-bad">{{ _('На доработку') }}</span>{% endif %}
+                        <a class="st-btn st-btn-sm st-btn-primary" href="{{ row.grade_url }}">{% if row.graded %}{{ _('Оценка') }}{% else %}{{ _('Оценить') }}{% endif %}</a>
+                        <a class="st-btn st-btn-sm" href="{{ row.project_url }}">{{ _('Проект') }}</a>
+                        {% if row.restartable %}
+                            <form method="post" class="st-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="project" value="{{ row.project.id }}">
+                                <input type="hidden" name="back" value="{{ request.path }}{% if query %}?q={{ query|urlencode }}{% endif %}">
+                                <button class="st-btn st-btn-sm" type="submit">{{ _('Перезапустить') }}</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+        {% if page.has_next() %}
+            <div class="st-more" data-infinite="#ht-rows .ht-list">
+                <a class="st-btn" rel="next" href="?{% if query %}q={{ query|urlencode }}&{% endif %}page={{ page.next_page_number() }}">{{ _('Показать ещё') }}</a>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="st-panel st-empty">{% if query %}{{ _('Ничего не нашлось.') }}{% else %}{{ _('Проектов нет') }}{% endif %}</div>
+    {% endif %}
+    </div>
+</div>
+{% endblock %}

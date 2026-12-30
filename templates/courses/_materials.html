@@ -1,0 +1,12 @@
+<section class="co-panel co-materials">
+    <h2 class="co-h2" style="margin-top:0"><i class="fa fa-paperclip"></i> {{ _('Материалы') }}</h2>
+    {% for item in materials %}
+        <div class="co-material">
+            <b>{% if item.kind == 'file' %}<a href="{{ url('course_material_file', course.key, item.id) }}"><i class="fa fa-download"></i> {{ item.title }}</a>
+               {% elif item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer"><i class="fa fa-external-link"></i> {{ item.title }}</a>
+               {% else %}{{ item.title }}{% endif %}</b>
+            {% if item.description %}<div class="co-small co-muted">{{ item.description }}</div>{% endif %}
+            {% if item.youtube %}<div class="co-video"><iframe src="https://www.youtube-nocookie.com/embed/{{ item.youtube }}" title="{{ item.title }}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>{% endif %}
+        </div>
+    {% endfor %}
+</section>

@@ -1,0 +1,8 @@
+{% if rows %}
+    {% if total > limit %}<div class="ha-count st-muted st-small">{{ _('Показано %(shown)s из %(total)s', shown=limit, total=total) }}</div>{% endif %}
+    <div class="ha-list">
+        {% for u in rows %}{% include 'hosting/admin/parts/user_row.html' %}{% endfor %}
+    </div>
+{% else %}
+    <div class="st-panel st-empty">{{ _('Ничего не нашлось') if query else _('Пользователей нет') }}</div>
+{% endif %}

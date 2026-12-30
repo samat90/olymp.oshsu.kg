@@ -1,0 +1,24 @@
+{% macro card(course, learning=False) %}
+<a class="co-card" href="{{ url('course_learn' if learning else 'course_detail', course.key) }}">
+    {% if course.cover %}
+        <span class="co-cover"><img src="{{ course.cover.url }}" alt="" loading="lazy"></span>
+    {% else %}
+        <span class="co-cover co-cover-blank" style="--co-hue: {{ (course.id * 47) % 360 }}">{{ (course.subject or course.title)[:1]|upper }}</span>
+    {% endif %}
+    <span class="co-card-body">
+        <span class="co-card-title">{{ course.title }}</span>
+        <span>
+            {% if course.subject %}<span class="co-tag">{{ course.subject }}</span>{% endif %}
+            {% if course.status == 'draft' %}<span class="co-tag co-tag-warn">{{ _('Черновик') }}</span>{% endif %}
+            {% if course.access != 'public' %}<span class="co-tag">{{ course.get_access_display() }}</span>{% endif %}
+            {% if course.options.paid %}<span class="co-tag">{{ _('Платный') }}</span>{% endif %}
+        </span>
+        <span class="co-card-meta">
+            <span><i class="fa fa-list"></i> {{ course.lesson_total }}</span>
+            {% if course.options.show_count != false %}<span><i class="fa fa-users"></i> {{ course.enrollments_count }}</span>{% endif %}
+            {% if course.rating %}<span class="co-rating"><i class="fa fa-star"></i> {{ '%.1f'|format(course.rating) }}</span>{% endif %}
+            <span>{{ author_name(course.author) }}</span>
+        </span>
+    </span>
+</a>
+{% endmacro %}

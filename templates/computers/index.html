@@ -1,0 +1,88 @@
+{% extends "study/base.html" %}
+{% block body_class %}pc-bare{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('computers/computers.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block js_media %}
+    {{ super() }}
+    <script>
+        window.OLYMP_PC = {{ config|tojson }};
+        window.OLYMP_PC.csrf = '{{ csrf_token }}';
+        window.OLYMP_PC.t = {{ {
+            'lockAll': _('Заблокировать всех'), 'lock': _('Заблокировать'), 'unlockAll': _('Разблокировать всех'),
+            'unlock': _('Разблокировать'), 'offline': _('не в сети'), 'locked': _('заблокирован'),
+            'nobody': _('никто не вошёл'), 'empty': _('Компьютеров нет'), 'nothing': _('Ничего не нашлось'),
+            'sent': _('Отправлено'), 'error': _('Не получилось'), 'confirmDelete': _('Удалить выбранные компьютеры из списка?'),
+            'all': _('Все'), 'groupName': _('Название группы'),
+            'deleteGroup': _('Удалить группу? Компьютеры останутся в списке.'), 'newRoom': _('Новая группа'),
+            'noGroup': _('Без группы'), 'rename': _('Имя компьютера'), 'online': _('в сети'),
+            'open': _('Открыть'), 'messageDots': _('Сообщение…'), 'fileDots': _('Файл…'),
+            'clipboardDots': _('Текст в буфер обмена…'), 'moveDots': _('Переместить в группу…'),
+            'renameItem': _('Переименовать'), 'deleteItem': _('Удалить из списка'), 'renameRoom': _('Переименовать'),
+            'deleteRoom': _('Удалить'), 'messageAll': _('Сообщение всем…'), 'fileAll': _('Файл всем…'),
+            'clipboardAll': _('Текст в буфер всем…'),
+            'access': _('Доступ…'), 'accessTo': _('Доступ к группе'), 'shared': _('Общая'), 'owner': _('Владелец'),
+            'nobodyShared': _('Доступ есть только у вас'), 'removeAccess': _('Убрать'),
+            'watching': _('смотрит'), 'lockedBy': _('заблокировал'),
+            'shutdown': _('Выключить'), 'restart': _('Перезагрузить'), 'wake': _('Включить'),
+            'shutdownAll': _('Выключить всех'), 'restartAll': _('Перезагрузить всех'), 'wakeAll': _('Включить всех'),
+            'confirmShutdown': _('Выключить выбранные компьютеры? Несохранённая работа учеников пропадёт.'),
+            'confirmRestart': _('Перезагрузить выбранные компьютеры? Несохранённая работа учеников пропадёт.'),
+            'waking': _('Включаются, это займёт до минуты'),
+            'noWake': _('Нет включённого компьютера в той же сети:'),
+            'reinstall': _('Версия %s: переустановите программу'), 'updating': _('Версия %s, обновится сама'),
+            'updateFailed': _('Не обновляется'),
+            'messagePh': _('Текст сообщения'), 'clipboardPh': _('Текст для буфера обмена'), 'selected': _('выбрано')
+        }|tojson }};
+    </script>
+    <script src="{{ static('computers/computers.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}
+{% block body %}
+<div class="st pc-page">
+    <div class="st-head">
+        <a class="pc-back" href="{{ '/' if own else url('pc_all') }}" aria-label="{{ _('Назад') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i></a>
+        <h1 class="st-h1">{{ title }}</h1>
+        <span class="st-spacer"></span>
+        {% if developer and own %}<a class="st-btn" href="{{ url('pc_all') }}">{{ _('Все компьютеры') }}</a>{% endif %}
+        {% if not own %}<a class="st-btn" href="{{ url('pc_all') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ _('Все компьютеры') }}</a>{% endif %}
+        <a class="st-btn st-btn-primary" href="{{ download_url }}"><i class="fa fa-download" aria-hidden="true"></i> {{ _('Скачать Олимп Класс') }}</a>
+    </div>
+    {% if own %}
+        <div class="pc-code st-muted">{{ _('Код для привязки:') }} <b id="pc-code">{{ code }}</b>
+            <button type="button" class="st-btn st-btn-sm" id="pc-code-new" data-url="{{ url('pc_code') }}" title="{{ _('Код нужен только для новых компьютеров, привязанные продолжат работать') }}">{{ _('Сменить') }}</button>
+        </div>
+    {% endif %}
+    <div class="pc-groups" id="pc-groups" role="tablist"></div>
+    <div class="st-search">
+        <input class="st-input" type="search" id="pc-search" placeholder="{{ _('Поиск') }}" aria-label="{{ _('Поиск') }}" maxlength="64">
+    </div>
+    <div class="pc-toolbar" id="pc-toolbar">
+        <span class="st-spacer"></span>
+        <span class="st-muted st-small" id="pc-count"></span>
+    </div>
+    <div class="pc-share st-panel" id="pc-share" hidden>
+        <div class="st-actions"><b id="pc-share-title"></b><span class="st-spacer"></span>
+            <button type="button" class="st-btn st-btn-sm" id="pc-share-close">{{ _('Закрыть') }}</button></div>
+        <div id="pc-share-list"></div>
+        <form class="pc-share-add" id="pc-share-form">
+            <input class="st-input" id="pc-share-user" placeholder="{{ _('Логин учителя на сайте') }}" aria-label="{{ _('Логин учителя на сайте') }}" maxlength="150" autocomplete="off">
+            <button type="submit" class="st-btn st-btn-primary">{{ _('Дать доступ') }}</button>
+        </form>
+    </div>
+    <form class="pc-compose st-panel" id="pc-compose" hidden>
+        <textarea class="st-input st-area" id="pc-text" maxlength="2000" rows="3"></textarea>
+        <select class="st-input" id="pc-target" hidden></select>
+        <div class="st-actions">
+            <label class="st-check" id="pc-full-row"><input type="checkbox" id="pc-full"> {{ _('На весь экран') }}</label>
+            <span class="st-spacer"></span>
+            <button type="button" class="st-btn" id="pc-cancel">{{ _('Отмена') }}</button>
+            <button type="submit" class="st-btn st-btn-primary">{{ _('Отправить') }}</button>
+        </div>
+    </form>
+    <input type="file" id="pc-file" hidden>
+    <div class="pc-status" id="pc-status" role="status" aria-live="polite"></div>
+    <div class="pc-grid" id="pc-grid"></div>
+</div>
+{% endblock %}

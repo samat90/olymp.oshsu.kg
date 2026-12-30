@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block body_class %}oe-fullpage{% endblock %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{# The editor takes the whole window (olymp-editor.css): no footer under it, no bottom menu over it. #}
+{% block footer %}{% endblock %}
+{% block bottom_nav %}{% endblock %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('editor/olymp-editor.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('vendor/xterm/xterm.css') }}">
+{% endblock %}
+
+{% block js_media %}
+    {% include "workspace/strings.html" %}
+    <script>
+        window.OLYMP_EDITOR = {
+            monacoBase: '{{ static('vendor/monaco/vs') }}',
+            tokenUrl: '{{ url('runner_token') }}',
+            csrf: '{{ csrf_token }}',
+            locale: '{{ LANGUAGE_CODE }}'
+        };
+        window.OLYMP_SOLVE = {
+            problem: '{{ problem.code }}',
+            user: {{ request.user.id if request.user.is_authenticated else 0 }},
+            languages: {{ editor_languages|tojson }},
+            runnerEnabled: {{ 'true' if runner_enabled else 'false' }},
+            initialSource: {{ initial_source|tojson if initial_source is not none else 'null' }},
+            defaultLanguage: {{ default_lang.id if default_lang else 'null' }}
+        };
+    </script>
+    <script src="{{ static('vendor/xterm/xterm.js') }}"></script>
+    <script src="{{ static('vendor/xterm-fit/addon-fit.js') }}"></script>
+    <script src="{{ static('editor/touch-edit.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('editor/olymp-editor.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('editor/console.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('editor/typing.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('editor/solve.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('submit-wait.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}
+
+{% block body %}
+    {% if request.in_contest and submission_limit %}
+        {% if submissions_left > 0 %}
+            <div class="oe-alert">
+                {% trans left=submissions_left -%}
+                    You have {{ left }} submission left
+                    {%- pluralize -%}
+                    You have {{ left }} submissions left
+                {%- endtrans %}
+            </div>
+        {% else %}
+            <div class="oe-alert">{{ _('You have 0 submissions left') }}</div>
+        {% endif %}
+    {% endif %}
+    {% if not no_judges and default_lang not in form.fields.language.queryset %}
+        <div class="oe-alert">
+            {{ _('Your default language, %(language)s, is unavailable for this problem and has been deselected.', language=bold(default_lang.name)) }}
+        </div>
+    {% endif %}
+    {% for error in form.non_field_errors() %}
+        <div class="oe-alert">{{ error }}</div>
+    {% endfor %}
+    {{ form.source.errors }}
+    {{ form.language.errors }}
+
+    <form id="problem_submit" action="" method="post">
+        {% csrf_token %}
+        <div class="oe-mtabs" id="oe-mtabs" role="tablist">
+            {# Phones show neither the header nor the bottom menu here: this arrow is the way out. #}
+            <a class="oe-mback" href="{{ url('problem_detail', problem.code) }}" aria-label="{{ _('Назад') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i></a>
+            <button type="button" role="tab" data-pane="statement" class="oe-mtab oe-active">{{ _('Statement') }}</button>
+            <button type="button" role="tab" data-pane="code" class="oe-mtab">{{ _('Code') }}</button>
+            {% if runner_enabled and not no_judges %}
+                <button type="button" role="tab" data-pane="result" class="oe-mtab">{{ _('Console') }}</button>
+            {% endif %}
+        </div>
+        <div class="oe-solve oe-pane-statement" id="oe-solve">
+            <section class="oe-statement" id="oe-statement">
+                <h1>{{ statement_title }}</h1>
+                <div class="oe-limits">
+                    <span>{{ _('Time limit:') }} {{ problem.time_limit }} {{ _('s') }}</span>
+                    <span>{{ _('Memory limit:') }} {{ (problem.memory_limit / 1024)|round|int }} {{ _('MB') }}</span>
+                    {% if contest_problem %}
+                        <span>{{ _('Points:') }} {{ contest_problem.points }}</span>
+                    {% endif %}
+                    <span><a href="{{ url('problem_detail', problem.code) }}">{{ _('Problem page') }}</a></span>
+                    {% if problem.statement_pdf %}
+                        <span><a class="oe-statement-pdf" href="{{ url('problem_statement_pdf', problem.code) }}" target="_blank" rel="noopener"><i class="fa fa-file-pdf-o"></i> {{ _('Statement in PDF') }}</a></span>
+                    {% endif %}
+                </div>
+                <div class="content-description">
+                    {% cache 86400 'problem_html' problem.id MATH_ENGINE LANGUAGE_CODE %}
+                        {{ description|markdown(problem.markdown_style, MATH_ENGINE)|reference|str|safe }}
+                    {% endcache %}
+                </div>
+            </section>
+            <div class="oe-splitter" id="oe-splitter" title="{{ _('Drag to resize') }}"></div>
+            <section class="oe-work">
+                <div class="oe-toolbar">
+                    {% if no_judges %}
+                        <span class="oe-status">{{ _('No judge is available for this problem.') }}</span>
+                    {% else %}
+                        <select id="id_language" name="language" class="oe-select" aria-label="{{ _('Language') }}">
+                            {% for lang in form.fields.language.queryset %}
+                                <option value="{{ lang.id }}" data-key="{{ lang.key }}" data-ace="{{ lang.ace }}"
+                                        {% if lang.id == default_lang.id %}selected{% endif %}>{{ lang.name }}</option>
+                            {% endfor %}
+                        </select>
+                    {% endif %}
+                    <span class="oe-status" id="oe-status" role="status" aria-live="polite"></span>
+                    <span class="oe-spacer"></span>
+                    {% if runner_enabled and not no_judges %}
+                        <button type="button" class="oe-btn oe-run" id="oe-run-btn" title="Ctrl+Enter">
+                            <i class="fa fa-play"></i> {{ _('Run') }}
+                        </button>
+                        <button type="button" class="oe-btn" id="oe-stop-btn" disabled title="{{ _('Stop') }}"><i class="fa fa-stop"></i></button>
+                    {% endif %}
+                    {% if not no_judges %}
+                        <button type="submit" class="oe-btn oe-primary" id="oe-submit-btn"
+                                data-submit-wait="{{ submit_wait }}" data-submit-wait-text="{{ _('Next submission in %(seconds)s s', seconds='%d') }}"
+                                {% if request.in_contest and submission_limit and not submissions_left %}disabled{% endif %}>
+                            <i class="fa fa-paper-plane"></i> {{ _('Submit') }}
+                        </button>
+                    {% endif %}
+                </div>
+                <div class="oe-editor" id="oe-editor">
+                    <div class="oe-editor-loading oe-editor-skel">{{ _('Loading editor…') }}</div>
+                </div>
+                {% if runner_enabled and not no_judges %}
+                    <div class="oe-hsplit" id="oe-hsplit"></div>
+                    <div class="oe-panel oe-console" id="oe-panel">
+                        <div id="oe-terminal"></div>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+        <textarea name="source" id="id_source" hidden></textarea>
+        <input type="hidden" name="signals" id="id_signals">
+        {{ form.judge }}
+    </form>
+{% endblock %}
+
+{% block bodyend %}
+    {% if REQUIRE_JAX %}
+        {% include "mathjax-load.html" %}
+    {% endif %}
+{% endblock %}

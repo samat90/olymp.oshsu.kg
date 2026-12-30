@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% block body %}
+<div class="co">
+    <a class="co-back" href="{{ url('course_edit', course.key) }}"><i class="fa fa-arrow-left"></i> {{ course.title }}</a>
+    <div class="co-row" style="margin-bottom:12px">
+        <h1 class="co-h1">{{ _('Слушатели') }}</h1>
+        <span class="co-tag">{{ _('Всего') }}: {{ total }}</span>
+        <span class="co-tag co-tag-ok">{{ _('Прошли курс') }}: {{ finished }}</span>
+        <span class="co-spacer"></span>
+        <a class="co-btn" href="{{ url('course_grading', course.key) }}"><i class="fa fa-check-square-o"></i> {{ _('Проверка работ') }}{% if pending %} ({{ pending }}){% endif %}</a>
+        <a class="co-btn" href="{{ url('course_students_xlsx', course.key) }}"><i class="fa fa-file-excel-o"></i> Excel</a>
+    </div>
+    {% if requests %}
+        <section class="co-panel" id="requests">
+            <div class="co-row"><h2 class="co-h2">{{ _('Заявки') }} ({{ requests|length }})</h2><span class="co-spacer"></span>
+                {% if requests|length > 1 %}<form class="co-inline" method="post" action="{{ url('course_request_decide', course.key) }}" data-confirm="{{ _('Одобрить все заявки?') }}">{% csrf_token %}<button class="co-btn co-btn-sm" type="submit" name="decision" value="approve_all">{{ _('Одобрить все') }}</button></form>{% endif %}</div>
+            {% for row, name in requests %}
+                <div class="co-row" style="margin:6px 0">
+                    <span>{{ link_student(row.profile) }} <span class="co-muted co-small">{{ row.created|date('d.m.Y H:i') }}{% if row.was_expelled %} · {{ _('был отчислен') }}{% endif %}</span>{% if row.text %}<br><span class="co-small">{{ row.text }}</span>{% endif %}</span>
+                    <span class="co-spacer"></span>
+                    <form class="co-inline co-row" method="post" action="{{ url('course_request_decide', course.key) }}">{% csrf_token %}<input type="hidden" name="r" value="{{ row.id }}"><button class="co-btn co-btn-sm co-btn-primary" type="submit" name="decision" value="approve" aria-label="{{ _('Одобрить') }}: {{ name }}">{{ _('Одобрить') }}</button><input class="co-input co-input-sm" name="reply" maxlength="300" placeholder="{{ _('Причина отказа') }}" aria-label="{{ _('Причина отказа') }}: {{ name }}"><button class="co-btn co-btn-sm" type="submit" name="decision" value="reject" aria-label="{{ _('Отклонить') }}: {{ name }}">{{ _('Отклонить') }}</button></form>
+                </div>
+            {% endfor %}
+        </section>
+    {% endif %}
+    <form class="co-search" method="get" role="search" style="margin-bottom:12px" data-live="#co-results">
+        <input class="co-input" type="search" name="q" value="{{ query }}" placeholder="{{ _('Поиск') }}" aria-label="{{ _('Поиск') }}">
+    </form>
+    <div id="co-results">
+    {% if rows %}
+        <div class="co-table-wrap">
+            <table class="co-table">
+                <thead><tr>
+                    <th>{{ _('Пользователь') }}</th><th>{{ _('Записан') }}</th><th class="co-num">{{ _('Прогресс') }}</th>
+                    <th class="co-num">{{ _('Балл') }}</th><th>{{ _('Итог') }}</th>
+                    {% for l in lessons %}<th title="{{ l.title }}">{{ loop.index }}</th>{% endfor %}
+                    <th></th>
+                </tr></thead>
+                <tbody id="co-rows">
+                    {% for row in rows %}
+                        <tr>
+                            <td>{{ link_student(row.enrollment.profile) }}</td>
+                            <td class="co-nowrap">{{ row.enrollment.joined|date('d.m.Y') }}</td>
+                            <td class="co-num">{{ row.progress.percent }}%</td>
+                            <td class="co-num">{% if row.progress.score_percent is not none %}{{ row.progress.score_percent }}%{% else %}—{% endif %}</td>
+                            <td>{% if row.enrollment.completed_at %}<span class="co-tag co-tag-ok">{{ _('Пройден') }}</span>{% endif %}</td>
+                            {% for l in lessons %}<td>{% if row.progress.complete.get(l.id) %}<i class="fa fa-check" style="color:var(--co-ok)"></i>{% endif %}</td>{% endfor %}
+                            <td>{% if not row.enrollment.certificate_code %}<form class="co-inline" method="post" action="{{ url('course_expel', course.key) }}" data-confirm="{{ _('Отчислить с курса? Работы и оценки слушателя на курсе удалятся, вернуться можно будет только по заявке.') }}">{% csrf_token %}<input type="hidden" name="e" value="{{ row.enrollment.id }}"><input type="hidden" name="back" value="{{ request.get_full_path() }}"><button class="co-btn co-btn-sm co-btn-danger" type="submit">{{ _('Отчислить') }}</button></form>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page.has_next() %}
+            <div class="co-more" data-infinite="#co-rows">
+                <a class="co-btn" rel="next" href="?{% if query %}q={{ query|urlencode }}&{% endif %}page={{ page.next_page_number() }}">{{ _('Показать ещё') }}</a>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="co-empty">{% if query %}{{ _('Ничего не нашлось.') }}{% else %}{{ _('Слушателей пока нет.') }}{% endif %}</div>
+    {% endif %}
+    </div>
+</div>
+<script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}

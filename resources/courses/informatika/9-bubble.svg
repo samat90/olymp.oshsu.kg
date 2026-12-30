@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" font-family="sans-serif" font-size="15" role="img" aria-label="Первый проход сортировки пузырьком">
+<rect width="480" height="260" fill="#fff"/>
+<rect x="20" y="15" width="56" height="38" fill="#ffe0b2" stroke="#333"/><text x="48" y="39" text-anchor="middle" fill="#222">5</text>
+<rect x="76" y="15" width="56" height="38" fill="#ffe0b2" stroke="#333"/><text x="104" y="39" text-anchor="middle" fill="#222">2</text>
+<rect x="132" y="15" width="56" height="38" fill="#fff" stroke="#333"/><text x="160" y="39" text-anchor="middle" fill="#222">8</text>
+<rect x="188" y="15" width="56" height="38" fill="#fff" stroke="#333"/><text x="216" y="39" text-anchor="middle" fill="#222">1</text>
+<rect x="244" y="15" width="56" height="38" fill="#fff" stroke="#333"/><text x="272" y="39" text-anchor="middle" fill="#222">4</text>
+<text x="320" y="39" text-anchor="start" fill="#222">5 &gt; 2: меняем</text>
+<rect x="20" y="63" width="56" height="38" fill="#fff" stroke="#333"/><text x="48" y="87" text-anchor="middle" fill="#222">2</text>
+<rect x="76" y="63" width="56" height="38" fill="#ffe0b2" stroke="#333"/><text x="104" y="87" text-anchor="middle" fill="#222">5</text>
+<rect x="132" y="63" width="56" height="38" fill="#ffe0b2" stroke="#333"/><text x="160" y="87" text-anchor="middle" fill="#222">8</text>
+<rect x="188" y="63" width="56" height="38" fill="#fff" stroke="#333"/><text x="216" y="87" text-anchor="middle" fill="#222">1</text>
+<rect x="244" y="63" width="56" height="38" fill="#fff" stroke="#333"/><text x="272" y="87" text-anchor="middle" fill="#222">4</text>
+<text x="320" y="87" text-anchor="start" fill="#222">5 &lt; 8: не меняем</text>
+<rect x="20" y="111" width="56" height="38" fill="#fff" stroke="#333"/><text x="48" y="135" text-anchor="middle" fill="#222">2</text>
+<rect x="76" y="111" width="56" height="38" fill="#fff" stroke="#333"/><text x="104" y="135" text-anchor="middle" fill="#222">5</text>
+<rect x="132" y="111" width="56" height="38" fill="#ffe0b2" stroke="#333"/><text x="160" y="135" text-anchor="middle" fill="#222">8</text>
+<rect x="188" y="111" width="56" height="38" fill="#ffe0b2" stroke="#333"/><text x="216" y="135" text-anchor="middle" fill="#222">1</text>
+<rect x="244" y="111" width="56" height="38" fill="#fff" stroke="#333"/><text x="272" y="135" text-anchor="middle" fill="#222">4</text>
+<text x="320" y="135" text-anchor="start" fill="#222">8 &gt; 1: меняем</text>
+<rect x="20" y="159" width="56" height="38" fill="#fff" stroke="#333"/><text x="48" y="183" text-anchor="middle" fill="#222">2</text>
+<rect x="76" y="159" width="56" height="38" fill="#fff" stroke="#333"/><text x="104" y="183" text-anchor="middle" fill="#222">5</text>
+<rect x="132" y="159" width="56" height="38" fill="#fff" stroke="#333"/><text x="160" y="183" text-anchor="middle" fill="#222">1</text>
+<rect x="188" y="159" width="56" height="38" fill="#ffe0b2" stroke="#333"/><text x="216" y="183" text-anchor="middle" fill="#222">8</text>
+<rect x="244" y="159" width="56" height="38" fill="#ffe0b2" stroke="#333"/><text x="272" y="183" text-anchor="middle" fill="#222">4</text>
+<text x="320" y="183" text-anchor="start" fill="#222">8 &gt; 4: меняем</text>
+<rect x="20" y="207" width="56" height="38" fill="#fff" stroke="#333"/><text x="48" y="231" text-anchor="middle" fill="#222">2</text>
+<rect x="76" y="207" width="56" height="38" fill="#fff" stroke="#333"/><text x="104" y="231" text-anchor="middle" fill="#222">5</text>
+<rect x="132" y="207" width="56" height="38" fill="#fff" stroke="#333"/><text x="160" y="231" text-anchor="middle" fill="#222">1</text>
+<rect x="188" y="207" width="56" height="38" fill="#fff" stroke="#333"/><text x="216" y="231" text-anchor="middle" fill="#222">4</text>
+<rect x="244" y="207" width="56" height="38" fill="#c8e6c9" stroke="#333"/><text x="272" y="231" text-anchor="middle" fill="#222">8</text>
+<text x="320" y="231" text-anchor="start" fill="#222">8 на своём месте</text>
+</svg>

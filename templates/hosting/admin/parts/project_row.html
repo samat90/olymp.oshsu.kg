@@ -1,0 +1,82 @@
+{% set limits = p.base_limits %}
+<details class="ha-row" data-row="p{{ p.id }}" data-project="{{ p.id }}">
+    <summary class="ha-sum">
+        <span class="ha-main">
+            <b>{{ p.name }}</b>
+            <span class="st-muted st-small">{{ p.host }}</span>
+        </span>
+        <span class="ha-meta">
+            <span class="hs-badge hs-tone-{{ p.tone }}"{% if p.status_detail %} title="{{ p.status_detail }}"{% endif %}>{{ p.get_status_display() }}</span>
+            <span class="ha-owner">{{ p.owner.user.username }}</span>
+            {% if p.stack_label %}<span class="st-muted st-small">{{ p.stack_label }}</span>{% endif %}
+            {% if p.build_number %}<span class="st-small ha-build-{{ p.build_status }}">#{{ p.build_number }} {{ p.build_time|date('d.m H:i') }}</span>{% endif %}
+            {% if p.metric_mem is not none %}<span class="st-small st-muted">{{ p.metric_mem }} {{ _('МБ') }} · {{ '%.0f'|format(p.metric_cpu or 0) }}%</span>{% endif %}
+            {% if p.expires %}<span class="st-small{% if p.expires < today %} st-bad{% else %} st-muted{% endif %}">{{ _('до') }} {{ p.expires|date('d.m.Y') }}</span>{% elif p.keep or p.developer %}<span class="st-small st-muted">{{ _('бессрочно') }}</span>{% endif %}
+            {% if p.always_on %}<span class="st-small st-muted" title="{{ _('Всегда работает') }}"><i class="fa fa-bolt" aria-hidden="true"></i></span>{% endif %}
+        </span>
+    </summary>
+    <div class="ha-body">
+        {% if p.status_detail %}<div class="st-muted st-small">{{ p.status_detail }}</div>{% endif %}
+        {% if p.repo_full_name %}<div class="st-small"><a href="https://github.com/{{ p.repo_full_name }}" target="_blank" rel="noopener">{{ p.repo_full_name }}</a>{% if p.branch %} · {{ p.branch }}{% endif %}{% if p.last_commit %} · <code>{{ p.last_commit[:7] }}</code> {{ p.last_commit_message|truncate(80) }}{% endif %}</div>{% endif %}
+        <div class="ha-actions">
+            <a class="st-btn st-btn-sm" href="{{ url('hosting_view', p.id) }}">{{ _('Страница проекта') }}</a>
+            <a class="st-btn st-btn-sm" href="https://{{ p.host }}/" target="_blank" rel="noopener">{{ _('Открыть сайт') }}</a>
+            {% if p.status == 'archived' %}
+                <button type="button" class="st-btn st-btn-sm" data-act="unarchive">{{ _('Вернуть из архива') }}</button>
+            {% elif p.status != 'deleting' %}
+                {% if p.status in ('stopped', 'sleeping', 'error') %}<button type="button" class="st-btn st-btn-sm" data-act="start">{{ _('Запустить') }}</button>{% endif %}
+                {% if p.status in ('running', 'sleeping') %}<button type="button" class="st-btn st-btn-sm" data-act="stop">{{ _('Остановить') }}</button>{% endif %}
+                <button type="button" class="st-btn st-btn-sm" data-act="restart">{{ _('Перезапустить') }}</button>
+                {% if p.kind == 'web' %}<button type="button" class="st-btn st-btn-sm" data-act="rebuild">{{ _('Пересобрать') }}</button>{% endif %}
+                {% if p.current_build_id %}<button type="button" class="st-btn st-btn-sm" data-act="rollback">{{ _('Откатить') }}</button>{% endif %}
+                {% if p.has_database and p.backup_at %}<button type="button" class="st-btn st-btn-sm" data-act="restore_db" data-ask="restoreDb" data-ask-yes="restore">{{ _('Восстановить базу') }} <span class="st-muted">{{ p.backup_at|date('d.m H:i') }}</span></button>{% endif %}
+            {% endif %}
+            {% if p.status != 'deleting' %}<button type="button" class="st-btn st-btn-sm st-btn-danger" data-act="delete" data-ask="deleteProject" data-ask-yes="delete" data-name="{{ p.slug }}">{{ _('Удалить') }}</button>{% endif %}
+        </div>
+
+        {% if p.status == 'blocked' %}
+            <form class="ha-form" data-act="unblock">
+                <span class="st-bad">{{ p.blocked_reason or _('Заблокирован') }}</span>
+                <button type="submit" class="st-btn st-btn-sm">{{ _('Разблокировать') }}</button>
+            </form>
+        {% elif p.status != 'deleting' %}
+            <form class="ha-form" data-act="block">
+                <input class="st-input" name="reason" maxlength="300" placeholder="{{ _('Причина блокировки') }}" aria-label="{{ _('Причина блокировки') }}" required>
+                <button type="submit" class="st-btn st-btn-sm st-btn-danger">{{ _('Заблокировать') }}</button>
+            </form>
+        {% endif %}
+
+        <form class="ha-form" data-act="extend">
+            <input class="st-input ha-num" type="number" name="days" min="1" max="3650" placeholder="{{ _('Дней') }}" aria-label="{{ _('Дней') }}" inputmode="numeric">
+            <input class="st-input ha-date" type="date" name="date" aria-label="{{ _('До даты') }}" min="{{ today.isoformat() }}">
+            <button type="submit" class="st-btn st-btn-sm">{{ _('Продлить') }}</button>
+            <button type="button" class="st-btn st-btn-sm" data-act="extend" data-semester="1">{{ _('До конца следующего семестра') }}</button>
+        </form>
+
+        <div class="ha-form">
+            <label class="st-check"><input type="checkbox" data-toggle="always_on"{% if p.always_on %} checked{% endif %}> {{ _('Всегда работает') }}</label>
+            <label class="st-check"><input type="checkbox" data-toggle="keep"{% if p.keep %} checked{% endif %}> {{ _('Не удалять в конце семестра') }}</label>
+        </div>
+
+        <form class="ha-form" data-act="limits">
+            <input class="st-input ha-num" type="number" name="memory_mb" min="32" max="262144" value="{{ p.memory_mb or '' }}" placeholder="{{ (limits.memory_mb ~ ' ' ~ _('МБ')) if limits.memory_mb else '∞' }}" aria-label="{{ _('Память, МБ') }}" title="{{ _('Память, МБ') }}" inputmode="numeric">
+            <input class="st-input ha-num" type="number" name="cpus" min="0.05" max="64" step="0.05" value="{{ p.cpus or '' }}" placeholder="{{ (limits.cpus ~ ' ' ~ _('ядра')) if limits.cpus else '∞' }}" aria-label="{{ _('Ядер') }}" title="{{ _('Ядер') }}" inputmode="decimal">
+            <input class="st-input ha-num" type="number" name="disk_mb" min="64" max="10000000" value="{{ p.disk_mb or '' }}" placeholder="{{ (limits.disk_mb ~ ' ' ~ _('МБ диска')) if limits.disk_mb else '∞' }}" aria-label="{{ _('Диск, МБ') }}" title="{{ _('Диск, МБ') }}" inputmode="numeric">
+            <button type="submit" class="st-btn st-btn-sm">{{ _('Сохранить лимиты') }}</button>
+        </form>
+
+        <div class="ha-domains">
+            {% for d in p.domains.all() %}
+                <div class="ha-domain">
+                    <a href="https://{{ d.domain }}/" target="_blank" rel="noopener">{{ d.domain }}</a>
+                    <span class="st-small {{ 'st-ok' if d.dns_status == 'ok' else 'st-muted' }}">{{ d.dns_status }}</span>
+                    <button type="button" class="st-btn st-btn-sm st-btn-danger" data-act="domain_remove" data-domain="{{ d.id }}" data-ask="removeDomain" data-ask-yes="remove" data-name="{{ d.domain }}" aria-label="{{ _('Убрать') }}">&times;</button>
+                </div>
+            {% endfor %}
+            <form class="ha-form" data-act="domain_add">
+                <input class="st-input" name="domain" maxlength="200" placeholder="{{ _('Свой домен, например example.kg') }}" aria-label="{{ _('Свой домен') }}" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+                <button type="submit" class="st-btn st-btn-sm">{{ _('Привязать') }}</button>
+            </form>
+        </div>
+    </div>
+</details>

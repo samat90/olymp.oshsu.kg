@@ -1,0 +1,28 @@
+{% macro level_bar(level) %}
+<div class="st-level">
+    <span class="st-level-num" aria-hidden="true">{{ level.level }}</span>
+    <div class="st-level-body">
+        <div class="st-level-text">
+            <b>{{ _('Уровень') }} {{ level.level }}</b>
+            <span class="st-muted">{{ level.xp }} / {{ level.next }} XP</span>
+        </div>
+        <div class="st-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ level.percent }}" aria-label="{{ _('До следующего уровня') }}">
+            <span style="width: {{ level.percent }}%"></span>
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro badge(row) %}
+<div class="st-badge st-badge-{{ row.item.group }}{% if not row.earned %} st-badge-locked{% endif %}">
+    <span class="st-badge-icon"><i class="fa {{ row.item.icon }}" aria-hidden="true"></i></span>
+    <b>{{ row.item.title }}</b>
+    <small>{{ row.item.text }}</small>
+    {% if row.earned %}
+        <span class="st-tag st-tag-ok"><i class="fa fa-check" aria-hidden="true"></i> {{ row.earned|date('d.m.Y') }}</span>
+    {% else %}
+        <div class="st-bar"><span style="width: {{ row.percent }}%"></span></div>
+        <small class="st-muted">{{ row.value }} / {{ row.item.threshold }} · +{{ row.item.xp }} XP</small>
+    {% endif %}
+</div>
+{% endmacro %}

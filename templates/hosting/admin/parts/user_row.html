@@ -1,0 +1,47 @@
+{% set q = u.quota %}
+{% set limits = u.base_limits %}
+<details class="ha-row" data-row="u{{ u.id }}" data-user="{{ u.id }}">
+    <summary class="ha-sum">
+        <span class="ha-main">
+            <b>{{ u.user.username }}</b>
+            {% if u.full_name %}<span class="st-muted st-small">{{ u.full_name }}</span>{% endif %}
+        </span>
+        <span class="ha-meta">
+            <span class="st-tag">{{ _('Проектов:') }} {{ u.project_count }}{% if u.allowed is not none %} / {{ u.allowed }}{% endif %}</span>
+            {% if u.developer %}<span class="st-small st-muted">{{ _('без ограничений') }}</span>{% elif u.is_teacher %}<span class="st-small st-muted">{{ _('преподаватель') }}</span>{% endif %}
+            {% if q and q.memory_mb %}<span class="st-small st-muted">{{ q.memory_mb }} {{ _('МБ') }}</span>{% endif %}
+            {% if q and q.cpus %}<span class="st-small st-muted">{{ q.cpus }} {{ _('ядра') }}</span>{% endif %}
+            {% if q and q.disk_mb %}<span class="st-small st-muted">{{ q.disk_mb }} {{ _('МБ диска') }}</span>{% endif %}
+            {% if q and q.blocked %}<span class="st-tag st-tag-bad">{{ _('Заблокирован') }}</span>{% endif %}
+        </span>
+    </summary>
+    <div class="ha-body">
+        <div class="ha-actions">
+            {% if u.project_count %}<a class="st-btn st-btn-sm" href="{{ url('hosting_admin_projects') }}?q={{ u.user.username|urlencode }}">{{ _('Проекты пользователя') }}</a>{% endif %}
+            <a class="st-btn st-btn-sm" href="{{ url('user_page', u.user.username) }}">{{ _('Профиль') }}</a>
+        </div>
+        {% if not u.developer %}
+            <form class="ha-form" data-act="quota">
+                <input class="st-input ha-num" type="number" name="projects" min="0" max="1000" value="{{ q.projects if q and q.projects is not none else '' }}" placeholder="{{ _('Проектов: %(n)s', n=u.base_projects) }}" aria-label="{{ _('Проектов') }}" title="{{ _('Проектов') }}" inputmode="numeric">
+                <button type="submit" class="st-btn st-btn-sm">{{ _('Сохранить квоту') }}</button>
+            </form>
+            <form class="ha-form" data-act="limits">
+                <input class="st-input ha-num" type="number" name="memory_mb" min="32" max="262144" value="{{ q.memory_mb if q and q.memory_mb else '' }}" placeholder="{{ limits.memory_mb }} {{ _('МБ') }}" aria-label="{{ _('Память, МБ') }}" title="{{ _('Память, МБ') }}" inputmode="numeric">
+                <input class="st-input ha-num" type="number" name="cpus" min="0.05" max="64" step="0.05" value="{{ q.cpus if q and q.cpus else '' }}" placeholder="{{ limits.cpus }} {{ _('ядра') }}" aria-label="{{ _('Ядер') }}" title="{{ _('Ядер') }}" inputmode="decimal">
+                <input class="st-input ha-num" type="number" name="disk_mb" min="64" max="10000000" value="{{ q.disk_mb if q and q.disk_mb else '' }}" placeholder="{{ limits.disk_mb }} {{ _('МБ диска') }}" aria-label="{{ _('Диск, МБ') }}" title="{{ _('Диск, МБ') }}" inputmode="numeric">
+                <button type="submit" class="st-btn st-btn-sm">{{ _('Сохранить лимиты') }}</button>
+            </form>
+            {% if q and q.blocked %}
+                <form class="ha-form" data-act="unblock">
+                    <span class="st-bad">{{ q.blocked_reason }}</span>
+                    <button type="submit" class="st-btn st-btn-sm">{{ _('Разблокировать') }}</button>
+                </form>
+            {% else %}
+                <form class="ha-form" data-act="block">
+                    <input class="st-input" name="reason" maxlength="300" placeholder="{{ _('Причина блокировки') }}" aria-label="{{ _('Причина блокировки') }}" required>
+                    <button type="submit" class="st-btn st-btn-sm st-btn-danger">{{ _('Заблокировать в «Проектах»') }}</button>
+                </form>
+            {% endif %}
+        {% endif %}
+    </div>
+</details>

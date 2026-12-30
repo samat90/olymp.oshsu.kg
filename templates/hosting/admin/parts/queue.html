@@ -1,0 +1,39 @@
+<h2 class="st-h3">{{ _('Сейчас') }}</h2>
+{% if active %}
+    <div class="ha-list">
+        {% for b in active %}
+            <div class="ha-build" data-row="b{{ b.id }}" data-project="{{ b.project_id }}">
+                <span class="hs-badge hs-tone-{{ b.tone }}">{{ b.get_status_display() }}</span>
+                <a class="ha-main" href="{{ url('hosting_view', b.project_id) }}"><b>{{ b.project.slug }}</b> #{{ b.number }}</a>
+                <span class="ha-owner">{{ b.project.owner.user.username }}</span>
+                <span class="st-muted st-small">{{ b.get_trigger_display() }}{% if b.commit %} · <code>{{ b.commit[:7] }}</code>{% endif %}</span>
+                <span class="st-small">{{ b.waited }}</span>
+                <span class="st-spacer"></span>
+                <button type="button" class="st-btn st-btn-sm" data-log="{{ b.id }}">{{ _('Журнал') }}</button>
+                <button type="button" class="st-btn st-btn-sm st-btn-danger" data-act="cancel_build" data-build="{{ b.id }}">{{ _('Отменить') }}</button>
+                <pre class="ha-log" data-log-box="{{ b.id }}" hidden></pre>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="st-panel st-empty">{{ _('Очередь пуста') }}</div>
+{% endif %}
+<h2 class="st-h3">{{ _('Последние') }}</h2>
+{% if done %}
+    <div class="ha-list">
+        {% for b in done %}
+            <div class="ha-build" data-row="b{{ b.id }}">
+                <span class="hs-badge hs-tone-{{ b.tone }}">{{ b.get_status_display() }}</span>
+                <a class="ha-main" href="{{ url('hosting_view', b.project_id) }}"><b>{{ b.project.slug }}</b> #{{ b.number }}</a>
+                <span class="ha-owner">{{ b.project.owner.user.username }}</span>
+                <span class="st-muted st-small">{% if b.finished %}{{ b.finished|date('d.m H:i') }}{% endif %}{% if b.took %} · {{ b.took }}{% endif %}</span>
+                {% if b.error %}<span class="st-small st-bad ha-error">{{ b.error }}</span>{% endif %}
+                <span class="st-spacer"></span>
+                <button type="button" class="st-btn st-btn-sm" data-log="{{ b.id }}">{{ _('Журнал') }}</button>
+                <pre class="ha-log" data-log-box="{{ b.id }}" hidden></pre>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="st-panel st-empty">{{ _('Сборок нет') }}</div>
+{% endif %}

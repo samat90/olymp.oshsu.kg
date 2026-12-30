@@ -1,0 +1,4 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block content_title %}{% if add %}<div class="oa-kicker">{% translate 'Add' %}</div><h1>{{ opts.verbose_name|capfirst }}</h1>{% else %}<div class="oa-kicker">{{ opts.verbose_name|capfirst }}</div><h1>{{ subtitle|default:original }}</h1>{% endif %}{% endblock %}

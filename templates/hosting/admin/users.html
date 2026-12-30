@@ -1,0 +1,7 @@
+{% extends "hosting/admin/base.html" %}
+{% block page %}
+    <form class="ha-search" method="get" data-search="#ha-live" role="search">
+        <input class="st-input" type="search" name="q" value="{{ query }}" placeholder="{{ _('Логин или имя любого пользователя') }}" aria-label="{{ _('Поиск') }}" maxlength="100" autocomplete="off">
+    </form>
+    <div id="ha-live" data-refresh="{{ refresh }}">{% include part %}</div>
+{% endblock %}

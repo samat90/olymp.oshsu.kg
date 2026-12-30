@@ -1,0 +1,148 @@
+"""The frame of the pages (templates/base.html, resources/shell.css, resources/shell.js): the row of
+sections in the phone header, «Вы» in the bottom menu and its sheet, the language and theme buttons in the
+avatar menu, the home banner across the whole width and the placeholders of loading content."""
+import re
+from pathlib import Path
+
+from django.core.cache import cache
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
+
+from judge.models.tests.util import create_user
+
+RESOURCES = Path(__file__).resolve().parent.parent / 'resources'
+
+
+def part(page, start, end):
+    page = page[page.index(start):]
+    return page[:page.index(end)]
+
+
+class HeaderTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = create_user(username='shell_user')
+
+    def get(self, name='home', *args):
+        response = self.client.get(reverse(name, args=args))
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def test_row_of_sections_skips_what_the_bottom_menu_holds(self):
+        strip = part(self.get(), 'id="nav-strip"', '</div>')
+        chips = re.findall(r'<a href="([^"]+)" class="ns-chip', strip)
+        self.assertTrue(chips)
+        for path in chips:
+            self.assertNotIn(path.strip('/').split('/')[0], ('', 'problems', 'olympiads', 'contests', 'compiler'), path)
+        # The learning items come out of their sub-menu, and the courses lead the row.
+        self.assertEqual(chips[0], '/courses/')
+        self.assertIn('/daily/', chips)
+        self.assertEqual(len(chips), len(set(chips)), 'no section twice')
+        self.assertNotIn(' active', strip)
+
+    def test_open_section_is_marked_in_the_row(self):
+        strip = part(self.get('course_catalog'), 'id="nav-strip"', '</div>')
+        self.assertRegex(strip, r'<a href="/courses/" class="ns-chip active"')
+
+    def test_guest_keeps_language_and_theme_in_the_header(self):
+        page = self.get()
+        self.assertIn('id="theme-toggle"', page)
+        self.assertIn('id="nav-lang"', page)
+        self.assertNotIn('class="prefs-in-menu"', page)
+
+    def test_signed_in_user_finds_language_and_theme_in_the_avatar_menu(self):
+        self.client.force_login(self.user)
+        page = self.get()
+        self.assertNotIn('id="theme-toggle"', page)
+        self.assertNotIn('id="nav-lang"', page)
+        self.assertIn('id="user-links" class="prefs-in-menu"', page)
+        menu = part(page, '<ul class="user-menu">', '</ul>')
+        self.assertIn('<li class="um-prefs">', menu)
+        for code in ('ru', 'ky', 'en'):
+            self.assertIn('name="language" value="%s"' % code, menu)
+        for theme in ('light', 'dark', 'auto'):
+            self.assertIn('data-set-theme="%s"' % theme, menu)
+        self.assertIn('data-lang-form', menu)
+
+
+class YouSheetTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = create_user(username='you_user')
+
+    def home(self):
+        return self.client.get(reverse('home')).content.decode()
+
+    def test_bottom_menu_ends_with_you(self):
+        self.client.force_login(self.user)
+        bottom = part(self.home(), 'id="bottom-nav"', '</div>')
+        self.assertIn('id="bn-me"', bottom)
+        self.assertIn('aria-controls="me-sheet"', bottom)
+        self.assertIn('class="bn-avatar"', bottom)
+        self.assertIn('>You</span>', bottom)
+        self.assertNotIn('>Profile</span>', bottom)
+
+    def test_sheet_of_a_signed_in_user(self):
+        self.client.force_login(self.user)
+        page = self.home()
+        sheet = page[page.index('id="me-sheet"'):]
+        self.assertIn('hidden>', sheet[:200], 'closed until «Вы» is tapped')
+        self.assertIn('class="me-head" href="%s"' % reverse('user_page'), sheet)
+        self.assertIn('data-set-theme="dark"', sheet)
+        self.assertIn('name="language" value="ky"', sheet)
+        self.assertIn(reverse('user_edit_profile'), sheet)
+        self.assertIn('action="%s"' % reverse('auth_logout'), sheet)
+        self.assertNotIn(reverse('admin:index'), sheet, 'no admin link for an ordinary account')
+
+    def test_sheet_of_a_guest_signs_in(self):
+        page = self.home()
+        bottom = part(page, 'id="bottom-nav"', '</div>')
+        # Without scripts «Вы» still leads to the sign-in page.
+        self.assertIn('href="%s?next=' % reverse('auth_login'), bottom)
+        sheet = page[page.index('id="me-sheet"'):]
+        self.assertIn('class="me-btn me-btn-main" href="%s' % reverse('auth_login'), sheet)
+        self.assertIn(reverse('registration_register'), sheet)
+        self.assertIn('data-set-theme="auto"', sheet)
+        self.assertNotIn(reverse('auth_logout'), sheet)
+
+    def test_no_sheet_where_there_is_no_bottom_menu(self):
+        create_user(username='you_peer')
+        self.client.force_login(self.user)
+        page = self.client.get(reverse('message_dialog', args=('you_peer',))).content.decode()
+        self.assertNotIn('id="me-sheet"', page)
+
+    def test_frame_files_are_on_every_page(self):
+        page = self.client.get(reverse('problem_list')).content.decode()
+        self.assertIn('shell.css', page)
+        self.assertIn('shell.js', page)
+
+
+class ShellStyleTest(SimpleTestCase):
+    css = (RESOURCES / 'shell.css').read_text(encoding='utf-8')
+
+    def block(self, start):
+        tail = self.css[self.css.index(start):]
+        return tail[:tail.index('\n}\n') + 2]
+
+    def test_phone_header_hands_language_theme_and_avatar_to_you(self):
+        phone = self.block('/* ---------- phones: header ---------- */')
+        self.assertIn('@media (max-width: 799px)', phone)
+        self.assertIn('#navigation .theme-toggle, #navigation #nav-lang', phone)
+        self.assertIn('#user-links > ul > li:not(.nav-notice-item) { display: none !important; }', phone)
+        self.assertIn('overflow-x: auto', phone)
+
+    def test_sheet_never_shows_on_wide_screens_and_keeps_clear_of_the_home_bar(self):
+        self.assertIn('@media (min-width: 800px) { .me-sheet { display: none !important; } }', self.css)
+        self.assertIn('env(safe-area-inset-bottom', self.block('.me-sheet-panel {'))
+
+    def test_home_banner_spans_the_window(self):
+        self.assertIn('margin-left: calc(50% - 50vw + var(--sbw, 0px) / 2)', self.css)
+        self.assertIn('html:has(.hm-hero) { overflow-x: clip; }', self.css)
+
+    def test_placeholders_respect_reduced_motion(self):
+        tail = self.css[self.css.index('---------- grey placeholders'):]
+        self.assertIn('prefers-reduced-motion: reduce', tail)
+        self.assertIn('.skel', tail)
+
+    def test_language_and_theme_buttons_beat_the_site_button_style(self):
+        self.assertIn('background: transparent !important; color: var(--ui-text) !important;', self.css)

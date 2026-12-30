@@ -1,0 +1,38 @@
+/* The site tour (resources/tour.js): the lit menu item, the dark rest and the hint next to it. */
+html.tour-open { overflow: hidden; scrollbar-gutter: stable; }
+.tour-shade { position: fixed; inset: 0; z-index: 100002; background: transparent; touch-action: none; }
+.tour-spot {
+    position: fixed; z-index: 100003; pointer-events: none; box-sizing: border-box;
+    border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(12, 16, 24, .6), 0 0 0 2px rgba(255, 255, 255, .9);
+    transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease;
+}
+.tour-pop {
+    position: fixed; z-index: 100004; box-sizing: border-box; width: 320px; max-width: calc(100vw - 24px);
+    padding: 16px 16px 14px; border-radius: 14px;
+    background: var(--ui-surface, #fff); color: var(--ui-text, #1b2430);
+    border: 1px solid var(--ui-border, #e1e6ed); box-shadow: 0 16px 48px rgba(0, 0, 0, .3);
+    font-size: 15px; line-height: 1.45; text-align: left;
+    transition: left .25s ease, top .25s ease;
+    animation: tour-in .16s ease-out;
+}
+.tour-pop::before {
+    content: ""; position: absolute; left: var(--tour-arrow, 50%); width: 12px; height: 12px; margin-left: -6px;
+    background: inherit; border: inherit; transform: rotate(45deg);
+}
+.tour-pop.tour-below::before { top: -7px; border-right: 0; border-bottom: 0; }
+.tour-pop.tour-above::before { bottom: -7px; border-left: 0; border-top: 0; }
+.tour-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+.tour-text { margin-bottom: 14px; overflow-wrap: anywhere; }
+.tour-foot { display: flex; align-items: center; gap: 8px; }
+.tour-count { margin-right: auto; color: var(--ui-muted, #6b7685); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tour-foot .tour-skip, .tour-foot .tour-skip:hover, .tour-foot .tour-skip:focus {
+    order: -1; padding: 6px 2px; margin-right: 6px; border: 0; background: none !important; box-shadow: none;
+    color: var(--ui-muted, #6b7685) !important; font: inherit; font-size: 14px; cursor: pointer;
+}
+.tour-foot .tour-skip:hover { text-decoration: underline; }
+.tour-foot .ui-btn { min-width: 0; padding: 8px 14px; }
+.tour-foot [hidden] { display: none; }
+@keyframes tour-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+    .tour-spot, .tour-pop { transition: none; animation: none; }
+}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block media %}
+    <link rel="stylesheet" href="{{ static('quiz/theme.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('quiz/quiz.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+
+{% macro page_link(number) -%}
+    ?{% if query %}q={{ query|urlencode }}&{% endif %}{% if subject %}subject={{ subject|urlencode }}&{% endif %}{% if order == 'popular' %}order=popular&{% endif %}page={{ number }}
+{%- endmacro %}
+
+{% block body %}
+<div class="qz qz-catalog">
+    <div class="qz-hero page-head">
+        <div class="qz-hero-text">
+            <h1 class="qz-h1 page-title">{{ _('Викторины') }}</h1>
+        </div>
+        <form class="qz-pin-box" action="{{ url('quiz_join') }}" method="get">
+            <div class="qz-pin-row">
+                <input id="qz-cat-pin" name="pin" class="qz-pin-small" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+                       autocomplete="off" placeholder="{{ _('PIN игры') }}" aria-label="{{ _('PIN игры') }}">
+                <button type="submit" class="qz-btn qz-btn-primary qz-btn-lg">{{ _('Войти по PIN') }}</button>
+            </div>
+        </form>
+    </div>
+
+    {% if disabled %}
+        <div class="qz-banner qz-banner-warn"><i class="fa fa-pause"></i> {{ disabled }}</div>
+    {% endif %}
+
+    <div class="qz-toolbar">
+        <form class="qz-search" method="get" role="search" data-live="#qz-seg, #qz-results" data-live-keep="subject,order">
+            <input type="search" name="q" value="{{ query }}" placeholder="{{ _('Поиск викторин') }}" aria-label="{{ _('Поиск викторин') }}">
+        </form>
+        <div class="qz-seg" id="qz-seg" role="group" aria-label="{{ _('Сортировка') }}">
+            <a class="qz-seg-item{% if order != 'popular' %} qz-on{% endif %}"
+               href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if subject %}subject={{ subject|urlencode }}{% endif %}">{{ _('Новые') }}</a>
+            <a class="qz-seg-item{% if order == 'popular' %} qz-on{% endif %}"
+               href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if subject %}subject={{ subject|urlencode }}&{% endif %}order=popular">{{ _('Популярные') }}</a>
+        </div>
+        <span class="qz-spacer"></span>
+        {% if request.user.is_authenticated %}
+            <a class="qz-btn" href="{{ url('quiz_my') }}"><i class="fa fa-folder-open-o"></i> {{ _('Мои викторины') }}</a>
+            <a class="qz-btn qz-btn-primary" href="{{ url('quiz_new') }}"><i class="fa fa-plus"></i> {{ _('Создать викторину') }}</a>
+            <button type="button" class="qz-btn qz-btn-accent" data-qz-ai><i class="fa fa-magic"></i> {{ _('Создать с ИИ') }}</button>
+        {% else %}
+            <a class="qz-btn" href="{{ url('auth_login') }}?next={{ request.get_full_path()|urlencode }}">{{ _('Войдите, чтобы создать свою') }}</a>
+        {% endif %}
+    </div>
+
+    <div id="qz-results">
+    {% if subjects %}
+        <div class="qz-chips">
+            <a class="qz-chip{% if not subject %} qz-on{% endif %}"
+               href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if order == 'popular' %}order=popular{% endif %}">{{ _('Все') }}</a>
+            {% for s in subjects %}
+                <a class="qz-chip{% if s|lower == subject|lower %} qz-on{% endif %}"
+                   href="?{% if query %}q={{ query|urlencode }}&{% endif %}subject={{ s|urlencode }}{% if order == 'popular' %}&order=popular{% endif %}">{{ s }}</a>
+            {% endfor %}
+        </div>
+        {# The chosen subject stays in sight in the sideways row of phones. #}
+        <script>(function () { var on = document.querySelector('.qz-chips .qz-on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 14; })();</script>
+    {% endif %}
+
+    {% if page.object_list %}
+        <div class="qz-cards" id="qz-cards">
+            {% for quiz in page.object_list %}
+                <a class="qz-card" href="{{ url('quiz_detail', quiz.key) }}">
+                    {% if quiz.cover %}
+                        <span class="qz-cover"><img src="{{ quiz.cover.url }}" alt="" loading="lazy"></span>
+                    {% else %}
+                        <span class="qz-cover qz-cover-blank qz-theme-{{ quiz.theme }}"><span class="qz-ornament"></span>
+                            <b>{{ (quiz.subject or quiz.title)[:1]|upper }}</b></span>
+                    {% endif %}
+                    <span class="qz-card-body">
+                        <span class="qz-card-title">{{ quiz.title }}</span>
+                        {% if quiz.subject %}<span class="qz-tag">{{ quiz.subject }}</span>{% endif %}
+                        <span class="qz-card-meta">
+                            <span><i class="fa fa-question-circle"></i> {{ quiz.question_count }}</span>
+                            {% if quiz.plays %}<span class="qz-played"><i class="fa fa-play"></i> {{ quiz.plays_label }}</span>{% endif %}
+                            <span class="qz-card-author">{{ author_name(quiz.author) }}</span>
+                        </span>
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+        {% if page.paginator.num_pages > 1 %}
+            <div class="qz-pages" role="navigation" data-infinite="#qz-cards" aria-label="{{ _('Страницы') }}">
+                {% if page.has_previous() %}<a href="{{ page_link(page.previous_page_number()) }}">&larr;</a>{% endif %}
+                {% for n in page.paginator.page_range %}
+                    {% if n == page.number %}<span class="qz-on">{{ n }}</span>
+                    {% elif n <= 2 or n > page.paginator.num_pages - 2 or (n - page.number)|abs <= 2 %}<a href="{{ page_link(n) }}">{{ n }}</a>
+                    {% elif n == 3 or n == page.paginator.num_pages - 2 %}<span>…</span>{% endif %}
+                {% endfor %}
+                {% if page.has_next() %}<a rel="next" href="{{ page_link(page.next_page_number()) }}">&rarr;</a>{% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="qz-empty">
+            {% if query or subject %}{{ _('Ничего не нашлось.') }}{% else %}{{ _('Викторин пока нет.') }}{% endif %}
+        </div>
+    {% endif %}
+    </div>
+</div>
+{% if request.user.is_authenticated %}{% include 'quiz/ai_dialog.html' %}{% endif %}
+{% endblock %}

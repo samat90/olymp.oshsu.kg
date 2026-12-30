@@ -1,0 +1,119 @@
+{% extends "user/user-base.html" %}
+
+{% block user_media %}
+    <style>
+        .ak-list { list-style: none; margin: 0; padding: 0; }
+        .ak-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 0; border-top: 1px solid var(--ui-border, #e1e6ed); }
+        .ak-row:first-child { border-top: 0; padding-top: 0; }
+        .ak-name { flex: 1 1 220px; min-width: 0; }
+        .ak-name b { display: block; }
+        .ak-meta { font-size: 13px; color: var(--ui-muted, #667085); }
+        .ak-bad { color: #c93a52; }
+        .ak-good { color: #2f9c4c; }
+        .ak-row form { margin: 0; }
+        .pf select, .pf input[type=password] { box-sizing: border-box; display: block; width: 100%; min-height: 44px; padding: 8px 12px; margin: 0;
+            border: 1px solid var(--ui-border, #d0d7e2); border-radius: 10px; background: var(--ui-surface, #fff); color: var(--ui-text, #1b2430); font: inherit; font-size: 16px; }
+        .ak-small { min-height: 34px; padding: 0 12px; font-size: 14px; }
+        .pf [hidden] { display: none !important; }
+    </style>
+{% endblock %}
+
+{% block title_ruler %}{% endblock %}
+
+{% block title_row %}
+    {% set tab = 'ai-keys' %}
+    {% set user = request.profile %}
+    {% include "user/user-tabs.html" %}
+{% endblock %}
+
+{% block body %}
+<div class="centered-form">
+    <div class="pf">
+        <section class="pf-section">
+            <h3>{{ _('Ключи ИИ') }}</h3>
+            <p class="pf-note">
+                {% if unlimited %}{{ _('Без лимита') }}{% else %}{{ _('Генераций сегодня: %(used)s из %(limit)s', used=used, limit=limit) }}{% endif %}
+            </p>
+            {% if keys %}
+            <ul class="ak-list">
+                {% for key in keys %}
+                <li class="ak-row">
+                    <div class="ak-name">
+                        <b>{{ key.get_provider_display() }} {{ key.tail() }}</b>
+                        <span class="ak-meta">
+                            {{ key.model or defaults.get(key.provider, '') }}
+                            · {{ _('сегодня: %(n)s', n=key.used_today if key.day else 0) }}
+                            {% if not key.is_active %} · {{ _('выключен') }}{% endif %}
+                            {% if key.check == 'ok' %} · <span class="ak-good">{{ _('работает') }}</span>
+                            {% elif key.check == 'error' or key.last_error %} · <span class="ak-bad">{{ _('ошибка') }}</span>{% endif %}
+                        </span>
+                    </div>
+                    {% if key.provider != 'custom' %}
+                    <form method="post" action="{{ url('user_ai_key_action', key.id) }}">
+                        {% csrf_token %}<input type="hidden" name="action" value="share">
+                        <label class="pf-check" style="margin:0"><input type="checkbox" name="shared" onchange="this.form.submit()"{% if key.shared %} checked{% endif %}>
+                            <span>{{ _('Для проверки работ сайта') }}</span></label>
+                    </form>
+                    {% endif %}
+                    <form method="post" action="{{ url('user_ai_key_action', key.id) }}" class="pf-actions">
+                        {% csrf_token %}
+                        <button type="submit" name="action" value="check" class="pf-btn ak-small">{{ _('Проверить') }}</button>
+                        <button type="submit" name="action" value="toggle" class="pf-btn ak-small">{{ _('Включить') if not key.is_active else _('Выключить') }}</button>
+                        <button type="submit" name="action" value="delete" class="pf-btn ak-small">{{ _('Удалить') }}</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </section>
+
+        {% if keys|length < max_keys %}
+        <section class="pf-section">
+            <h3>{{ _('Добавить ключ') }}</h3>
+            <form method="post" autocomplete="off" id="ak-form">
+                {% csrf_token %}
+                <div class="pf-inputs" style="margin-bottom:12px">
+                    <label class="pf-input"><span class="pf-sub">{{ _('Провайдер') }}</span>
+                        <select name="provider" id="ak-provider" required>
+                            {% for code, name in providers %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+                        </select>
+                    </label>
+                    <label class="pf-input"><span class="pf-sub">{{ _('Модель') }}</span>
+                        <input type="text" name="model" id="ak-model" maxlength="120">
+                    </label>
+                </div>
+                <label class="pf-input" id="ak-url-row" hidden style="margin-bottom:12px"><span class="pf-sub">{{ _('Адрес') }}</span>
+                    <input type="url" name="base_url" maxlength="300" placeholder="https://example.com/v1">
+                </label>
+                <label class="pf-input" style="margin-bottom:12px"><span class="pf-sub">{{ _('Ключ') }}</span>
+                    <input type="password" name="key" required minlength="8" maxlength="300" autocomplete="new-password">
+                </label>
+                <label class="pf-check" id="ak-share-row"><input type="checkbox" name="shared">
+                    <span>{{ _('Разрешаю сайту использовать ключ для проверки работ и учебных материалов') }}</span></label>
+                <div class="pf-actions" style="margin-bottom:12px"><button type="submit" class="pf-btn">{{ _('Добавить') }}</button></div>
+            </form>
+        </section>
+        {% endif %}
+    </div>
+</div>
+<script>
+(function () {
+    var provider = document.getElementById('ak-provider');
+    if (!provider) return;
+    var defaults = {{ defaults|tojson }}, needs = {{ needs_model|list|tojson }};
+    var model = document.getElementById('ak-model'), url = document.getElementById('ak-url-row'),
+        share = document.getElementById('ak-share-row');
+    function update() {
+        var p = provider.value;
+        model.placeholder = defaults[p] || '';
+        model.required = needs.indexOf(p) >= 0;
+        url.hidden = p !== 'custom';
+        url.querySelector('input').required = p === 'custom';
+        share.hidden = p === 'custom';
+        if (p === 'custom') share.querySelector('input').checked = false;
+    }
+    provider.addEventListener('change', update);
+    update();
+})();
+</script>
+{% endblock %}

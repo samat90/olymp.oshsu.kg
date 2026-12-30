@@ -1,0 +1,3 @@
+# «Проекты», nightly 22:30 UTC = 04:30 in Bishkek: a week's warning before the end of the semester, expired projects
+# to the archive, old archives removed, load figures older than a month removed. Installed from git.
+30 22 * * * admin cd /var/www/olymp.oshsu.kg && flock -n /tmp/olymp-hosting-daily.lock env DJANGO_SETTINGS_MODULE=dmoj.settings venv/bin/python manage.py hosting_daily > /dev/null 2>&1

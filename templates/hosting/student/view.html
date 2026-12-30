@@ -1,0 +1,155 @@
+{% extends "study/base.html" %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('hosting/hosting.css') }}?v={{ STATIC_VERSION }}">
+{% endblock %}
+{% block js_media %}
+    {{ super() }}
+    <script>
+        window.OLYMP_HOSTING_PROJECT = {{ config|tojson }};
+        window.OLYMP_HOSTING_PROJECT.csrf = '{{ csrf_token }}';
+        window.OLYMP_HOSTING_PROJECT.lang = '{{ LANGUAGE_CODE }}';
+        window.OLYMP_HOSTING_PROJECT.t = {{ {
+            'rebuild': _('Пересобрать'), 'restart': _('Перезапустить'), 'stop': _('Остановить'), 'start': _('Запустить'),
+            'rollback': _('Откатить'), 'delete': _('Удалить'), 'unarchive': _('Вернуть'),
+            'confirmDelete': _('Удалить проект вместе с базой? Это нельзя отменить.'),
+            'confirmRollback': _('Вернуть прошлую рабочую сборку?'),
+            'confirmEnv': _('Удалить переменную %(name)s?', name='%s'),
+            'archivedUntil': _('В архиве до %(date)s', date='%s'), 'buildN': _('Сборка №%(n)s', n='%s'), 'runtime': _('Работа проекта'),
+            'noBuilds': _('Сборок нет'), 'noLog': _('Логов нет'), 'noEnv': _('Переменных нет'), 'noData': _('Данных нет'),
+            'change': _('Изменить'), 'remove': _('Удалить'), 'newValue': _('Новое значение'), 'name': _('Название'),
+            'saved': _('Сохранено'), 'savedRebuild': _('Сохранено, проект пересобирается'), 'nothingChanged': _('Ничего не изменилось'), 'done': _('Готово'),
+            'copied': _('Скопировано'), 'error': _('Не получилось'),
+            'visits': _('Посещения'), 'cpu': _('Процессор'), 'mem': _('Память'), 'mb': _('МБ'),
+            'last': _('сейчас'), 'max': _('пик')
+        }|tojson }};
+    </script>
+    <script src="{{ static('hosting/hosting.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    <script src="{{ static('hosting/project.js') }}?v={{ STATIC_VERSION }}" defer></script>
+{% endblock %}
+{% block body %}
+<div class="st hs-page">
+    <div class="st-head hs-head">
+        <a class="hs-back" href="{{ back }}" aria-label="{{ _('Назад') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i></a>
+        <h1 class="st-h1 hs-title" id="hs-name"{% if manage %} title="{{ _('Переименовать') }}"{% endif %}>{{ project.name }}</h1>
+        <span class="hs-badge hs-tone-{{ state.tone }}" id="hs-badge">{{ state.label }}</span>
+    </div>
+    <div class="hs-sub">
+        <a class="hs-url" id="hs-url" href="{{ state.url }}" target="_blank" rel="noopener">{{ state.url|replace('https://', '')|trim('/') }}</a>
+        {% if web and project.repo_full_name %}<span class="st-muted st-small"><i class="fa fa-github" aria-hidden="true"></i> {{ project.repo_full_name }}{% if project.branch %} · {{ project.branch }}{% endif %}</span>{% endif %}
+        <span class="hs-commit st-muted st-small" id="hs-commit"></span>
+    </div>
+    <div class="hs-detail st-muted st-small" id="hs-detail"{% if not state.detail %} hidden{% endif %}>{{ state.detail }}</div>
+    {% if project.status == 'blocked' and project.blocked_reason %}<div class="hs-note hs-note-bad">{{ project.blocked_reason }}</div>{% endif %}
+    {% if blocked_user %}<div class="hs-note hs-note-bad">{{ _('Вам закрыт доступ к «Проектам»') }}</div>{% endif %}
+    <div class="hs-note" id="hs-archived"{% if not archived_until %} hidden{% endif %}>{% if archived_until %}{{ _('В архиве до %(date)s', date=archived_until|date('j M Y')) }}{% endif %}</div>
+
+    {% if submissions %}
+        <div class="st-panel hs-submitted">
+            <b>{{ _('Сдано') }}</b>
+            <ul class="hs-sub-list">
+                {% for s in submissions %}
+                    <li>
+                        <span>{{ s.work.block.lesson.course.title }}</span>
+                        {% if s.commit %}<code>{{ s.commit[:7] }}</code>{% endif %}
+                        {% if s.build %}<span class="st-muted">#{{ s.build.number }}</span>{% endif %}
+                        <span class="st-spacer"></span>
+                        <span class="st-muted st-small">{{ s.created|date('j M Y, H:i') }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if not web %}
+        <div class="st-panel hs-app">
+            <div class="hs-app-row"><span class="st-muted">{{ _('Админка') }}</span>
+                <a href="{{ admin_url }}" target="_blank" rel="noopener">{{ admin_url }}</a>
+                <button type="button" class="st-btn st-btn-sm" data-copy="{{ admin_url }}" aria-label="{{ _('Скопировать') }}"><i class="fa fa-clone" aria-hidden="true"></i></button></div>
+            <div class="hs-app-row"><span class="st-muted">API</span>
+                <code>{{ api_url }}</code>
+                <button type="button" class="st-btn st-btn-sm" data-copy="{{ api_url }}" aria-label="{{ _('Скопировать') }}"><i class="fa fa-clone" aria-hidden="true"></i></button></div>
+        </div>
+    {% endif %}
+
+    <div class="hs-actions" id="hs-actions"></div>
+
+    <div class="hs-tabs" role="tablist">
+        {% if web %}<button type="button" class="hs-tab" role="tab" data-tab="builds">{{ _('Сборки') }}</button>{% endif %}
+        <button type="button" class="hs-tab" role="tab" data-tab="log">{{ _('Логи') }}</button>
+        {% if web and manage %}<button type="button" class="hs-tab" role="tab" data-tab="env">{{ _('Переменные') }}</button>{% endif %}
+        {% if manage %}<button type="button" class="hs-tab" role="tab" data-tab="settings">{{ _('Настройки') }}</button>{% endif %}
+        <button type="button" class="hs-tab" role="tab" data-tab="stats">{{ _('Статистика') }}</button>
+    </div>
+
+    {% if web %}
+        <section class="hs-panel" id="hs-panel-builds" role="tabpanel" hidden>
+            <ul class="hs-builds" id="hs-builds"></ul>
+            <button type="button" class="st-btn st-btn-sm hs-more" id="hs-builds-more" hidden>{{ _('Ещё') }}</button>
+        </section>
+    {% endif %}
+
+    <section class="hs-panel" id="hs-panel-log" role="tabpanel" hidden>
+        <div class="hs-log-bar">
+            {% if web %}
+                <button type="button" class="hs-pill" data-log="build">{{ _('Сборка') }}</button>
+                <button type="button" class="hs-pill" data-log="runtime">{{ _('Работа') }}</button>
+            {% endif %}
+            <span class="st-muted st-small hs-log-title" id="hs-log-title"></span>
+            <span class="st-spacer"></span>
+            <button type="button" class="st-btn st-btn-sm" id="hs-log-copy"><i class="fa fa-clone" aria-hidden="true"></i> {{ _('Скопировать') }}</button>
+        </div>
+        <div class="hs-note hs-note-bad hs-log-hint" id="hs-log-hint" role="status" hidden></div>
+        <pre class="hs-log" id="hs-log" tabindex="0" aria-live="off"></pre>
+        <div class="st-empty hs-log-empty" id="hs-log-empty" hidden>{{ _('Логов нет') }}</div>
+    </section>
+
+    {% if web and manage %}
+        <section class="hs-panel" id="hs-panel-env" role="tabpanel" hidden>
+            <ul class="hs-env" id="hs-env-list"></ul>
+            <form class="hs-env-form" id="hs-env-form" autocomplete="off">
+                <input class="st-input" id="hs-env-key" placeholder="{{ _('Имя переменной') }}" aria-label="{{ _('Имя переменной') }}" maxlength="100" autocapitalize="off" spellcheck="false">
+                <input class="st-input" id="hs-env-value" type="password" placeholder="{{ _('Значение') }}" aria-label="{{ _('Значение') }}" maxlength="{{ config.max_value }}" autocomplete="new-password" spellcheck="false">
+                <button type="submit" class="st-btn st-btn-primary">{{ _('Добавить') }}</button>
+            </form>
+            <div class="st-muted st-small hs-env-count" id="hs-env-count"></div>
+        </section>
+    {% endif %}
+
+    {% if manage %}
+        <section class="hs-panel" id="hs-panel-settings" role="tabpanel" hidden>
+            <form class="hs-form" id="hs-settings-form" autocomplete="off">
+                {% if web %}
+                    <div class="hs-pair">
+                        <select class="st-input" id="hs-set-branch" aria-label="{{ _('Ветка') }}"><option value="{{ project.branch }}">{{ project.branch or _('Ветка') }}</option></select>
+                        <select class="st-input" id="hs-set-stack" aria-label="{{ _('Стек') }}">
+                            {% for s in stacks %}<option value="{{ s.value }}"{% if project.stack == s.value %} selected{% endif %}>{{ s.label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <input class="st-input" id="hs-set-root" value="{{ project.root_dir }}" placeholder="{{ _('Папка в репозитории') }}" aria-label="{{ _('Папка в репозитории') }}" maxlength="200" autocapitalize="off" spellcheck="false">
+                {% endif %}
+                <div class="hs-slug">
+                    <input class="st-input" id="hs-set-slug" value="{{ project.slug }}" placeholder="{{ _('Адрес') }}" aria-label="{{ _('Адрес') }}" maxlength="40" autocapitalize="off" spellcheck="false" inputmode="url">
+                    <span class="hs-suffix st-muted">.{{ domain }}</span>
+                </div>
+                <div class="hs-hint st-small" id="hs-set-slug-state" aria-live="polite"></div>
+                {% if project.expires and not archived_until %}<div class="st-muted st-small">{{ _('Работает до %(date)s', date=project.expires|date('j M Y')) }}</div>{% endif %}
+                <div class="st-actions"><button type="submit" class="st-btn st-btn-primary">{{ _('Сохранить') }}</button></div>
+            </form>
+        </section>
+    {% endif %}
+
+    <section class="hs-panel" id="hs-panel-stats" role="tabpanel" hidden>
+        <div class="hs-log-bar">
+            <button type="button" class="hs-pill" data-period="day">{{ _('Сутки') }}</button>
+            <button type="button" class="hs-pill" data-period="week">{{ _('Неделя') }}</button>
+            <button type="button" class="hs-pill" data-period="month">{{ _('Месяц') }}</button>
+        </div>
+        <div class="hs-charts">
+            <div class="hs-chart"><div class="hs-chart-title">{{ _('Посещения') }}</div><div id="hs-chart-visits"></div></div>
+            <div class="hs-chart"><div class="hs-chart-title">{{ _('Процессор') }}</div><div id="hs-chart-cpu"></div></div>
+            <div class="hs-chart"><div class="hs-chart-title">{{ _('Память') }}</div><div id="hs-chart-mem"></div></div>
+        </div>
+    </section>
+</div>
+{% endblock %}
