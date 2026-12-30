@@ -146,3 +146,15 @@ class ShellStyleTest(SimpleTestCase):
 
     def test_language_and_theme_buttons_beat_the_site_button_style(self):
         self.assertIn('background: transparent !important; color: var(--ui-text) !important;', self.css)
+
+    def test_only_the_site_header_is_pinned_to_the_top(self):
+        navbar = (RESOURCES / 'navbar.scss').read_text(encoding='utf-8')
+        pinned = navbar[navbar.index('#navigation {'):]
+        self.assertIn('position: fixed;', pinned[:pinned.index('}')])
+        for block in re.findall(r'(?m)^nav \{(.*?)^\}', navbar, re.S):
+            self.assertNotIn('position: fixed', block.split('{')[0])
+        # Section tabs inside a page stay where the page puts them.
+        templates = RESOURCES.parent / 'templates'
+        for path in templates.rglob('*.html'):
+            for tag in re.findall(r'<nav\b[^>]*>', path.read_text(encoding='utf-8')):
+                self.assertTrue('id="navigation"' in tag or 'class="' in tag, f'{path.name}: {tag}')

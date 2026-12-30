@@ -730,7 +730,7 @@
     {% endblock %}
 </div>
 {% block bottom_nav %}
-    {# Phones only, not over the compiler and the games. Not a <nav>: the site pins every <nav> to the top. #}
+    {# Phones only, not over the compiler and the games. #}
     {% if not request.path.startswith(('/compiler', '/quiz/g/', '/games/pyland')) %}
     <div id="bottom-nav" role="navigation" aria-label="{{ _('Menu') }}">
         <a href="{{ url('home') }}"{% if request.path == '/' %} class="active"{% endif %}><span class="bn-ic"><i class="fa fa-home" aria-hidden="true"></i></span><span class="bn-label">{{ _('Home') }}</span></a>

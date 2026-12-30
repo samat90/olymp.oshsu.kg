@@ -318,13 +318,15 @@ html[data-theme="dark"] .theme-toggle {
     height: 100%;
 }
 
-nav {
+#navigation {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     z-index: 500;
+}
 
+nav {
     ul {
         margin: 0 0 0 -5px;
         padding: 0 0 0 1%;
