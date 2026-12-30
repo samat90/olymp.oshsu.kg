@@ -178,7 +178,7 @@ export class GalaxyLevel extends Level {
         const sun = fromGalactocentric(SUN_GALACTIC[0], SUN_GALACTIC[1], SUN_GALACTIC[2], 1000);
         this.objects.push(object(4, {id: 'sgr-a', en: 'Sagittarius A*', ru: 'Стрелец A*', ky: 'Жаа A*',
                                      kind: 'blackhole', radius: 4 * core.horizon(4.297e6), priority: 80, label: true,
-                                     view: 20.55, stops: [20.55, 17.3, 15.0, 11.3],
+                                     view: 20.55, wide: true, stops: [20.55, 17.3, 15.0, 11.3],
                                      alias: ['Центр Галактики', 'Galactic Center', 'Галактиканын борбору'],
                                      info: {d: 26000, mass: 4.3e6 * 1.989e30},
                                      pos: (out) => out.set(0, 0, 0)}));

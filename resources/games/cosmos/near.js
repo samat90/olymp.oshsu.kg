@@ -167,6 +167,9 @@ const PHOTOS = {
 /** Andromeda from afar (Swift's ultraviolet mosaic, NASA, public domain): texture, width and height in diameters. */
 export const ANDROMEDA_PHOTO = ['gal_m31', 1.108, 0.485];
 
+/** Whether the object (by its English name) is seen from afar as a photograph. */
+export function hasPhoto(en) { return en === 'Andromeda Galaxy' || PHOTOS[en] !== undefined; }
+
 // ---------------------------------------------------------------- shaders
 
 const STAR_SURFACE = {
@@ -923,7 +926,7 @@ class NucleusKit extends Kit {
         group.matrixAutoUpdate = false;
         group.matrix.copy(turn);
         const list = [];
-        const n = Math.floor(tier.stars * 0.4);
+        const n = Math.floor(tier.stars * 1.5);
         for (let i = 0; i < n; i++) {
             if (rand() < 0.3) {
                 const r = Math.abs(gauss(rand)) * 4000 + 50, d = randomDir(rand), st = oldStar(rand);
@@ -935,11 +938,16 @@ class NucleusKit extends Kit {
             }
         }
         this.discMat = swarmMaterial(1 / 3.26156, this.fade);
-        this.discMat.uniforms.limit.value = 7.5;
-        this.discMat.uniforms.gain.value = 1.0;
+        // Seen from within the galaxy, its giants and bright dwarfs a few thousand light-years away fill the disc.
+        this.discMat.uniforms.limit.value = 12.0;
+        this.discMat.uniforms.gain.value = 1.2;
         this.mats.push(this.discMat);
         group.add(swarm(list, this.discMat));
         this.root.add(group);
+        // Within the galaxy the bulge is a big soft light round the centre, where its particles are only specks.
+        this.bulgeGlow = glow(this.fade, '#ffd2a0', 0, 2.2);
+        this.bulgeGlow.scale.setScalar(5000);
+        this.root.add(this.bulgeGlow);
     }
 
     buildCentre(rand) {
@@ -995,6 +1003,10 @@ class NucleusKit extends Kit {
         this.hole.update(st.cam, st);
         const camD = st.cam.length();
         this.clusterGlow.material.uniforms.intensity.value = 0.7 * core.smooth(10, 60, camD);
+        if (this.bulgeGlow) {
+            this.bulgeGlow.material.uniforms.intensity.value = 0.3 * core.smooth(8000, 16000, camD) *
+                (1 - core.smooth(35000, 60000, camD));
+        }
         this.labels = [];
         if (this.sstars) {
             const year = core.decimalYear(st.t);
@@ -1532,7 +1544,7 @@ class GalaxyKit extends Kit {
 
     /** Stars one by one, of the bulge and the disc: from inside the galaxy its particles are only a haze. */
     starsInside(rand, tier, spiral, flat) {
-        const R = this.R, n = Math.floor(tier.stars * 0.35);
+        const R = this.R, n = Math.floor(tier.stars * 1.0);
         const ball = [], plane = [];
         for (let i = 0; i < n; i++) {
             if (!spiral || rand() < 0.4) {
@@ -1548,15 +1560,11 @@ class GalaxyKit extends Kit {
         }
         // Each point stands for a crowd of stars: they show to a fainter limit than the eye's.
         const mat = swarmMaterial(1 / 3.26156, this.inner);
-        mat.uniforms.limit.value = 7.5;
-        mat.uniforms.gain.value = 1.0;
+        mat.uniforms.limit.value = 11.5;
+        mat.uniforms.gain.value = 1.1;
         this.mats.push(mat);
         if (ball.length) this.root.add(swarm(ball, mat));
         if (plane.length) this.group.add(swarm(plane, mat));
-        // The light of the unresolved stars round the middle, seen from inside it.
-        this.inLight = glow(this.inner, spiral ? '#ffe2b8' : '#ffd9ad', 0, 2.0);
-        this.inLight.scale.setScalar(R * 0.12);
-        this.root.add(this.inLight);
     }
 
     /** The Hubble photograph on the plane of the sky, facing the Earth, its major axis along the model's. */
@@ -1583,19 +1591,20 @@ class GalaxyKit extends Kit {
         this.inner.value = this.fade.value * (1 - k);
         const d = st.cam.length();
         this.veil = 1 - core.smooth(this.R * 0.3, this.R * 1.5, d);
-        if (this.inLight) this.inLight.material.uniforms.intensity.value = 0.03 * (1 - core.smooth(this.R * 0.04, this.R * 0.3, d));
         // Inside the galaxy its particles stay specks of light, not blots across the screen.
-        const near = core.smooth(this.R * 0.01, this.R * 0.4, d);
-        this.mats.forEach((m) => { if (m.uniforms.maxSize) m.uniforms.maxSize.value = 3 + 27 * near; });
+        const near = core.smooth(this.R * 0.05, this.R * 0.8, d);
+        this.mats.forEach((m) => { if (m.uniforms.maxSize) m.uniforms.maxSize.value = 2 + 28 * near; });
         if (this.disc) {
             // The smooth light of the disc is seen from outside it, not from within its plane.
             const local = st.cam.clone().applyMatrix4(this.toDisc);
+            // From within the galaxy its stars draw it; the sheet would burn white over the sky.
             this.discFade.value = this.inner.value * core.smooth(this.R * 0.02, this.R * 0.15,
-                                                                 Math.abs(local.z) + Math.max(0, d - this.R));
+                                                                 Math.abs(local.z) + Math.max(0, d - this.R)) *
+                core.smooth(this.R * 0.5, this.R * 1.2, d);
         }
         if (this.halo) {
             // The smooth light of the middle goes when the camera is inside it.
-            this.halo.material.uniforms.intensity.value = 0.35 * core.smooth(this.R * 0.15, this.R * 0.8, st.cam.length());
+            this.halo.material.uniforms.intensity.value = 0.35 * core.smooth(this.R * 0.6, this.R * 1.6, st.cam.length());
         }
         if (this.hole) this.hole.update(st.cam, st);
     }

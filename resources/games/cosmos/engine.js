@@ -315,9 +315,9 @@ export class Engine {
 
     /** The distance (log10 m) the camera keeps to an object when it flies to it. */
     viewLog(object) {
-        if (object.view) return object.view;
         // A galaxy is wide: on a narrow (phone) screen the camera stands farther so that it fits across.
         const narrow = Math.min(2.2, Math.max(1, 1.1 / (this.camera.aspect || 1)));
+        if (object.view) return object.view + (object.wide ? Math.log10(narrow) : 0);
         if (object.radius > 0) return Math.log10(object.radius * (object.kind === 'galaxy' ? 2.6 * narrow : 4.2));
         if (object.kind === 'star') return 12.6;
         return core.HOME_LOG[object.level] - 1;
@@ -335,8 +335,10 @@ export class Engine {
         // An object with stops on the way in (Sgr A*: the bulge, the cluster, the orbits of the stars, the hole):
         // flying to it again from where it already stands takes the camera to the next stop.
         if (opts.log === undefined && object.stops && this.focus && this.focus.object === object && !this.flight) {
-            const next = object.stops.find((l) => l < this.logD - 0.25);
-            if (next !== undefined) toLog = Math.max(next, this.minLog() + 0.05);
+            // The first stop is the object's own view (farther on a phone); after the deepest the camera stays.
+            const stops = object.stops.map((l, i) => i ? l : this.viewLog(object));
+            const next = stops.find((l) => l < this.logD - 0.25);
+            toLog = Math.max(next !== undefined ? next : this.logD, this.minLog() + 0.05);
         }
         const sepLog = sep > 0 ? Math.log10(sep) : -Infinity;
         const seconds = opts.seconds !== undefined ? opts.seconds : core.flightSeconds(this.logD, toLog, sepLog);

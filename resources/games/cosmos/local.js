@@ -294,8 +294,9 @@ export class LocalLevel extends Level {
             if (b.disc) {
                 const local = tmpScale.copy(frame.cam).sub(b.pos).applyMatrix4(b.disc.inv).divideScalar(k);
                 const s = b.disc.size;
+                // Within the galaxy its own stars draw the disc; the smooth sheet would be a grey veil over half the sky.
                 b.disc.fade.value = frame.w * core.smooth(0.8 * s, 6 * s, Math.abs(local.z) +
-                    Math.max(0, local.length() - 70 * s)) * (1 - shown);
+                    Math.max(0, local.length() - 70 * s)) * core.smooth(b.R * 0.9, b.R * 1.6, d / k) * (1 - shown);
             }
             b.group.matrix.copy(b.turn).scale(tmpScale.setScalar(k)).setPosition(b.pos);
             b.group.matrixWorldNeedsUpdate = true;

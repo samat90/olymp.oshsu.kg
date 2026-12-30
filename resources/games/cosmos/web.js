@@ -205,18 +205,23 @@ export class WebLevel extends Level {
     update(frame) {
         const e = this.engine;
         this.mats.forEach((m) => { m.uniforms.pixel.value = e.renderer.getPixelRatio(); });
-        if (this.webFade) this.webFade.value = this.fade.value * (1 - 0.85 * (e.vicinity.veil || 0));
+        // From inside a galaxy seen up close, the far web and the soft marks of clusters stay faint behind it.
+        const veil = 1 - 0.85 * (e.vicinity.veil || 0);
+        if (this.webFade) this.webFade.value = this.fade.value * veil;
         this.cmbFade.value = frame.w * core.smooth(26.5, 26.75, frame.logD);
         this.cmbUniforms.hasMap.value = this.cmbUniforms.map.value.userData.loaded ? 1 : 0;
         (this.marks || []).forEach((g) => {
             const d = frame.cam.distanceTo(g.position);
             g.scale.setScalar(Math.max(g.userData.r, d * 0.006));
             // Inside a cluster its glow would cover the whole sky: it shows only from outside.
-            g.material.uniforms.intensity.value = 0.7 * core.smooth(g.userData.r * 0.6, g.userData.r * 2.5, d);
+            // Zoomed in on a galaxy, the soft balls of far clusters would be blots across its sky.
+            g.material.uniforms.intensity.value = 0.7 * core.smooth(g.userData.r * 0.6, g.userData.r * 2.5, d) * veil *
+                core.smooth(21.8, 23.2, frame.logD);
         });
         (this.galaxyMarks || []).forEach((m) => {
             m.mark.scale.setScalar(Math.max(m.mark.userData.r * 2, frame.cam.distanceTo(m.mark.position) * 0.005));
             m.mark.visible = e.vicinity.fadeOf(m.object) < 0.98;
+            m.mark.material.uniforms.intensity.value = 0.6 * veil;
         });
         return false;
     }

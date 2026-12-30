@@ -299,4 +299,20 @@ test('galaxy photographs: each is light, named in the sources and belongs to a f
         assert.ok(fs.statSync(file).size < 60 * 1024, f + ' is too heavy for a phone');
         assert.ok(licenses.includes('`' + f + '.webp`'), f + ' has no source');
     });
+    // The card of a galaxy seen as a photograph says so, not «модельный вид».
+    const app = fs.readFileSync(path.join(root, 'resources', 'games', 'cosmos', 'app.js'), 'utf8');
+    const page = fs.readFileSync(path.join(root, 'templates', 'games', 'cosmos', 'play.html'), 'utf8');
+    assert.ok(/export function hasPhoto\(en\)/.test(near));
+    assert.ok(/hasPhoto\(o\.en\) \? s\.ui\.photoNote/.test(app));
+    assert.ok(page.includes("'photoNote': _("));
+});
+
+test('Sgr A*: its view stands farther on a phone, and the stops end at the hole', () => {
+    const fs = require('fs');
+    const dir = path.join(__dirname, '..', '..', 'resources', 'games', 'cosmos');
+    const galaxy = fs.readFileSync(path.join(dir, 'galaxy.js'), 'utf8');
+    const engine = fs.readFileSync(path.join(dir, 'engine.js'), 'utf8');
+    assert.ok(/view: 20\.55, wide: true, stops: \[/.test(galaxy));
+    assert.ok(/object\.view \+ \(object\.wide \? Math\.log10\(narrow\) : 0\)/.test(engine));
+    assert.ok(/next !== undefined \? next : this\.logD/.test(engine));
 });

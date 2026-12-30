@@ -17504,6 +17504,9 @@ msgstr "Maps of planets and sky"
 msgid "Снимки галактик"
 msgstr "Galaxy images"
 
+msgid "Снимок NASA, вблизи модель по реальным параметрам"
+msgstr "NASA image; up close, a model with real parameters"
+
 msgid "млн лет"
 msgstr "Myr"
 

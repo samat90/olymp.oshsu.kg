@@ -6,6 +6,7 @@ import {Engine} from './engine.js';
 import {Theatre} from './theatre.js';
 import {SIMS} from './scenarios.js';
 import {EVENTS, findEvent} from './events.js';
+import {hasPhoto} from './near.js';
 
 const page = window.COSMOS_PAGE;
 const s = page.strings;
@@ -672,7 +673,7 @@ function showCard(o) {
     const text = texts[o.en];
     $('cz-card-text').textContent = text ? text[lang] || text.ru || '' : '';
     const real = (page.levels || [])[o.level - 1];
-    $('cz-card-note').textContent = o.level >= 4 && real ? real.real : '';
+    $('cz-card-note').textContent = hasPhoto(o.en) ? s.ui.photoNote : o.level >= 4 && real ? real.real : '';
     cardInset();
 }
 
