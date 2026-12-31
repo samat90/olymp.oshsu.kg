@@ -176,3 +176,12 @@ class ProblemListLayoutTest(SimpleTestCase):
             page = (templates / name).read_text(encoding='utf-8')
             self.assertIn('MathJax.startup.promise.then(', page, name)
             self.assertNotIn('MathJax.typesetPromise()', page, name)
+
+    def test_tabs_are_one_scrolling_row_on_phones_also_in_the_profile(self):
+        css = (RESOURCES / 'modern.css').read_text(encoding='utf-8')
+        phone = css[css.index('@media (max-width: 799px) {\n    .tabs > ul {'):]
+        self.assertIn('flex-wrap: nowrap', phone[:phone.index('}\n}')])
+        profile = (RESOURCES / 'profile' / 'profile.css').read_text(encoding='utf-8')
+        wide = profile[profile.index('@media (min-width: 800px) {\n    .tabs > ul {'):]
+        self.assertIn('flex-wrap: wrap', wide[:wide.index('}\n}')])
+        self.assertNotIn('\n.tabs > ul {', profile)

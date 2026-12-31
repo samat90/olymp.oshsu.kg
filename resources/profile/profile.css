@@ -183,9 +183,12 @@
     .up-toolbar .qz-spacer { display: none; }
 }
 
-/* Profile tabs wrap at any width (the frame is narrower than the page: tabs would run off it). */
-.tabs > ul { display: flex; flex-wrap: wrap; gap: 2px 4px; overflow: visible; white-space: normal; }
-.tabs > ul > li { float: none; flex: 0 0 auto; }
+/* Profile tabs wrap on wide screens (the frame is narrower than the page: tabs would run off it); on phones they
+   are one row that scrolls sideways, as everywhere on the site (modern.css). */
+@media (min-width: 800px) {
+    .tabs > ul { display: flex; flex-wrap: wrap; gap: 2px 4px; overflow: visible; white-space: normal; }
+    .tabs > ul > li { float: none; flex: 0 0 auto; }
+}
 
 /* Teacher status request in the owner's profile, and the teacher mark everywhere. */
 .up-tr { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 10px 14px;
