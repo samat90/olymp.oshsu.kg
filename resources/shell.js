@@ -131,6 +131,15 @@
         }, true);
     }
 
+    /* ---------- rows of tabs in pages: the open tab is in view when the row scrolls ---------- */
+    var tabRows = doc.querySelectorAll('.tabs > ul, .ha-tabs');
+    Array.prototype.forEach.call(tabRows, function (row) {
+        var on = row.querySelector('li.active, .ha-tab-on');
+        if (on && row.scrollWidth > row.clientWidth) {
+            row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
+        }
+    });
+
     /* ---------- placeholders while the next page loads ---------- */
     var content = doc.getElementById('content');
     var skelTimer = 0;

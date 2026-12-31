@@ -357,9 +357,12 @@ form.form-area { background: var(--ui-surface); border: 1px solid var(--ui-borde
 
 /* ---------- design pass 2026-11-15, batch 4 ---------- */
 footer #footer-content .footer-sub, footer #footer-content .footer-links, footer #footer-content .footer-links a { font-size: 12px; }
-/* Section tabs wrap on phones instead of running off the screen (all links stay reachable). */
-@media (max-width: 700px) {
-    .tabs > ul { display: flex; flex-wrap: wrap; gap: 2px 4px; overflow: visible; white-space: normal; }
+/* Section tabs on phones: one row that scrolls sideways, like the header's row of sections (shell.js brings the
+   open tab into view), so a page with many tabs does not push its content down. */
+@media (max-width: 799px) {
+    .tabs > ul { display: flex; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; gap: 2px 4px; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+                 scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .tabs > ul::-webkit-scrollbar { display: none; }
     .tabs > ul > li { float: none; flex: 0 0 auto; }
     .tabs > ul > li > a, .tabs > ul > li > span { padding: 8px 10px; }
 }
@@ -582,6 +585,20 @@ footer #footer-content { gap: 0; }
     .form-submit-group .button { flex: 1; text-align: center; float: none; margin: 0; }
 }
 
+/* Problem list on tablets: up to 799px the search box stands above the table, as on phones; up to 1279px the
+   code and editorial columns (up to 999px beside the search box, also the topics) give their room to the names. */
+@media (min-width: 700px) and (max-width: 799px) {
+    #common-content:has(> #content-right.problems) { display: block; }
+    #content-right.problems { max-width: none; padding-left: 0; }
+    #content-right.problems .info-float { position: static; }
+}
+@media (max-width: 1279px) {
+    #problem-table .problem-code, #problem-table .editorial { display: none; }
+}
+@media (min-width: 800px) and (max-width: 999px) {
+    #problem-table .category { display: none; }
+}
+
 /* Difficulty in the problem list, coloured by level. */
 .difficulty { display: inline-block; min-width: 3em; padding: 1px 6px; border-radius: 10px; font-weight: 600; }
 .difficulty-easy { color: #1a7f37; background: rgba(26, 127, 55, .12); }
@@ -618,6 +635,7 @@ html[data-theme="dark"] .difficulty-hard { color: #ff7b72; }
         border-radius: var(--ui-radius-sm, 8px); text-align: center;
     }
     .tabs > ul > form.contest-join-pseudotab input { display: block; width: 100%; text-align: center; color: inherit; }
+    .tabs > ul:has(> form.contest-join-pseudotab) { flex-wrap: wrap; overflow: visible; }
 
     /* Contest ranking: a narrow name column so the problem columns fit; names end with "…". */
     #ranking-table .user-name { min-width: 0; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

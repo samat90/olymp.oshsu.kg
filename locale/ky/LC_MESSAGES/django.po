@@ -21603,3 +21603,84 @@ msgstr "Мунара код менен"
 
 msgid "Решить уровень программой на Python"
 msgstr "Деңгээлди Python программасы менен чечүү"
+
+msgid "revoked certificates"
+msgstr "кайтарылып алынган сертификаттар"
+
+msgid "certificate withheld"
+msgstr "сертификат берилген жок"
+
+msgid "suspicion level"
+msgstr "шектүүлүк деңгээли"
+
+msgid "reasons"
+msgstr "себептер"
+
+msgid "cleared by a teacher"
+msgstr "мугалим алып салган"
+
+msgid "cleared by"
+msgstr "ким алып салган"
+
+msgid "points given back, percent"
+msgstr "кайтарылган упайлар, %"
+
+msgid "step"
+msgstr "кадам"
+
+msgid "chosen"
+msgstr "тандалган"
+
+msgid "project topic"
+msgstr "долбоордун темасы"
+
+msgid "project topics"
+msgstr "долбоорлордун темалары"
+
+msgid "waiting"
+msgstr "күтүүдө"
+
+msgid "rejected"
+msgstr "четке кагылды"
+
+msgid "expelled"
+msgstr "чыгарылды"
+
+msgid "message"
+msgstr "билдирүү"
+
+msgid "reason of the rejection"
+msgstr "баш тартуунун себеби"
+
+msgid "was expelled"
+msgstr "чыгарылган"
+
+msgid "sent"
+msgstr "жөнөтүлдү"
+
+msgid "request to join a course"
+msgstr "курска өтүнмө"
+
+msgid "requests to join courses"
+msgstr "курстарга өтүнмөлөр"
+
+msgid "work"
+msgstr "иш"
+
+msgid "what"
+msgstr "эмне"
+
+msgid "was"
+msgstr "болгон"
+
+msgid "became"
+msgstr "болду"
+
+msgid "by"
+msgstr "ким"
+
+msgid "grade change"
+msgstr "бааны өзгөртүү"
+
+msgid "grade changes"
+msgstr "баалардын өзгөрүүлөрү"

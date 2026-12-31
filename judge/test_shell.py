@@ -158,3 +158,21 @@ class ShellStyleTest(SimpleTestCase):
         for path in templates.rglob('*.html'):
             for tag in re.findall(r'<nav\b[^>]*>', path.read_text(encoding='utf-8')):
                 self.assertTrue('id="navigation"' in tag or 'class="' in tag, f'{path.name}: {tag}')
+
+
+class ProblemListLayoutTest(SimpleTestCase):
+    """The problem list on tablets and the MathJax start (resources/modern.css, templates/mathjax-load.html)."""
+
+    def test_tablet_puts_search_above_the_table_and_drops_wide_columns(self):
+        css = (RESOURCES / 'modern.css').read_text(encoding='utf-8')
+        tablet = css[css.index('@media (min-width: 700px) and (max-width: 799px) {'):]
+        tablet = tablet[:tablet.index('}\n}')]
+        self.assertIn('#common-content:has(> #content-right.problems) { display: block; }', tablet)
+        self.assertIn('@media (max-width: 1279px) {\n    #problem-table .problem-code, #problem-table .editorial', css)
+
+    def test_math_waits_for_mathjax_to_start(self):
+        templates = RESOURCES.parent / 'templates'
+        for name in ('mathjax-load.html', 'problem/raw.html'):
+            page = (templates / name).read_text(encoding='utf-8')
+            self.assertIn('MathJax.startup.promise.then(', page, name)
+            self.assertNotIn('MathJax.typesetPromise()', page, name)

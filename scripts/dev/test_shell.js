@@ -56,7 +56,7 @@ function fire(el, type, event = {}) {
 }
 
 /* A page: `phone` says whether the window is narrow enough for the bottom menu. */
-function setup({phone = true, hero = false, chips = null, leadsAway = true} = {}) {
+function setup({phone = true, hero = false, chips = null, leadsAway = true, tabRows = []} = {}) {
     const timers = [];
     const root = element({clientWidth: 1265});
     const panel = element({scrollTop: 0, offsetHeight: 600});
@@ -74,7 +74,7 @@ function setup({phone = true, hero = false, chips = null, leadsAway = true} = {}
         getElementById: (id) => ids[id] || null,
         createElement: () => element(),
         querySelector: (sel) => (sel === '.hm-hero' && hero ? element() : null),
-        querySelectorAll: () => [],
+        querySelectorAll: (sel) => (sel === '.tabs > ul, .ha-tabs' ? tabRows : []),
     });
     const win = element({
         document: doc,
@@ -149,6 +149,17 @@ test('the open section is brought into view in the row of sections', () => {
     const active = {offsetLeft: 500, offsetWidth: 100};
     const {strip} = setup({chips: {strip: {scrollWidth: 900, clientWidth: 250}, active}});
     assert.strictEqual(strip.scrollLeft, 500 - (250 - 100) / 2);
+});
+
+test('the open tab is brought into view in a row of tabs that scrolls, and a row that fits stays put', () => {
+    const on = {offsetLeft: 420, offsetWidth: 80};
+    const wide = element({scrollWidth: 700, clientWidth: 360, scrollLeft: 0});
+    wide.querySelector = (sel) => (sel === 'li.active, .ha-tab-on' ? on : null);
+    const fits = element({scrollWidth: 300, clientWidth: 360, scrollLeft: 0});
+    fits.querySelector = () => on;
+    setup({tabRows: [wide, fits]});
+    assert.strictEqual(wide.scrollLeft, 420 - (360 - 80) / 2);
+    assert.strictEqual(fits.scrollLeft, 0);
 });
 
 test('a mouse drags the row of sections, and the drag is not a click on a chip', () => {

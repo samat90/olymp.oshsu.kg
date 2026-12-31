@@ -9568,3 +9568,84 @@ msgid ""
 "This problem belongs to the contest \"%(name)s\", which has not ended yet. It "
 "can be used elsewhere after that contest."
 msgstr "Эта задача из соревнования «%(name)s», которое ещё не закончилось. Её можно брать после его окончания."
+
+msgid "revoked certificates"
+msgstr "отозванные сертификаты"
+
+msgid "certificate withheld"
+msgstr "сертификат удержан"
+
+msgid "suspicion level"
+msgstr "уровень подозрения"
+
+msgid "reasons"
+msgstr "причины"
+
+msgid "cleared by a teacher"
+msgstr "снято преподавателем"
+
+msgid "cleared by"
+msgstr "кем снято"
+
+msgid "points given back, percent"
+msgstr "возвращено баллов, %"
+
+msgid "step"
+msgstr "шаг"
+
+msgid "chosen"
+msgstr "выбрано"
+
+msgid "project topic"
+msgstr "тема проекта"
+
+msgid "project topics"
+msgstr "темы проектов"
+
+msgid "waiting"
+msgstr "ожидает"
+
+msgid "rejected"
+msgstr "отклонена"
+
+msgid "expelled"
+msgstr "исключён"
+
+msgid "message"
+msgstr "сообщение"
+
+msgid "reason of the rejection"
+msgstr "причина отказа"
+
+msgid "was expelled"
+msgstr "был исключён"
+
+msgid "sent"
+msgstr "отправлена"
+
+msgid "request to join a course"
+msgstr "заявка на курс"
+
+msgid "requests to join courses"
+msgstr "заявки на курсы"
+
+msgid "work"
+msgstr "работа"
+
+msgid "what"
+msgstr "что"
+
+msgid "was"
+msgstr "было"
+
+msgid "became"
+msgstr "стало"
+
+msgid "by"
+msgstr "кем"
+
+msgid "grade change"
+msgstr "изменение оценки"
+
+msgid "grade changes"
+msgstr "изменения оценок"
