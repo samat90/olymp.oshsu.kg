@@ -1,5 +1,6 @@
 /* Tests of the dialog page script (resources/messages/messages.js): new messages are added as plain text,
- * a message is never added twice, a locked answer reloads the page, ticks of own messages only go forward.
+ * a message is never added twice, a locked answer reloads the page, ticks of own messages only go forward, the line
+ * under the name follows the poll, the ⋮ menu opens and closes.
  *
  *     node scripts/dev/test_messages_dialog.js
  */
@@ -40,17 +41,20 @@ class El {
         if (m) return this.children.find((c) => c.attrs['data-id'] === m[1]) || null;
         return this.querySelectorAll(sel)[0] || null;
     }
-    addEventListener() {}
+    addEventListener(type, fn) { (this.on = this.on || {})[type] = fn; }
+    fire(type, e) { if (this.on && this.on[type]) this.on[type](Object.assign({stopPropagation() {}}, e || {})); }
+    focus() { this.focused = true; }
 }
 
-function setup(answers) {
+function setup(answers, extra) {
     const listeners = {};
     const chat = new El('div');
+    const nodes = Object.assign({'pm-chat': chat}, extra || {});
     const doc = {
         visibilityState: 'visible',
         createElement: (tag) => new El(tag),
         createElementNS: (ns, tag) => new El(tag),
-        getElementById: (id) => (id === 'pm-chat' ? chat : null),
+        getElementById: (id) => nodes[id] || null,
         addEventListener: (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); },
     };
     const calls = [];
@@ -62,7 +66,7 @@ function setup(answers) {
     };
     const sandbox = {
         window: win, document: doc, Promise, JSON, Math, Date,
-        setTimeout: () => 0, clearTimeout: () => {},
+        setTimeout: (fn, ms) => { if (ms === 0) fn(); return 0; }, clearTimeout: () => {},
         fetch: (url) => { calls.push(url); return Promise.resolve({json: () => answers.shift() || {messages: []}}); },
     };
     vm.runInNewContext(SOURCE, sandbox);
@@ -134,4 +138,51 @@ test('a message sent from this page shows its status from the answer', async () 
     await poll(env);
     assert.strictEqual(env.chat.querySelector('[data-id="20"]').querySelector('.pm-tick').attrs.class,
                        'pm-tick pm-read');
+});
+
+test('the line under the name follows the poll', async () => {
+    const line = new El('span');
+    line.className = 'pm-presence pm-online';
+    line.textContent = 'в сети';
+    const env = setup([
+        {messages: [], presence: {online: false, text: 'был(а) сегодня в 14:05'}},
+        {messages: [], presence: {online: false, text: ''}},
+        {messages: [], presence: {online: true, text: 'в сети'}},
+    ], {'pm-presence': line});
+    await poll(env);
+    assert.strictEqual(line.textContent, 'был(а) сегодня в 14:05');
+    assert.strictEqual(line.className, 'pm-presence');
+    assert.strictEqual(line.hidden, false);
+    await poll(env);
+    assert.strictEqual(line.hidden, true);
+    await poll(env);
+    assert.strictEqual(line.textContent, 'в сети');
+    assert.strictEqual(line.className, 'pm-presence pm-online');
+    assert.strictEqual(line.hidden, false);
+});
+
+test('the menu opens on its button and closes on a choice, outside or Escape', () => {
+    const button = new El('button');
+    const list = new El('div');
+    list.hidden = true;
+    const item = new El('button');
+    item.setAttribute('role', 'menuitem');
+    list.querySelector = (sel) => (sel === '[role="menuitem"]' ? item : null);
+    const env = setup([], {'pm-menu-btn': button, 'pm-menu-list': list});
+    const open = () => list.hidden === false && button.attrs['aria-expanded'] === 'true';
+    button.fire('click');
+    assert.ok(open());
+    assert.ok(item.focused);
+    button.fire('click');
+    assert.ok(!open());
+    button.fire('click');
+    list.fire('click');
+    assert.ok(!open());
+    button.fire('click');
+    env.listeners.click.forEach((fn) => fn());
+    assert.ok(!open());
+    button.fire('click');
+    env.listeners.keydown.forEach((fn) => fn({key: 'Escape'}));
+    assert.ok(!open());
+    assert.ok(button.focused);
 });

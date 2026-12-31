@@ -8435,6 +8435,21 @@ msgstr "Отправлено"
 msgid "Delivered"
 msgstr "Доставлено"
 
+msgid "online"
+msgstr "в сети"
+
+#, python-format
+msgid "last seen today at %(time)s"
+msgstr "был(а) сегодня в %(time)s"
+
+#, python-format
+msgid "last seen yesterday at %(time)s"
+msgstr "был(а) вчера в %(time)s"
+
+#, python-format
+msgid "last seen %(date)s at %(time)s"
+msgstr "был(а) %(date)s в %(time)s"
+
 msgid "Report"
 msgstr "Пожаловаться"
 

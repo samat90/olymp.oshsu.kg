@@ -8633,6 +8633,21 @@ msgstr "Жөнөтүлдү"
 msgid "Delivered"
 msgstr "Жеткирилди"
 
+msgid "online"
+msgstr "онлайн"
+
+#, python-format
+msgid "last seen today at %(time)s"
+msgstr "акыркы жолу бүгүн саат %(time)s"
+
+#, python-format
+msgid "last seen yesterday at %(time)s"
+msgstr "акыркы жолу кечээ саат %(time)s"
+
+#, python-format
+msgid "last seen %(date)s at %(time)s"
+msgstr "акыркы жолу %(date)s, саат %(time)s"
+
 msgid "Reported"
 msgstr "Арыз жөнөтүлдү"
 

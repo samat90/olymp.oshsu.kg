@@ -177,6 +177,51 @@
                 mark();
             })();
         </script>
+        {% if not request.user.is_impersonate %}
+        <script>
+            /* «В сети» for others (judge.utils.presence): a hidden tab says "away" unless another tab of the site is
+               seen, and the tab says "here" when it is seen again, also after a move to the next page. */
+            (function () {
+                var url = {{ url('online_presence')|htmltojs }}, token = '{{ csrf_token }}', FLAG = 'olymp-away';
+                function send(state) {
+                    if (!navigator.sendBeacon || !window.FormData) return;
+                    var body = new FormData();
+                    body.append('state', state);
+                    body.append('csrfmiddlewaretoken', token);
+                    try { navigator.sendBeacon(url, body); } catch (e) {}
+                }
+                function flag(value) {
+                    try {
+                        if (value === undefined) return sessionStorage.getItem(FLAG) === '1';
+                        if (value) sessionStorage.setItem(FLAG, '1'); else sessionStorage.removeItem(FLAG);
+                    } catch (e) {}
+                    return false;
+                }
+                function otherTabSeen() {
+                    try {
+                        var t = JSON.parse(localStorage.getItem('olymp-active-tab') || 'null');
+                        return !!t && t.id !== window.OLYMP_TAB_ID && Date.now() - t.t < 3000;
+                    } catch (e) { return false; }
+                }
+                function hidden() {
+                    if (flag()) return;
+                    flag(true);
+                    if (!otherTabSeen()) send('away');
+                }
+                function shown() {
+                    if (document.visibilityState === 'hidden' || !flag()) return;
+                    flag(false);
+                    send('here');
+                }
+                document.addEventListener('visibilitychange', function () {
+                    if (document.visibilityState === 'hidden') hidden(); else shown();
+                });
+                window.addEventListener('pagehide', hidden);
+                window.addEventListener('pageshow', shown);
+                shown();
+            })();
+        </script>
+        {% endif %}
     {% endif %}
     {% set notices = notification_badge() if request.user.is_authenticated and not tfa_in_progress else None %}
     {% if notices %}

@@ -9,7 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from judge.utils import attendance, online
+from judge.utils import attendance, online, presence
 
 logger = logging.getLogger('judge.attendance')
 
@@ -35,6 +35,19 @@ def online_now(request):
 @require_POST
 def online_hello(request):
     online.hello(request)
+    return HttpResponse(status=204)
+
+
+@require_POST
+def presence_ping(request):
+    """A page of a signed-in person went hidden ("away") or is seen again ("here"); see judge.utils.presence."""
+    request.no_presence = True
+    user = request.user
+    if user.is_authenticated and not getattr(user, 'is_impersonate', False):
+        if request.POST.get('state') == 'away':
+            presence.away(user.pk)
+        else:
+            presence.touch(user.pk, force=True)
     return HttpResponse(status=204)
 
 

@@ -1,5 +1,6 @@
 /* One dialog of private messages: new messages appear while the page is open, sending without a reload, the ticks
- * of own messages turn delivered and read as the poll says. Text is always put in with textContent, never as markup. */
+ * of own messages turn delivered and read and the line under the name («в сети», «был(а)…») follows the poll.
+ * The menu of the header (⋮) holds blocking. Text is always put in with textContent, never as markup. */
 (function (window, document) {
     'use strict';
 
@@ -66,6 +67,51 @@
         return changed;
     }
 
+    var presence = document.getElementById('pm-presence');
+
+    function setPresence(p) {
+        if (!presence || !p) return false;
+        var text = p.text || '';
+        var cls = 'pm-presence' + (p.online && text ? ' pm-online' : '');
+        if (presence.textContent === text && presence.className === cls) return false;
+        presence.textContent = text;
+        presence.className = cls;
+        presence.hidden = !text;
+        return true;
+    }
+
+    /* The ⋮ menu: opens under the button, closes on a choice, a click elsewhere or Escape. */
+    var menuBtn = document.getElementById('pm-menu-btn');
+    var menu = document.getElementById('pm-menu-list');
+
+    function setMenu(open) {
+        if (!menuBtn || !menu) return;
+        menu.hidden = !open;
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+            var first = menu.querySelector('[role="menuitem"]');
+            if (first && first.focus) first.focus();
+        }
+    }
+
+    if (menuBtn && menu) {
+        menuBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setMenu(menu.hidden);
+        });
+        menu.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setTimeout(function () { setMenu(false); }, 0);
+        });
+        document.addEventListener('click', function () { if (!menu.hidden) setMenu(false); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !menu.hidden) {
+                setMenu(false);
+                if (menuBtn.focus) menuBtn.focus();
+            }
+        });
+    }
+
     function atBottom() { return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 60; }
     function toBottom() { chat.scrollTop = chat.scrollHeight; }
 
@@ -110,6 +156,7 @@
                 var got = false;
                 (data.messages || []).forEach(function (m) { got = add(m) || got; });
                 var moved = seen(+data.delivered || 0, +data.read || 0);
+                if (setPresence(data.presence)) moved = true;
                 idle = got || moved ? 0 : idle + 1;
                 if (got && stick) toBottom();
                 if (got && window.OlympNotices) window.OlympNotices.poll();

@@ -1,12 +1,16 @@
-"""Private messages: sending, reading, limits, blocking, complaints and the lock during an olympiad."""
-from django.core.cache import cache
-from django.test import TestCase
-from django.urls import reverse
-from django.utils import timezone
+"""Private messages: sending, reading, limits, blocking, complaints, «в сети» and the lock during an olympiad."""
+import time
+from datetime import datetime, timedelta, timezone as dt_timezone
+from zoneinfo import ZoneInfo
 
-from judge.models import ContestTag, Notification, PrivateMessage, UserBlock
+from django.core.cache import cache
+from django.test import RequestFactory, TestCase
+from django.urls import reverse
+from django.utils import timezone, translation
+
+from judge.models import ContestTag, Notification, PrivateMessage, Profile, UserBlock
 from judge.models.tests.util import create_contest, create_contest_participation, create_user
-from judge.utils import messages as logic
+from judge.utils import messages as logic, presence
 
 
 class MessagesTest(TestCase):
@@ -215,6 +219,115 @@ class MessagesTest(TestCase):
 
     def test_header_has_the_envelope(self):
         self.assertContains(self.client.get(reverse('message_inbox')), 'data-badge="messages"')
+
+
+class PresenceTest(TestCase):
+    """«В сети» and «был(а) в сети» in the header of a dialog."""
+
+    def setUp(self):
+        cache.clear()
+        self.ann = create_user(username='pr_ann')
+        self.bob = create_user(username='pr_bob')
+
+    def bob_as_ann_sees(self):
+        self.client.force_login(self.ann)
+        return self.client.get(reverse('message_poll', args=('pr_bob',))).json()['presence']
+
+    def test_any_request_is_online(self):
+        self.client.force_login(self.bob)
+        self.client.get(reverse('message_inbox'))
+        self.assertEqual(self.bob_as_ann_sees(), {'online': True, 'text': 'online'})
+
+    def test_hidden_page_says_away_and_comes_back(self):
+        self.client.force_login(self.bob)
+        self.client.get(reverse('message_inbox'))
+        self.assertEqual(self.client.post(reverse('online_presence'), {'state': 'away'}).status_code, 204)
+        seen = self.bob_as_ann_sees()
+        self.assertFalse(seen['online'])
+        self.assertTrue(seen['text'].startswith('last seen today at '))
+        self.client.force_login(self.bob)
+        self.client.post(reverse('online_presence'), {'state': 'here'})
+        self.assertTrue(self.bob_as_ann_sees()['online'])
+
+    def test_away_stays_after_its_own_request(self):
+        """The beacon itself is a signed-in request: it must not put the person back online."""
+        self.client.force_login(self.bob)
+        self.client.post(reverse('online_presence'), {'state': 'here'})
+        self.client.post(reverse('online_presence'), {'state': 'away'})
+        self.assertFalse(presence.state(self.bob.profile)[0])
+
+    def test_next_page_after_away_is_online_at_once(self):
+        self.client.force_login(self.bob)
+        self.client.get(reverse('message_inbox'))
+        self.client.post(reverse('online_presence'), {'state': 'away'})
+        self.client.get(reverse('message_inbox'))
+        self.assertTrue(presence.state(self.bob.profile)[0])
+
+    def test_silence_ends_online(self):
+        presence.touch(self.bob.id)
+        later = time.time() + presence.WINDOW + 1
+        self.assertFalse(presence.state(self.bob.profile, now=later)[0])
+        self.assertTrue(presence.state(self.bob.profile)[0])
+
+    def test_without_a_record_the_last_access_counts(self):
+        Profile.objects.filter(id=self.bob.profile.id).update(last_access=timezone.now() - timedelta(days=3))
+        self.bob.profile.refresh_from_db()
+        online, seen = presence.state(self.bob.profile)
+        self.assertFalse(online)
+        self.assertEqual(seen, self.bob.profile.last_access)
+
+    def test_words_and_time_zone(self):
+        tz = ZoneInfo('Asia/Bishkek')
+        now = datetime(2026, 12, 31, 20, 0, tzinfo=tz)
+        with timezone.override(tz), translation.override('ru'):
+            self.assertEqual(presence.label(True, None, now), 'в сети')
+            self.assertEqual(presence.label(False, datetime(2026, 12, 31, 8, 5, tzinfo=dt_timezone.utc), now),
+                             'был(а) сегодня в 14:05')
+            self.assertEqual(presence.label(False, datetime(2026, 12, 30, 22, 10, tzinfo=tz), now),
+                             'был(а) вчера в 22:10')
+            self.assertEqual(presence.label(False, datetime(2026, 12, 28, 9, 0, tzinfo=tz), now),
+                             'был(а) 28.12.2026 в 09:00')
+            # 17:30 UTC is 23:30 of that day in Bishkek.
+            self.assertEqual(presence.label(False, datetime(2026, 12, 30, 17, 30, tzinfo=dt_timezone.utc), now),
+                             'был(а) вчера в 23:30')
+        with timezone.override(tz), translation.override('ky'):
+            self.assertEqual(presence.label(True, None, now), 'онлайн')
+            self.assertEqual(presence.label(False, datetime(2026, 12, 30, 22, 10, tzinfo=tz), now),
+                             'акыркы жолу кечээ саат 22:10')
+        with timezone.override(tz), translation.override('en'):
+            self.assertEqual(presence.label(False, datetime(2026, 12, 28, 9, 0, tzinfo=tz), now),
+                             'last seen 28.12.2026 at 09:00')
+
+    def test_blocking_hides_it_both_ways(self):
+        presence.touch(self.bob.id)
+        block = UserBlock.objects.create(blocker=self.ann.profile, blocked=self.bob.profile)
+        self.assertEqual(self.bob_as_ann_sees(), {'online': False, 'text': ''})
+        block.delete()
+        UserBlock.objects.create(blocker=self.bob.profile, blocked=self.ann.profile)
+        self.assertEqual(self.bob_as_ann_sees(), {'online': False, 'text': ''})
+        page = self.client.get(reverse('message_dialog', args=('pr_bob',)))
+        self.assertContains(page, 'id="pm-presence" hidden')
+
+    def test_header_line_and_menu(self):
+        presence.touch(self.bob.id)
+        self.client.force_login(self.ann)
+        page = self.client.get(reverse('message_dialog', args=('pr_bob',)))
+        self.assertContains(page, '<span class="pm-presence pm-online" id="pm-presence">online</span>', html=False)
+        self.assertContains(page, 'id="pm-menu-list" role="menu" hidden')
+        self.assertContains(page, reverse('message_block', args=('pr_bob',)))
+        self.assertContains(page, reverse('online_presence'))
+
+    def test_guest_and_get_change_nothing(self):
+        self.assertEqual(self.client.post(reverse('online_presence'), {'state': 'here'}).status_code, 204)
+        self.assertEqual(self.client.get(reverse('online_presence')).status_code, 405)
+
+    def test_impersonation_is_not_presence(self):
+        from judge.views.online import presence_ping
+        request = RequestFactory().post('/', {'state': 'here'})
+        request.user = self.bob
+        request.user.is_impersonate = True
+        presence_ping(request)
+        self.assertIsNone(cache.get(presence.KEY % self.bob.id))
 
 
 class OlympiadLockTest(TestCase):

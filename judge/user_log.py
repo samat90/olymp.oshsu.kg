@@ -2,6 +2,7 @@ from django.core.cache import cache
 from django.utils.timezone import now
 
 from judge.models import Profile
+from judge.utils import presence
 
 
 class LogUserAccessMiddleware(object):
@@ -10,6 +11,13 @@ class LogUserAccessMiddleware(object):
 
     def __call__(self, request):
         response = self.get_response(request)
+
+        if (hasattr(request, 'user') and request.user.is_authenticated and
+                not getattr(request, 'no_profile_update', False) and not getattr(request, 'no_presence', False)):
+            try:
+                presence.touch(request.user.pk)
+            except Exception:
+                pass
 
         if (hasattr(request, 'user') and request.user.is_authenticated and
                 not getattr(request, 'no_profile_update', False) and

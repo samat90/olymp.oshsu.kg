@@ -10,7 +10,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from judge.models import MESSAGE_MAX_LENGTH, Notification, PrivateMessage, Profile, UserBlock
-from judge.utils import messages as logic
+from judge.utils import messages as logic, presence
 from judge.utils.notifications import admins_with, notify
 
 PAGE = 50
@@ -87,6 +87,7 @@ def dialog(request, username):
     has_older = len(page) > PAGE
     page = list(reversed(page[:PAGE]))
     logic.mark_read(profile, other)
+    i_blocked = logic.has_blocked(profile, other)
     return render(request, 'messages/dialog.html', {
         'title': _('Dialog with %s') % other.user.username,
         'other': other,
@@ -94,7 +95,8 @@ def dialog(request, username):
         'has_older': has_older,
         'oldest': page[0].id if page else 0,
         'newest': page[-1].id if page else 0,
-        'i_blocked': logic.has_blocked(profile, other),
+        'i_blocked': i_blocked,
+        'presence': presence.of(other, hidden=i_blocked or logic.has_blocked(other, profile)),
         'max_length': MESSAGE_MAX_LENGTH,
     })
 
@@ -112,8 +114,9 @@ def dialog_poll(request, username):
     if any(row.recipient_id == profile.id and row.read_at is None for row in rows):
         logic.mark_read(profile, other)
     delivered, read = logic.seen_upto(profile, other)
+    hidden = UserBlock.objects.filter(Q(blocker=profile, blocked=other) | Q(blocker=other, blocked=profile)).exists()
     return JsonResponse({'locked': False, 'messages': [as_json(row, profile) for row in rows],
-                         'delivered': delivered, 'read': read})
+                         'delivered': delivered, 'read': read, 'presence': presence.of(other, hidden=hidden)})
 
 
 @login_required

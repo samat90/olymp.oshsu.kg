@@ -33,7 +33,7 @@ from judge.views.default_avatar import default_avatar
 from judge.views.deploy_status import deploy_status
 from judge.views.generate_users import GenerateUsersView
 from judge.views.integrations import integrations
-from judge.views.online import online_dashboard, online_dashboard_data, online_hello, online_now
+from judge.views.online import online_dashboard, online_dashboard_data, online_hello, online_now, presence_ping
 from judge.views.problem_import import import_problem
 from judge.views.problem_data import ProblemDataView, ProblemSubmissionDiff, \
     problem_data_file, problem_init_view
@@ -123,6 +123,7 @@ urlpatterns = [
     path('privacy/', legal.privacy, name='privacy'),
     path('online/now.json', online_now, name='online_now'),
     path('online/hello', online_hello, name='online_hello'),
+    path('online/presence', presence_ping, name='online_presence'),
     path('500/', exception),
     path(f'{settings.ADMIN_URL_PREFIX}/generate-users/', GenerateUsersView.as_view(), name='admin_generate_users'),
     path(f'{settings.ADMIN_URL_PREFIX}/import-problem/', import_problem, name='admin_import_problem'),
