@@ -2,7 +2,8 @@
 from datetime import timedelta
 
 from django.core.cache import cache
-from django.db.models import Q
+from django.db.models import Q, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from judge.models import ContestParticipation, PrivateMessage, UserBlock
@@ -66,6 +67,8 @@ def unread_count(profile):
     key = UNREAD_KEY % profile.id
     value = cache.get(key)
     if value is None:
+        # Sending a message drops this count, so the recipient's next page or poll comes here.
+        deliver(profile)
         blocked = UserBlock.objects.filter(blocker=profile).values('blocked_id')
         value = (PrivateMessage.objects.filter(recipient=profile, read_at__isnull=True)
                  .exclude(sender_id__in=blocked).count())
@@ -75,6 +78,35 @@ def unread_count(profile):
 
 def forget_unread(profile_id):
     cache.delete(UNREAD_KEY % profile_id)
+
+
+def deliver(profile):
+    """The recipient's browser has heard of the messages written to them: two grey ticks for the senders. Not from
+    the people they blocked, and not during their olympiad (unread_count does not come here then)."""
+    blocked = UserBlock.objects.filter(blocker=profile).values('blocked_id')
+    return (PrivateMessage.objects.filter(recipient=profile, delivered_at__isnull=True)
+            .exclude(sender_id__in=blocked).update(delivered_at=timezone.now()))
+
+
+def status(message):
+    if message.read_at is not None:
+        return 'read'
+    if message.delivered_at is not None:
+        return 'delivered'
+    return 'sent'
+
+
+def seen_upto(sender, recipient):
+    """Ids of the newest delivered and the newest read message from sender to recipient (0 when none). Both only
+    grow: delivering and reading take every earlier message of the dialog too."""
+    rows = PrivateMessage.objects.filter(sender=sender, recipient=recipient).order_by('-id')
+
+    def newest(**kwargs):
+        return rows.filter(**kwargs).values_list('id', flat=True).first() or 0
+
+    read = newest(read_at__isnull=False)
+    delivered = max(read, newest(delivered_at__isnull=False))
+    return delivered, read
 
 
 def check_can_send(sender, recipient):
@@ -129,8 +161,9 @@ def send(sender, recipient, text):
 
 
 def mark_read(profile, other):
+    now = timezone.now()
     updated = (PrivateMessage.objects.filter(recipient=profile, sender=other, read_at__isnull=True)
-               .update(read_at=timezone.now()))
+               .update(read_at=now, delivered_at=Coalesce('delivered_at', Value(now))))
     if updated:
         forget_unread(profile.id)
     return updated

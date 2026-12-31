@@ -8429,6 +8429,12 @@ msgstr "Более ранние сообщения"
 msgid "Read"
 msgstr "Прочитано"
 
+msgid "Sent"
+msgstr "Отправлено"
+
+msgid "Delivered"
+msgstr "Доставлено"
+
 msgid "Report"
 msgstr "Пожаловаться"
 

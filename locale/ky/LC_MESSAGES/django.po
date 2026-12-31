@@ -8510,6 +8510,9 @@ msgstr "Себеби профилде көрсөтүлгөн."
 msgid "Прочитано"
 msgstr "Окулду"
 
+msgid "Доставлено"
+msgstr "Жеткирилди"
+
 msgid "Решение по заявке преподавателя"
 msgstr "Мугалимдин арызы боюнча чечим"
 
@@ -8623,6 +8626,12 @@ msgstr "Мурунку билдирүүлөр"
 
 msgid "Read"
 msgstr "Окулду"
+
+msgid "Sent"
+msgstr "Жөнөтүлдү"
+
+msgid "Delivered"
+msgstr "Жеткирилди"
 
 msgid "Reported"
 msgstr "Арыз жөнөтүлдү"

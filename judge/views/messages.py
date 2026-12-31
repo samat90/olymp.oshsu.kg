@@ -32,8 +32,11 @@ def error_text(code):
 
 
 def as_json(message, me):
-    return {'id': message.id, 'mine': message.sender_id == me.id, 'text': message.text,
-            'time': message.created.isoformat(), 'read': message.read_at is not None}
+    value = {'id': message.id, 'mine': message.sender_id == me.id, 'text': message.text,
+             'time': message.created.isoformat(), 'read': message.read_at is not None}
+    if value['mine']:
+        value['status'] = logic.status(message)
+    return value
 
 
 def locked_page(request, contest):
@@ -108,7 +111,9 @@ def dialog_poll(request, username):
     rows = list(_dialog(profile, other).filter(id__gt=after).order_by('id')[:PAGE])
     if any(row.recipient_id == profile.id and row.read_at is None for row in rows):
         logic.mark_read(profile, other)
-    return JsonResponse({'locked': False, 'messages': [as_json(row, profile) for row in rows]})
+    delivered, read = logic.seen_upto(profile, other)
+    return JsonResponse({'locked': False, 'messages': [as_json(row, profile) for row in rows],
+                         'delivered': delivered, 'read': read})
 
 
 @login_required

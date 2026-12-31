@@ -12067,6 +12067,9 @@ msgstr "The reason is in your profile."
 msgid "Прочитано"
 msgstr "Read"
 
+msgid "Доставлено"
+msgstr "Delivered"
+
 msgid "Решение по заявке преподавателя"
 msgstr "Teacher request decision"
 

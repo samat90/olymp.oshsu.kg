@@ -140,6 +140,79 @@ class MessagesTest(TestCase):
         self.assertNotContains(self.client.get(reverse('user_page', args=('pm_ann',))),
                                reverse('message_dialog', args=('pm_ann',)))
 
+    def ann_sees(self):
+        self.client.force_login(self.ann)
+        data = self.client.get(reverse('message_poll', args=('pm_bob',)), {'after': 0}).json()
+        return data['delivered'], data['read'], [m['status'] for m in data['messages'] if m['mine']]
+
+    def test_ticks_sent_delivered_read(self):
+        first = self.send(text='раз').json()['message']
+        self.assertEqual(first['status'], 'sent')
+        self.assertEqual(self.ann_sees(), (0, 0, ['sent']))
+        # Any page of the recipient, or the poll of an open page, delivers.
+        self.client.force_login(self.bob)
+        self.poll_counts()
+        self.assertEqual(self.ann_sees(), (first['id'], 0, ['delivered']))
+        second = self.send(text='два').json()['message']
+        self.assertEqual(self.ann_sees(), (first['id'], 0, ['delivered', 'sent']))
+        # Opening the dialog reads everything, the undelivered one too.
+        self.client.force_login(self.bob)
+        self.client.get(reverse('message_dialog', args=('pm_ann',)))
+        self.assertEqual(self.ann_sees(), (second['id'], second['id'], ['read', 'read']))
+        message = PrivateMessage.objects.get(id=second['id'])
+        self.assertIsNotNone(message.delivered_at)
+        self.assertEqual(message.delivered_at, message.read_at)
+
+    def test_any_page_delivers(self):
+        self.send()
+        self.client.force_login(self.bob)
+        self.client.get(reverse('user_page', args=('pm_bob',)))
+        self.assertIsNotNone(PrivateMessage.objects.get().delivered_at)
+        self.assertIsNone(PrivateMessage.objects.get().read_at)
+
+    def test_reading_from_the_open_dialog_poll(self):
+        message = self.send().json()['message']
+        self.client.force_login(self.bob)
+        self.client.get(reverse('message_poll', args=('pm_ann',)), {'after': message['id'] - 1})
+        self.assertEqual(self.ann_sees()[1], message['id'])
+
+    def test_blocked_sender_stays_undelivered(self):
+        self.send()
+        UserBlock.objects.create(blocker=self.bob.profile, blocked=self.ann.profile)
+        self.client.force_login(self.bob)
+        self.client.get(reverse('message_inbox'))
+        self.assertIsNone(PrivateMessage.objects.get().delivered_at)
+        self.client.post(reverse('message_block', args=('pm_ann',)), {'undo': '1'})
+        self.poll_counts()
+        self.assertIsNotNone(PrivateMessage.objects.get().delivered_at)
+
+    def test_ticks_on_the_pages(self):
+        self.send(text='раз')
+        page = self.client.get(reverse('message_dialog', args=('pm_bob',)))
+        self.assertContains(page, 'class="pm-tick pm-sent"')
+        self.assertContains(page, 'aria-label="Sent"')
+        self.assertContains(self.client.get(reverse('message_inbox')), 'class="pm-tick pm-sent"')
+        self.client.force_login(self.bob)
+        self.client.get(reverse('message_dialog', args=('pm_ann',)))
+        page = self.client.get(reverse('message_dialog', args=('pm_ann',)))
+        self.assertNotContains(page, 'pm-tick')
+        self.client.force_login(self.ann)
+        self.assertContains(self.client.get(reverse('message_dialog', args=('pm_bob',))), 'class="pm-tick pm-read"')
+        self.assertContains(self.client.get(reverse('message_inbox')), 'class="pm-tick pm-read"')
+
+    def test_old_messages_become_delivered(self):
+        from importlib import import_module
+
+        from django.apps import apps
+        unread = PrivateMessage.objects.create(sender=self.bob.profile, recipient=self.ann.profile, text='старое')
+        read = PrivateMessage.objects.create(sender=self.ann.profile, recipient=self.bob.profile, text='ответ',
+                                             read_at=timezone.now())
+        import_module('judge.migrations.0282_privatemessage_delivered').old_messages_delivered(apps, None)
+        unread.refresh_from_db()
+        read.refresh_from_db()
+        self.assertEqual(unread.delivered_at, unread.created)
+        self.assertEqual(read.delivered_at, read.read_at)
+
     def test_header_has_the_envelope(self):
         self.assertContains(self.client.get(reverse('message_inbox')), 'data-badge="messages"')
 
@@ -171,6 +244,11 @@ class OlympiadLockTest(TestCase):
         self.client.force_login(self.friend)
         self.assertEqual(self.client.post(reverse('message_send', args=('lk_player',)), {'text': 'удачи'})
                          .status_code, 200)
+        # Not delivered while the round goes on: one grey tick for the friend.
+        self.client.force_login(self.player)
+        self.client.get(reverse('notification_poll'))
+        self.client.get(reverse('user_page', args=('lk_player',)))
+        self.assertIsNone(PrivateMessage.objects.get().delivered_at)
 
     def test_open_again_after_the_round(self):
         self.contest.end_time = timezone.now() - timezone.timedelta(minutes=1)

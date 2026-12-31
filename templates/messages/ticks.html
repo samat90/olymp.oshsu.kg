@@ -1,0 +1,5 @@
+{# Ticks of an own message, as on a phone; messages.js draws the same. #}
+{% macro ticks(m) -%}
+{%- set st = 'read' if m.read_at else ('delivered' if m.delivered_at else 'sent') -%}
+<svg class="pm-tick pm-{{ st }}" viewBox="0 0 18 11" role="img" aria-label="{{ {'read': _('Read'), 'delivered': _('Delivered'), 'sent': _('Sent')}[st] }}"><path d="M1.3 5.9 4.5 9.1 11.2 1.6"/><path class="pm-tick-2" d="M7.6 8.2 8.5 9.1 15.2 1.6"/></svg>
+{%- endmacro %}

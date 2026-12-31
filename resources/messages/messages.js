@@ -1,5 +1,5 @@
-/* One dialog of private messages: new messages appear while the page is open, sending without a reload.
- * Text is always put in with textContent, never as markup. */
+/* One dialog of private messages: new messages appear while the page is open, sending without a reload, the ticks
+ * of own messages turn delivered and read as the poll says. Text is always put in with textContent, never as markup. */
 (function (window, document) {
     'use strict';
 
@@ -18,6 +18,52 @@
     function stamp(iso) {
         var d = new Date(iso);
         return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    var SVG = 'http://www.w3.org/2000/svg';
+    var RANK = {sent: 0, delivered: 1, read: 2};
+    var LINES = ['M1.3 5.9 4.5 9.1 11.2 1.6', 'M7.6 8.2 8.5 9.1 15.2 1.6'];
+
+    function statusOf(tick) {
+        var m = /\bpm-(sent|delivered|read)\b/.exec(tick.getAttribute('class') || '');
+        return m ? m[1] : 'sent';
+    }
+
+    function setStatus(tick, status) {
+        if (!RANK.hasOwnProperty(status)) status = 'sent';
+        if (tick.getAttribute('class') === 'pm-tick pm-' + status) return false;
+        tick.setAttribute('class', 'pm-tick pm-' + status);
+        var label = cfg.t && cfg.t[status];
+        if (label) tick.setAttribute('aria-label', label);
+        return true;
+    }
+
+    function makeTicks(status) {
+        var tick = document.createElementNS(SVG, 'svg');
+        tick.setAttribute('viewBox', '0 0 18 11');
+        tick.setAttribute('role', 'img');
+        LINES.forEach(function (d, i) {
+            var line = document.createElementNS(SVG, 'path');
+            line.setAttribute('d', d);
+            if (i) line.setAttribute('class', 'pm-tick-2');
+            tick.appendChild(line);
+        });
+        setStatus(tick, status);
+        return tick;
+    }
+
+    /* Everything up to `read` is read, up to `delivered` delivered; ticks only go forward. */
+    function seen(delivered, read) {
+        var changed = false;
+        var boxes = chat.querySelectorAll('.pm-mine');
+        for (var i = 0; i < boxes.length; i++) {
+            var id = +boxes[i].getAttribute('data-id');
+            var tick = boxes[i].querySelector('.pm-tick');
+            if (!tick) continue;
+            var status = id <= read ? 'read' : (id <= delivered ? 'delivered' : 'sent');
+            if (RANK[status] > RANK[statusOf(tick)]) changed = setStatus(tick, status) || changed;
+        }
+        return changed;
     }
 
     function atBottom() { return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 60; }
@@ -39,6 +85,7 @@
         time.className = 'pm-time';
         time.textContent = stamp(m.time);
         foot.appendChild(time);
+        if (m.mine) foot.appendChild(makeTicks(m.status));
         box.appendChild(text);
         box.appendChild(foot);
         chat.appendChild(box);
@@ -62,7 +109,8 @@
                 if (data.locked) { window.location.reload(); return; }
                 var got = false;
                 (data.messages || []).forEach(function (m) { got = add(m) || got; });
-                idle = got ? 0 : idle + 1;
+                var moved = seen(+data.delivered || 0, +data.read || 0);
+                idle = got || moved ? 0 : idle + 1;
                 if (got && stick) toBottom();
                 if (got && window.OlympNotices) window.OlympNotices.poll();
             })
