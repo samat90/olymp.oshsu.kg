@@ -9649,3 +9649,6 @@ msgstr "изменение оценки"
 
 msgid "grade changes"
 msgstr "изменения оценок"
+
+msgid "creator"
+msgstr "автор"

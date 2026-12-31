@@ -599,6 +599,16 @@ footer #footer-content { gap: 0; }
     #problem-table .category { display: none; }
 }
 
+/* Icons on filled buttons of the side panels take the button's own text colour (the panel's icon colour is dark). */
+.info-float .button .fa, .info-float button .fa, .info-float input[type=submit] .fa { color: inherit; }
+/* The browser's own parts of fields (the date picker's calendar, scrollbars, lists) follow the site theme. */
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) { html[data-theme="auto"], html:not([data-theme]) { color-scheme: dark; } }
+/* Text editor tabs («Редактор», «Просмотр»): readable in the light theme too. */
+.main-martor .section-martor .tab-martor-menu a.item { color: var(--ui-muted) !important; }
+.main-martor .section-martor .tab-martor-menu a.item.active { color: var(--ui-text) !important; }
+
 /* Difficulty in the problem list, coloured by level. */
 .difficulty { display: inline-block; min-width: 3em; padding: 1px 6px; border-radius: 10px; font-weight: 600; }
 .difficulty-easy { color: #1a7f37; background: rgba(26, 127, 55, .12); }
@@ -910,7 +920,7 @@ html.ny footer .ny-toggle { margin: 0; }
    to the keyboard, and the announcement strip does not lie over the field. */
 @media (max-width: 799px) {
     body:has(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=file]):focus,
-        textarea:focus, [contenteditable=true]:focus) :is(.st-sticky, .qz-sticky-actions, .submit-bar-sticky) { bottom: 0 !important; }
+        textarea:focus, [contenteditable=true]:focus) :is(.st-sticky, .qz-sticky-actions, .submit-bar-sticky, .pf-save) { bottom: 0 !important; }
     body:has(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=file]):focus,
         textarea:focus, [contenteditable=true]:focus) #announcement { display: none; }
 }

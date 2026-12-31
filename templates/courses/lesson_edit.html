@@ -125,7 +125,7 @@
                         <div class="co-field"><label>{{ _('Критерии проверки: «название; баллы» на строке') }}</label><textarea class="co-area" name="a_criteria" rows="3">{{ sr.criteria }}</textarea></div>
                         {% for v in sr.variants %}{% set n = loop.index0 %}
                             <details class="co-part" {% if v.title or v.text %}open{% endif %}>
-                                <summary>{{ _('Вариант') }} {{ loop.index }}{% if v.title %}. {{ v.title }}{% endif %}</summary>
+                                <summary>{{ _('Вариант') }} {{ loop.index }}{% if v.title|variant_title %}. {{ v.title|variant_title }}{% endif %}</summary>
                                 <input class="co-input" name="sv{{ n }}_title" value="{{ v.title }}" maxlength="120" placeholder="{{ _('Название') }}">
                                 <textarea class="co-area" name="sv{{ n }}_text" rows="3" placeholder="{{ _('Условие варианта') }}">{{ v.text }}</textarea>
                             </details>
@@ -137,7 +137,7 @@
                         <div class="co-field"><label>{{ _('Попыток') }}</label><input class="co-input co-num" type="number" min="1" max="20" name="attempts" value="{{ code.attempts }}"></div>
                         {% for v in code.variants %}{% set n = loop.index0 %}
                             <details class="co-part" {% if v.tests %}open{% endif %}>
-                                <summary>{{ _('Вариант') }} {{ loop.index }}{% if v.title %}. {{ v.title }}{% endif %}</summary>
+                                <summary>{{ _('Вариант') }} {{ loop.index }}{% if v.title|variant_title %}. {{ v.title|variant_title }}{% endif %}</summary>
                                 <input class="co-input" name="v{{ n }}_title" value="{{ v.title }}" maxlength="120" placeholder="{{ _('Название') }}">
                                 <textarea class="co-area" name="v{{ n }}_text" rows="4" placeholder="{{ _('Условие варианта') }}">{{ v.text }}</textarea>
                                 <textarea class="co-area co-code" name="v{{ n }}_starter" rows="4" spellcheck="false" placeholder="{{ _('Заготовка кода') }}">{{ v.starter }}</textarea>

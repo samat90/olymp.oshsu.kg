@@ -185,3 +185,41 @@ class ProblemListLayoutTest(SimpleTestCase):
         wide = profile[profile.index('@media (min-width: 800px) {\n    .tabs > ul {'):]
         self.assertIn('flex-wrap: wrap', wide[:wide.index('}\n}')])
         self.assertNotIn('\n.tabs > ul {', profile)
+
+
+class SmallFixesTest(SimpleTestCase):
+    """Save bar of the profile, colours of both themes, variant titles and admin filter names."""
+
+    def test_profile_save_button_stays_inside_its_sticky_bar(self):
+        css = (RESOURCES / 'profile' / 'profile.css').read_text(encoding='utf-8')
+        self.assertIn('.pf-save .submit-bar { float: none; display: block;', css)
+        self.assertIn('html.bars-off .pf-save { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }', css)
+        modern = (RESOURCES / 'modern.css').read_text(encoding='utf-8')
+        self.assertIn(':is(.st-sticky, .qz-sticky-actions, .submit-bar-sticky, .pf-save) { bottom: 0 !important; }',
+                      modern)
+
+    def test_theme_colours(self):
+        modern = (RESOURCES / 'modern.css').read_text(encoding='utf-8')
+        self.assertIn('.info-float .button .fa, .info-float button .fa', modern)
+        self.assertIn('html[data-theme="dark"] { color-scheme: dark; }', modern)
+        self.assertIn('.tab-martor-menu a.item.active { color: var(--ui-text) !important; }', modern)
+        pygments = (RESOURCES / 'pygment-github.scss').read_text(encoding='utf-8')
+        light = pygments[:pygments.index('@else')]
+        self.assertNotIn('#999988', light)
+
+    def test_variant_title_drops_its_own_number(self):
+        from judge.jinja2 import variant_title
+        self.assertEqual(variant_title('Вариант 1. Точка и прямоугольник'), 'Точка и прямоугольник')
+        self.assertEqual(variant_title('Вариант 1.'), '')
+        self.assertEqual(variant_title('Банковский счёт'), 'Банковский счёт')
+        self.assertEqual(variant_title(None), '')
+
+    def test_admin_filters_have_translated_names(self):
+        from django.utils import translation
+
+        from judge.admin.problem import ProblemCreatorListFilter
+        from judge.admin.submission import SubmissionResultFilter, SubmissionStatusFilter
+        with translation.override('ru'):
+            self.assertEqual(str(ProblemCreatorListFilter.title), 'автор')
+            self.assertEqual(str(SubmissionStatusFilter.title), 'статус')
+            self.assertEqual(str(SubmissionResultFilter.title), 'результат')

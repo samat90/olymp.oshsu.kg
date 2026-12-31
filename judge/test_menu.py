@@ -168,5 +168,5 @@ class MenuStyleTest(SimpleTestCase):
 
     def test_typing_on_phones_keeps_bars_at_the_keyboard(self):
         tail = self.css[self.css.index('Phones, while a field is being typed in'):]
-        self.assertIn('.submit-bar-sticky) { bottom: 0 !important; }', tail)
+        self.assertIn('.submit-bar-sticky, .pf-save) { bottom: 0 !important; }', tail)
         self.assertIn('#announcement { display: none; }', tail)

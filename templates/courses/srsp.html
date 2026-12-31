@@ -23,7 +23,7 @@
                 {% elif enrollment %}<span class="co-tag">{{ _('Не сдано') }}</span>{% endif %}
             </div>
             <p class="co-small co-muted" style="margin:4px 0">{{ card.lesson.title }}{% if card.lesson.deadline %} · {{ _('до') }} {{ card.lesson.deadline|date('d.m.Y H:i') }}{% endif %}</p>
-            {% if card.variant %}<p style="margin:4px 0"><b>{{ _('Вариант') }} {{ card.number }}</b>{% if card.variant.title %}. {{ card.variant.title }}{% endif %}</p>{% endif %}
+            {% if card.variant %}<p style="margin:4px 0"><b>{{ _('Вариант') }} {{ card.number }}</b>{% if card.variant.title|variant_title %}. {{ card.variant.title|variant_title }}{% endif %}</p>{% endif %}
             {% if card.criteria %}<ul class="co-small co-muted">{% for c in card.criteria %}<li>{{ c.name }} — {{ c.points|round(1) }}</li>{% endfor %}</ul>{% endif %}
             {% if card.open %}<a class="co-btn co-btn-sm" href="{{ url('course_lesson', course.key, card.lesson.id) }}#block-{{ card.block.id }}">{% if work %}{{ _('Открыть') }}{% elif card.closed %}{{ _('Открыть') }}{% else %}{{ _('Сдать') }}{% endif %}</a>
             {% else %}<span class="co-small co-muted">{{ _('Откроется позже') }}</span>{% endif %}

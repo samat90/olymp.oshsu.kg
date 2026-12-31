@@ -1,5 +1,6 @@
 import itertools
 import json
+import re
 from urllib.parse import quote
 
 from jinja2 import pass_context
@@ -64,7 +65,16 @@ def profile_name_visible(context, profile):
         profile_card.can_see_private(getattr(request, 'user', None), profile)
 
 
+VARIANT_PREFIX = re.compile(r'^\s*(?:Вариант|Variant)\s*\d+\s*[.:)\u2014-]?\s*', re.IGNORECASE)
+
+
+def variant_title(title):
+    """A variant's title without its own «Вариант 1.» in front: the page prints the number already."""
+    return VARIANT_PREFIX.sub('', title or '', count=1)
+
+
 registry.filter('str', str)
+registry.filter('variant_title', variant_title)
 registry.filter('event_detail', event_detail)
 registry.filter('json', json.dumps)
 registry.filter('highlight', highlight_code)

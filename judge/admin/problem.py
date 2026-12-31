@@ -47,7 +47,8 @@ class ProblemForm(ModelForm):
 
 
 class ProblemCreatorListFilter(admin.SimpleListFilter):
-    title = parameter_name = 'creator'
+    parameter_name = 'creator'
+    title = _('creator')
 
     def lookups(self, request, model_admin):
         queryset = Profile.objects.exclude(authored_problems=None).values_list('user__username', flat=True)

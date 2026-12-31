@@ -237,7 +237,10 @@
 .pf-more .pf-title { margin-bottom: 4px; }
 .pf-more textarea { box-sizing: border-box; width: 100%; min-height: 120px; border-radius: var(--field-r, 10px); }
 .pf-save { position: sticky; bottom: var(--bottom-nav, 0px); padding: 10px 0; z-index: 3; background: linear-gradient(to bottom, transparent, var(--ui-bg, #f5f7fa) 40%); }
-.pf-save .submit-bar { width: 100%; min-height: 46px; border-radius: 10px; font-weight: 700; }
+/* With the bottom menu away the bar sits on the window's edge: above the iPhone home bar. */
+html.bars-off .pf-save { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+/* Not floated (the old .centered-form rule): a floated button hung below the sticky bar, under the bottom menu. */
+.pf-save .submit-bar { float: none; display: block; width: 100%; min-height: 46px; border-radius: 10px; font-weight: 700; }
 @media (max-width: 520px) { .pf-section { padding: 14px 12px 4px; } .pf-btn { flex: 1 1 auto; } }
 .pf-warn { color: var(--ui-text, #1b2430); font-weight: 600; }
 

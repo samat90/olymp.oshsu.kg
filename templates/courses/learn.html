@@ -148,7 +148,7 @@
                         <h2 class="co-block-title"><i class="fa fa-code"></i> {{ block.title or _('Задание') }}
                             <span class="co-small co-muted">· {{ _('до') }} {{ block.points }} {{ _('баллов') }}</span></h2>
                         {% if block.text %}<div class="co-description">{{ block.text|markdown('comment', MATH_ENGINE) }}</div>{% endif %}
-                        {% if c.variant %}<h3 class="co-h3">{{ _('Вариант') }} {{ c.variant }}{% if c.title %}. {{ c.title }}{% endif %}</h3>
+                        {% if c.variant %}<h3 class="co-h3">{{ _('Вариант') }} {{ c.variant }}{% if c.title|variant_title %}. {{ c.title|variant_title }}{% endif %}</h3>
                             {% if c.text %}<div class="co-description">{{ c.text|markdown('comment', MATH_ENGINE) }}</div>{% endif %}{% endif %}
                         {% if work %}
                             <div class="co-row" style="margin-top:12px">
@@ -263,7 +263,7 @@
                         <h2 class="co-block-title"><i class="fa fa-pencil-square-o"></i> {{ block.title or _('Задание') }}
                             <span class="co-small co-muted">· {{ _('до') }} {{ block.points }} {{ _('баллов') }}</span></h2>
                         {% if block.text %}<div class="co-description">{{ block.text|markdown('comment', MATH_ENGINE) }}</div>{% endif %}
-                        {% if item.variant %}<h3 class="co-h3">{{ _('Вариант') }} {{ item.variant_number }}{% if item.variant.title %}. {{ item.variant.title }}{% endif %}</h3>
+                        {% if item.variant %}<h3 class="co-h3">{{ _('Вариант') }} {{ item.variant_number }}{% if item.variant.title|variant_title %}. {{ item.variant.title|variant_title }}{% endif %}</h3>
                             {% if item.variant.text %}<div class="co-description">{{ item.variant.text|markdown('comment', MATH_ENGINE) }}</div>{% endif %}{% endif %}
                         {% if item.criteria %}<ul class="co-small co-muted">{% for c in item.criteria %}<li>{{ c.name }} — {{ c.points|round(1) }}</li>{% endfor %}</ul>{% endif %}
                         {% if work %}
