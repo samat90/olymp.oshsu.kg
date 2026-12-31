@@ -31,8 +31,13 @@
             return cookieValue;
         };
 
+        // The site's own theme switch (data-theme on <html>) comes first; the device setting counts only for "auto".
+        var siteTheme = function () {
+            return document.documentElement.getAttribute('data-theme') || $('body').data('theme') || 'auto';
+        };
+
         var isDarkMode = function () {
-            var theme = $('body').data('theme');
+            var theme = siteTheme();
             if (theme === 'auto') {
                 return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
             } else if (theme === 'dark') {
@@ -63,10 +68,14 @@
             }
 
             setupTheme();
-            if ($('body').data('theme') === 'auto' && window.matchMedia) {
+            if (window.matchMedia) {
                 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
-                    setupTheme();
+                    if (siteTheme() === 'auto') setupTheme();
                 });
+            }
+            // Switching the site theme on the page restyles the editor at once.
+            if (window.MutationObserver) {
+                new MutationObserver(setupTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
             }
 
             editor.getSession().setMode('ace/mode/markdown');

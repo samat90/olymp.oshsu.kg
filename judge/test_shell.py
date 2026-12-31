@@ -206,6 +206,12 @@ class SmallFixesTest(SimpleTestCase):
         pygments = (RESOURCES / 'pygment-github.scss').read_text(encoding='utf-8')
         light = pygments[:pygments.index('@else')]
         self.assertNotIn('#999988', light)
+        self.assertNotIn('.bp { color: #999999 }', light)
+
+    def test_text_editor_follows_the_site_theme_not_the_device(self):
+        js = (RESOURCES.parent / 'martor' / 'static' / 'martor' / 'js' / 'martor.js').read_text(encoding='utf-8')
+        self.assertIn("document.documentElement.getAttribute('data-theme')", js)
+        self.assertIn("attributeFilter: ['data-theme']", js)
 
     def test_variant_title_drops_its_own_number(self):
         from judge.jinja2 import variant_title
