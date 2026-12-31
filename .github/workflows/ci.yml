@@ -113,6 +113,8 @@ jobs:
         run: node scripts/dev/test_date_locale.js
       - name: New Year snow
         run: node scripts/dev/test_new_year.js
+      - name: New Year fireworks
+        run: node scripts/dev/test_fireworks.js
       - name: «Мои компьютеры» page and one computer's screen
         run: node scripts/dev/test_computers.js
       - name: Fingers on a computer's screen (touchpad and touch)

@@ -189,8 +189,9 @@ def anticheat(request):
 
 
 def new_year(request):
+    from judge.utils.fireworks import context as fireworks
     from judge.utils.new_year import context
-    return context(request)
+    return {**context(request), **fireworks(request)}
 
 
 def page_description(request):

@@ -712,6 +712,7 @@
     <script src="{{ static('compose.js') }}"></script>
     <script src="{{ static('deploy-banner.js') }}" defer></script>
     {% if NEW_YEAR_SNOW %}<script src="{{ static('newyear/newyear.js') }}" defer></script>{% endif %}
+    {% if FIREWORKS %}<script src="{{ static('fireworks/fireworks.js') }}" data-at="{{ FIREWORKS.at }}" data-now="{{ FIREWORKS.now }}" data-length="{{ FIREWORKS.length }}" defer></script>{% endif %}
 
     {% block footer %}
     {# On phones only the home page shows it: elsewhere it got in the way. #}
