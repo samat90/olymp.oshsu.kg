@@ -3,8 +3,8 @@
 {% block title_ruler %}{% endblock %}
 {% block body_class %}pl-page{% endblock %}
 {% block media %}
-    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
-    <link rel="stylesheet" href="{{ static('games/hanoi/hanoi.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}">
+    <link rel="stylesheet" href="{{ static('games/hanoi/hanoi.css') }}">
 {% endblock %}
 {% block body %}
 <div class="pl hn hn-hand" id="hn-app" style="--tone: {{ color }}">
@@ -64,9 +64,9 @@
     window.HANOI_PAGE.strings = {{ strings|tojson }};
 </script>
 {% for name in ('interp', 'blocks', 'palette', 'editor') %}
-    <script src="{{ static('games/pyland/' ~ name ~ '.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('games/pyland/' ~ name ~ '.js') }}"></script>
 {% endfor %}
 {% for name in ('core', 'app') %}
-    <script src="{{ static('games/hanoi/' ~ name ~ '.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('games/hanoi/' ~ name ~ '.js') }}"></script>
 {% endfor %}
 {% endblock %}

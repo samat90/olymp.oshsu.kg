@@ -4,7 +4,7 @@
 {% block bottom_nav %}{% endblock %}
 {% block media %}
     {{ super() }}
-    <link rel="stylesheet" href="{{ static('computers/computers.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('computers/computers.css') }}">
 {% endblock %}
 {% block js_media %}
     {{ super() }}
@@ -18,8 +18,8 @@
             'touchpad': _('Тачпад'), 'touch': _('Касание'), 'watching': _('Смотреть'), 'controlling': _('Управлять')
         }|tojson }};
     </script>
-    <script src="{{ static('computers/touch.js') }}?v={{ STATIC_VERSION }}" defer></script>
-    <script src="{{ static('computers/view.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    <script src="{{ static('computers/touch.js') }}" defer></script>
+    <script src="{{ static('computers/view.js') }}" defer></script>
 {% endblock %}
 {% block body %}
 <div class="pc-view">

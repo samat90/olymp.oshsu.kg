@@ -11,8 +11,8 @@ PIN = '4321'
 
 
 def page_text(response):
-    # the ?v= number of styles and scripts is a file time and may hold the same four digits as the PIN
-    return re.sub(r'\?v=\d+', '', response.content.decode())
+    # the ?v= hash of styles and scripts may hold the same four digits as the PIN
+    return re.sub(r'\?v=[0-9a-f]+', '', response.content.decode())
 
 
 class EnrollPinTests(SchoolBase):

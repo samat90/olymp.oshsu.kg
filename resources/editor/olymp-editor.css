@@ -11,6 +11,7 @@
     --oe-accent: #4c8dff;
     --oe-ok: #2f8a57;
     --oe-ok-bg: #e7f5ec;
+    --oe-run: #2f8a57;
     --oe-bad: #b33a3a;
     --oe-bad-bg: #fbeaea;
     --oe-ce: #8a6416;
@@ -81,7 +82,7 @@ button.oe-btn, .oe-btn {
 .oe-btn:disabled { opacity: .55; cursor: default; }
 .oe-btn.oe-primary { background: var(--oe-primary); border-color: var(--oe-primary); color: #fff !important; }
 .oe-btn.oe-primary:hover { background: var(--oe-primary-hover); }
-.oe-btn.oe-run { background: var(--oe-ok); border-color: var(--oe-ok); color: #fff !important; }
+.oe-btn.oe-run { background: var(--oe-run); border-color: var(--oe-run); color: #fff !important; }
 .oe-btn.oe-run:hover { filter: brightness(1.08); }
 .oe-btn.oe-icon { width: 34px; padding: 0; justify-content: center; }
 .oe-btn kbd { font-size: 11px; opacity: .75; font-family: inherit; }
@@ -250,7 +251,7 @@ button.oe-tab.oe-active { color: var(--oe-text) !important; border-bottom-color:
     background: var(--oe-bg-hover);
     color: var(--oe-text);
 }
-.oe-badge.oe-ok { background: var(--oe-ok); color: #fff; }
+.oe-badge.oe-ok { background: var(--oe-run); color: #fff; }
 .oe-badge.oe-bad { background: var(--oe-bad); color: #fff; }
 
 .oe-alert {

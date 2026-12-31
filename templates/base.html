@@ -82,8 +82,8 @@
         } catch (e) {}
       })();
     </script>
-    <link rel="stylesheet" href="{{ static(LIGHT_STYLE_CSS) }}?v={{ STATIC_VERSION }}">
-    <link id="theme-dark-css" rel="stylesheet" href="{{ static(DARK_STYLE_CSS) }}?v={{ STATIC_VERSION }}" media="(prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="{{ static(LIGHT_STYLE_CSS) }}">
+    <link id="theme-dark-css" rel="stylesheet" href="{{ static(DARK_STYLE_CSS) }}" media="(prefers-color-scheme: dark)">
     <script>
       (function() {
         var link = document.getElementById('theme-dark-css');
@@ -93,18 +93,18 @@
         // 'auto' keeps default (prefers-color-scheme: dark)
       })();
     </script>
-    <link rel="stylesheet" href="{{ static('modern.css') }}?v={{ STATIC_VERSION }}">
-    <link rel="stylesheet" href="{{ static('ui.css') }}?v={{ STATIC_VERSION }}">
-    <link rel="stylesheet" href="{{ static('shell.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('modern.css') }}">
+    <link rel="stylesheet" href="{{ static('ui.css') }}">
+    <link rel="stylesheet" href="{{ static('shell.css') }}">
     {% if NEW_YEAR %}
-        <link rel="stylesheet" href="{{ static('newyear/newyear.css') }}?v={{ STATIC_VERSION }}">
+        <link rel="stylesheet" href="{{ static('newyear/newyear.css') }}">
         {% if NEW_YEAR_SNOW %}<script>try { if (localStorage.getItem('oshsu-ny') === 'off') document.documentElement.classList.add('ny-off'); } catch (e) {}</script>{% endif %}
     {% endif %}
     {% if SITE_LOOK_CSS %}<style id="site-look">{{ SITE_LOOK_CSS|safe }}</style>{% endif %}
     {% if INLINE_FONTAWESOME %}<link rel="stylesheet" href="{{ static('libs/fontawesome/font-awesome.css') }}">{% endif %}
     <link rel="stylesheet" type="text/css" href="{{ static('libs/clipboard/tooltip.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ static('libs/select2/select2.css') }}">
-    <link rel="stylesheet" href="{{ static('fields.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('fields.css') }}">
     <link rel="canonical" href="{{ canonical_url }}">
     {% if request.user.is_impersonate %}
         <style>
@@ -129,7 +129,7 @@
         <script src="{{ static('libs/moment.js') }}"></script>
         <script src="{{ static('libs/select2/select2.js') }}"></script>
         {% include "extra_js.html" %}
-        <script src="{{ static('common.js') }}?v={{ STATIC_VERSION }}"></script>
+        <script src="{{ static('common.js') }}"></script>
         <script>
             moment.locale('{{ LANGUAGE_CODE }}');
             set_date_locale('{{ LANGUAGE_CODE }}');
@@ -146,10 +146,10 @@
             messages: [{% for message in messages %}[{{ message|string|htmltojs }}, {{ ('error' if message.level >= 40 else 'info' if message.level == 30 or message.level < 25 else 'success')|htmltojs }}]{% if not loop.last %}, {% endif %}{% endfor %}]
         };
     </script>
-    <script src="{{ static('ui.js') }}?v={{ STATIC_VERSION }}"></script>
-    <script src="{{ static('name-case.js') }}?v={{ STATIC_VERSION }}" defer></script>
-    <script src="{{ static('infinite-scroll.js') }}?v={{ STATIC_VERSION }}" defer></script>
-    <script src="{{ static('live-search.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    <script src="{{ static('ui.js') }}"></script>
+    <script src="{{ static('name-case.js') }}" defer></script>
+    <script src="{{ static('infinite-scroll.js') }}" defer></script>
+    <script src="{{ static('live-search.js') }}" defer></script>
     {% if not request.user.is_authenticated %}
         <script>
             /* A guest counts as a visitor once the page has run: the cookie, and the first page reported once. */
@@ -180,7 +180,7 @@
     {% endif %}
     {% set notices = notification_badge() if request.user.is_authenticated and not tfa_in_progress else None %}
     {% if notices %}
-        <link rel="stylesheet" href="{{ static('notifications/notifications.css') }}?v={{ STATIC_VERSION }}">
+        <link rel="stylesheet" href="{{ static('notifications/notifications.css') }}">
         <script>
             window.OLYMP_NOTICES = {
                 url: '{{ url('notification_poll') }}',
@@ -193,11 +193,11 @@
                 t: {{ {'close': _('Close'), 'newMessage': _('New message')}|tojson }}
             };
         </script>
-        <script src="{{ static('notifications/notifications.js') }}?v={{ STATIC_VERSION }}" defer></script>
+        <script src="{{ static('notifications/notifications.js') }}" defer></script>
     {% endif %}
     {% set anticheat = anticheat_config() if request.user.is_authenticated else None %}
     {% if anticheat %}
-        <link rel="stylesheet" href="{{ static('editor/anticheat.css') }}?v={{ STATIC_VERSION }}">
+        <link rel="stylesheet" href="{{ static('editor/anticheat.css') }}">
         <script>
             window.OLYMP_ANTICHEAT = {
                 contest: {{ anticheat.contest|tojson }},
@@ -227,7 +227,7 @@
                 }|tojson }}
             };
         </script>
-        <script src="{{ static('editor/anticheat.js') }}?v={{ STATIC_VERSION }}"></script>
+        <script src="{{ static('editor/anticheat.js') }}"></script>
     {% endif %}
     {% block js_media %}{% endblock %}
     {% if request.in_contest %}
@@ -482,9 +482,9 @@
     {% if NEW_YEAR_GARLAND %}<div class="ny-garland" aria-hidden="true"><span class="ny-g1"></span><span class="ny-g2"></span><span class="ny-g3"></span></div>{% endif %}
 </nav>
 <div id="nav-progress" aria-hidden="true"></div>
-<script src="{{ static('nav-motion.js') }}?v={{ STATIC_VERSION }}"></script>
-<script src="{{ static('shell.js') }}?v={{ STATIC_VERSION }}" defer></script>
-{% if bars_auto %}<script src="{{ static('bars.js') }}?v={{ STATIC_VERSION }}" defer></script>{% endif %}
+<script src="{{ static('nav-motion.js') }}"></script>
+<script src="{{ static('shell.js') }}" defer></script>
+{% if bars_auto %}<script src="{{ static('bars.js') }}" defer></script>{% endif %}
 <script>
 // Theme: the sun button of guests (light ↔ dark) and the «Light / Dark / Auto» buttons of the «Вы» sheet and the avatar menu.
 (function () {
@@ -709,9 +709,9 @@
     {% block bodyend %}{% endblock %}
     {% block popups %}{% include "study/popup.html" %}{% endblock %}
     <script>window.OLYMP_COMPOSE = {send: {{ _('Отправить')|htmltojs }}, placeholder: {{ _('Написать комментарий')|htmltojs }}};</script>
-    <script src="{{ static('compose.js') }}?v={{ STATIC_VERSION }}"></script>
-    <script src="{{ static('deploy-banner.js') }}?v={{ STATIC_VERSION }}" defer></script>
-    {% if NEW_YEAR_SNOW %}<script src="{{ static('newyear/newyear.js') }}?v={{ STATIC_VERSION }}" defer></script>{% endif %}
+    <script src="{{ static('compose.js') }}"></script>
+    <script src="{{ static('deploy-banner.js') }}" defer></script>
+    {% if NEW_YEAR_SNOW %}<script src="{{ static('newyear/newyear.js') }}" defer></script>{% endif %}
 
     {% block footer %}
     {# On phones only the home page shows it: elsewhere it got in the way. #}
@@ -793,9 +793,9 @@
 {# The tour of the menu, once for everybody after an update (judge/utils/tour.py). #}
 {% set tour = site_tour(request) %}
 {% if tour %}
-    <link rel="stylesheet" href="{{ static('tour.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('tour.css') }}">
     <script>window.OLYMP_TOUR = {{ tour|json|replace('<', '\\u003c')|safe }};</script>
-    <script src="{{ static('tour.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    <script src="{{ static('tour.js') }}" defer></script>
 {% endif %}
 </body>
 </html>

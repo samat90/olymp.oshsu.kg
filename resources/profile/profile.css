@@ -254,3 +254,11 @@ html.bars-off .pf-save { padding-bottom: calc(10px + env(safe-area-inset-bottom,
 .pf-school-new .pf-note { margin: 0 0 10px; }
 .pf-input-wide { grid-column: 1 / -1; }
 .pf-school-more { margin-top: 4px; }
+
+/* The same in the «as the system» theme when the system is dark. */
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .pf-error, :root:not([data-theme]) .pf-error { color: #f0788c; }
+    :root[data-theme="auto"] .pf-row dd a, :root:not([data-theme]) .pf-row dd a { color: var(--ui-accent, #4c8dff); }
+    :root[data-theme="auto"] .sa-tip, :root:not([data-theme]) .sa-tip { background: #e3e6ea; color: #16181c; }
+    :root[data-theme="auto"] .up-score.up-full, :root:not([data-theme]) .up-score.up-full { background: rgba(127, 220, 174, .14); color: #7fdcae !important; }
+}

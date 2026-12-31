@@ -93,3 +93,12 @@ html[data-theme="dark"] .ui-toast {
 html[data-theme="dark"] .ui-btn.ui-no, html[data-theme="dark"] .ui-btn.ui-no:hover {
     background: var(--ui-surface-2, #262a30) !important; color: var(--ui-text, #e3e6ea) !important; border-color: var(--ui-border, #33383f) !important;
 }
+
+/* The same in the «as the system» theme when the system is dark. */
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] .ui-field, html:not([data-theme]) .ui-field { background: var(--ui-surface-2, #2a2e34); color: var(--ui-text, #e3e6ea); border-color: var(--ui-border, #33383f); }
+    html[data-theme="auto"] .ui-modal, html:not([data-theme]) .ui-modal { background: var(--ui-surface, #1f2227); color: var(--ui-text, #e3e6ea); border-color: var(--ui-border, #33383f); }
+    html[data-theme="auto"] .ui-toast, html:not([data-theme]) .ui-toast { background: var(--ui-surface, #1f2227); color: var(--ui-text, #e3e6ea); border-top-color: var(--ui-border, #33383f); border-right-color: var(--ui-border, #33383f); border-bottom-color: var(--ui-border, #33383f); }
+    html[data-theme="auto"] .ui-btn.ui-no, html:not([data-theme]) .ui-btn.ui-no,
+    html[data-theme="auto"] .ui-btn.ui-no:hover, html:not([data-theme]) .ui-btn.ui-no:hover { background: var(--ui-surface-2, #262a30) !important; color: var(--ui-text, #e3e6ea) !important; border-color: var(--ui-border, #33383f) !important; }
+}

@@ -2,7 +2,7 @@
 {% block title_row %}{% endblock %}
 {% block title_ruler %}{% endblock %}
 {% block media %}
-    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}">
 {% endblock %}
 {% block body %}
 <div class="pg">
@@ -11,7 +11,7 @@
         {% for game in games %}
             <li class="pg-game" data-game="{{ game.key }}" data-total="{{ game.total }}"{% if game.local %} data-local="{{ game.local }}"{% endif %}>
                 <a class="pg-game-art" href="{{ game.home }}" tabindex="-1" aria-hidden="true">
-                    <img src="{{ static(game.preview) }}?v={{ STATIC_VERSION }}" width="320" height="200" alt=""
+                    <img src="{{ static(game.preview) }}" width="320" height="200" alt=""
                          decoding="async"{% if not loop.first %} loading="lazy"{% endif %}>
                 </a>
                 <div class="pg-game-body">
@@ -36,5 +36,5 @@
         {% endfor %}
     </ul>
 </div>
-<script src="{{ static('games/hub.js') }}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ static('games/hub.js') }}"></script>
 {% endblock %}

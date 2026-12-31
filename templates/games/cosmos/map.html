@@ -2,7 +2,7 @@
 {% block title_row %}{% endblock %}
 {% block title_ruler %}{% endblock %}
 {% block media %}
-    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}">
 {% endblock %}
 {% block body %}
 <div class="pg" id="cs-map"{% if local_stars %} data-local-stars="{{ local_stars }}"{% endif %}{% if busy %} data-busy="1"{% endif %}>

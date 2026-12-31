@@ -47,16 +47,24 @@
         scratchBad: 'Это не проект Scratch 3 (.sb3).', scratchTooBig: 'Проект больше 190 КБ.'
     }, window.OLYMP_STRINGS || {});
 
+    // Settings saved before version 2 kept every value, defaults included: the console's old default
+    // «white» (until 1 November 2026) stayed in browsers as if chosen and showed a white console in the dark theme.
+    var SETTINGS_VERSION = 2;
+
     function loadSettings() {
         var s = {};
         try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (e) { s = {}; }
+        if (s.v !== SETTINGS_VERSION && s.terminal === 'light') delete s.terminal;
         var out = {};
         for (var k in DEFAULTS) out[k] = (k in s) ? s[k] : DEFAULTS[k];
         return out;
     }
 
+    /* Only what differs from the defaults is kept, so a later change of a default reaches everybody. */
     function saveSettings(s) {
-        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (e) { /* private mode */ }
+        var keep = {v: SETTINGS_VERSION};
+        for (var k in DEFAULTS) if (k in s && s[k] !== DEFAULTS[k]) keep[k] = s[k];
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(keep)); } catch (e) { /* private mode */ }
     }
 
     function siteIsDark() {

@@ -1,5 +1,5 @@
 /* «Руководство пользователя». Цвета берутся из переменных сайта, тема следует за сайтом. */
-.gd { --gd-line: var(--ui-border, #e1e6ed); --gd-soft: var(--ui-surface-2, #f0f3f7); --gd-muted: var(--ui-muted, #667085); --gd-accent: #f97316;
+.gd { --gd-line: var(--ui-border, #e1e6ed); --gd-soft: var(--ui-surface-2, #f0f3f7); --gd-muted: var(--ui-muted, #667085); --gd-accent: #ea580c;
     max-width: 880px; margin: 0 auto; padding: 0 0 3em; color: var(--ui-text, #1b2430); line-height: 1.65; font-size: 1.02em; }
 .gd h1 { font-size: 1.9em; line-height: 1.25; margin: .3em 0 .3em; }
 .gd-toc { display: flex; flex-wrap: wrap; gap: .4em; margin: 0 0 1.6em; }

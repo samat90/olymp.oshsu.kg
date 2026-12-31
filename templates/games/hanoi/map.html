@@ -2,8 +2,8 @@
 {% block title_row %}{% endblock %}
 {% block title_ruler %}{% endblock %}
 {% block media %}
-    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
-    <link rel="stylesheet" href="{{ static('games/hanoi/hanoi.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}">
+    <link rel="stylesheet" href="{{ static('games/hanoi/hanoi.css') }}">
 {% endblock %}
 {% block body %}
 <div class="pg" id="hn-map"{% if local_stars %} data-local-stars="{{ local_stars }}"{% endif %}>

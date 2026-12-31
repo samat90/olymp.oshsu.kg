@@ -3,7 +3,7 @@
 
 {% block extrastyle %}
     {{ block.super }}
-    <link rel="stylesheet" href="{% static 'admin/user-files.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'admin/user-files.css' %}">
 {% endblock %}
 
 {% block breadcrumbs %}
@@ -79,5 +79,5 @@
     <dialog class="ufx-dialog" id="ufx-ask"></dialog>
 </div>
 {{ config|json_script:"ufx-config" }}
-<script src="{% static 'admin/user-files.js' %}?v=1"></script>
+<script src="{% static 'admin/user-files.js' %}"></script>
 {% endblock %}

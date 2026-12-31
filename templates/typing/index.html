@@ -4,7 +4,7 @@
 {% block title_ruler %}{% endblock %}
 
 {% block media %}
-    <link rel="stylesheet" href="{{ static('typing/typing.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('typing/typing.css') }}">
 {% endblock %}
 
 {% block js_media %}
@@ -39,9 +39,9 @@
             personal: {{ personal|tojson }}
         };
     </script>
-    <script src="{{ static('typing/words.js') }}?v={{ STATIC_VERSION }}"></script>
-    <script src="{{ static('typing/code.js') }}?v={{ STATIC_VERSION }}"></script>
-    <script src="{{ static('typing/typing.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('typing/words.js') }}"></script>
+    <script src="{{ static('typing/code.js') }}"></script>
+    <script src="{{ static('typing/typing.js') }}"></script>
 {% endblock %}
 
 {% block body %}

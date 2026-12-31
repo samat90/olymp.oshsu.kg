@@ -3,7 +3,7 @@
 {% block media %}
     {% include "timezone/media-css.html" %}
     {{ form.media.css }}
-    <link rel="stylesheet" href="{{ static('captcha.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('captcha.css') }}">
     <style>
         .sortedm2m-container, .sortedm2m-container p.selector-filter {
             width: 300px;
@@ -42,7 +42,7 @@
         }
 
         .block-header {
-            color: #555;
+            color: var(--ui-muted, #555);
             font-size: 1.1em;
             font-weight: 600;
             padding-bottom: 0.2em;
@@ -158,7 +158,7 @@
             } catch (e) {}
         });
     </script>
-    <script src="{{ static('captcha.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('captcha.js') }}"></script>
 {% endblock %}
 
 {% block body %}

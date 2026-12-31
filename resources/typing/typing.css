@@ -57,9 +57,10 @@
 .ty-lesson .ty-num { color: var(--ty-muted); font-weight: 600; }
 .ty-lesson .ty-keys { font-family: 'JetBrains Mono', Consolas, monospace; font-weight: 700; }
 .ty-lesson.ty-passed { border-color: var(--ty-ok); }
-.ty-lesson .ty-stars { color: var(--ty-border); letter-spacing: 1px; font-size: 12px; line-height: 1; }
-.ty-lesson .ty-stars b { color: #e0a800; font-weight: 400; }
-.ty-lesson.ty-active .ty-stars { color: rgba(255, 255, 255, .35); }
+/* Stars not earned yet: faint, still visible on both themes. */
+.ty-lesson .ty-stars { color: color-mix(in srgb, var(--ui-muted, #667085) 80%, transparent); letter-spacing: 1px; font-size: 12px; line-height: 1; }
+.ty-lesson .ty-stars b { color: color-mix(in srgb, #e0a800 70%, var(--ui-text, #1b2430)); font-weight: 400; }
+.ty-lesson.ty-active .ty-stars { color: rgba(255, 255, 255, .6); }
 .ty-lesson.ty-active .ty-stars b { color: #ffd54a; }
 .ty-lesson.ty-passed { background: linear-gradient(var(--ty-bg), var(--ty-bg)); }
 .ty-lesson.ty-lesson-wide .ty-keys { font-family: inherit; font-weight: 600; }

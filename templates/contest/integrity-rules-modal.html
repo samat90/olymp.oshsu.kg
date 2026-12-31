@@ -1,6 +1,6 @@
 {# The window shown before joining a watched contest; resources/contest-rules.js opens it for every
    join form that has data-integrity-rules. Without scripts the server shows contest/rules.html instead. #}
-<link rel="stylesheet" href="{{ static('contest-rules.css') }}?v={{ STATIC_VERSION }}">
+<link rel="stylesheet" href="{{ static('contest-rules.css') }}">
 {% macro rules_template(id, training) %}
 <template id="{{ id }}">
     <div class="cr-modal" role="dialog" aria-modal="true" aria-labelledby="cr-title">
@@ -20,4 +20,4 @@
    names its own window in data-integrity-template. #}
 {{ rules_template('integrity-rules-template', contest.is_training if contest is defined and contest else False) }}
 {% if both_rules %}{{ rules_template('integrity-rules-template-training', True) }}{% endif %}
-<script src="{{ static('contest-rules.js') }}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ static('contest-rules.js') }}"></script>

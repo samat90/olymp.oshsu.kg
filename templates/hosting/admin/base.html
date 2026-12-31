@@ -1,8 +1,8 @@
 {% extends "study/base.html" %}
 {% block media %}
     {{ super() }}
-    <link rel="stylesheet" href="{{ static('hosting/hosting.css') }}?v={{ STATIC_VERSION }}">
-    <link rel="stylesheet" href="{{ static('hosting/admin.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('hosting/hosting.css') }}">
+    <link rel="stylesheet" href="{{ static('hosting/admin.css') }}">
 {% endblock %}
 {% block js_media %}
     {{ super() }}
@@ -20,7 +20,7 @@
         }|tojson }};
         window.OLYMP_HA.csrf = '{{ csrf_token }}';
     </script>
-    <script src="{{ static('hosting/admin.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    <script src="{{ static('hosting/admin.js') }}" defer></script>
 {% endblock %}
 {% block body %}
 <div class="st hs-page ha">

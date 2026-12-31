@@ -1,6 +1,6 @@
 /* The olympiads page (/olympiads/): builds on study.css (prefix st-), own classes have the prefix ol-. */
 .ol-next { padding: 20px 22px; border-left: 5px solid #d9822b; }
-.ol-kicker { margin: 0 0 4px; color: #d9822b; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.ol-kicker { margin: 0 0 4px; color: color-mix(in srgb, #d9822b 70%, var(--ui-text, #1b2430)); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .ol-next-name { margin: 0 0 6px; font-size: 22px; font-weight: 800; line-height: 1.25; }
 .ol-next-date { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
 .ol-countdown { margin: 0 0 12px; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }

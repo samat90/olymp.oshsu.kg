@@ -5,7 +5,7 @@
 {% block bottom_nav %}{% endblock %}
 {% block media %}
     {{ super() }}
-    <link rel="stylesheet" href="{{ static('messages/messages.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('messages/messages.css') }}">
 {% endblock %}
 {% block js_media %}
     {{ super() }}
@@ -18,9 +18,9 @@
             t: {{ {'error': _('The message was not sent.')}|tojson }}
         };
     </script>
-    <script src="{{ static('messages/messages.js') }}?v={{ STATIC_VERSION }}" defer></script>
-    <script src="{{ static('messages/emoji.js') }}?v={{ STATIC_VERSION }}" defer></script>
-    <script src="{{ static('messages/keyboard.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    <script src="{{ static('messages/messages.js') }}" defer></script>
+    <script src="{{ static('messages/emoji.js') }}" defer></script>
+    <script src="{{ static('messages/keyboard.js') }}" defer></script>
 {% endblock %}
 {% block body %}
 <div class="st st-study pm-page">

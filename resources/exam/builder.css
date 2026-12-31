@@ -236,3 +236,8 @@ body.fb-dragging, body.fb-dragging * { cursor: grabbing !important; user-select:
     .fb-handle { opacity: .5; }
     .fb-sep { margin: 0 4px; }
 }
+
+/* The same in the «as the system» theme when the system is dark. */
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .fb-problems, :root:not([data-theme]) .fb-problems { color: #e3a843; }
+}

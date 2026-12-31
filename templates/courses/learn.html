@@ -4,7 +4,7 @@
 {% block title_ruler %}{% endblock %}
 
 {% block media %}
-    <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('courses/courses.css') }}">
 {% endblock %}
 
 {% macro tree() %}
@@ -381,6 +381,6 @@
         </div>
     </div>
 </div>
-<script src="{{ static('answer_signals.js') }}?v={{ STATIC_VERSION }}"></script>
-<script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ static('answer_signals.js') }}"></script>
+<script src="{{ static('courses/courses.js') }}"></script>
 {% endblock %}

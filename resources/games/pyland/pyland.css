@@ -11,7 +11,7 @@
 .pg-muted { color: var(--ui-muted, #667085); }
 .pg-warn { color: #c4442f; font-weight: 700; }
 .pg-note { color: var(--ui-muted, #667085); margin: 10px 0; }
-.pg-star { color: #f0a500; }
+.pg-star { color: color-mix(in srgb, #f0a500 70%, var(--ui-text, #1b2430)); }
 .pg-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
 
 /* ---------- buttons (the site forces white button text, hence !important) ---------- */
@@ -72,11 +72,11 @@
 .pg ol.pg-levels li { margin: 0; }
 .pg-level { display: flex; flex-direction: column; gap: 2px; height: 100%; box-sizing: border-box; padding: 8px 10px;
     border: 2px solid var(--ui-border, #e1e6ed); border-radius: 12px; color: var(--ui-text, #1b2430) !important; }
-.pg-level b { font-size: 20px; color: var(--tone); }
+.pg-level b { font-size: 20px; color: color-mix(in srgb, var(--tone) 70%, var(--ui-text, #1b2430)); }
 .pg-level:hover { border-color: var(--tone); }
 .pg-level.done { border-color: var(--tone); background: var(--ui-surface-2, #f0f3f7); }
 .pg-level-title { font-size: 13px; }
-.pg-level-stars { color: #f0a500; letter-spacing: 2px; margin-top: auto; }
+.pg-level-stars { color: color-mix(in srgb, #f0a500 70%, var(--ui-text, #1b2430)); letter-spacing: 2px; margin-top: auto; }
 .pg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 14px 0; }
 .pg-card { display: flex; flex-direction: column; gap: 4px; padding: 0 0 10px; overflow: hidden;
     border: 1px solid var(--ui-border, #e1e6ed); border-radius: 14px; background: var(--ui-surface, #fff);

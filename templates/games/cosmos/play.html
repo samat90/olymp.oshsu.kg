@@ -3,8 +3,8 @@
 {% block title_ruler %}{% endblock %}
 {% block body_class %}cz-page{% endblock %}
 {% block media %}
-    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}?v={{ STATIC_VERSION }}">
-    <link rel="stylesheet" href="{{ static('games/cosmos/cosmos.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('games/pyland/pyland.css') }}">
+    <link rel="stylesheet" href="{{ static('games/cosmos/cosmos.css') }}">
 {% endblock %}
 {% block body %}
 {% set mode = data.mode %}
@@ -236,14 +236,14 @@
     window.COSMOS_PAGE.base = '{{ static('games/cosmos/') }}';
     window.COSMOS_PAGE.version = '{{ STATIC_VERSION }}';
 </script>
-<script src="{{ static('games/cosmos/vendor/astronomy/astronomy.min.js') }}?v={{ STATIC_VERSION }}"></script>
-<script src="{{ static('games/pyland/interp.js') }}?v={{ STATIC_VERSION }}"></script>
-<script src="{{ static('games/cosmos/core.js') }}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ static('games/cosmos/vendor/astronomy/astronomy.min.js') }}"></script>
+<script src="{{ static('games/pyland/interp.js') }}"></script>
+<script src="{{ static('games/cosmos/core.js') }}"></script>
 {% if mode != 'view' %}
     {% for name in ('blocks', 'palette', 'editor') %}
-        <script src="{{ static('games/pyland/' ~ name ~ '.js') }}?v={{ STATIC_VERSION }}"></script>
+        <script src="{{ static('games/pyland/' ~ name ~ '.js') }}"></script>
     {% endfor %}
-    <script src="{{ static('games/cosmos/world.js') }}?v={{ STATIC_VERSION }}"></script>
+    <script src="{{ static('games/cosmos/world.js') }}"></script>
 {% endif %}
 {% set modules = ('engine', 'level', 'shaders', 'earth', 'solar', 'stars', 'galaxy', 'local', 'web', 'near', 'theatre', 'scenarios',
                   'events', 'sims/galaxies', 'sims/blackhole', 'sims/tde', 'sims/merger', 'sims/supernova',
@@ -251,11 +251,11 @@
 <script type="importmap">
 {
     "imports": {
-        "three": "{{ static('games/cosmos/vendor/three/three.module.min.js') }}?v={{ STATIC_VERSION }}",
+        "three": "{{ static('games/cosmos/vendor/three/three.module.min.js') }}",
         "three/addons/": "{{ static('games/cosmos/vendor/three/addons/') }}"{% for name in modules %},
-        "{{ static('games/cosmos/' ~ name ~ '.js') }}": "{{ static('games/cosmos/' ~ name ~ '.js') }}?v={{ STATIC_VERSION }}"{% endfor %}
+        "{{ static('games/cosmos/') }}{{ name }}.js": "{{ static('games/cosmos/' ~ name ~ '.js') }}"{% endfor %}
     }
 }
 </script>
-<script type="module" src="{{ static('games/cosmos/app.js') }}?v={{ STATIC_VERSION }}"></script>
+<script type="module" src="{{ static('games/cosmos/app.js') }}"></script>
 {% endblock %}

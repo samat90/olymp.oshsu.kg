@@ -137,7 +137,7 @@
 .hm .hm-sections a:hover { transform: translateY(-3px); border-color: var(--hm-c); box-shadow: 0 8px 20px rgba(16, 24, 40, .12); }
 
 .hm .hm-sections a { position: relative; }
-.hm-badge { position: absolute; top: -6px; right: -2px; padding: 1px 7px; border-radius: 999px; background: var(--hm-c); color: #fff;
+.hm-badge { position: absolute; top: -6px; right: -2px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--hm-c) 80%, #000); color: #fff;
     font-size: 10.5px; font-style: normal; font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .hm .hm-today { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; margin: 12px 0 0; padding: 8px 14px; font-size: 14px; }
 .hm-today .fa { color: var(--ui-muted); }

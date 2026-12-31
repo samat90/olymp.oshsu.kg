@@ -733,3 +733,6 @@ ul.object-tools li { display: flex; height: auto; }
 #changelist #result_list td.field-email { overflow-wrap: anywhere; min-width: 120px; }
 #changelist #result_list td.field-list_ip { overflow-wrap: anywhere; min-width: 112px; }
 #changelist #result_list th.field-admin_user_admin { overflow-wrap: anywhere; min-width: 100px; }
+
+/* The «|» between Today and the calendar icon. */
+.datetimeshortcuts { color: var(--body-quiet-color, #9aa3ae); }

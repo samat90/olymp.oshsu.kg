@@ -2,8 +2,8 @@
 {% block title_row %}{% endblock %}
 {% block title_ruler %}{% endblock %}
 {% block media %}
-    <link rel="stylesheet" href="{{ static('study/study.css') }}?v={{ STATIC_VERSION }}">
-    <link rel="stylesheet" href="{{ static('olympiads/olympiads.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('study/study.css') }}">
+    <link rel="stylesheet" href="{{ static('olympiads/olympiads.css') }}">
 {% endblock %}
 {% block body %}
 {% set next = upcoming[0] %}
@@ -79,5 +79,5 @@
     {% endif %}
     <p><a class="st-btn" href="{{ url('contest_list') }}"><i class="fa fa-list" aria-hidden="true"></i> {{ _('Все соревнования') }}</a></p>
 </div>
-<script src="{{ static('olympiads/olympiads.js') }}?v={{ STATIC_VERSION }}" defer></script>
+<script src="{{ static('olympiads/olympiads.js') }}" defer></script>
 {% endblock %}

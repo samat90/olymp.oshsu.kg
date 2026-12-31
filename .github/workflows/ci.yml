@@ -103,6 +103,8 @@ jobs:
         run: node scripts/dev/test_exam_take.js
       - name: Language of a run right after switching it in the compiler
         run: node scripts/dev/test_compiler_language.js
+      - name: Editor settings kept by the browser (console colour)
+        run: node scripts/dev/test_editor_settings.js
       - name: Code hints of the compiler (Rust lifetimes, strings, comments)
         run: node scripts/dev/test_compiler_hints.js
       - name: Capital first letters in name fields

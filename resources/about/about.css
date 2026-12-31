@@ -1,5 +1,5 @@
 /* «О платформе» */
-.hp { --hp-accent: #f97316; --hp-line: rgba(127, 127, 127, .25); --hp-soft: rgba(127, 127, 127, .08); max-width: 1100px; margin: 0 auto; padding-bottom: 3em; }
+.hp { --hp-accent: #ea580c; --hp-line: rgba(127, 127, 127, .25); --hp-soft: rgba(127, 127, 127, .08); max-width: 1100px; margin: 0 auto; padding-bottom: 3em; }
 .hp a.hp-btn { display: inline-flex; align-items: center; gap: .45em; padding: .55em 1.1em; border-radius: 8px; background: var(--hp-accent); color: #fff; font-weight: 600; text-decoration: none; }
 .hp a.hp-btn.ghost { background: transparent; color: inherit; border: 1px solid var(--hp-line); }
 .hp-hero { padding: 1.2em 0 1.6em; }

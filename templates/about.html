@@ -2,7 +2,7 @@
 {% block title %}{{ _('О платформе') }} - {{ SITE_LONG_NAME }}{% endblock %}
 {% block title_row %}{% endblock %}
 {% block title_ruler %}{% endblock %}
-{% block media %}<link rel="stylesheet" href="{{ static('about/about.css') }}?v={{ STATIC_VERSION }}">{% endblock %}
+{% block media %}<link rel="stylesheet" href="{{ static('about/about.css') }}">{% endblock %}
 
 {% block body %}
 <div class="hp">
@@ -44,8 +44,8 @@
     </ul>
 
     <div class="hp-video">
-        <video controls preload="none" playsinline poster="{{ static('about/guide-poster.jpg') }}?v={{ STATIC_VERSION }}">
-            <source src="{{ static('about/guide.mp4') }}?v={{ STATIC_VERSION }}" type="video/mp4">
+        <video controls preload="none" playsinline poster="{{ static('about/guide-poster.jpg') }}">
+            <source src="{{ static('about/guide.mp4') }}" type="video/mp4">
         </video>
     </div>
 

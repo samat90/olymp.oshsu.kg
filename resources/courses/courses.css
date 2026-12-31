@@ -40,6 +40,9 @@
 .co-btn-primary { background: var(--ui-primary, #1e3a5f); border-color: var(--ui-primary, #1e3a5f); color: #fff !important; }
 .co-btn-accent { background: var(--co-accent); border-color: var(--co-accent); color: #fff !important; }
 :root[data-theme="dark"] .co-btn-accent { color: #0f1a19 !important; }
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .co-btn-accent, :root:not([data-theme]) .co-btn-accent { color: #0f1a19 !important; }
+}
 .co-btn-danger { color: var(--co-bad) !important; }
 .co-btn-lg { min-height: 46px; padding: 0 22px; font-size: 16px; }
 .co-btn-sm { min-height: 30px; padding: 0 10px; font-size: 13px; border-radius: 8px; }

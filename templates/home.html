@@ -2,7 +2,7 @@
 {% block title %}{{ _('OshSU Olymp — соревнования и курсы по программированию ОшГУ') }}{% endblock %}
 {% block media %}
     {{ super() }}
-    <link rel="stylesheet" href="{{ static('home/home.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('home/home.css') }}">
 {% endblock %}
 {% block body %}
     <div class="hm">
@@ -21,8 +21,8 @@
             {{ super() }}
         </section>
     </div>
-    <script src="{{ static('home/sun.js') }}?v={{ STATIC_VERSION }}" defer></script>
-    <script src="{{ static('home/home.js') }}?v={{ STATIC_VERSION }}" defer></script>
+    <script src="{{ static('home/sun.js') }}" defer></script>
+    <script src="{{ static('home/home.js') }}" defer></script>
 {% endblock %}
 {% block meta %}
     {% set home_description = misc_config.meta_description or 'OshSU Olymp — платформа Ошского государственного университета для соревнований и занятий по программированию. Разработана на кафедре информационных систем и программирования Института математики, физики, техники и информационных технологий (МФТИТ) ОшГУ.' %}

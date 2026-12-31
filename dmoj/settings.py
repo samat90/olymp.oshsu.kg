@@ -529,6 +529,11 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'resources'),
 ]
 STATIC_URL = '/static/'
+# Each static address carries a hash of its file (?v=...), so browsers pick up a changed script or style at once.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'judge.utils.static_storage.VersionedStaticFilesStorage'},
+}
 
 # Define a cache
 CACHES = {}
@@ -637,6 +642,11 @@ try:
         exec(f.read(), globals())
 except IOError:
     pass
+
+# Static addresses keep their ?v=<hash> whatever local_settings.py says (a hashed-name storage may stay).
+_static_backend = STORAGES.get('staticfiles', {}).get('BACKEND', '')
+if _static_backend in ('', 'django.contrib.staticfiles.storage.StaticFilesStorage'):
+    STORAGES['staticfiles'] = {'BACKEND': 'judge.utils.static_storage.VersionedStaticFilesStorage'}
 
 
 # A deploy empties the cache: sessions kept only there would sign everybody out, so they are in the database too,

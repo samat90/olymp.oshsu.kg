@@ -4,7 +4,7 @@
 {% block title_ruler %}{% endblock %}
 
 {% block media %}
-    <link rel="stylesheet" href="{{ static('courses/courses.css') }}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{{ static('courses/courses.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -63,5 +63,5 @@
         {% else %}<div class="co-empty">{{ _('Классов нет.') }} <a href="{{ url('class_new_study') }}?course={{ course.key }}">{{ _('Создать класс') }}</a></div>{% endif %}
     {% endif %}
 </div>
-<script src="{{ static('courses/courses.js') }}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ static('courses/courses.js') }}"></script>
 {% endblock %}
