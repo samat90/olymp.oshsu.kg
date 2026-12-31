@@ -77,7 +77,7 @@ jobs:
         run: node scripts/dev/test_anticheat_notice.js
       - name: Dialog of private messages
         run: node scripts/dev/test_messages_dialog.js
-      - name: «В сети» of a person: away and here of the pages
+      - name: "«В сети» of a person: away and here of the pages"
         run: node scripts/dev/test_presence.js
       - name: Emoji panel of private messages
         run: node scripts/dev/test_messages_emoji.js
