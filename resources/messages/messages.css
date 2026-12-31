@@ -24,21 +24,23 @@
 .pm-presence[hidden] { display: none; }
 .pm-back { font-size: 18px; color: inherit; padding: 4px 6px; }
 .pm-menu { position: relative; flex: none; }
-.pm-menu-btn { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent;
-               color: var(--ui-muted, #667085); font-size: 18px; cursor: pointer; display: inline-flex;
+/* !important: the site-wide button style paints every <button> blue with white text. */
+.pm-menu-btn { width: 40px; height: 40px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent;
+               box-shadow: none; color: var(--ui-muted, #667085) !important; font-size: 18px; cursor: pointer; display: inline-flex;
                align-items: center; justify-content: center; transition: background .15s, color .15s; }
 .pm-menu-btn:hover, .pm-menu-btn[aria-expanded="true"] { background: var(--ui-hover, rgba(30, 58, 95, .06));
-               color: var(--ui-text, #1b2430); }
+               color: var(--ui-text, #1b2430) !important; }
 .pm-menu-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; min-width: 190px; padding: 6px 0;
                 background: var(--ui-surface, #fff); border: 1px solid var(--ui-border, #e1e6ed); border-radius: 12px;
                 box-shadow: 0 10px 28px rgba(16, 24, 40, .16); animation: pm-menu-in .14s ease-out; }
 .pm-menu-list[hidden] { display: none; }
 .pm-menu-list form { margin: 0; }
-.pm-menu-list button { display: block; width: 100%; padding: 10px 16px; border: 0; background: none; color: inherit;
-                       font: inherit; text-align: left; cursor: pointer; }
+.pm-menu-list button { display: block; width: 100%; min-height: 0; margin: 0; padding: 10px 16px; border: 0; border-radius: 0;
+                       background: none; box-shadow: none; text-shadow: none; color: var(--ui-text, #1b2430) !important;
+                       font: inherit; font-weight: 400; text-align: left; cursor: pointer; }
 .pm-menu-list button:hover, .pm-menu-list button:focus-visible { background: var(--ui-hover, rgba(30, 58, 95, .06));
                        outline: none; }
-.pm-menu-list .pm-danger { color: #d92d20; }
+.pm-menu-list .pm-danger { color: #e5484d !important; }
 @keyframes pm-menu-in { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .pm-menu-list { animation: none; } }
 .pm-note { margin: 0 0 8px; }
