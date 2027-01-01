@@ -18,7 +18,8 @@ function load(opts) {
     opts = opts || {};
     const listeners = {};
     const vvListeners = {};
-    const chat = {scrollHeight: 2000, scrollTop: 1500, clientHeight: 500};
+    const chat = {scrollHeight: 2000, scrollTop: 1500, clientHeight: 500, on: {},
+                  addEventListener(t, fn) { this.on[t] = fn; }};
     const app = {
         style: {}, top: opts.top || 90,
         classList: {contains: (c) => c === 'pm-app-dialog' ? opts.dialog !== false : false},
@@ -73,6 +74,12 @@ test('on a phone the dialog follows the keyboard and keeps the last message', ()
     env.vv.offsetTop = 0;
     env.vvListeners.scroll();
     assert.strictEqual(env.app.style.height, '800px');
+    // Reading older messages: the keyboard does not throw the dialog to its end.
+    env.chat.scrollTop = 200;
+    env.chat.on.scroll();
+    env.vv.height = 430;
+    env.vvListeners.resize();
+    assert.strictEqual(env.chat.scrollTop, 200);
 });
 
 test('the phone list is a plain page; a computer gets the window height', () => {

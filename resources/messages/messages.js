@@ -274,7 +274,8 @@
     }
 
     chat.addEventListener('scroll', function () {
-        closeMenu();
+        // Not the scroll that came with opening the menu (the browser bringing the message into view).
+        if (Date.now() - openedAt > 400) closeMenu();
         showDown();
         if (chat.scrollTop < 120) loadOlder();
     });
@@ -448,7 +449,7 @@
     function itemsFor(m, now) {
         if (!m) return [];
         if (m.deleted) return [{act: 'delete_me', icon: 'trash-o', danger: true}];
-        var items = [{act: 'reply', icon: 'reply'}, {act: 'copy', icon: 'clone'}, {act: 'forward', icon: 'share'}];
+        var items = [{act: 'reply', icon: 'reply'}, {act: 'copy', icon: 'files-o'}, {act: 'forward', icon: 'share'}];
         if (editable(m, now)) items.push({act: 'edit', icon: 'pencil'});
         items.push({act: 'delete_me', icon: 'trash-o', danger: true});
         if (m.mine) items.push({act: 'delete_all', icon: 'trash', danger: true});
@@ -458,6 +459,7 @@
 
     var menu = null;
     var picked = null;
+    var openedAt = 0;
 
     function closeMenu() {
         if (!menu || menu.hidden) return;
@@ -529,6 +531,7 @@
             menu.appendChild(b);
         });
         picked = box;
+        openedAt = Date.now();
         box.classList.add('pm-picked');
         menu.hidden = false;
         place(x, y, byTouch || x == null ? box : null);

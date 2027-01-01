@@ -27,7 +27,7 @@
         </div>
         <label class="pm-search"{% if not dialogs %} hidden{% endif %}>
             <i class="fa fa-search" aria-hidden="true"></i>
-            <input type="search" id="pm-filter" placeholder="{{ _('Поиск') }}" aria-label="{{ _('Поиск') }}" autocomplete="off">
+            <input type="search" class="f-raw" id="pm-filter" placeholder="{{ _('Поиск') }}" aria-label="{{ _('Поиск') }}" autocomplete="off">
         </label>
         <div class="pm-list" id="pm-list">{% include "messages/list.html" %}</div>
         <p class="pm-nothing st-muted" id="pm-nothing" hidden>{{ _('Ничего не найдено') }}</p>

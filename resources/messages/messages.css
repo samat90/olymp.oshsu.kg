@@ -10,9 +10,11 @@ html[data-theme="dark"] { --pm-mine-bg: #24406a; --pm-other-bg: #262a30; --pm-ch
 }
 
 /* The site paints every <button> blue with white text: the buttons here are plain. */
-.pm-app button, .pm-ctx button, .pm-fwd-modal .pm-fwd-list button {
-    min-height: 0; margin: 0; box-shadow: none; text-shadow: none; font: inherit; line-height: 1.3; white-space: normal;
+.pm-app button, .pm-ctx button {
+    min-height: 0; margin: 0; box-shadow: none; text-shadow: none; font-family: inherit; line-height: 1.3; white-space: normal;
 }
+/* The fields here have no frame of their own (f-raw): the rounded box around them is the frame. */
+.pm-app .f-raw, .pm-app .f-raw:focus, .pm-app .f-raw:focus-visible { border: 0; outline: none; box-shadow: none; }
 
 /* ---------- the frame ---------- */
 .st.pm-app { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); max-width: 1200px; margin: 0 auto;
@@ -87,7 +89,7 @@ html[data-theme="dark"] { --pm-mine-bg: #24406a; --pm-other-bg: #262a30; --pm-ch
 .pm-menu-list form { margin: 0; }
 .pm-menu-list button, .pm-ctx button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 16px;
                        border: 0; border-radius: 0; background: none !important; color: var(--ui-text, #1b2430) !important;
-                       font-weight: 400; text-align: left; cursor: pointer; }
+                       font-size: 15px; font-weight: 400; text-align: left; cursor: pointer; }
 .pm-ctx button .fa { width: 18px; text-align: center; color: var(--ui-muted, #667085); font-size: 16px; }
 .pm-menu-list button:hover, .pm-menu-list button:focus-visible, .pm-ctx button:hover, .pm-ctx button:focus-visible {
     background: var(--ui-surface-2, #f0f3f7) !important; outline: none; }
@@ -123,7 +125,7 @@ html[data-theme="dark"] { --pm-mine-bg: #24406a; --pm-other-bg: #262a30; --pm-ch
 .pm-deleted .pm-text > .fa { margin-right: 5px; }
 .pm-fwd { display: flex; align-items: center; gap: 5px; margin-bottom: 2px; font-size: 12.5px; font-style: italic;
           color: var(--ui-muted, #667085); }
-.pm-quote { display: block; width: 100%; box-sizing: border-box; margin: 1px 0 5px; padding: 5px 9px; border: 0;
+.pm-quote { display: block; width: 100%; box-sizing: border-box; margin: 1px 0 5px; padding: 5px 9px; border: 0; font-weight: 400;
             border-left: 3px solid var(--pm-accent) !important; border-radius: 6px; background: var(--pm-quote) !important;
             color: var(--ui-text, #1b2430) !important; font-size: 13.5px; text-align: left; cursor: pointer; }
 .pm-quote b { display: block; color: var(--pm-accent); font-weight: 600; }

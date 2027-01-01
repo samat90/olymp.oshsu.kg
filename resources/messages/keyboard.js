@@ -32,10 +32,13 @@
 
     function phone() { return (window.innerWidth || 0) <= PHONE; }
     function nearEnd() { return !!chat && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 80; }
+    // Whether the dialog stood at its end before the size changed: after the change it is too late to ask.
+    var atEnd = true;
+    if (chat && chat.addEventListener) chat.addEventListener('scroll', function () { atEnd = nearEnd(); });
 
     function apply() {
         frame = 0;
-        var keep = nearEnd();
+        var keep = atEnd || nearEnd();
         if (phone()) {
             var f = dialog ? phoneFrame(vv) : null;
             app.style.top = f ? f.top + 'px' : '';
