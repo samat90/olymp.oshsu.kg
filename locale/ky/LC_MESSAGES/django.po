@@ -21711,3 +21711,78 @@ msgstr "баалардын өзгөрүүлөрү"
 
 msgid "creator"
 msgstr "автору"
+
+msgid "Message deleted"
+msgstr "Билдирүү өчүрүлдү"
+
+msgid "{day} {month}"
+msgstr "{day}-{month}"
+
+msgid "{day} {month} {year}"
+msgstr "{year}-ж. {day}-{month}"
+
+msgid "Forward"
+msgstr "Башкага жөнөтүү"
+
+msgid "Edit message"
+msgstr "Өзгөртүү"
+
+msgid "Delete for me"
+msgstr "Менде өчүрүү"
+
+msgid "Delete for everyone"
+msgstr "Баарында өчүрүү"
+
+msgid "Copied"
+msgstr "Көчүрүлдү"
+
+msgid "message edited"
+msgstr "өзгөртүлдү"
+
+msgid "Forwarded"
+msgstr "Жөнөтүлгөн"
+
+msgid "Editing"
+msgstr "Өзгөртүү"
+
+msgid "Delete this message for you?"
+msgstr "Билдирүүнү өзүңүздө өчүрөсүзбү?"
+
+msgid "Delete this message for everyone?"
+msgstr "Билдирүүнү баарында өчүрөсүзбү?"
+
+msgid "Forward to"
+msgstr "Кимге жөнөтүү"
+
+msgid "Message forwarded."
+msgstr "Билдирүү жөнөтүлдү."
+
+msgid "Newest messages"
+msgstr "Жаңы билдирүүлөргө"
+
+msgid "This is not your message."
+msgstr "Бул сиздин билдирүүңүз эмес."
+
+msgid "This message can no longer be edited."
+msgstr "Бул билдирүүнү эми өзгөртүүгө болбойт."
+
+msgid "This message was deleted."
+msgstr "Билдирүү өчүрүлгөн."
+
+msgid "Ответ на"
+msgstr "Жооп"
+
+msgid "Пересланное"
+msgstr "Жөнөтүлгөн"
+
+msgid "Удалено у всех"
+msgstr "Баарында өчүрүлгөн"
+
+msgid "Удалено у отправителя"
+msgstr "Жөнөтүүчүдө өчүрүлгөн"
+
+msgid "Удалено у получателя"
+msgstr "Алуучуда өчүрүлгөн"
+
+msgid "Последнее изменение"
+msgstr "Акыркы өзгөртүү"

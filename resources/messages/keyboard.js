@@ -1,56 +1,63 @@
-/* Phone keyboard over a dialog of private messages. Android shrinks the page itself
- * (interactive-widget=resizes-content); iOS Safari only shrinks the visual viewport and lays the
- * keyboard over the page. Here the chat is cut to the space left above the keyboard, the field is
- * lifted to its edge and the last message stays in sight. */
+/* Size of the messages screen (templates/messages/layout.html).
+ *
+ * Phone, a dialog: the dialog covers the whole screen. Android shrinks the page itself when the keyboard opens
+ * (interactive-widget=resizes-content); iOS Safari only shrinks the visual viewport and lays the keyboard over the
+ * page, so the dialog is cut to the visible part and moved to its top: the field stays right above the keyboard and
+ * the last message in sight.
+ * Computer: the two columns reach down to the bottom of the window. */
 (function (window, document) {
     'use strict';
 
-    var ROOM = 100;      // field, its margin and the padding under it
-    var KEYBOARD = 120;  // a smaller drop of the viewport is the browser's toolbar, not a keyboard
+    var PHONE = 799;
 
-    /* Height for the chat while the keyboard is open, or null when it is closed. */
-    function chatHeight(visible, full) {
-        if (!(visible > 0) || !(full > 0) || full - visible < KEYBOARD) return null;
-        return Math.max(80, Math.round(visible - ROOM));
+    /* Where the dialog stands on a phone: {top, height} of the visible part, or null at a zoom. */
+    function phoneFrame(vv) {
+        if (!vv || !(vv.height > 0) || (vv.scale && Math.abs(vv.scale - 1) > 0.01)) return null;
+        return {top: Math.max(0, Math.round(vv.offsetTop || 0)), height: Math.round(vv.height)};
     }
 
-    /* How far to scroll the page so that the bottom of the field meets the top of the keyboard. */
-    function lift(formBottom, viewTop, viewHeight) {
-        return Math.round(formBottom - (viewTop + viewHeight) + 6);
+    /* Height of the two columns on a computer: from their top to the bottom of the window, with a margin. */
+    function deskHeight(top, windowHeight) {
+        return Math.max(460, Math.round(windowHeight - Math.max(0, top) - 16));
     }
 
-    window.OlympPmKeyboard = {chatHeight: chatHeight, lift: lift};
+    window.OlympPmKeyboard = {phoneFrame: phoneFrame, deskHeight: deskHeight};
 
-    var vv = window.visualViewport;
+    var app = document.querySelector('.pm-app');
+    if (!app) return;
     var chat = document.getElementById('pm-chat');
-    var form = document.getElementById('pm-form');
-    if (!vv || !chat || !form) return;
-
-    var full = vv.height;
+    var dialog = app.classList.contains('pm-app-dialog');
+    var vv = window.visualViewport;
     var frame = 0;
 
-    function nearEnd() { return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 80; }
+    function phone() { return (window.innerWidth || 0) <= PHONE; }
+    function nearEnd() { return !!chat && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 80; }
 
     function apply() {
         frame = 0;
-        if (vv.height > full) full = vv.height;
         var keep = nearEnd();
-        var h = chatHeight(vv.height, full);
-        if (h === null) {
-            chat.style.maxHeight = '';
-            chat.style.minHeight = '';
+        if (phone()) {
+            var f = dialog ? phoneFrame(vv) : null;
+            app.style.top = f ? f.top + 'px' : '';
+            app.style.height = f ? f.height + 'px' : '';
+            if (f && window.scrollY) window.scrollTo(0, 0);
         } else {
-            chat.style.maxHeight = h + 'px';
-            chat.style.minHeight = '0';
-            var by = lift(form.getBoundingClientRect().bottom, vv.offsetTop, vv.height);
-            if (by) window.scrollBy(0, by);
+            app.style.top = '';
+            app.style.height = deskHeight(app.getBoundingClientRect().top, window.innerHeight) + 'px';
         }
-        if (keep) chat.scrollTop = chat.scrollHeight;
+        if (keep && chat) chat.scrollTop = chat.scrollHeight;
     }
 
     function later() { if (!frame) frame = window.requestAnimationFrame(apply); }
 
-    vv.addEventListener('resize', later);
-    window.addEventListener('orientationchange', function () { full = 0; later(); });
-    document.addEventListener('focusin', function (e) { if (form.contains(e.target)) setTimeout(later, 300); });
+    if (vv) {
+        vv.addEventListener('resize', later);
+        vv.addEventListener('scroll', later);
+    }
+    window.addEventListener('resize', later);
+    window.addEventListener('orientationchange', later);
+    document.addEventListener('focusin', function (e) {
+        if (e.target && e.target.id === 'pm-text') setTimeout(later, 300);
+    });
+    apply();
 })(window, document);

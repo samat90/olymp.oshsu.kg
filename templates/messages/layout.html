@@ -1,0 +1,37 @@
+{# Messages as in a messenger: on a computer the dialogs on the left and the open one on the right; on a phone the
+   list and a dialog are screens of their own. #}
+{% extends "study/base.html" %}
+{% block media %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ static('notifications/notifications.css') }}">
+    <link rel="stylesheet" href="{{ static('messages/messages.css') }}">
+{% endblock %}
+{% block js_media %}
+    {{ super() }}
+    <script>
+        window.OLYMP_PM = {
+            list: '{{ url('message_inbox') }}?part=list',
+            t: {{ {'today': _('Today'), 'yesterday': _('Yesterday'),
+                   'months': pm_months,
+                   'day': _('{day} {month}'), 'day_year': _('{day} {month} {year}')}|tojson }}
+        };
+    </script>
+    <script src="{{ static('messages/list.js') }}" defer></script>
+    <script src="{{ static('messages/keyboard.js') }}" defer></script>
+{% endblock %}
+{% block body %}
+<div class="st pm-app{% block app_class %}{% endblock %}">
+    <aside class="pm-side">
+        <div class="pm-side-head">
+            <h1 class="pm-side-title">{{ _('Messages') }}</h1>
+        </div>
+        <label class="pm-search"{% if not dialogs %} hidden{% endif %}>
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <input type="search" id="pm-filter" placeholder="{{ _('Поиск') }}" aria-label="{{ _('Поиск') }}" autocomplete="off">
+        </label>
+        <div class="pm-list" id="pm-list">{% include "messages/list.html" %}</div>
+        <p class="pm-nothing st-muted" id="pm-nothing" hidden>{{ _('Ничего не найдено') }}</p>
+    </aside>
+    <section class="pm-main">{% block main %}{% endblock %}</section>
+</div>
+{% endblock %}

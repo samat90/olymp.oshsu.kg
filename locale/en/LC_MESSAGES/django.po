@@ -19137,3 +19137,30 @@ msgstr "Tower by code"
 
 msgid "Решить уровень программой на Python"
 msgstr "Solve a level with a Python program"
+
+msgid "{day} {month}"
+msgstr "{month} {day}"
+
+msgid "{day} {month} {year}"
+msgstr "{month} {day}, {year}"
+
+msgid "message edited"
+msgstr "edited"
+
+msgid "Ответ на"
+msgstr "Reply to"
+
+msgid "Пересланное"
+msgstr "Forwarded"
+
+msgid "Удалено у всех"
+msgstr "Deleted for everyone"
+
+msgid "Удалено у отправителя"
+msgstr "Deleted by the sender"
+
+msgid "Удалено у получателя"
+msgstr "Deleted by the recipient"
+
+msgid "Последнее изменение"
+msgstr "Last change"

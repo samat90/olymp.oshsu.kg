@@ -1,5 +1,6 @@
-/* Tests of the phone keyboard in a dialog (resources/messages/keyboard.js): the chat shrinks to the
- * space above the keyboard, the field is lifted to its edge, the last message stays in sight.
+/* Tests of the size of the messages screen (resources/messages/keyboard.js): on a phone the dialog takes the visible
+ * part of the screen (above the keyboard on iOS), on a computer the columns reach down to the bottom of the window,
+ * and the last message stays in sight.
  *
  *     node scripts/dev/test_messages_keyboard.js
  */
@@ -13,70 +14,74 @@ const vm = require('vm');
 
 const SOURCE = fs.readFileSync(path.join(__dirname, '..', '..', 'resources', 'messages', 'keyboard.js'), 'utf8');
 
-function load(withPage) {
+function load(opts) {
+    opts = opts || {};
     const listeners = {};
     const vvListeners = {};
-    const scrolled = [];
-    const chat = {style: {}, scrollHeight: 2000, scrollTop: 1500, clientHeight: 500};
-    const form = {bottom: 820, getBoundingClientRect() { return {bottom: this.bottom}; }, contains: () => true};
-    const vv = {height: 800, offsetTop: 0, addEventListener(t, fn) { vvListeners[t] = fn; }};
+    const chat = {scrollHeight: 2000, scrollTop: 1500, clientHeight: 500};
+    const app = {
+        style: {}, top: opts.top || 90,
+        classList: {contains: (c) => c === 'pm-app-dialog' ? opts.dialog !== false : false},
+        getBoundingClientRect() { return {top: this.top}; },
+    };
+    const vv = {height: opts.vvHeight || 800, offsetTop: 0, scale: 1,
+                addEventListener(t, fn) { vvListeners[t] = fn; }};
     const window = {
-        visualViewport: withPage ? vv : undefined,
+        innerWidth: opts.width || 400, innerHeight: opts.height || 800, scrollY: 0,
+        visualViewport: opts.page === false ? undefined : vv,
         requestAnimationFrame(fn) { fn(); return 0; },
-        scrollBy(x, y) { scrolled.push(y); },
+        scrollTo() { window.scrollY = 0; },
         addEventListener(t, fn) { listeners[t] = fn; },
     };
     const document = {
-        getElementById: (id) => (withPage ? {'pm-chat': chat, 'pm-form': form}[id] : null),
-        addEventListener() {},
+        querySelector: () => (opts.page === false ? null : app),
+        getElementById: (id) => (id === 'pm-chat' && opts.page !== false ? chat : null),
+        addEventListener: (t, fn) => { listeners[t] = fn; },
     };
-    vm.runInNewContext(SOURCE, {window, document, setTimeout: (fn) => fn(), Math});
-    return {api: window.OlympPmKeyboard, chat, form, vv, resize: () => vvListeners.resize(), scrolled};
+    vm.runInNewContext(SOURCE, {window, document, Math, setTimeout: (fn) => fn()});
+    return {api: window.OlympPmKeyboard, window, vv, vvListeners, listeners, app, chat};
 }
 
-test('no keyboard: the chat keeps its size from the stylesheet', () => {
-    const {api} = load(false);
-    assert.strictEqual(api.chatHeight(800, 800), null);
-    // The address bar of the browser hiding is not a keyboard.
-    assert.strictEqual(api.chatHeight(740, 800), null);
+test('the phone frame is the visible part of the screen, none at a zoom', () => {
+    const {api} = load({page: false});
+    assert.strictEqual(JSON.stringify(api.phoneFrame({height: 812.4, offsetTop: 0, scale: 1})), '{"top":0,"height":812}');
+    assert.strictEqual(JSON.stringify(api.phoneFrame({height: 420, offsetTop: 310.6, scale: 1})), '{"top":311,"height":420}');
+    assert.strictEqual(api.phoneFrame({height: 420, offsetTop: 0, scale: 2}), null);
+    assert.strictEqual(api.phoneFrame(null), null);
+    assert.strictEqual(api.phoneFrame({height: 0}), null);
 });
 
-test('keyboard open: the chat takes what is left above it', () => {
-    const {api} = load(false);
-    assert.strictEqual(api.chatHeight(420, 800), 320);
-    assert.strictEqual(api.chatHeight(150, 800), 80);
+test('the computer height reaches the bottom of the window, never too small', () => {
+    const {api} = load({page: false});
+    assert.strictEqual(api.deskHeight(90, 900), 794);
+    assert.strictEqual(api.deskHeight(90, 400), 460);
+    assert.strictEqual(api.deskHeight(-20, 900), 884);
 });
 
-test('the field is lifted to the top of the keyboard', () => {
-    const {api} = load(false);
-    assert.strictEqual(api.lift(820, 0, 420), 406);
-    assert.strictEqual(api.lift(420, 380, 420), -374);
+test('on a phone the dialog follows the keyboard and keeps the last message', () => {
+    const env = load({width: 390});
+    assert.strictEqual(env.app.style.height, '800px');
+    assert.strictEqual(env.app.style.top, '0px');
+    env.chat.scrollTop = 1500;
+    env.vv.height = 430;
+    env.vv.offsetTop = 300;
+    env.vvListeners.resize();
+    assert.strictEqual(env.app.style.height, '430px');
+    assert.strictEqual(env.app.style.top, '300px');
+    assert.strictEqual(env.chat.scrollTop, 2000);
+    env.vv.height = 800;
+    env.vv.offsetTop = 0;
+    env.vvListeners.scroll();
+    assert.strictEqual(env.app.style.height, '800px');
 });
 
-test('opening the keyboard shrinks the chat, lifts the field and keeps the last message', () => {
-    const page = load(true);
-    page.vv.height = 420;
-    page.resize();
-    assert.strictEqual(page.chat.style.maxHeight, '320px');
-    assert.strictEqual(page.chat.style.minHeight, '0');
-    assert.deepStrictEqual(page.scrolled, [406]);
-    assert.strictEqual(page.chat.scrollTop, 2000);
-});
-
-test('closing the keyboard gives the chat its size back', () => {
-    const page = load(true);
-    page.vv.height = 420;
-    page.resize();
-    page.vv.height = 800;
-    page.resize();
-    assert.strictEqual(page.chat.style.maxHeight, '');
-    assert.strictEqual(page.chat.style.minHeight, '');
-});
-
-test('a reader scrolled up in the history stays where they are', () => {
-    const page = load(true);
-    page.chat.scrollTop = 100;
-    page.vv.height = 420;
-    page.resize();
-    assert.strictEqual(page.chat.scrollTop, 100);
+test('the phone list is a plain page; a computer gets the window height', () => {
+    const list = load({width: 390, dialog: false});
+    assert.strictEqual(list.app.style.height, '');
+    const desk = load({width: 1280, height: 900, top: 100});
+    assert.strictEqual(desk.app.style.height, '784px');
+    assert.strictEqual(desk.app.style.top, '');
+    desk.window.innerHeight = 700;
+    desk.listeners.resize();
+    assert.strictEqual(desk.app.style.height, '584px');
 });

@@ -9673,3 +9673,60 @@ msgstr "изменения оценок"
 
 msgid "creator"
 msgstr "автор"
+
+msgid "Message deleted"
+msgstr "Сообщение удалено"
+
+msgid "{day} {month}"
+msgstr "{day} {month}"
+
+msgid "{day} {month} {year}"
+msgstr "{day} {month} {year}"
+
+msgid "Forward"
+msgstr "Переслать"
+
+msgid "Edit message"
+msgstr "Изменить"
+
+msgid "Delete for me"
+msgstr "Удалить у меня"
+
+msgid "Delete for everyone"
+msgstr "Удалить у всех"
+
+msgid "Copied"
+msgstr "Скопировано"
+
+msgid "message edited"
+msgstr "изменено"
+
+msgid "Forwarded"
+msgstr "Пересланное"
+
+msgid "Editing"
+msgstr "Изменение"
+
+msgid "Delete this message for you?"
+msgstr "Удалить сообщение у вас?"
+
+msgid "Delete this message for everyone?"
+msgstr "Удалить сообщение у всех?"
+
+msgid "Forward to"
+msgstr "Кому переслать"
+
+msgid "Message forwarded."
+msgstr "Сообщение переслано."
+
+msgid "Newest messages"
+msgstr "К новым сообщениям"
+
+msgid "This is not your message."
+msgstr "Это не ваше сообщение."
+
+msgid "This message can no longer be edited."
+msgstr "Это сообщение уже нельзя изменить."
+
+msgid "This message was deleted."
+msgstr "Сообщение удалено."

@@ -154,7 +154,10 @@ class MenuStyleTest(SimpleTestCase):
 
     def test_dialog_chat_fills_the_phone_screen(self):
         css = (RESOURCES / 'messages' / 'messages.css').read_text(encoding='utf-8')
-        self.assertIn('body:has(#pm-form) .pm-chat { max-height: calc(100vh - 250px); max-height: calc(100dvh - 250px); }', css)
+        phone = css[css.index('@media (max-width: 799px)'):]
+        self.assertIn('.st.pm-app-dialog { position: fixed; left: 0; right: 0; top: 0; z-index: 600; height: 100vh; '
+                      'height: 100dvh; }', phone)
+        self.assertIn('.pm-chat { flex: 1; min-height: 0; overflow-y: auto;', css)
 
     def test_footer_hides_on_phones_outside_home(self):
         tail = self.css[self.css.index('Phones: the footer stays on the home page only.'):]

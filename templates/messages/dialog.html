@@ -1,39 +1,54 @@
-{% extends "study/base.html" %}
-{% from "messages/ticks.html" import ticks %}
-{# The field stays at the bottom of the screen: no footer and no bottom menu here. #}
+{% extends "messages/layout.html" %}
+{# On a phone the dialog takes the whole screen: no site header, footer or bottom menu; the field stays at the
+   bottom above the keyboard. #}
 {% block body_class %}pm-dialog-page{% endblock %}
 {% block footer %}{% endblock %}
 {% block bottom_nav %}{% endblock %}
-{% block media %}
-    {{ super() }}
-    <link rel="stylesheet" href="{{ static('messages/messages.css') }}">
-{% endblock %}
+{% block app_class %} pm-app-dialog{% endblock %}
 {% block js_media %}
     {{ super() }}
     <script>
         window.OLYMP_DIALOG = {
             poll: '{{ url('message_poll', other.user.username) }}',
             send: '{{ url('message_send', other.user.username) }}',
+            edit: '{{ url('message_edit', 0) }}',
+            remove: '{{ url('message_delete', 0) }}',
+            forward: '{{ url('message_forward', 0) }}',
+            report: '{{ url('message_report', 0) }}',
             csrf: '{{ csrf_token }}',
+            other: {{ other.user.username|tojson }},
             newest: {{ newest }},
+            now: {{ now|tojson }},
+            hasOlder: {{ has_older|tojson }},
+            chat: {{ chat|tojson }},
             t: {{ {'error': _('The message was not sent.'), 'sent': _('Sent'), 'delivered': _('Delivered'),
-                   'read': _('Read')}|tojson }}
+                   'read': _('Read'), 'you': _('Вы'), 'reply': _('Reply'), 'copy': _('Copy'),
+                   'forward': _('Forward'), 'edit': _('Edit message'), 'delete_me': _('Delete for me'),
+                   'delete_all': _('Delete for everyone'), 'report': _('Report'), 'copied': _('Copied'),
+                   'deleted': _('Message deleted'), 'edited': _('message edited'), 'forwarded': _('Forwarded'),
+                   'editing': _('Editing'), 'reported': _('Complaint sent.'),
+                   'ask_delete_me': _('Delete this message for you?'),
+                   'ask_delete_all': _('Delete this message for everyone?'),
+                   'ask_report': _('Send this message to the administrators as a complaint?'),
+                   'delete': _('Удалить'), 'send_report': _('Report'), 'forward_to': _('Forward to'),
+                   'forwarded_to': _('Message forwarded.'), 'cancel': _('Отмена'), 'search': _('Поиск'),
+                   'nobody': _('Ничего не найдено'), 'menu': _('Menu')}|tojson }}
         };
     </script>
     <script src="{{ static('messages/messages.js') }}" defer></script>
     <script src="{{ static('messages/emoji.js') }}" defer></script>
-    <script src="{{ static('messages/keyboard.js') }}" defer></script>
 {% endblock %}
-{% block body %}
-<div class="st st-study pm-page">
+{% block main %}
     <div class="pm-head">
         <a class="pm-back" href="{{ url('message_inbox') }}" aria-label="{{ _('All messages') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i></a>
-        <img class="pm-avatar" src="{{ gravatar(other, 40) }}" alt="">
-        <div class="pm-title">
-            <a class="pm-name" href="{{ url('user_page', other.user.username) }}">{{ other.user.username }}
-                {%- if (other.user.first_name or other.user.last_name) and profile_name_visible(other) %} <small>{{ other.user.last_name }} {{ other.user.first_name }}</small>{% endif %}</a>
-            <span class="pm-presence{% if presence.online %} pm-online{% endif %}" id="pm-presence"{% if not presence.text %} hidden{% endif %}>{{ presence.text }}</span>
-        </div>
+        <a class="pm-head-who" href="{{ url('user_page', other.user.username) }}">
+            <img class="pm-avatar" src="{{ gravatar(other, 80) }}" alt="">
+            <span class="pm-title">
+                <span class="pm-name">{{ other.user.username }}
+                    {%- if (other.user.first_name or other.user.last_name) and profile_name_visible(other) %} <small>{{ other.user.last_name }} {{ other.user.first_name }}</small>{% endif %}</span>
+                <span class="pm-presence{% if presence.online %} pm-online{% endif %}" id="pm-presence"{% if not presence.text %} hidden{% endif %}>{{ presence.text }}</span>
+            </span>
+        </a>
         <div class="pm-menu">
             <button type="button" class="pm-menu-btn" id="pm-menu-btn" aria-label="{{ _('Menu') }}" aria-haspopup="menu"
                     aria-expanded="false" aria-controls="pm-menu-list"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></button>
@@ -51,45 +66,36 @@
             </div>
         </div>
     </div>
-    {% if i_blocked %}<p class="pm-note st-muted">{{ _('You blocked this user.') }}</p>{% endif %}
+    {% if i_blocked %}<p class="pm-note">{{ _('You blocked this user.') }}</p>{% endif %}
 
     <div class="pm-chat" id="pm-chat" aria-live="polite">
-        {% if has_older %}
-            <a class="pm-older" href="?before={{ oldest }}">{{ _('Older messages') }}</a>
-        {% endif %}
-        {% for m in chat %}
-            <div class="pm-msg{% if m.sender_id == request.profile.id %} pm-mine{% endif %}" data-id="{{ m.id }}">
-                <div class="pm-text">{{ m.text }}</div>
-                <div class="pm-foot">
-                    <span class="pm-time">{{ m.created|date('d.m H:i') }}</span>
-                    {% if m.sender_id != request.profile.id %}
-                        {% if m.reported %}
-                            <span class="pm-reported">{{ _('Reported') }}</span>
-                        {% else %}
-                            <form method="post" action="{{ url('message_report', m.id) }}" class="pm-report"
-                                  data-confirm="{{ _('Send this message to the administrators as a complaint?') }}">
-                                {% csrf_token %}
-                                <button type="submit">{{ _('Report') }}</button>
-                            </form>
-                        {% endif %}
-                    {% else %}
-                        {{ ticks(m) }}
-                    {% endif %}
-                </div>
-            </div>
-        {% else %}
-            <p class="pm-empty st-muted" id="pm-empty">{{ _('No messages yet') }}</p>
-        {% endfor %}
+        {% if has_older %}<a class="pm-older" id="pm-older" href="?before={{ chat[0].id }}">{{ _('Older messages') }}</a>{% endif %}
+        <noscript>
+            {% for m in chat %}
+                <div class="pm-msg{% if m.mine %} pm-mine{% endif %}"><div class="pm-text">{% if m.deleted %}{{ _('Message deleted') }}{% else %}{{ m.text }}{% endif %}</div></div>
+            {% endfor %}
+        </noscript>
+        <p class="pm-empty" id="pm-empty"{% if chat %} hidden{% endif %}>{{ _('No messages yet') }}</p>
     </div>
+    <button type="button" class="pm-down" id="pm-down" aria-label="{{ _('Newest messages') }}" hidden><i class="fa fa-angle-down" aria-hidden="true"></i></button>
 
-    <form class="pm-form" id="pm-form" method="post" action="{{ url('message_dialog', other.user.username) }}">
-        {% csrf_token %}
-        <button type="button" class="pm-emoji-btn" id="pm-emoji" aria-label="{{ _('Emoji') }}" aria-controls="pm-emoji-panel" aria-expanded="false"><i class="fa fa-smile-o" aria-hidden="true"></i></button>
-        <div class="pm-emoji-panel" id="pm-emoji-panel" hidden></div>
-        <textarea name="text" id="pm-text" rows="2" maxlength="{{ max_length }}" required
-                  placeholder="{{ _('Message') }}" aria-label="{{ _('Message') }}"></textarea>
-        <button type="submit" class="st-btn st-btn-primary" aria-label="{{ _('Send') }}"><i class="fa fa-paper-plane" aria-hidden="true"></i></button>
-    </form>
-    <p class="pm-error" id="pm-error" role="alert" hidden></p>
-</div>
+    <div class="pm-compose">
+        <div class="pm-bar" id="pm-bar" hidden>
+            <i class="fa fa-reply pm-bar-icon" id="pm-bar-icon" aria-hidden="true"></i>
+            <span class="pm-bar-body"><b id="pm-bar-title"></b><span id="pm-bar-text"></span></span>
+            <button type="button" class="pm-bar-close" id="pm-bar-close" aria-label="{{ _('Отмена') }}"><i class="fa fa-times" aria-hidden="true"></i></button>
+        </div>
+        <form class="pm-form" id="pm-form" method="post" action="{{ url('message_dialog', other.user.username) }}">
+            {% csrf_token %}
+            <input type="hidden" name="reply_to" id="pm-reply-to" value="">
+            <div class="pm-field">
+                <button type="button" class="pm-emoji-btn" id="pm-emoji" aria-label="{{ _('Emoji') }}" aria-controls="pm-emoji-panel" aria-expanded="false"><i class="fa fa-smile-o" aria-hidden="true"></i></button>
+                <textarea name="text" id="pm-text" rows="1" maxlength="{{ max_length }}" required
+                          placeholder="{{ _('Message') }}" aria-label="{{ _('Message') }}"></textarea>
+            </div>
+            <div class="pm-emoji-panel" id="pm-emoji-panel" hidden></div>
+            <button type="submit" class="pm-send" aria-label="{{ _('Send') }}"><i class="fa fa-paper-plane" aria-hidden="true"></i></button>
+        </form>
+        <p class="pm-error" id="pm-error" role="alert" hidden></p>
+    </div>
 {% endblock %}

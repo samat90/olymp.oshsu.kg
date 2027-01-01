@@ -396,6 +396,9 @@ urlpatterns = [
     path('messages/', include([
         path('', message_views.inbox, name='message_inbox'),
         path('report/<int:pk>', message_views.report, name='message_report'),
+        path('edit/<int:pk>', message_views.edit, name='message_edit'),
+        path('delete/<int:pk>', message_views.delete, name='message_delete'),
+        path('forward/<int:pk>', message_views.forward, name='message_forward'),
         path('<str:username>/', message_views.dialog, name='message_dialog'),
         path('<str:username>/poll', message_views.dialog_poll, name='message_poll'),
         path('<str:username>/send', message_views.dialog_send, name='message_send'),

@@ -1,4 +1,5 @@
 """Private messages: sending, reading, limits, blocking, complaints, «в сети» and the lock during an olympiad."""
+import json
 import time
 from datetime import datetime, timedelta, timezone as dt_timezone
 from zoneinfo import ZoneInfo
@@ -134,7 +135,7 @@ class MessagesTest(TestCase):
 
     def test_empty_inbox_card(self):
         page = self.client.get(reverse('message_inbox'))
-        self.assertContains(page, 'class="nt-empty"')
+        self.assertContains(page, 'class="nt-empty pm-none"')
         self.assertContains(page, 'fa-envelope-o')
         self.assertNotContains(page, 'class="pm-dialogs"')
 
@@ -219,6 +220,201 @@ class MessagesTest(TestCase):
 
     def test_header_has_the_envelope(self):
         self.assertContains(self.client.get(reverse('message_inbox')), 'data-badge="messages"')
+
+
+class MessageActionsTest(TestCase):
+    """What a person can do with one message: answer, forward, edit, delete for oneself or for everyone, report."""
+
+    def setUp(self):
+        cache.clear()
+        self.ann = create_user(username='ma_ann')
+        self.bob = create_user(username='ma_bob')
+        self.cat = create_user(username='ma_cat')
+        self.client.force_login(self.ann)
+
+    def write(self, sender, recipient, text='привет', **kwargs):
+        return PrivateMessage.objects.create(sender=sender.profile, recipient=recipient.profile, text=text, **kwargs)
+
+    def poll(self, other='ma_bob', **params):
+        return self.client.get(reverse('message_poll', args=(other,)), params).json()
+
+    def act(self, name, message, **data):
+        return self.client.post(reverse(name, args=(message.id,)), data)
+
+    def test_reply_keeps_the_quote(self):
+        first = self.write(self.bob, self.ann, 'Когда олимпиада?')
+        data = self.client.post(reverse('message_send', args=('ma_bob',)),
+                                {'text': 'В субботу', 'reply_to': first.id}).json()
+        self.assertEqual(data['message']['reply'], {'id': first.id, 'mine': False, 'deleted': False,
+                                                    'text': 'Когда олимпиада?'})
+        self.assertEqual(PrivateMessage.objects.get(id=data['message']['id']).reply_to_id, first.id)
+        # Bob sees his own message in the quote.
+        self.client.force_login(self.bob)
+        reply = self.poll('ma_ann', after=first.id)['messages'][0]['reply']
+        self.assertTrue(reply['mine'])
+
+    def test_reply_to_another_dialog_is_dropped(self):
+        other = self.write(self.cat, self.bob, 'чужое')
+        data = self.client.post(reverse('message_send', args=('ma_bob',)),
+                                {'text': 'ответ', 'reply_to': other.id}).json()
+        self.assertTrue(data['ok'])
+        self.assertNotIn('reply', data['message'])
+        self.assertIsNone(PrivateMessage.objects.get(id=data['message']['id']).reply_to_id)
+
+    def test_edit_own_message_while_the_window_lasts(self):
+        mine = self.write(self.ann, self.bob, 'опечтка')
+        data = self.poll(after=0)
+        self.assertIn('edit_until', data['messages'][0])
+        since = data['now']
+        answer = self.act('message_edit', mine, text='опечатка').json()
+        self.assertTrue(answer['ok'])
+        self.assertTrue(answer['message']['edited'])
+        mine.refresh_from_db()
+        self.assertEqual(mine.text, 'опечатка')
+        self.assertIsNotNone(mine.edited_at)
+        # The other side learns it from the poll of the open dialog.
+        self.client.force_login(self.bob)
+        changed = self.poll('ma_ann', after=mine.id, since=since)['changed']
+        self.assertEqual([(m['id'], m['text'], m['edited']) for m in changed], [(mine.id, 'опечатка', True)])
+
+    def test_edit_is_refused_for_others_late_and_empty(self):
+        theirs = self.write(self.bob, self.ann, 'их')
+        self.assertEqual(self.act('message_edit', theirs, text='моё').status_code, 400)
+        old = self.write(self.ann, self.bob, 'старое')
+        late = timezone.now() - logic.EDIT_WINDOW - timedelta(seconds=1)
+        PrivateMessage.objects.filter(id=old.id).update(created=late)
+        self.assertEqual(self.act('message_edit', old, text='новое').status_code, 400)
+        self.assertNotIn('edit_until', self.poll(after=theirs.id)['messages'][0])
+        fresh = self.write(self.ann, self.bob, 'свежее')
+        self.assertEqual(self.act('message_edit', fresh, text='   ').status_code, 400)
+        self.assertEqual(PrivateMessage.objects.get(id=fresh.id).text, 'свежее')
+
+    def test_delete_for_everyone(self):
+        mine = self.write(self.ann, self.bob, 'секрет')
+        self.client.force_login(self.bob)
+        self.assertEqual(self.client.get(reverse('notification_poll')).json()['messages'], 1)
+        # Only the writer can.
+        self.assertEqual(self.act('message_delete', mine, everyone='1').status_code, 400)
+        self.client.force_login(self.ann)
+        answer = self.act('message_delete', mine, everyone='1').json()
+        self.assertTrue(answer['message']['deleted'])
+        self.assertEqual(answer['message']['text'], '')
+        self.client.force_login(self.bob)
+        self.assertEqual(self.client.get(reverse('notification_poll')).json()['messages'], 0)
+        seen = self.poll('ma_ann', after=0)['messages'][0]
+        self.assertEqual((seen['deleted'], seen['text']), (True, ''))
+        page = self.client.get(reverse('message_dialog', args=('ma_ann',)))
+        self.assertNotContains(page, 'секрет')
+        self.assertContains(self.client.get(reverse('message_inbox')), 'pm-last-gone')
+        # The administrators still see what was written.
+        self.assertEqual(PrivateMessage.objects.get(id=mine.id).text, 'секрет')
+
+    def test_quote_of_a_deleted_message(self):
+        first = self.write(self.ann, self.bob, 'было')
+        reply = self.write(self.bob, self.ann, 'ответ', reply_to=first)
+        self.act('message_delete', first, everyone='1')
+        quote = [m for m in self.poll(after=0)['messages'] if m['id'] == reply.id][0]['reply']
+        self.assertEqual((quote['deleted'], quote['text']), (True, ''))
+
+    def test_delete_for_me_only(self):
+        theirs = self.write(self.bob, self.ann, 'первое')
+        last = self.write(self.bob, self.ann, 'второе')
+        since = self.poll(after=0)['now']
+        answer = self.act('message_delete', last).json()
+        self.assertEqual(answer['message'], {'id': last.id, 'gone': True})
+        data = self.poll(after=last.id, since=since)
+        self.assertEqual(data['messages'], [])
+        self.assertEqual(data['changed'], [{'id': last.id, 'gone': True}])
+        self.assertEqual([m['id'] for m in self.poll(after=0)['messages']], [theirs.id])
+        inbox = self.client.get(reverse('message_inbox'))
+        self.assertContains(inbox, 'первое')
+        self.assertNotContains(inbox, 'второе')
+        # Gone for me: no more actions on it.
+        self.assertEqual(self.act('message_delete', last).status_code, 404)
+        # Bob still has both.
+        self.client.force_login(self.bob)
+        self.assertEqual(len(self.poll('ma_ann', after=0)['messages']), 2)
+
+    def test_strangers_cannot_touch_a_message(self):
+        message = self.write(self.bob, self.cat, 'не твоё')
+        for name in ('message_edit', 'message_delete', 'message_forward'):
+            self.assertEqual(self.act(name, message, text='x', to='ma_bob').status_code, 404)
+        self.assertEqual(self.client.get(reverse('message_delete', args=(message.id,))).status_code, 405)
+
+    def test_forward_to_several(self):
+        message = self.write(self.bob, self.ann, 'задача на завтра')
+        UserBlock.objects.create(blocker=self.cat.profile, blocked=self.ann.profile)
+        dan = create_user(username='ma_dan')
+        answer = self.act('message_forward', message, to=['ma_dan', 'ma_cat']).json()
+        self.assertTrue(answer['ok'])
+        self.assertEqual(answer['sent'], ['ma_dan'])
+        self.assertEqual(list(answer['failed']), ['ma_cat'])
+        copy = PrivateMessage.objects.get(recipient=dan.profile)
+        self.assertEqual((copy.sender_id, copy.text, copy.forwarded), (self.ann.profile.id, 'задача на завтра', True))
+        self.client.force_login(dan)
+        seen = self.poll('ma_ann', after=0)['messages'][0]
+        self.assertTrue(seen['forwarded'])
+        # A forwarded message is not edited as one's own words.
+        self.client.force_login(self.ann)
+        self.assertEqual(self.act('message_edit', copy, text='другое').status_code, 400)
+
+    def test_deleted_message_is_not_forwarded(self):
+        message = self.write(self.ann, self.bob, 'x')
+        self.act('message_delete', message, everyone='1')
+        self.assertEqual(self.act('message_forward', message, to='ma_cat').status_code, 400)
+        self.assertFalse(PrivateMessage.objects.filter(recipient=self.cat.profile).exists())
+
+    def test_report_answers_json_for_the_menu(self):
+        message = self.write(self.bob, self.ann, 'грубость')
+        response = self.client.post(reverse('message_report', args=(message.id,)), HTTP_ACCEPT='application/json')
+        self.assertEqual(response.json(), {'ok': True})
+        self.assertTrue(PrivateMessage.objects.get(id=message.id).reported)
+        self.assertTrue(self.poll(after=0)['messages'][0]['reported'])
+
+    def test_older_messages_come_in_pages(self):
+        PrivateMessage.objects.bulk_create([PrivateMessage(sender=self.bob.profile, recipient=self.ann.profile,
+                                                           text='m%d' % i) for i in range(60)])
+        ids = list(PrivateMessage.objects.order_by('id').values_list('id', flat=True))
+        page = self.client.get(reverse('message_dialog', args=('ma_bob',)))
+        self.assertEqual([m['id'] for m in page.context['chat']], ids[10:])
+        self.assertTrue(page.context['has_older'])
+        data = self.poll(before=ids[10])
+        self.assertEqual([m['id'] for m in data['older']], ids[:10])
+        self.assertFalse(data['has_older'])
+
+    def test_dialog_page_has_the_list_and_the_menu_words(self):
+        self.write(self.bob, self.ann, 'привет')
+        self.write(self.cat, self.ann, 'здравствуй')
+        page = self.client.get(reverse('message_dialog', args=('ma_bob',)))
+        self.assertContains(page, 'data-user="ma_cat"')
+        self.assertContains(page, 'pm-dialog pm-current')
+        self.assertContains(page, '"delete_all": "Delete for everyone"')
+        self.assertNotContains(page, 'class="pm-report"')
+        part = self.client.get(reverse('message_inbox'), {'part': 'list'})
+        self.assertContains(part, 'data-user="ma_bob"')
+        self.assertNotContains(part, 'data-badge')
+
+    def test_words_of_the_dialog_in_every_language(self):
+        self.write(self.bob, self.ann, 'привет')
+        expect = {'ru': ('Удалить у всех', '"day": "{day} {month}"', 'декабря'),
+                  'ky': ('Баарында өчүрүү', '"day": "{day}-{month}"', 'декабрь'),
+                  'en': ('Delete for everyone', '"day": "{month} {day}"', 'December')}
+        for language, words in expect.items():
+            self.client.cookies['django_language'] = language
+            page = self.client.get(reverse('message_dialog', args=('ma_bob',)), HTTP_ACCEPT_LANGUAGE=language)
+            for word in words:
+                self.assertContains(page, word if word.isascii() else json.dumps(word)[1:-1], msg_prefix=language)
+
+    def test_actions_close_during_an_olympiad(self):
+        message = self.write(self.ann, self.bob, 'x')
+        contest = create_contest(key='malive', name='Тур', start_time=timezone.now() - timedelta(hours=1),
+                                 end_time=timezone.now() + timedelta(hours=1), is_visible=True)
+        create_contest_participation(contest=contest, user=self.ann.profile)
+        logic.forget_lock(self.ann.profile.id)
+        self.assertEqual(self.act('message_delete', message, everyone='1').status_code, 403)
+        self.assertEqual(self.act('message_edit', message, text='y').status_code, 403)
+        self.assertEqual(self.client.get(reverse('message_inbox'), {'part': 'list'}).status_code, 403)
+        self.assertIsNone(PrivateMessage.objects.get(id=message.id).deleted_at)
 
 
 class PresenceTest(TestCase):

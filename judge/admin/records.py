@@ -105,7 +105,8 @@ class PrivateMessageAdmin(SiteRecordAdmin):
     list_filter = ('reported',)
     list_select_related = ('sender__user', 'recipient__user')
     search_fields = ('sender__user__username', 'recipient__user__username')
-    fields = ('sender', 'recipient', 'text', 'created', 'delivered_at', 'read_at', 'reported')
+    fields = ('sender', 'recipient', 'text', 'created', 'delivered_at', 'read_at', 'reported', 'forwarded', 'edited_at',
+              'deleted_at', 'hidden_by_sender', 'hidden_by_recipient')
     readonly_fields = ('created',)
     raw_id_fields = ('sender', 'recipient')
 

@@ -1,4 +1,5 @@
-"""Rules of private messages: who may write, how often, and the lock during an olympiad."""
+"""Rules of private messages: who may write, how often, the lock during an olympiad, and what a person can do with
+one message (answer, forward, edit, delete for oneself or for everyone)."""
 from datetime import timedelta
 
 from django.core.cache import cache
@@ -17,6 +18,8 @@ UNREAD_TTL = 300
 PER_MINUTE = 20
 PER_DAY = 300
 NEW_DIALOGS_PER_DAY = 20
+EDIT_WINDOW = timedelta(minutes=15)
+FORWARD_AT_ONCE = 5
 
 
 class MessageError(Exception):
@@ -70,7 +73,7 @@ def unread_count(profile):
         # Sending a message drops this count, so the recipient's next page or poll comes here.
         deliver(profile)
         blocked = UserBlock.objects.filter(blocker=profile).values('blocked_id')
-        value = (PrivateMessage.objects.filter(recipient=profile, read_at__isnull=True)
+        value = (PrivateMessage.objects.filter(recipient=profile, read_at__isnull=True, deleted_at__isnull=True)
                  .exclude(sender_id__in=blocked).count())
         cache.set(key, value, UNREAD_TTL)
     return value
@@ -147,17 +150,102 @@ def clean_text(text):
     return text
 
 
-def send(sender, recipient, text):
+def checked_text(text):
     from judge.models import MESSAGE_MAX_LENGTH
     text = clean_text(text)
     if not text:
         raise MessageError('empty')
     if len(text) > MESSAGE_MAX_LENGTH:
         raise MessageError('too_long')
+    return text
+
+
+def in_dialog(a, b):
+    return PrivateMessage.objects.filter(Q(sender=a, recipient=b) | Q(sender=b, recipient=a))
+
+
+def hidden_for(profile):
+    """Messages the person deleted for themselves."""
+    return Q(sender=profile, hidden_by_sender=True) | Q(recipient=profile, hidden_by_recipient=True)
+
+
+def visible(profile, other):
+    """The dialog as the person sees it."""
+    return in_dialog(profile, other).exclude(hidden_for(profile))
+
+
+def send(sender, recipient, text, reply_to=None, forwarded=False):
+    text = checked_text(text)
     check_can_send(sender, recipient)
-    message = PrivateMessage.objects.create(sender=sender, recipient=recipient, text=text)
+    if reply_to is not None:
+        # Only a message of this dialog that is still there for both and for the writer.
+        reply_to = (visible(sender, recipient).filter(id=getattr(reply_to, 'id', reply_to), deleted_at__isnull=True)
+                    .first())
+    message = PrivateMessage.objects.create(sender=sender, recipient=recipient, text=text, reply_to=reply_to,
+                                            forwarded=forwarded)
     forget_unread(recipient.id)
     return message
+
+
+def can_edit(message, now=None):
+    return message.deleted_at is None and not message.forwarded and \
+        (now or timezone.now()) - message.created < EDIT_WINDOW
+
+
+def edit(profile, message, text):
+    """The writer changes their message while EDIT_WINDOW lasts."""
+    if message.sender_id != profile.id:
+        raise MessageError('not_yours')
+    if is_locked(profile):
+        raise MessageError('olympiad')
+    now = timezone.now()
+    if not can_edit(message, now):
+        raise MessageError('too_late')
+    text = checked_text(text)
+    if text != message.text:
+        message.text = text
+        message.edited_at = now
+        message.changed = now
+        message.save(update_fields=['text', 'edited_at', 'changed'])
+    return message
+
+
+def delete(profile, message, everyone=False):
+    """For everyone: only the writer, and both then see «Сообщение удалено». For oneself: either side."""
+    now = timezone.now()
+    if everyone:
+        if message.sender_id != profile.id:
+            raise MessageError('not_yours')
+        if message.deleted_at is None:
+            message.deleted_at = now
+            message.changed = now
+            message.save(update_fields=['deleted_at', 'changed'])
+            forget_unread(message.recipient_id)
+        return message
+    if message.sender_id == profile.id:
+        message.hidden_by_sender = True
+        fields = ['hidden_by_sender']
+    elif message.recipient_id == profile.id:
+        message.hidden_by_recipient = True
+        fields = ['hidden_by_recipient']
+    else:
+        raise MessageError('not_yours')
+    message.changed = now
+    message.save(update_fields=fields + ['changed'])
+    return message
+
+
+def forward(profile, message, recipients):
+    """The text goes as a new message to each recipient; (sent messages, {username: error code})."""
+    if message.deleted_at is not None:
+        raise MessageError('gone')
+    sent, failed = [], {}
+    for recipient in recipients[:FORWARD_AT_ONCE]:
+        try:
+            sent.append(send(profile, recipient, message.text, forwarded=True))
+        except MessageError as e:
+            failed[recipient.user.username] = e.code
+    return sent, failed
 
 
 def mark_read(profile, other):
@@ -171,7 +259,7 @@ def mark_read(profile, other):
 
 def dialogs(profile, limit=50):
     """The people the person writes with, newest first: (other profile id, last message, unread count)."""
-    rows = (PrivateMessage.objects.filter(Q(sender=profile) | Q(recipient=profile))
+    rows = (PrivateMessage.objects.filter(Q(sender=profile) | Q(recipient=profile)).exclude(hidden_for(profile))
             .order_by('-id').values('id', 'sender_id', 'recipient_id')[:2000])
     order = []
     last = {}
@@ -184,7 +272,8 @@ def dialogs(profile, limit=50):
                 break
     messages = {m.id: m for m in PrivateMessage.objects.filter(id__in=last.values())}
     unread = {}
-    for sender_id in (PrivateMessage.objects.filter(recipient=profile, read_at__isnull=True, sender_id__in=order)
+    for sender_id in (PrivateMessage.objects.filter(recipient=profile, read_at__isnull=True, deleted_at__isnull=True,
+                                                    sender_id__in=order)
                       .values_list('sender_id', flat=True)):
         unread[sender_id] = unread.get(sender_id, 0) + 1
     return [(other, messages[last[other]], unread.get(other, 0)) for other in order]
