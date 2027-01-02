@@ -105,4 +105,6 @@
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') refresh();
     });
+    // Back from a dialog with the back button or gesture: the browser shows the list as it was, so it is asked again.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { busy = false; refresh(); } });
 })(window, document);

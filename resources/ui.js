@@ -1,6 +1,6 @@
 /* Site-wide confirmation window and short notices (toasts).
  *
- *   OlympUI.confirm(text, {yes, no, danger}) -> Promise<boolean>
+ *   OlympUI.confirm(text, {yes, no, danger, alone}) -> Promise<boolean>   alone: only the "yes" button
  *   OlympUI.toast(text, kind)                 kind: 'success' (default), 'error', 'info'
  *   OlympUI.ask(text, {value, placeholder, multiline, readonly, yes, no, max}) -> Promise<string|null>
  *                                             a field in the same window; null when cancelled
@@ -69,7 +69,7 @@
             yes.type = 'button';
             yes.className = 'ui-btn ui-yes' + (opts.danger === false ? '' : ' ui-danger');
             yes.textContent = opts.yes || S.yes;
-            buttons.appendChild(no);
+            if (!opts.alone) buttons.appendChild(no);
             buttons.appendChild(yes);
             box.appendChild(msg);
             box.appendChild(buttons);
@@ -98,7 +98,7 @@
                 } else if (e.key === 'Tab') {
                     // Keep the focus inside the window.
                     e.preventDefault();
-                    (doc.activeElement === yes ? no : yes).focus();
+                    (doc.activeElement === yes && !opts.alone ? no : yes).focus();
                 }
             }
             open = {finish: finish};
@@ -109,7 +109,7 @@
             });
             doc.addEventListener('keydown', onKey, true);
             // "No" has the focus: Enter by habit does not delete anything.
-            no.focus();
+            (opts.alone ? yes : no).focus();
         });
     }
 

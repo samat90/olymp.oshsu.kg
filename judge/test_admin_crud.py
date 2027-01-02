@@ -28,6 +28,8 @@ ELSEWHERE = {
     'judge.hostingmetric': 'the pages of «Проекты», /projects/admin/',
     'judge.projectmetric': 'the pages of «Проекты», /projects/admin/',
     'judge.hostedsubmission': 'the pages of «Проекты», /projects/admin/',
+    'judge.pushsubscription': 'made by the browsers that allowed push notifications, switched off in the profile',
+    'judge.pushkey': 'the key of the push notifications, made on the server and never shown',
     'judge.problemdata': 'the test data page of the problem',
     'judge.pccommand': 'the queue of commands to a computer, sent from «Мои компьютеры»',
     'judge.pcfile': 'files sent to computers from «Мои компьютеры», removed after 7 days',

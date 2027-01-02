@@ -222,11 +222,17 @@ label[for="language"], label[for="status"] {
     }
 }
 
+/* One card per line on a low screen (a phone on its side): two narrow columns of cards were hard to read. */
+@media (max-width: 1200px) and (max-height: 500px) {
+    .submissions-list-table tbody { grid-template-columns: 1fr !important; }
+}
+
 /* Narrow screens: one card per submission, every field visible.
  *   #id                 date
  *   problem
  *   user                language
- *   result  score  time  memory  actions */
+ *   result  score  time  memory  actions
+ * A phone on its side: one card per line, as the rows of the table on a computer. */
 @media (max-width: 1200px) {
     .submissions-list-table {
         display: block;

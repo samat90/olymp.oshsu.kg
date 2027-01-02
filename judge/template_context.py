@@ -180,7 +180,8 @@ def teacher_request_news(request):
 
 def notifications(request):
     from judge.utils.notifications import badge
-    return {'notification_badge': partial(badge, request)}
+    from judge.utils.webpush import public_key
+    return {'notification_badge': partial(badge, request), 'push_public_key': public_key}
 
 
 def anticheat(request):

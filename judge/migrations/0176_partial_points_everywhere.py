@@ -7,7 +7,7 @@ BATCH = 1000
 # Profile columns added by later migrations: the real model is used here, so they must not be read.
 DEFER_LATER = ('is_developer', 'birth_date', 'city', 'country', 'institution', 'grade', 'faculty',
                'phone', 'whatsapp', 'telegram', 'instagram', 'vk', 'github', 'codeforces', 'website', 'privacy',
-               'teacher_rights', 'tour_version',
+               'teacher_rights', 'tour_version', 'notify_sounds',
                )
 
 

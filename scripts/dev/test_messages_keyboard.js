@@ -22,7 +22,10 @@ function load(opts) {
                   addEventListener(t, fn) { this.on[t] = fn; }};
     const app = {
         style: {}, top: opts.top || 90,
-        classList: {contains: (c) => c === 'pm-app-dialog' ? opts.dialog !== false : false},
+        classes: new Set(),
+        classList: {contains: (c) => c === 'pm-app-dialog' ? opts.dialog !== false : app.classes.has(c),
+                    toggle: (c, on) => { if (on) app.classes.add(c); else app.classes.delete(c); },
+                    remove: (c) => app.classes.delete(c)},
         getBoundingClientRect() { return {top: this.top}; },
     };
     const vv = {height: opts.vvHeight || 800, offsetTop: 0, scale: 1,
@@ -91,4 +94,28 @@ test('the phone list is a plain page; a computer gets the window height', () => 
     desk.window.innerHeight = 700;
     desk.listeners.resize();
     assert.strictEqual(desk.app.style.height, '584px');
+});
+
+test('a phone on its side counts as a phone: low and up to 999 px wide', () => {
+    const {api} = load({page: false});
+    assert.strictEqual(api.isPhone(390, 844), true);
+    assert.strictEqual(api.isPhone(844, 390), true);
+    assert.strictEqual(api.isPhone(932, 430), true);
+    assert.strictEqual(api.isPhone(1024, 430), false);
+    assert.strictEqual(api.isPhone(900, 800), false);
+    assert.strictEqual(api.isPhone(1280, 900), false);
+});
+
+test('on its side the dialog takes the whole screen, and with the keyboard only the messages and the field', () => {
+    const env = load({width: 844, height: 390, vvHeight: 390});
+    assert.strictEqual(env.app.style.height, '390px');
+    assert.strictEqual(env.app.classes.has('pm-low'), false);
+    env.vv.height = 180;
+    env.vv.offsetTop = 0;
+    env.vvListeners.resize();
+    assert.strictEqual(env.app.style.height, '180px');
+    assert.strictEqual(env.app.classes.has('pm-low'), true);
+    env.vv.height = 390;
+    env.vvListeners.resize();
+    assert.strictEqual(env.app.classes.has('pm-low'), false);
 });

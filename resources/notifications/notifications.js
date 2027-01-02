@@ -1,5 +1,5 @@
-/* The bell and the envelope in the header: counts, a quiet poll for news and pop-ups in the corner.
- * Hidden tabs do not ask; a tab that comes back asks at once. A pop-up shown in one tab is not shown again in
+/* The bell and the envelope in the header: counts, a quiet poll for news and pop-ups in the corner (with a sound).
+ * Hidden tabs do not ask; a tab that comes back asks at once, also a page the browser brings back from its memory. A pop-up shown in one tab is not shown again in
  * another one. */
 (function (window, document) {
     'use strict';
@@ -77,6 +77,7 @@
         node.addEventListener('click', function () { window.location.href = item.url || cfg.page; });
         box().appendChild(node);
         setTimeout(remove, item.kind === 'violation' ? 60000 : 15000);
+        if (window.OlympSound) window.OlympSound.play(item.kind === 'message' ? 'receive' : 'notice');
     }
 
     function schedule() {
@@ -113,6 +114,9 @@
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') poll(); else clearTimeout(timer);
     });
+    // Back to a page the browser kept (the back button, the app coming back): the counts of then are old.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) poll(); });
+    window.addEventListener('focus', function () { poll(); });
 
     setCounts(cfg.unread || 0, cfg.messages || 0);
     schedule();

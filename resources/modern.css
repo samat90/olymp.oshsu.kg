@@ -569,7 +569,7 @@ footer #footer-content { gap: 0; }
 #filter-form select.native-select { display: block; width: 100%; max-width: 100%; }
 #filter-form select.native-select[multiple] { min-height: 8em; }
 .filter-toggle { display: none; }
-@media (max-width: 799px) {
+@media (max-width: 799px), (max-width: 999px) and (max-height: 500px) {
     /* !important: the site-wide button style forces white text, which made the label invisible here. */
     .filter-toggle, .filter-toggle:hover {
         display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--field-h, 44px); margin: 8px 0 0; padding: 0 var(--field-px, 12px);
@@ -585,9 +585,10 @@ footer #footer-content { gap: 0; }
     .form-submit-group .button { flex: 1; text-align: center; float: none; margin: 0; }
 }
 
-/* Problem list on tablets: up to 799px the search box stands above the table, as on phones; up to 1279px the
-   code and editorial columns (up to 999px beside the search box, also the topics) give their room to the names. */
-@media (min-width: 700px) and (max-width: 799px) {
+/* Problem list on tablets: up to 799px the search box stands above the table, as on phones (also a phone on its
+   side); up to 1279px the code and editorial columns (up to 999px beside the search box, also the topics) give
+   their room to the names. */
+@media (min-width: 700px) and (max-width: 799px), (min-width: 700px) and (max-width: 999px) and (max-height: 500px) {
     #common-content:has(> #content-right.problems) { display: block; }
     #content-right.problems { max-width: none; padding-left: 0; }
     #content-right.problems .info-float { position: static; }
@@ -923,4 +924,16 @@ html.ny footer .ny-toggle { margin: 0; }
         textarea:focus, [contenteditable=true]:focus) :is(.st-sticky, .qz-sticky-actions, .submit-bar-sticky, .pf-save) { bottom: 0 !important; }
     body:has(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=file]):focus,
         textarea:focus, [contenteditable=true]:focus) #announcement { display: none; }
+}
+
+/* A phone on its side while typing: what sticks to the bottom of the window (the «Сохранить» bar, buttons under a
+   form) stays in its place in the page and the toolbar of the form editor steps aside, so the field stays in
+   sight. */
+@media (max-height: 500px) {
+    body:has(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=file]):focus,
+        textarea:focus, [contenteditable=true]:focus) :is(.pf-save, .st-sticky, .qz-sticky-actions, .submit-bar-sticky) {
+        position: static; }
+    body:has(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=file]):focus,
+        textarea:focus, [contenteditable=true]:focus) .fb-tools {
+        display: none; }
 }

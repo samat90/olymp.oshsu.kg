@@ -27,6 +27,7 @@ from judge.views import computers as pc_views
 from judge.views import teacher_problems as teacher_views, teacher_request as teacher_request_views
 from judge.views import contest_questions, notifications as notification_views, olympiads as olympiad_views
 from judge.views import exam as exam_views
+from judge.views import push as push_views
 from judge.views.content_key import content_key
 from judge.views import messages as message_views
 from judge.views.default_avatar import default_avatar
@@ -387,6 +388,12 @@ urlpatterns = [
     path('sandbox/share/<str:key>/', lambda request, key: HttpResponsePermanentRedirect('/compiler/share/%s/' % key)),
 
     path('teacher-request/', teacher_request_views.ask, name='teacher_request'),
+    path('sw.js', push_views.service_worker, name='service_worker'),
+    path('push/', include([
+        path('subscribe', push_views.subscribe, name='push_subscribe'),
+        path('unsubscribe', push_views.unsubscribe, name='push_unsubscribe'),
+        path('sounds', push_views.sounds, name='push_sounds'),
+    ])),
     path('notifications/', include([
         path('', notification_views.notification_list, name='notification_list'),
         path('poll', notification_views.notification_poll, name='notification_poll'),

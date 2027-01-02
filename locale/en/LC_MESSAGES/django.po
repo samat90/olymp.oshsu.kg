@@ -19164,3 +19164,48 @@ msgstr "Deleted by the recipient"
 
 msgid "Последнее изменение"
 msgstr "Last change"
+
+msgid "Присылать уведомления о новых сообщениях и событиях, даже когда сайт закрыт?"
+msgstr "Send notifications about new messages and events, even when the site is closed?"
+
+msgid "Не сейчас"
+msgstr "Not now"
+
+msgid "Понятно"
+msgstr "Got it"
+
+msgid "Уведомления на iPhone приходят, если сайт добавлен на экран «Домой»: «Поделиться» → «На экран «Домой»»."
+msgstr "On iPhone, notifications arrive when the site is added to the Home Screen: Share → Add to Home Screen."
+
+msgid "Не получилось. Попробуйте ещё раз."
+msgstr "That did not work. Please try again."
+
+msgid "Push-уведомления на этом устройстве"
+msgstr "Push notifications on this device"
+
+msgid "Уведомления запрещены в настройках браузера."
+msgstr "Notifications are blocked in the browser settings."
+
+msgid "На iPhone уведомления приходят, если сайт добавлен на экран «Домой»."
+msgstr "On iPhone, notifications arrive when the site is added to the Home Screen."
+
+msgid "Звуки сообщений и уведомлений"
+msgstr "Sounds of messages and notifications"
+
+msgid "Браузер"
+msgstr "Browser"
+
+msgid "Последняя отправка"
+msgstr "Last sent"
+
+msgid "Подписка на push-уведомления"
+msgstr "Push subscription"
+
+msgid "Подписки на push-уведомления"
+msgstr "Push subscriptions"
+
+msgid "Ключ push-уведомлений"
+msgstr "Push key"
+
+msgid "Ключи push-уведомлений"
+msgstr "Push keys"

@@ -236,7 +236,7 @@ class PagesTest(TestCase):
     def test_problem_list_snows(self):
         with at(osh(2027, 1, 3, 12, 0)):
             content = self.client.get(reverse('problem_list')).content.decode()
-        self.assertIn('class="ny"', self.html_tag(content))
+        self.assertRegex(self.html_tag(content), r'class="ny[ "]')
 
     def test_nothing_after_january_10(self):
         with at(osh(2027, 1, 11, 0, 1)):

@@ -165,7 +165,8 @@ class ProblemListLayoutTest(SimpleTestCase):
 
     def test_tablet_puts_search_above_the_table_and_drops_wide_columns(self):
         css = (RESOURCES / 'modern.css').read_text(encoding='utf-8')
-        tablet = css[css.index('@media (min-width: 700px) and (max-width: 799px) {'):]
+        side = '(min-width: 700px) and (max-width: 999px) and (max-height: 500px)'
+        tablet = css[css.index('@media (min-width: 700px) and (max-width: 799px), %s {' % side):]
         tablet = tablet[:tablet.index('}\n}')]
         self.assertIn('#common-content:has(> #content-right.problems) { display: block; }', tablet)
         self.assertIn('@media (max-width: 1279px) {\n    #problem-table .problem-code, #problem-table .editorial', css)

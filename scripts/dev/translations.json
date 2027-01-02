@@ -10528,5 +10528,20 @@
   "Последнее изменение": {
     "en": "Last change",
     "ky": "Акыркы өзгөртүү"
-  }
+  },
+  "Присылать уведомления о новых сообщениях и событиях, даже когда сайт закрыт?": {"en": "Send notifications about new messages and events, even when the site is closed?", "ky": "Жаңы билдирүүлөр жана окуялар тууралуу сайт жабык турганда да кабар жиберилсинби?"},
+  "Не сейчас": {"en": "Not now", "ky": "Азыр эмес"},
+  "Понятно": {"en": "Got it", "ky": "Түшүнүктүү"},
+  "Уведомления на iPhone приходят, если сайт добавлен на экран «Домой»: «Поделиться» → «На экран «Домой»».": {"en": "On iPhone, notifications arrive when the site is added to the Home Screen: Share → Add to Home Screen.", "ky": "iPhone'до кабарлар сайт «Башкы экранга» кошулганда келет: «Бөлүшүү» → «Башкы экранга»."},
+  "Не получилось. Попробуйте ещё раз.": {"en": "That did not work. Please try again.", "ky": "Болбой калды. Кайра аракет кылыңыз."},
+  "Push-уведомления на этом устройстве": {"en": "Push notifications on this device", "ky": "Бул түзмөктөгү push-кабарлар"},
+  "Уведомления запрещены в настройках браузера.": {"en": "Notifications are blocked in the browser settings.", "ky": "Кабарлар браузердин жөндөөлөрүндө тыюу салынган."},
+  "На iPhone уведомления приходят, если сайт добавлен на экран «Домой».": {"en": "On iPhone, notifications arrive when the site is added to the Home Screen.", "ky": "iPhone'до кабарлар сайт «Башкы экранга» кошулганда келет."},
+  "Звуки сообщений и уведомлений": {"en": "Sounds of messages and notifications", "ky": "Билдирүүлөрдүн жана кабарлардын үндөрү"},
+  "Браузер": {"en": "Browser", "ky": "Браузер"},
+  "Последняя отправка": {"en": "Last sent", "ky": "Акыркы жөнөтүү"},
+  "Подписка на push-уведомления": {"en": "Push subscription", "ky": "Push-кабарларга жазылуу"},
+  "Подписки на push-уведомления": {"en": "Push subscriptions", "ky": "Push-кабарларга жазылуулар"},
+  "Ключ push-уведомлений": {"en": "Push key", "ky": "Push-кабарлардын ачкычы"},
+  "Ключи push-уведомлений": {"en": "Push keys", "ky": "Push-кабарлардын ачкычтары"}
 }

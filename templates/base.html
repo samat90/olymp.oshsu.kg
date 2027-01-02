@@ -30,8 +30,8 @@
 </div>
 {%- endmacro -%}
 <!DOCTYPE html>
-{# Phones: away from the home page and the main lists, the header and the bottom menu make room while the page scrolls (bars.js). #}
-{% set bars_auto = request.path not in ('/', '/problems/', '/olympiads/', '/contests/') and not request.path.startswith('/compiler') %}
+{# Phones: away from the home page, the header and the bottom menu make room while the page scrolls (bars.js). #}
+{% set bars_auto = request.path != '/' %}
 {% set html_class = ((['ny'] if NEW_YEAR else []) + (['ny-quiet'] if NEW_YEAR == 'quiet' else []) + (['bars-auto'] if bars_auto else []))|join(' ') %}
 <html lang="{{ LANGUAGE_CODE }}"{% if html_class %} class="{{ html_class }}"{% endif %}>
 <head>
@@ -239,6 +239,25 @@
             };
         </script>
         <script src="{{ static('notifications/notifications.js') }}" defer></script>
+        {% if not request.user.is_impersonate %}
+        <script>
+            window.OLYMP_PUSH = {
+                key: {{ push_public_key()|tojson }},
+                user: {{ request.user.id }},
+                csrf: '{{ csrf_token }}',
+                subscribe: '{{ url('push_subscribe') }}',
+                unsubscribe: '{{ url('push_unsubscribe') }}',
+                sounds_url: '{{ url('push_sounds') }}',
+                sounds: {{ request.profile.notify_sounds|tojson }},
+                noticesPage: {{ (request.path == url('notification_list'))|tojson }},
+                t: {{ {'ask': _('Присылать уведомления о новых сообщениях и событиях, даже когда сайт закрыт?'),
+                       'on': _('Включить'), 'later': _('Не сейчас'), 'ok': _('Понятно'),
+                       'ios': _('Уведомления на iPhone приходят, если сайт добавлен на экран «Домой»: «Поделиться» → «На экран «Домой»».'),
+                       'failed': _('Не получилось. Попробуйте ещё раз.')}|tojson }}
+            };
+        </script>
+        <script src="{{ static('push.js') }}" defer></script>
+        {% endif %}
     {% endif %}
     {% set anticheat = anticheat_config() if request.user.is_authenticated else None %}
     {% if anticheat %}
@@ -529,6 +548,8 @@
 <div id="nav-progress" aria-hidden="true"></div>
 <script src="{{ static('nav-motion.js') }}"></script>
 <script src="{{ static('shell.js') }}" defer></script>
+<script src="{{ static('turn.js') }}" defer></script>
+<script src="{{ static('pull.js') }}" defer></script>
 {% if bars_auto %}<script src="{{ static('bars.js') }}" defer></script>{% endif %}
 <script>
 // Theme: the sun button of guests (light ↔ dark) and the «Light / Dark / Auto» buttons of the «Вы» sheet and the avatar menu.

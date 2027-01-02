@@ -303,7 +303,13 @@
                 if (answer.locked) { window.location.reload(); return; }
                 var got = false;
                 var moved = false;
-                (answer.messages || []).forEach(function (m) { got = apply(m) || got; });
+                var heard = false;
+                (answer.messages || []).forEach(function (m) {
+                    var fresh = apply(m);
+                    got = fresh || got;
+                    if (fresh && !m.mine) heard = true;
+                });
+                if (heard && window.OlympSound) window.OlympSound.play('receive');
                 (answer.changed || []).forEach(function (m) { moved = apply(m, true) || moved; });
                 if (got || moved) layout();
                 if (answer.now) since = answer.now;
@@ -406,6 +412,7 @@
             var fields = {text: text};
             if (mode && mode.kind === 'reply') fields.reply_to = mode.id;
             job = post(cfg.send, fields).then(function (answer) {
+                if (window.OlympSound) window.OlympSound.play('send');
                 input.value = '';
                 grow();
                 setMode(null);
@@ -854,6 +861,8 @@
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') { idle = 0; poll(); } else { clearTimeout(timer); }
     });
+    // The dialog brought back by the browser (back button, the app coming back): news since then, at once.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { idle = 0; busy = false; poll(); } });
 
     (cfg.chat || []).forEach(function (m) { apply(m); });
     layout();

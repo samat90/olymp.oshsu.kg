@@ -197,6 +197,8 @@ class Profile(models.Model):
     ip = models.GenericIPAddressField(verbose_name=_('last IP'), blank=True, null=True)
     # The site tour (judge/utils/tour.py) is shown while this is below tour.VERSION.
     tour_version = models.PositiveSmallIntegerField(verbose_name=_('Тур по сайту пройден'), default=0)
+    # Sounds of messages and notifications: in the open site and with push notifications.
+    notify_sounds = models.BooleanField(verbose_name=_('Звуки сообщений и уведомлений'), default=True)
     organizations = SortedManyToManyField(Organization, verbose_name=_('organization'), blank=True,
                                           related_name='members', related_query_name='member')
     display_rank = models.CharField(max_length=10, default='user', verbose_name=_('display rank'),

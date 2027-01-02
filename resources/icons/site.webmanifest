@@ -19,6 +19,8 @@
   "theme_color": "#1e3a5f",
   "background_color": "#ffffff",
   "display": "standalone",
+  "id": "/",
+  "scope": "/",
   "start_url": "/",
   "lang": "ru"
 }

@@ -93,6 +93,12 @@ jobs:
         run: node scripts/dev/test_tour.js
       - name: Header and bottom menu of phones making room while the page scrolls
         run: node scripts/dev/test_bars.js
+      - name: Bottom menu laid out again after the phone turns
+        run: node scripts/dev/test_turn.js
+      - name: Pull down to reload in the site installed on the home screen
+        run: node scripts/dev/test_pull.js
+      - name: Push notifications and sounds in the page
+        run: node scripts/dev/test_push_client.js
       - name: Live search and the people search
         run: node scripts/dev/test_live_search.js
       - name: «I'm not a robot» on the registration form

@@ -59,7 +59,11 @@ def notify(recipients, kind, data=None, url='', group=''):
                 ids.discard(row.recipient_id)
         Notification.objects.bulk_create(
             [Notification(recipient_id=pid, kind=kind, data=data, url=url, group=group) for pid in ids])
-    forget({getattr(r, 'id', r) for r in recipients})
+    everyone = {getattr(r, 'id', r) for r in recipients}
+    everyone.discard(None)
+    forget(everyone)
+    from judge.utils.webpush import notifications_pushed
+    notifications_pushed(everyone, kind, group)
 
 
 def state(profile):

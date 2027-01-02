@@ -325,12 +325,17 @@
                     </section>
                 {% endif %}
 
-                {% if form.newsletter %}
-                    <section class="pf-section" id="settings-notify">
-                        <h3>{{ _('Уведомления') }}</h3>
+                <section class="pf-section" id="settings-notify">
+                    <h3>{{ _('Уведомления') }}</h3>
+                    {# push.js: push on this device and the sounds switch at once, without «Сохранить». #}
+                    <label class="pf-check" id="push-row" hidden><input type="checkbox" id="push-toggle"> {{ _('Push-уведомления на этом устройстве') }}</label>
+                    <p class="pf-note" id="push-blocked" hidden>{{ _('Уведомления запрещены в настройках браузера.') }}</p>
+                    <p class="pf-note" id="push-ios" hidden>{{ _('На iPhone уведомления приходят, если сайт добавлен на экран «Домой».') }}</p>
+                    <label class="pf-check"><input type="checkbox" id="sound-toggle"{% if profile.notify_sounds %} checked{% endif %}> {{ _('Звуки сообщений и уведомлений') }}</label>
+                    {% if form.newsletter %}
                         <label class="pf-check">{{ form.newsletter }} {{ _('Сообщать о новых соревнованиях') }}</label>
-                    </section>
-                {% endif %}
+                    {% endif %}
+                </section>
 
                 <details class="pf-section pf-more" id="settings-more"{% if form.user_script.errors %} open{% endif %}>
                     <summary><h3>{{ _('Дополнительно') }}</h3></summary>

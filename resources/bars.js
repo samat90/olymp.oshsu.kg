@@ -1,5 +1,5 @@
-/* Phones, on every page but the home page and the main lists (templates/base.html puts "bars-auto" on <html>):
- * the header and the bottom menu move away while the page scrolls down and come back when it scrolls up,
+/* Phones, upright or turned on the side, on every page but the home page (templates/base.html puts "bars-auto" on
+ * <html>): the header and the bottom menu move away while the page scrolls down and come back when it scrolls up,
  * near the top and at the end of the page. Styles: shell.css, "html.bars-off".
  */
 (function () {
@@ -13,7 +13,9 @@
     var END = 24;      // and this close to the end of the page
     var HIDE = 24;     // the page goes down this far before they move away
     var SHOW = 48;     // and up this far before they come back
-    var phone = window.matchMedia ? window.matchMedia('(max-width: 799px)') : {matches: false};
+    // A phone on its side is wider than 799 px but low: the same media as in shell.css.
+    var phone = window.matchMedia ? window.matchMedia('(max-width: 799px), (max-width: 999px) and (max-height: 500px)')
+        : {matches: false};
     var lastY = window.scrollY || 0;
     var run = 0;       // distance scrolled in one direction: positive down, negative up
     var queued = false;

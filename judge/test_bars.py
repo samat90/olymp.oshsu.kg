@@ -43,17 +43,17 @@ class BarsPagesTest(TestCase):
         return response.content.decode()
 
     def test_inner_pages_let_the_bars_move_away(self):
-        for url in (reverse('problem_detail', args=['bars1']), reverse('typing'), reverse('daily_problem')):
+        for url in (reverse('problem_detail', args=['bars1']), reverse('typing'), reverse('daily_problem'),
+                    reverse('problem_list'), reverse('olympiads')):
             page = self.page(url)
             self.assertIn('bars-auto', html_classes(page), url)
             self.assertIn('bars.js', page, url)
             self.assertIn('id="bottom-nav"', page, url)
 
-    def test_home_and_main_lists_keep_them(self):
-        for url in (reverse('home'), reverse('problem_list'), reverse('olympiads')):
-            page = self.page(url)
-            self.assertNotIn('bars-auto', html_classes(page), url)
-            self.assertNotIn('bars.js', page, url)
+    def test_home_keeps_them(self):
+        page = self.page(reverse('home'))
+        self.assertNotIn('bars-auto', html_classes(page))
+        self.assertNotIn('bars.js', page)
 
     def test_solve_page_has_no_menus_and_an_arrow_back(self):
         page = self.page(reverse('problem_submit', args=['bars1']))
@@ -74,6 +74,11 @@ class BarsStyleTest(SimpleTestCase):
         self.assertIn('html.bars-off body:has(#bottom-nav) { --bottom-nav: 0px; }', css)
         # A transform on the shown header would pin the burger's fixed list to it.
         self.assertNotRegex(css, r'html\.bars-auto #navigation[^{]*\{[^}]*transform:')
+
+    def test_phone_on_its_side_gets_the_same_bars(self):
+        side = '(max-width: 799px), (max-width: 999px) and (max-height: 500px)'
+        self.assertIn('@media %s {\n    html.bars-auto #navigation' % side, read('resources', 'shell.css'))
+        self.assertIn("'%s'" % side, read('resources', 'bars.js'))
 
     def test_page_keeps_its_length_when_the_menu_moves_away(self):
         css = read('resources', 'modern.css')

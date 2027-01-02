@@ -184,6 +184,8 @@ def send(sender, recipient, text, reply_to=None, forwarded=False):
     message = PrivateMessage.objects.create(sender=sender, recipient=recipient, text=text, reply_to=reply_to,
                                             forwarded=forwarded)
     forget_unread(recipient.id)
+    from judge.utils.webpush import message_pushed
+    message_pushed(message)
     return message
 
 
